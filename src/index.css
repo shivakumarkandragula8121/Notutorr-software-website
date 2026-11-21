@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Primary Colors */
+    --color-primary-blue: #257AF3;
+    --color-bg-page: #FAFCFF;
+    --color-bg-card: #FFFFFF;
+    --color-text-primary: #191919;
+    --color-text-secondary: #858A91;
+    --color-border: #E8EBF0;
+    --color-surface-secondary: #F0F1F4;
+
+    /* Accent Colors */
+    --color-soft-green: #79B44B;
+    --color-teal: #27A6B4;
+    --color-rose: #A43B4C;
+    --color-orange: #E18D30;
+    --color-purple: #7046DC;
+    --color-sky-blue: #4DA4E2;
+
+    /* Soft Pastel Backgrounds */
+    --color-pastel-blue: #E7EFFC;
+    --color-pastel-green: #EFF6E9;
+    --color-pastel-pink: #F6E7F1;
+    --color-pastel-purple: #F0EBFC;
+    --color-pastel-orange: #FFF3E3;
+    --color-pastel-teal: #E7F5F4;
+
+    /* Modern Soft Shadows */
+    --shadow-soft-card: 0 4px 20px -2px rgba(37, 122, 243, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+    --shadow-soft-hover: 0 8px 30px -4px rgba(37, 122, 243, 0.10), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--color-bg-page);
+    color: var(--color-text-primary);
+    overflow-x: hidden;
+    letter-spacing: -0.011em;
+  }
+}
+
+/* Premium Soft Card utility */
+.soft-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E8EBF0;
+  border-radius: 22px;
+  box-shadow: 0 4px 20px -2px rgba(37, 122, 243, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.soft-card:hover {
+  border-color: #D6DEE8;
+  box-shadow: 0 8px 30px -4px rgba(37, 122, 243, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+  transform: translateY(-1px);
+}
+
+/* Primary Bubbly Button */
+.btn-soft-primary {
+  background-color: #257AF3;
+  color: #FFFFFF;
+  border-radius: 18px;
+  font-weight: 600;
+  transition: all 0.16s ease;
+  box-shadow: 0 2px 8px -1px rgba(37, 122, 243, 0.25);
+}
+
+.btn-soft-primary:hover {
+  background-color: #1C6DE6;
+  box-shadow: 0 4px 14px -1px rgba(37, 122, 243, 0.35);
+  transform: translateY(-0.5px);
+}
+
+.btn-soft-primary:active {
+  transform: scale(0.98);
+}
+
+/* Secondary Bubbly Button */
+.btn-soft-secondary {
+  background-color: #E7EFFC;
+  color: #257AF3;
+  border-radius: 18px;
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+
+.btn-soft-secondary:hover {
+  background-color: #D7E5FA;
+}
+
+.btn-soft-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Notion/SuperKalam soft custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E8EBF0;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #CED5E0;
+}

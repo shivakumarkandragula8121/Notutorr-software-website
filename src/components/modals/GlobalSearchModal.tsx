@@ -1,0 +1,298 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Search,
+  BookOpen,
+  CalendarCheck2,
+  FileQuestion,
+  GraduationCap,
+  Sparkles,
+  ArrowRight,
+  X,
+} from 'lucide-react';
+import { NavigationModuleId } from '../../types';
+import { mockNotebookEntries, mockCourses, mockPYQs, initialTasks } from '../../data/mockData';
+
+interface GlobalSearchModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectResult: (moduleId: NavigationModuleId, detail?: string) => void;
+}
+
+export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
+  isOpen,
+  onClose,
+  onSelectResult,
+}) => {
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isOpen) {
+          onClose();
+        } else {
+          // Trigger open
+        }
+      }
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const trimmed = query.trim().toLowerCase();
+
+  const matchingNotes = mockNotebookEntries.filter(
+    (n) =>
+      n.title.toLowerCase().includes(trimmed) ||
+      n.tags.some((t) => t.toLowerCase().includes(trimmed)) ||
+      n.folder.toLowerCase().includes(trimmed)
+  );
+
+  const matchingCourses = mockCourses.filter(
+    (c) =>
+      c.title.toLowerCase().includes(trimmed) ||
+      c.category.toLowerCase().includes(trimmed) ||
+      c.instructor.toLowerCase().includes(trimmed)
+  );
+
+  const matchingPYQs = mockPYQs.filter(
+    (p) =>
+      p.subject.toLowerCase().includes(trimmed) ||
+      p.topic.toLowerCase().includes(trimmed) ||
+      p.question.toLowerCase().includes(trimmed)
+  );
+
+  const matchingTasks = initialTasks.filter(
+    (t) =>
+      t.subject.toLowerCase().includes(trimmed) ||
+      t.topic.toLowerCase().includes(trimmed)
+  );
+
+  const totalResults =
+    matchingNotes.length +
+    matchingCourses.length +
+    matchingPYQs.length +
+    matchingTasks.length;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4 animate-in fade-in duration-150">
+      <div
+        className="w-full max-w-2xl bg-white rounded-xl border border-[#E8EAF0] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Search Input Bar */}
+        <div className="p-3 border-b border-[#E8EAF0] flex items-center gap-3">
+          <Search className="w-5 h-5 text-[#747B86] shrink-0" />
+          <input
+            autoFocus
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search all notes, syllabus topics, courses, PYQs, tests..."
+            className="flex-1 text-sm bg-transparent border-none focus:outline-none text-[#202124] placeholder:text-[#A0A6B2]"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              className="p-1 rounded text-[#747B86] hover:text-[#202124]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+          <kbd className="px-2 py-0.5 text-[10px] font-mono text-[#747B86] bg-[#F7F8FA] border border-[#E8EAF0] rounded">
+            ESC
+          </kbd>
+        </div>
+
+        {/* Results Stream */}
+        <div className="flex-1 overflow-y-auto p-3 divide-y divide-[#E8EAF0]">
+          {trimmed === '' ? (
+            <div className="space-y-4 py-2">
+              <div className="text-xs font-semibold text-[#747B86] uppercase tracking-wider px-2">
+                Quick Navigation
+              </div>
+              <div className="grid grid-cols-2 gap-2 px-1">
+                <button
+                  onClick={() => {
+                    onSelectResult('notebook');
+                    onClose();
+                  }}
+                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 text-[#2563EB]" />
+                  <div>
+                    <div className="text-xs font-semibold text-[#202124]">Notebook Workspace</div>
+                    <div className="text-[11px] text-[#747B86]">Notion-style blocks & Word docs</div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => {
+                    onSelectResult('study-plan');
+                    onClose();
+                  }}
+                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                >
+                  <CalendarCheck2 className="w-4 h-4 text-[#2563EB]" />
+                  <div>
+                    <div className="text-xs font-semibold text-[#202124]">Study Timetable</div>
+                    <div className="text-[11px] text-[#747B86]">Daily targets & revision planner</div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => {
+                    onSelectResult('pyqs');
+                    onClose();
+                  }}
+                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                >
+                  <FileQuestion className="w-4 h-4 text-[#2563EB]" />
+                  <div>
+                    <div className="text-xs font-semibold text-[#202124]">PYQ Bank</div>
+                    <div className="text-[11px] text-[#747B86]">Filter by year & GS paper</div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => {
+                    onSelectResult('ask-ai-tutor');
+                    onClose();
+                  }}
+                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                >
+                  <Sparkles className="w-4 h-4 text-[#2563EB]" />
+                  <div>
+                    <div className="text-xs font-semibold text-[#202124]">Ask AI Tutor 24/7</div>
+                    <div className="text-[11px] text-[#747B86]">UPSC contextual mentor</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          ) : totalResults === 0 ? (
+            <div className="py-12 text-center text-sm text-[#747B86]">
+              No matches found for &quot;<span className="font-semibold text-[#202124]">{query}</span>&quot;.
+              <div className="text-xs mt-1 text-[#A0A6B2]">
+                Try searching for &quot;Polity&quot;, &quot;Article 21&quot;, &quot;Geography&quot;, or &quot;Ethics&quot;.
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4 py-2">
+              {/* Notes Results */}
+              {matchingNotes.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold text-[#747B86] uppercase tracking-wider px-2 py-1">
+                    Notebook Documents ({matchingNotes.length})
+                  </div>
+                  {matchingNotes.map((note) => (
+                    <button
+                      key={note.id}
+                      onClick={() => {
+                        onSelectResult('notebook', note.id);
+                        onClose();
+                      }}
+                      className="w-full text-left p-2 rounded-lg hover:bg-[#F7F8FA] flex items-center justify-between group transition-colors"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <BookOpen className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
+                        <div>
+                          <div className="text-xs font-semibold text-[#202124] group-hover:text-[#2563EB]">
+                            {note.title}
+                          </div>
+                          <div className="text-[11px] text-[#747B86] line-clamp-1">
+                            {note.folder} · {note.tags.join(', ')}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#A0A6B2] group-hover:text-[#2563EB] shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Courses Results */}
+              {matchingCourses.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold text-[#747B86] uppercase tracking-wider px-2 py-1">
+                    Courses ({matchingCourses.length})
+                  </div>
+                  {matchingCourses.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => {
+                        onSelectResult('notutorr-courses', c.id);
+                        onClose();
+                      }}
+                      className="w-full text-left p-2 rounded-lg hover:bg-[#F7F8FA] flex items-center justify-between group transition-colors"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <GraduationCap className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
+                        <div>
+                          <div className="text-xs font-semibold text-[#202124] group-hover:text-[#2563EB]">
+                            {c.title}
+                          </div>
+                          <div className="text-[11px] text-[#747B86]">
+                            {c.category} · {c.instructor}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#A0A6B2] group-hover:text-[#2563EB] shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* PYQ Results */}
+              {matchingPYQs.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold text-[#747B86] uppercase tracking-wider px-2 py-1">
+                    Previous Year Questions ({matchingPYQs.length})
+                  </div>
+                  {matchingPYQs.map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => {
+                        onSelectResult('pyqs', p.id);
+                        onClose();
+                      }}
+                      className="w-full text-left p-2 rounded-lg hover:bg-[#F7F8FA] flex items-center justify-between group transition-colors"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <FileQuestion className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
+                        <div>
+                          <div className="text-xs font-semibold text-[#202124] group-hover:text-[#2563EB]">
+                            {p.examStage} {p.year} · {p.subject}
+                          </div>
+                          <div className="text-[11px] text-[#747B86] line-clamp-1">
+                            {p.question}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#A0A6B2] group-hover:text-[#2563EB] shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="p-2.5 bg-[#F7F8FA] border-t border-[#E8EAF0] flex items-center justify-between text-[11px] text-[#747B86]">
+          <span>Notutorr Global Search</span>
+          <div className="flex items-center gap-3">
+            <span>Use ↑↓ to navigate</span>
+            <span>↵ to select</span>
+            <span>ESC to close</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

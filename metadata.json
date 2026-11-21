@@ -1,0 +1,6 @@
+{
+  "name": "Notutorr Academy",
+  "description": "Personalised desktop student dashboard and preparation workspace for UPSC Civil Services aspirants inspired by the minimalist philosophy of Notion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
