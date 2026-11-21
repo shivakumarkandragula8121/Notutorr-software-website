@@ -2,102 +2,163 @@
 
 @layer base {
   :root {
-    /* Primary Colors */
-    --color-primary-blue: #257AF3;
-    --color-bg-page: #FAFCFF;
-    --color-bg-card: #FFFFFF;
-    --color-text-primary: #191919;
-    --color-text-secondary: #858A91;
-    --color-border: #E8EBF0;
-    --color-surface-secondary: #F0F1F4;
-
-    /* Accent Colors */
-    --color-soft-green: #79B44B;
-    --color-teal: #27A6B4;
-    --color-rose: #A43B4C;
-    --color-orange: #E18D30;
-    --color-purple: #7046DC;
-    --color-sky-blue: #4DA4E2;
-
-    /* Soft Pastel Backgrounds */
-    --color-pastel-blue: #E7EFFC;
-    --color-pastel-green: #EFF6E9;
-    --color-pastel-pink: #F6E7F1;
-    --color-pastel-purple: #F0EBFC;
-    --color-pastel-orange: #FFF3E3;
-    --color-pastel-teal: #E7F5F4;
-
-    /* Modern Soft Shadows */
-    --shadow-soft-card: 0 4px 20px -2px rgba(37, 122, 243, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
-    --shadow-soft-hover: 0 8px 30px -4px rgba(37, 122, 243, 0.10), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
+    /* Disney Pixar Warm & Soothing Palette */
+    --pixar-bg: #F7F5F0;
+    --pixar-card-bg: #FFFFFF;
+    --pixar-blue: #3E8BFF;
+    --pixar-blue-soft: #EEF4FF;
+    --pixar-honey: #FF9E1B;
+    --pixar-honey-soft: #FFF4E3;
+    --pixar-coral: #FF5A6E;
+    --pixar-coral-soft: #FFEAEF;
+    --pixar-mint: #2EC486;
+    --pixar-mint-soft: #E6FAF1;
+    --pixar-lilac: #8E65F7;
+    --pixar-lilac-soft: #F1ECFE;
+    --pixar-amber: #F59E0B;
+    
+    /* Claymorphic 3D Soft-Bubble Inset Lighting & Shadows */
+    --bubble-bevel: inset 0 2.5px 5px rgba(255, 255, 255, 0.9), inset 0 -2.5px 5px rgba(0, 0, 0, 0.04);
+    --bubble-shadow: 0 10px 25px -4px rgba(100, 116, 139, 0.12), 0 4px 10px -2px rgba(100, 116, 139, 0.08);
+    --bubble-shadow-hover: 0 18px 35px -6px rgba(62, 139, 255, 0.22), 0 6px 14px -3px rgba(62, 139, 255, 0.12);
+    --bubble-shadow-gold: 0 14px 30px -4px rgba(255, 158, 27, 0.3), 0 6px 12px -2px rgba(255, 158, 27, 0.15);
 
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   body {
-    background-color: var(--color-bg-page);
-    color: var(--color-text-primary);
+    background-color: var(--pixar-bg);
+    color: #1E293B;
     overflow-x: hidden;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.015em;
+    background-image: 
+      radial-gradient(circle at 10% 15%, rgba(62, 139, 255, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255, 158, 27, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(142, 101, 247, 0.03) 0%, transparent 60%);
+    background-attachment: fixed;
   }
 }
 
-/* Premium Soft Card utility */
-.soft-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E8EBF0;
-  border-radius: 22px;
-  box-shadow: 0 4px 20px -2px rgba(37, 122, 243, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+/* Disney Pixar Soft-Bubble Card */
+.pixar-card {
+  background: linear-gradient(145deg, #FFFFFF, #FAFBFD);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.03),
+    0 12px 28px -6px rgba(100, 116, 139, 0.12),
+    0 4px 10px -2px rgba(100, 116, 139, 0.06);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.soft-card:hover {
-  border-color: #D6DEE8;
-  box-shadow: 0 8px 30px -4px rgba(37, 122, 243, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
-  transform: translateY(-1px);
+.pixar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    inset 0 2px 5px rgba(255, 255, 255, 1),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.02),
+    0 18px 36px -6px rgba(62, 139, 255, 0.16),
+    0 6px 14px -2px rgba(62, 139, 255, 0.10);
 }
 
-/* Primary Bubbly Button */
-.btn-soft-primary {
-  background-color: #257AF3;
+/* Tactile Soft Bubble Pill */
+.pixar-pill {
+  border-radius: 9999px;
+  box-shadow: 
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.04),
+    0 4px 12px -2px rgba(100, 116, 139, 0.1);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pixar-pill:active {
+  transform: scale(0.96);
+}
+
+/* Squishy Pixar Button Primary */
+.pixar-btn-primary {
+  background: linear-gradient(135deg, #4A95FF 0%, #2A79F6 100%);
   color: #FFFFFF;
-  border-radius: 18px;
+  border-radius: 9999px;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.15),
+    0 8px 20px -3px rgba(42, 121, 246, 0.35);
   font-weight: 600;
-  transition: all 0.16s ease;
-  box-shadow: 0 2px 8px -1px rgba(37, 122, 243, 0.25);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.btn-soft-primary:hover {
-  background-color: #1C6DE6;
-  box-shadow: 0 4px 14px -1px rgba(37, 122, 243, 0.35);
-  transform: translateY(-0.5px);
+.pixar-btn-primary:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 
+    inset 0 2px 5px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.12),
+    0 12px 26px -4px rgba(42, 121, 246, 0.45);
 }
 
-.btn-soft-primary:active {
-  transform: scale(0.98);
+.pixar-btn-primary:active {
+  transform: scale(0.95);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-/* Secondary Bubbly Button */
-.btn-soft-secondary {
-  background-color: #E7EFFC;
-  color: #257AF3;
-  border-radius: 18px;
+/* Squishy Honey/Gold Button for Membership/Streaks */
+.pixar-btn-gold {
+  background: linear-gradient(135deg, #FFB836 0%, #F59300 100%);
+  color: #FFFFFF;
+  border-radius: 9999px;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.12),
+    0 8px 22px -3px rgba(245, 147, 0, 0.38);
   font-weight: 600;
-  transition: all 0.16s ease;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.btn-soft-secondary:hover {
-  background-color: #D7E5FA;
+.pixar-btn-gold:hover {
+  transform: translateY(-1.5px) scale(1.02);
+  box-shadow: 
+    inset 0 2px 5px rgba(255, 255, 255, 0.65),
+    0 14px 28px -4px rgba(245, 147, 0, 0.48);
 }
 
-.btn-soft-secondary:active {
-  transform: scale(0.98);
+.pixar-btn-gold:active {
+  transform: scale(0.95);
 }
 
-/* Notion/SuperKalam soft custom scrollbars */
+/* Gentle Floating Owl Animation */
+@keyframes pixarFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.8deg);
+  }
+}
+
+.animate-pixar-float {
+  animation: pixarFloat 4.5s ease-in-out infinite;
+}
+
+/* Gentle Eye Blink or Wing Twitch */
+@keyframes softPulseGlow {
+  0%, 100% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 12px rgba(255, 184, 54, 0.35));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 20px rgba(255, 184, 54, 0.6));
+  }
+}
+
+.animate-soft-glow {
+  animation: softPulseGlow 3s ease-in-out infinite;
+}
+
+/* Custom Soft Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -105,10 +166,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E8EBF0;
+  background: #E2E8F0;
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #CED5E0;
+  background: #CBD5E1;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
