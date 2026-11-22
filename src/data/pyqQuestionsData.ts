@@ -3,6 +3,9 @@ import {
   PYQMainsQuestionItem,
   PYQOptionalQuestionItem,
   OptionalSubjectMeta,
+  PYQLanguageMeta,
+  LanguagePaperType,
+  PYQLanguageQuestionItem,
   PrelimsPaperType,
   MainsPaperType,
   OptionalPaperType,
@@ -18,6 +21,17 @@ export const OPTIONAL_SUBJECTS_METAS: OptionalSubjectMeta[] = [
   { id: 'history', name: 'History', code: 'HIST', description: 'Ancient, medieval, modern Indian history, and world history.' },
   { id: 'public-administration', name: 'Public Administration', code: 'PUB-AD', description: 'Administrative theory, Indian administration, and public policies.' },
   { id: 'anthropology', name: 'Anthropology', code: 'ANTHRO', description: 'Physical anthropology, socio-cultural anthropology, and Indian anthropology.' },
+];
+
+export const INITIAL_LANGUAGE_METAS: PYQLanguageMeta[] = [
+  { id: 'hindi-literature', name: 'Hindi Literature', code: 'HIN-LIT', category: 'literature', description: 'Hindi language history, poetic traditions, novels, and drama.' },
+  { id: 'telugu-literature', name: 'Telugu Literature', code: 'TEL-LIT', category: 'literature', description: 'Classical Prabandha traditions, modern poetry, and literary criticism.' },
+  { id: 'tamil-literature', name: 'Tamil Literature', code: 'TAM-LIT', category: 'literature', description: 'Sangam literature, Bhakti poetry, modern prose, and epics.' },
+  { id: 'kannada-literature', name: 'Kannada Literature', code: 'KAN-LIT', category: 'literature', description: 'Vachana sahitya, Navodaya, Navya movements, and drama.' },
+  { id: 'malayalam-literature', name: 'Malayalam Literature', code: 'MAL-LIT', category: 'literature', description: 'Manipravalam, romantic poetry, modern fiction, and prose.' },
+  { id: 'sanskrit-literature', name: 'Sanskrit Literature', code: 'SAN-LIT', category: 'literature', description: 'Vedic, classical drama, Kavya, and philosophical traditions.' },
+  { id: 'urdu-literature', name: 'Urdu Literature', code: 'URD-LIT', category: 'literature', description: 'Ghazal tradition, Dastan, modern Nazm, and critical essays.' },
+  { id: 'english-compulsory', name: 'English (Compulsory Paper)', code: 'ENG-COMP', category: 'compulsory', description: 'Comprehension, précis writing, vocabulary, and grammar.' },
 ];
 
 export const SUBJECT_COLOR_PALETTE: Record<string, string> = {
@@ -519,6 +533,164 @@ export function getMainsQuestionsByPaperAndYear(paper: MainsPaperType, year: num
           'Capacity building and digital transparency (e-GramSwaraj).',
         ],
         conclusion: 'Link to Mahatma Gandhi’s vision of Gram Swaraj and SDG 11.',
+      },
+    },
+  ];
+}
+
+// INITIAL SEED LANGUAGE QUESTIONS
+export const INITIAL_LANGUAGE_QUESTIONS: PYQLanguageQuestionItem[] = [
+  {
+    id: 'lang-hin-p1-2026-01',
+    languageId: 'hindi-literature',
+    languageName: 'Hindi Literature',
+    paper: 'paper-1',
+    paperLabel: 'Paper 1',
+    year: 2026,
+    questionNumber: 1,
+    serialNo: 'Q.01',
+    questionText: 'अपभ्रंश और पुरानी हिंदी के अंतःसंबंध पर विचार करते हुए अवहट्ठ की भाषिक विशेषताओं को रेखांकित कीजिए। (UPSC CSE 2026)',
+    topic: 'हिंदी भाषा और नागरी लिपि का इतिहास',
+    wordLimit: 250,
+    marks: 20,
+    framework: {
+      introduction: 'अपभ्रंश के उत्तर रूप और पुरानी हिंदी के संक्रमण काल के रूप में अवहट्ठ का परिचय दीजिए।',
+      bodyDimensions: [
+        'ध्वनिगत विशेषताएं: स्वरों का ह्रस्वीकरण तथा संयुक्त व्यंजनों का सरलीकरण।',
+        'व्याकरणिक विशेषताएं: विभक्तियों का लोप और परसर्गों का क्रमिक विकास।',
+        'विद्यापति की कीर्तिलता तथा संदेश रासक के भाषाई साक्ष्य।',
+      ],
+      conclusion: 'अवहट्ठ किस प्रकार मध्यकालीन आर्यभाषा से आधुनिक आर्यभाषा के सेतु का कार्य करती है, इसका सार प्रस्तुत करें।',
+    },
+  },
+  {
+    id: 'lang-hin-p1-2026-02',
+    languageId: 'hindi-literature',
+    languageName: 'Hindi Literature',
+    paper: 'paper-1',
+    paperLabel: 'Paper 1',
+    year: 2026,
+    questionNumber: 2,
+    serialNo: 'Q.02',
+    questionText: 'कबीर की समाज-सुधार चेतना उनके काव्य-शिल्प को किस प्रकार प्रभावित करती है? उदाहरण सहित समझाइए। (UPSC CSE 2026)',
+    topic: 'भक्तिकाल: निर्गुण ज्ञानाश्रयी शाखा',
+    wordLimit: 150,
+    marks: 10,
+    framework: {
+      introduction: 'कबीर मूलतः समाज-चेता भक्त हैं, उनके लिए कविता साध्य नहीं साधन है।',
+      bodyDimensions: [
+        'सधुक्कड़ी भाषा और उलटबासियों का सामाजिक सरोकार।',
+        'रूढ़ियों और आडंबरों पर प्रहार के लिए प्रयुक्त व्यंग्य और तीखे मुहावरे।',
+      ],
+      conclusion: 'कबीर की कविता की प्रासंगिकता आज के समतामूलक समाज निर्माण में स्पष्ट करें।',
+    },
+  },
+  {
+    id: 'lang-hin-p2-2026-01',
+    languageId: 'hindi-literature',
+    languageName: 'Hindi Literature',
+    paper: 'paper-2',
+    paperLabel: 'Paper 2',
+    year: 2026,
+    questionNumber: 1,
+    serialNo: 'Q.01',
+    questionText: 'गोदान में चित्रित कृषक जीवन की त्रासदी तत्कालीन औपनिवेशिक व्यवस्था की उपज है अथवा सामंती शोषण की? समीक्षा कीजिए। (UPSC CSE 2026)',
+    topic: 'प्रेमचंद: गोदान महाकाव्यात्मक औपन्यासिक विमर्श',
+    wordLimit: 250,
+    marks: 20,
+    framework: {
+      introduction: 'होरी के जीवन-संघर्ष को भारतीय किसान वर्ग के सार्वभौमिक प्रतीक के रूप में प्रस्तुत करें।',
+      bodyDimensions: [
+        'सामंती शोषण: महाजनी व्यवस्था, पंडित दातादीन, पटवारी, और ज़मींदारी चक्रव्यूह।',
+        'औपनिवेशिक कारक: लगान की अनम्यता और ग्रामीण कुटीर उद्योग का विनाश।',
+        'दोनों का गठजोड़: किस प्रकार औपनिवेशिक कानून सामंती शोषकों को सुरक्षा प्रदान करता था।',
+      ],
+      conclusion: 'गोदान केवल कृषक का आख्यान नहीं, बल्कि संपूर्ण औपनिवेशिक भारत के आर्थिक विन्यास का यथार्थवादी दस्तावेज है।',
+    },
+  },
+  {
+    id: 'lang-tel-p1-2026-01',
+    languageId: 'telugu-literature',
+    languageName: 'Telugu Literature',
+    paper: 'paper-1',
+    paperLabel: 'Paper 1',
+    year: 2026,
+    questionNumber: 1,
+    serialNo: 'Q.01',
+    questionText: 'నన్నయ భారతంలో కావ్యలక్షణాలు, శైలీవిశేషాలను సోదాహరణంగా విశ్లేషించండి. (UPSC CSE 2026)',
+    topic: 'ఆంధ్ర మహాభారతం: నన్నయ యుగ సాహిత్య వైభవం',
+    wordLimit: 250,
+    marks: 20,
+    framework: {
+      introduction: 'నన్నయను ఆదికవిగా మరియు మార్గ-దేశి కవితారీతుల సమన్వయకర్తగా పేర్కొనండి.',
+      bodyDimensions: [
+        'అక్షర రమ్యత: శబ్దాలంకారాల ప్రయోగ నైపుణ్యం.',
+        'ప్రసన్న కథాకలితార్థ యుక్తి: కథా కథన వైదుష్యం.',
+        'నానారుచిరార్థ సూక్తి నిధిత్వము: లోకోక్తులు, సుభాషితాల పొందిక.',
+      ],
+      conclusion: 'నన్నయ శైలి తర్వాతి కవులకు ఎలా మార్గదర్శకమైందో ముగించండి.',
+    },
+  },
+];
+
+// Helper to fetch Language questions for ANY language, paper, and year
+export function getLanguageQuestionsByLangPaperYear(
+  languageId: string,
+  paper: LanguagePaperType,
+  year: number,
+  allLanguageMetas: PYQLanguageMeta[] = INITIAL_LANGUAGE_METAS
+): PYQLanguageQuestionItem[] {
+  const meta = allLanguageMetas.find((l) => l.id === languageId) || allLanguageMetas[0];
+  const existing = INITIAL_LANGUAGE_QUESTIONS.filter(
+    (q) => q.languageId === languageId && q.paper === paper && q.year === year
+  );
+  if (existing.length > 0) return existing;
+
+  // Dynamic high-yield language & literature questions generator
+  return [
+    {
+      id: `lang-${languageId}-${paper}-${year}-01`,
+      languageId,
+      languageName: meta.name,
+      paper,
+      paperLabel: paper === 'paper-1' ? 'Paper 1' : 'Paper 2',
+      year,
+      questionNumber: 1,
+      serialNo: 'Q.01',
+      questionText: `Critically analyze the linguistic evolution, stylistic traditions, and landmark literary genres in ${meta.name} ${paper === 'paper-1' ? 'Paper 1' : 'Paper 2'}. (UPSC CSE ${year})`,
+      topic: `${meta.name} Literary Heritage`,
+      wordLimit: 250,
+      marks: 20,
+      framework: {
+        introduction: `Introduce the historical context and linguistic milestones of ${meta.name} ${paper === 'paper-1' ? 'Paper 1' : 'Paper 2'}.`,
+        bodyDimensions: [
+          'Historical progression: Classical canon, devotional traditions, and modern movements.',
+          'Stylistic idioms, meter, prosody, and genre diversification.',
+          'Critical appraisal of social commentary in canonical texts.',
+        ],
+        conclusion: 'Summarize the cultural resonance and enduring relevance for civil services aspirants.',
+      },
+    },
+    {
+      id: `lang-${languageId}-${paper}-${year}-02`,
+      languageId,
+      languageName: meta.name,
+      paper,
+      paperLabel: paper === 'paper-1' ? 'Paper 1' : 'Paper 2',
+      year,
+      questionNumber: 2,
+      serialNo: 'Q.02',
+      questionText: `Discuss how modern literary trends in ${meta.name} reflect contemporary societal transformations and humanistic values. (UPSC CSE ${year})`,
+      topic: `${meta.name} Modern Trends`,
+      wordLimit: 150,
+      marks: 10,
+      framework: {
+        introduction: `Highlight the emergence of modern sensibilities in ${meta.name}.`,
+        bodyDimensions: [
+          'Shift from mythological narratives to realistic human struggles.',
+          'Depiction of marginalized voices, gender justice, and democratic consciousness.',
+        ],
+        conclusion: 'Conclude with how literature acts as a mirror to modern constitutional ideals.',
       },
     },
   ];

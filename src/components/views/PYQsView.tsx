@@ -4,6 +4,7 @@ import { PYQPrelimsLandingView } from './pyqs/PYQPrelimsLandingView';
 import { PYQPrelimsYearView } from './pyqs/PYQPrelimsYearView';
 import { PYQMainsView } from './pyqs/PYQMainsView';
 import { PYQOptionalView } from './pyqs/PYQOptionalView';
+import { PYQLanguagesView } from './pyqs/PYQLanguagesView';
 import { PrelimsPaperType } from '../../types/pyqs';
 
 export type PYQNavigationRoute =
@@ -11,13 +12,15 @@ export type PYQNavigationRoute =
   | 'prelims-landing'
   | 'prelims-year'
   | 'mains'
-  | 'optional';
+  | 'optional'
+  | 'languages';
 
 export const PYQsView: React.FC = () => {
   const [currentRoute, setCurrentRoute] = useState<PYQNavigationRoute>('landing');
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [selectedPrelimsPaper, setSelectedPrelimsPaper] = useState<PrelimsPaperType>('general-studies');
   const [selectedOptionalSubjectId, setSelectedOptionalSubjectId] = useState<string>('sociology');
+  const [selectedLanguageId, setSelectedLanguageId] = useState<string>('hindi-literature');
 
   // Navigation handlers
   const handleGoToPrelimsLanding = () => {
@@ -39,6 +42,13 @@ export const PYQsView: React.FC = () => {
       setSelectedOptionalSubjectId(subjectId);
     }
     setCurrentRoute('optional');
+  };
+
+  const handleGoToLanguages = (languageId?: string) => {
+    if (languageId) {
+      setSelectedLanguageId(languageId);
+    }
+    setCurrentRoute('languages');
   };
 
   const handleBackToLanding = () => {
@@ -85,12 +95,23 @@ export const PYQsView: React.FC = () => {
     );
   }
 
-  // Default Route: Landing View (3 buttons only, zero scroll)
+  // Route 5: Languages View
+  if (currentRoute === 'languages') {
+    return (
+      <PYQLanguagesView
+        initialLanguageId={selectedLanguageId}
+        onBack={handleBackToLanding}
+      />
+    );
+  }
+
+  // Default Route: Landing View (4 buttons, zero scroll)
   return (
     <PYQsLandingView
       onSelectPrelims={handleGoToPrelimsLanding}
       onSelectMains={handleGoToMains}
-      onSelectOptional={handleGoToOptional}
+      onSelectOptional={() => handleGoToOptional()}
+      onSelectLanguages={() => handleGoToLanguages()}
     />
   );
 };

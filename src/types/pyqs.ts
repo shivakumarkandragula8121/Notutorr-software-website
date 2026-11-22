@@ -1,7 +1,8 @@
-export type PYQStage = 'prelims' | 'mains' | 'optional';
+export type PYQStage = 'prelims' | 'mains' | 'optional' | 'languages';
 export type PrelimsPaperType = 'general-studies' | 'csat';
 export type MainsPaperType = 'essay' | 'gs-1' | 'gs-2' | 'gs-3' | 'gs-4';
 export type OptionalPaperType = 'paper-1' | 'paper-2';
+export type LanguagePaperType = 'paper-1' | 'paper-2';
 
 export interface PYQThematicBarItem {
   subject: string;
@@ -72,4 +73,32 @@ export interface OptionalSubjectMeta {
   name: string;
   code: string;
   description: string;
+}
+
+export interface PYQLanguageMeta {
+  id: string;
+  name: string;
+  code: string;
+  category: 'literature' | 'compulsory';
+  description: string;
+}
+
+export interface PYQLanguageQuestionItem {
+  id: string;
+  languageId: string;
+  languageName: string;
+  paper: LanguagePaperType;
+  paperLabel: string;
+  year: number;
+  questionNumber: number;
+  serialNo: string;
+  questionText: string;
+  topic: string;
+  wordLimit: number;
+  marks: number;
+  framework?: {
+    introduction: string;
+    bodyDimensions: string[];
+    conclusion: string;
+  };
 }

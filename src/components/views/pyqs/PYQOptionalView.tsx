@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   ArrowLeft,
   GraduationCap,
@@ -35,6 +35,21 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
   // Expanded question IDs
   const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>(['opt-soc-p1-2026-01']);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    }
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen]);
 
   const currentSubject =
     OPTIONAL_SUBJECTS_METAS.find((s) => s.id === selectedSubjectId) || OPTIONAL_SUBJECTS_METAS[0];
@@ -104,10 +119,14 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
       {/* 2. MAIN WORKSPACE */}
       <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* A. DROPDOWN TO SELECT OPTIONAL SUBJECT */}
-        <div className="w-full relative">
+        <div className="w-full relative" ref={dropdownRef}>
           <div className="flex items-center justify-between mb-2 px-1">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
-              Selected Optional Discipline:
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5 text-purple-600" />
+              <span>Select Optional Subject:</span>
+            </span>
+            <span className="text-[11px] text-purple-600 font-bold">
+              Click below to choose from 6+ UPSC Optionals
             </span>
           </div>
 
@@ -115,10 +134,10 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
             <button
               type="button"
               onClick={() => setIsDropdownOpen((prev) => !prev)}
-              className="w-full p-3.5 rounded-2xl bg-white border border-[#E8E5DF] shadow-xs flex items-center justify-between cursor-pointer hover:border-purple-300 transition-all text-left"
+              className="w-full p-3.5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02),inset_0_2px_4px_rgba(255,255,255,0.95)] flex items-center justify-between cursor-pointer hover:border-purple-300 hover:shadow-xs transition-all text-left"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-xs">
+                <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/60 flex items-center justify-center font-bold text-xs shadow-2xs">
                   {currentSubject.code}
                 </div>
                 <div>
@@ -130,7 +149,12 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
                   </span>
                 </div>
               </div>
-              <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200/80">
+                  Select Subject
+                </span>
+                <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180 text-purple-600' : ''}`} />
+              </div>
             </button>
 
             {/* Dropdown Menu */}
