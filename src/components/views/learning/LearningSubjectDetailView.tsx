@@ -11,11 +11,23 @@ import {
   LucideIcon,
   Sparkles,
   BookOpen,
+  Languages as LanguagesIcon,
 } from 'lucide-react';
-import { LearningSubjectItem, SubjectDetailedData, SubjectModule } from '../../../types/learningSpace';
+import {
+  LearningSubjectItem,
+  SubjectDetailedData,
+  SubjectModule,
+  SubSubjectOption,
+} from '../../../types/learningSpace';
 import { ModuleHeaderBanner } from '../../layout/ModuleHeaderBanner';
 import { LEARNING_SPACE_BANNER, LEARNING_SPACE_BANNER_PUBLIC } from '../../../assets';
 import { LearningSpaceService } from '../../../services/learningSpaceService';
+import {
+  OPTIONAL_SUBJECTS_LIST,
+  LANGUAGES_LIST,
+  getOptionalSubjectDetailedData,
+  getLanguageDetailedData,
+} from '../../../data/learningTopicsData';
 import { TopicRowItem, DrawerType } from './TopicRowItem';
 
 interface LearningSubjectDetailViewProps {
@@ -29,23 +41,56 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
   subjectIcon: SubjectIcon,
   onBack,
 }) => {
-  // Fetch detailed subject data from service (cached/admin managed)
-  const [subjectData] = useState<SubjectDetailedData>(() =>
-    LearningSpaceService.getSubjectData(
+  // Check if current subject is "Optional Subjects" or "Languages"
+  const isOptionalPage = subject.id === 'optional-subjects';
+  const isLanguagesPage = subject.id === 'languages';
+  const hasSubSubjectSelector = isOptionalPage || isLanguagesPage;
+
+  // Sub-subject selection state (for Optionals or Languages)
+  const [selectedSubSubjectId, setSelectedSubSubjectId] = useState<string>(() => {
+    if (isOptionalPage) return 'psir';
+    if (isLanguagesPage) return 'english';
+    return '';
+  });
+
+  const [isSubSubjectDropdownOpen, setIsSubSubjectDropdownOpen] = useState(false);
+  const subSubjectDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Compute active sub-subject catalog
+  const subSubjectList: SubSubjectOption[] = isOptionalPage
+    ? OPTIONAL_SUBJECTS_LIST
+    : isLanguagesPage
+    ? LANGUAGES_LIST
+    : [];
+
+  const activeSubSubject =
+    subSubjectList.find((s) => s.id === selectedSubSubjectId) || subSubjectList[0];
+
+  // Resolve detailed subject data
+  const getInitialSubjectData = (): SubjectDetailedData => {
+    if (isOptionalPage) {
+      return getOptionalSubjectDetailedData(selectedSubSubjectId || 'psir');
+    }
+    if (isLanguagesPage) {
+      return getLanguageDetailedData(selectedSubSubjectId || 'english');
+    }
+    return LearningSpaceService.getSubjectData(
       subject.id,
       subject.name,
       subject.paperCode,
       subject.weightage,
       subject.estimatedHours
-    )
-  );
+    );
+  };
+
+  const [subjectData, setSubjectData] = useState<SubjectDetailedData>(getInitialSubjectData);
 
   // Active Module State (Button 3)
   const [activeModuleId, setActiveModuleId] = useState<string>(
     subjectData.modules[0]?.id || 'mod-1'
   );
   const [isModuleDropdownOpen, setIsModuleDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const moduleDropdownRef = useRef<HTMLDivElement>(null);
 
   // Active topic drawer state (which row and which of the 5 icons is open)
   const [activeDrawerState, setActiveDrawerState] = useState<{
@@ -53,16 +98,38 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
     drawer: DrawerType;
   } | null>(null);
 
-  // Close dropdown on outside click
+  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        moduleDropdownRef.current &&
+        !moduleDropdownRef.current.contains(event.target as Node)
+      ) {
         setIsModuleDropdownOpen(false);
+      }
+      if (
+        subSubjectDropdownRef.current &&
+        !subSubjectDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsSubSubjectDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Handler: When user selects an Optional Subject or Language
+  const handleSelectSubSubject = (subId: string) => {
+    setSelectedSubSubjectId(subId);
+    const newData = isOptionalPage
+      ? getOptionalSubjectDetailedData(subId)
+      : getLanguageDetailedData(subId);
+
+    setSubjectData(newData);
+    setActiveModuleId(newData.modules[0]?.id || 'mod-1');
+    setIsSubSubjectDropdownOpen(false);
+    setActiveDrawerState(null); // collapse any open drawer
+  };
 
   // Find currently active module
   const activeModule =
@@ -91,12 +158,20 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
       {/* 1. TOP ATTACHED 175PX HERO BANNER WITH INTEGRATED BACK BUTTON */}
       <div className="relative w-full shrink-0">
         <ModuleHeaderBanner
-          title={subject.name}
-          badgeText={`UPSC CSE 2027 · ${subject.paperTag}`}
+          title={
+            hasSubSubjectSelector && activeSubSubject
+              ? `${subject.name} · ${activeSubSubject.shortName}`
+              : subject.name
+          }
+          badgeText={`UPSC CSE 2027 · ${subjectData.paperCode}`}
           badgeIcon={SubjectIcon || GraduationCap}
           badgeBgColor="bg-amber-50/95"
           badgeTextColor="text-amber-800"
-          subtitle={subject.description}
+          subtitle={
+            hasSubSubjectSelector && activeSubSubject
+              ? activeSubSubject.description
+              : subject.description
+          }
           bannerImage={LEARNING_SPACE_BANNER}
           fallbackImage={LEARNING_SPACE_BANNER_PUBLIC}
           imageAlt={`${subject.name} Lecture Banner`}
@@ -118,11 +193,93 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
 
       {/* 2. MAIN SUBJECT WORKSPACE */}
       <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 space-y-6">
-        {/* --- EXACTLY THE 5 BUTTONS REQUESTED --- */}
+        {/* --- CONTROL BUTTONS NAVIGATION (5 BUTTONS + EXTRA SELECTOR FOR OPTIONALS/LANGUAGES) --- */}
         <section
           aria-label="Subject Control Navigation"
-          className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
+          className={`w-full grid gap-2.5 sm:gap-3 ${
+            hasSubSubjectSelector
+              ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
+              : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
+          }`}
         >
+          {/* EXTRA BUTTON: Select Subject (Optional Subjects) or Select Language (Languages) */}
+          {hasSubSubjectSelector && (
+            <div className="relative col-span-2 sm:col-span-1" ref={subSubjectDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setIsSubSubjectDropdownOpen(!isSubSubjectDropdownOpen)}
+                className="w-full h-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl sm:rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border-2 border-amber-500/50 hover:border-amber-500 text-left shadow-[0_2px_10px_rgba(245,158,11,0.12)] transition-all cursor-pointer active:scale-[0.98]"
+                title={`Click to choose ${isOptionalPage ? 'Optional Subject' : 'Language Paper'}`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-lg sm:rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-2xs font-bold">
+                    {isOptionalPage ? (
+                      <GraduationCap className="w-4 h-4" />
+                    ) : (
+                      <LanguagesIcon className="w-4 h-4" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-black text-amber-900 uppercase tracking-wider block">
+                      {isOptionalPage ? 'Select Subject' : 'Select Language'}
+                    </span>
+                    <span className="text-xs font-black text-slate-900 truncate block">
+                      {activeSubSubject?.shortName || 'Choose'}
+                    </span>
+                  </div>
+                </div>
+
+                <ChevronDown
+                  className={`w-4 h-4 text-amber-800 shrink-0 transition-transform duration-200 ${
+                    isSubSubjectDropdownOpen ? 'rotate-180 text-amber-950' : ''
+                  }`}
+                />
+              </button>
+
+              {/* Sub-Subject Dropdown Menu */}
+              {isSubSubjectDropdownOpen && (
+                <div className="absolute top-full left-0 mt-2 z-40 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150 max-h-80 overflow-y-auto">
+                  <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 flex items-center justify-between">
+                    <span>
+                      {isOptionalPage
+                        ? 'Select Optional Subject:'
+                        : 'Select Language Paper:'}
+                    </span>
+                    <span className="text-amber-700 font-bold">{subSubjectList.length} Options</span>
+                  </div>
+
+                  {subSubjectList.map((item) => {
+                    const isSelected = selectedSubSubjectId === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectSubSubject(item.id)}
+                        className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 shadow-2xs'
+                            : 'hover:bg-slate-50 text-slate-700'
+                        }`}
+                      >
+                        <div className="min-w-0 pr-2">
+                          <span className="text-xs font-bold text-slate-900 truncate block">
+                            {item.name}
+                          </span>
+                          <span className="text-[10px] text-slate-500 block">
+                            {item.paperCode} · {item.weightage}
+                          </span>
+                        </div>
+                        {isSelected && (
+                          <span className="w-2 h-2 rounded-full bg-amber-600 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Button 1 - Paper */}
           <div
             title={`Subject Paper: ${subjectData.paperCode}`}
@@ -160,7 +317,7 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
           </div>
 
           {/* Button 3 - Modules (with dropdown if modules exist) */}
-          <div className="relative" ref={dropdownRef}>
+          <div className="relative" ref={moduleDropdownRef}>
             <button
               type="button"
               onClick={() => {
@@ -297,7 +454,10 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-bold mb-1">
               <Sparkles className="w-3 h-3 text-amber-600" />
               <span>
-                {subject.name} · Module {activeModule?.moduleNumber || '01'}
+                {hasSubSubjectSelector && activeSubSubject
+                  ? `${subject.name} · ${activeSubSubject.shortName}`
+                  : subject.name}{' '}
+                · Module {activeModule?.moduleNumber || '01'}
               </span>
             </div>
             <h2 className="font-playfair text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -329,7 +489,11 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
               <TopicRowItem
                 key={topicItem.id}
                 topic={topicItem}
-                subjectName={subject.name}
+                subjectName={
+                  hasSubSubjectSelector && activeSubSubject
+                    ? `${subject.name} (${activeSubSubject.shortName})`
+                    : subject.name
+                }
                 activeDrawer={currentDrawer}
                 onToggleDrawer={(drawerType) =>
                   handleToggleDrawer(topicItem.id, drawerType)

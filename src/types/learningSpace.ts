@@ -131,3 +131,14 @@ export interface SubjectDetailedData {
   userProgressPercent: number; // Button 5 - e.g. 25%
   modules: SubjectModule[]; // Button 3 - dropdown of modules
 }
+
+export interface SubSubjectOption {
+  id: string;
+  name: string;
+  shortName: string;
+  paperCode: string;
+  weightage: string;
+  estimatedHours: number;
+  description: string;
+  modules: SubjectModule[];
+}
