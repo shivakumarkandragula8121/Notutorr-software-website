@@ -1,19 +1,125 @@
-import React from 'react';
-import { CalendarCheck2, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Bell,
+  BookOpen,
+  Lightbulb,
+  Compass,
+  CalendarDays,
+  Trophy,
+  CalendarCheck2,
+} from 'lucide-react';
 import { TodayTask } from '../../types';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../assets';
+
+// Sub-module placeholder views
+import { UPSCNotificationsView } from './study-plan/UPSCNotificationsView';
+import { UPSCSyllabusView } from './study-plan/UPSCSyllabusView';
+import { UPSCStrategyView } from './study-plan/UPSCStrategyView';
+import { NotutorrPlanView } from './study-plan/NotutorrPlanView';
+import { MyPlanView } from './study-plan/MyPlanView';
+import { UPSCToppersView } from './study-plan/UPSCToppersView';
+
+export type StudyPlanRoute =
+  | 'upsc-notifications'
+  | 'upsc-syllabus'
+  | 'upsc-strategy'
+  | 'notutorr-plan'
+  | 'my-plan'
+  | 'upsc-toppers';
+
+interface StudyPlanNavItem {
+  id: StudyPlanRoute;
+  name: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconBg: string;
+  iconColor: string;
+}
+
+// Exactly the six buttons requested in precise order
+const studyPlanNavItems: StudyPlanNavItem[] = [
+  {
+    id: 'upsc-notifications',
+    name: 'UPSC Notifications',
+    icon: Bell,
+    iconBg: 'bg-rose-100',
+    iconColor: 'text-rose-600',
+  },
+  {
+    id: 'upsc-syllabus',
+    name: 'UPSC Syllabus',
+    icon: BookOpen,
+    iconBg: 'bg-blue-100',
+    iconColor: 'text-blue-600',
+  },
+  {
+    id: 'upsc-strategy',
+    name: 'UPSC Strategy',
+    icon: Lightbulb,
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-600',
+  },
+  {
+    id: 'notutorr-plan',
+    name: 'Notutorr Plan',
+    icon: Compass,
+    iconBg: 'bg-indigo-100',
+    iconColor: 'text-indigo-600',
+  },
+  {
+    id: 'my-plan',
+    name: 'My Plan',
+    icon: CalendarDays,
+    iconBg: 'bg-emerald-100',
+    iconColor: 'text-emerald-600',
+  },
+  {
+    id: 'upsc-toppers',
+    name: 'UPSC Toppers',
+    icon: Trophy,
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-600',
+  },
+];
 
 interface StudyPlanViewProps {
   tasks?: TodayTask[];
   onToggleTask?: (taskId: string) => void;
   onAddTask?: (task: Omit<TodayTask, 'id' | 'completed'>) => void;
   onOpenPomodoro?: () => void;
+  initialRoute?: StudyPlanRoute | null;
 }
 
-export const StudyPlanView: React.FC<StudyPlanViewProps> = () => {
+export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = null }) => {
+  const [activeRoute, setActiveRoute] = useState<StudyPlanRoute | null>(initialRoute);
+
+  const handleBackToLanding = () => {
+    setActiveRoute(null);
+  };
+
+  // Render individual sub-module routes if selected
+  if (activeRoute === 'upsc-notifications') {
+    return <UPSCNotificationsView onBack={handleBackToLanding} />;
+  }
+  if (activeRoute === 'upsc-syllabus') {
+    return <UPSCSyllabusView onBack={handleBackToLanding} />;
+  }
+  if (activeRoute === 'upsc-strategy') {
+    return <UPSCStrategyView onBack={handleBackToLanding} />;
+  }
+  if (activeRoute === 'notutorr-plan') {
+    return <NotutorrPlanView onBack={handleBackToLanding} />;
+  }
+  if (activeRoute === 'my-plan') {
+    return <MyPlanView onBack={handleBackToLanding} />;
+  }
+  if (activeRoute === 'upsc-toppers') {
+    return <UPSCToppersView onBack={handleBackToLanding} />;
+  }
+
+  // Default: Study Plan Landing Page
   return (
     <div className="w-full flex flex-col items-center animate-in fade-in duration-200">
-      {/* 1. TOP ATTACHED HERO BANNER WITH EMBEDDED STUDY PLAN HEADING */}
+      {/* 1. TOP ATTACHED HERO BANNER WITH INTEGRATED STUDY PLAN HEADING */}
       <section
         aria-label="Study Plan Header Banner"
         className="w-full relative h-[230px] sm:h-[270px] lg:h-[300px] overflow-hidden border-b-2 border-white shadow-[0_12px_28px_-6px_rgba(100,116,139,0.12)] bg-[#F8FAFC]"
@@ -48,20 +154,34 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = () => {
         </div>
       </section>
 
-      {/* 2. MAIN WORKSPACE CANVAS AREA BELOW BANNER */}
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
-        <div className="min-h-[360px] rounded-3xl p-10 bg-white border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.08),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 shadow-inner">
-            <Sparkles className="w-7 h-7" />
-          </div>
-          <h3 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight">
-            Top Banner Attached Successfully
-          </h3>
-          <p className="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed">
-            Tell me the sections and widgets you want beneath this banner (e.g., Daily Schedule, Subject Timetable, Revision Tracker, Milestone Timeline).
-          </p>
+      {/* 2. SIX NAVIGATION BUTTONS (EXACT ORDER, MINIMALIST UI) */}
+      <section
+        aria-label="Study Plan Navigation Modules"
+        className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {studyPlanNavItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveRoute(item.id)}
+                className="group flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer text-left"
+              >
+                <div
+                  className={`w-11 h-11 rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-200`}
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <span className="text-sm sm:text-base font-bold text-slate-800 group-hover:text-slate-950 transition-colors">
+                  {item.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </section>
     </div>
   );
 };
