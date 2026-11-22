@@ -94,19 +94,19 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
         </div>
       </section>
 
-      {/* 2. MAIN CENTER CONTENT WORKSPACE (ZERO SCROLL FIT) */}
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center items-center py-4 sm:py-6 lg:py-8">
+      {/* 2. MAIN CENTER CONTENT WORKSPACE (ZERO SCROLL FIT WITH CLEAR BREATHING ROOM BELOW) */}
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col items-center justify-center py-2 sm:py-3">
         {/* A. DATE SELECTOR CONTROL BAR: [ < Reverse ] [ 📅 Center Broad Button ] [ Forward > ] */}
-        <div className="w-full max-w-2xl flex items-center justify-center gap-2.5 sm:gap-4 mb-6 sm:mb-8 lg:mb-10">
+        <div className="w-full max-w-2xl flex items-center justify-center gap-2.5 sm:gap-4 mb-3.5 sm:mb-5">
           {/* Left Side: Reverse button for back dates */}
           <button
             type="button"
             onClick={() => onChangeDateDelta(-1)}
             aria-label="Previous Date"
             title="Go to previous date"
-            className="group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer text-slate-600 hover:text-slate-900 shrink-0"
+            className="group w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer text-slate-600 hover:text-slate-900 shrink-0"
           >
-            <ChevronLeft className="w-5 h-5 transition-transform group-hover:-translate-x-0.5 text-slate-700" />
+            <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5 text-slate-700" />
           </button>
 
           {/* Center Broad Button with Today's Date and Calendar Icon */}
@@ -115,11 +115,11 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
             onClick={() => setIsCalendarOpen(true)}
             aria-label="Select Date from Calendar"
             title="Click to open calendar or view today's current affairs"
-            className="group flex-1 max-w-md min-h-[46px] sm:min-h-[50px] px-4 sm:px-6 py-2.5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-rose-300 hover:shadow-[0_8px_22px_rgba(225,29,72,0.08)] hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 text-left"
+            className="group flex-1 max-w-md min-h-[42px] sm:min-h-[46px] px-3.5 sm:px-5 py-2 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-rose-300 hover:shadow-[0_8px_22px_rgba(225,29,72,0.08)] hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 cursor-pointer flex items-center justify-between gap-2.5 text-left"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               {/* Calendar Icon */}
-              <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-rose-100 group-hover:scale-105 transition-all duration-200">
+              <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-rose-100 group-hover:scale-105 transition-all duration-200">
                 <CalendarDays className="w-4 h-4" />
               </div>
 
@@ -128,7 +128,7 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
                 <span className="block text-xs sm:text-sm font-bold text-slate-800 group-hover:text-slate-950 transition-colors tracking-tight truncate">
                   {formattedButtonDate}
                 </span>
-                <span className="block text-[10px] sm:text-[11px] text-slate-400 font-medium">
+                <span className="block text-[10px] text-slate-400 font-medium">
                   Click to open calendar & pick date
                 </span>
               </div>
@@ -147,40 +147,40 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
             onClick={() => onChangeDateDelta(1)}
             aria-label="Next Date"
             title="Go to next date"
-            className="group w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer text-slate-600 hover:text-slate-900 shrink-0"
+            className="group w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer text-slate-600 hover:text-slate-900 shrink-0"
           >
-            <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5 text-slate-700" />
+            <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 text-slate-700" />
           </button>
         </div>
 
-        {/* B. 4 SIDES CURVED RECTANGULAR BOX */}
+        {/* B. 4 SIDES CURVED RECTANGULAR BOX (DECREASED SLEEK HEIGHT, MORE WHITE SPACE BELOW) */}
         {/* "inthe current affairs page under the broad button abd above the page botton in the middel a 4 sides curved rectangular box with the text Daily UPSC CSE current affairs for the prelims and mains examination from the Newspapers , PIB and other surces." */}
-        <div className="w-full max-w-2xl rounded-3xl p-6 sm:p-8 lg:p-10 bg-white border border-[#E8E5DF] shadow-[0_10px_30px_-5px_rgba(100,116,139,0.07),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center transition-all duration-200">
+        <div className="w-full max-w-2xl rounded-2xl sm:rounded-3xl py-4 px-5 sm:py-5 sm:px-8 bg-white border border-[#E8E5DF] shadow-[0_6px_20px_-4px_rgba(100,116,139,0.06),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center transition-all duration-200">
           {/* Subtle Icon Badge */}
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-4 shadow-inner">
-            <Newspaper className="w-6 h-6" />
+          <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center mb-2 shadow-inner">
+            <Newspaper className="w-4 h-4" />
           </div>
 
           {/* THE EXACT REQUESTED TEXT IN CLEAN, PREMIUM TYPOGRAPHY */}
-          <h2 className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 tracking-tight max-w-lg leading-relaxed">
+          <h2 className="text-xs sm:text-sm lg:text-[15px] font-bold text-slate-800 tracking-tight max-w-md leading-snug">
             Daily UPSC CSE current affairs for the prelims and mains examination from the Newspapers , PIB and other sources.
           </h2>
 
           {/* Source Tags Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 mb-5">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2.5 mb-3">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
               The Hindu
             </span>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               The Indian Express
             </span>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               PIB (Press Information Bureau)
             </span>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
               Yojana & Kurukshetra
             </span>
@@ -190,13 +190,16 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
           <button
             type="button"
             onClick={() => onOpenDatePage(selectedDate)}
-            className="group flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md hover:scale-[1.015] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+            className="group flex items-center gap-2 px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-bold shadow-xs hover:shadow-sm hover:scale-[1.01] active:scale-[0.98] transition-all duration-200 cursor-pointer"
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen className="w-3.5 h-3.5" />
             <span>Read Current Affairs for {formattedButtonDate.split(',')[1] || formattedButtonDate}</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
+
+        {/* Generous breathing room under the box so user clearly sees the page end */}
+        <div className="w-full h-6 sm:h-10 lg:h-12 pointer-events-none" />
       </div>
 
       {/* 3. SUBTLE FOOTER STRIP (PREVENTS SCROLL, BALANCES SPACING) */}
