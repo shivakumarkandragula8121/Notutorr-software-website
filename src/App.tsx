@@ -374,7 +374,7 @@ export default function App() {
       case 'aspirants-performance':
         return 'Aspirants Performance';
       case 'group-discussions':
-        return 'Group Discussions';
+        return 'Officers Space';
       case 'help-desk':
         return 'Help Desk';
       case 'ask-ai-tutor':

@@ -116,7 +116,7 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
   },
   {
     id: 'group-discussions',
-    label: 'Group Discussions',
+    label: 'Officers Space',
     iconName: 'Users2',
     shortcut: '9',
     bubbleColor: 'bg-violet-100 text-violet-600',
