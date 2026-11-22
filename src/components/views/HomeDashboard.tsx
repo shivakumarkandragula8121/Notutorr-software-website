@@ -4,7 +4,6 @@ import {
   Lightbulb,
   CalendarCheck2,
   BookMarked,
-  SlidersHorizontal,
 } from 'lucide-react';
 import {
   AspirantProfile,
@@ -27,7 +26,6 @@ import { HabitsTrackerModal } from '../home/HabitsTrackerModal';
 import { SkillsManagerModal } from '../home/SkillsManagerModal';
 import { TodaysPlanModal } from '../home/TodaysPlanModal';
 import { PrivateJournalModal } from '../home/PrivateJournalModal';
-import { AdminBannerQuoteModal } from '../home/AdminBannerQuoteModal';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
 
 interface HomeDashboardProps {
@@ -124,7 +122,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   });
 
   const [activeModal, setActiveModal] = useState<
-    'habits' | 'skills' | 'plan' | 'journal' | 'admin' | null
+    'habits' | 'skills' | 'plan' | 'journal' | null
   >(null);
 
   // Sync to localStorage
@@ -139,20 +137,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   useEffect(() => {
     localStorage.setItem('notutorr_user_journal', JSON.stringify(journalEntries));
   }, [journalEntries]);
-
-  // Admin save handlers
-  const handleSaveBanner = (newBanner: AdminBannerConfig) => {
-    setBanner(newBanner);
-    if (newBanner.imageUrl) {
-      setImageSrc(newBanner.imageUrl);
-    }
-    localStorage.setItem('notutorr_admin_banner', JSON.stringify(newBanner));
-  };
-
-  const handleSaveQuote = (newQuote: AdminQuoteConfig) => {
-    setQuotation(newQuote);
-    localStorage.setItem('notutorr_admin_quote', JSON.stringify(newQuote));
-  };
 
   return (
     <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">
@@ -177,26 +161,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           aria-label="Daily Advertising Banner"
           className="w-full"
         >
-          <div className="w-full max-h-[220px] sm:max-h-[250px] lg:max-h-[275px] aspect-[21/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] relative group transition-all duration-300">
+          <div className="w-full max-h-[220px] sm:max-h-[250px] lg:max-h-[275px] aspect-[21/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] transition-all duration-300">
             <img
               src={imageSrc}
               onError={() => setImageSrc(HOME_BANNER_1920X800_PUBLIC)}
               alt="Daily Advertising Banner"
-              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
+              className="w-full h-full object-cover object-center"
               width={1920}
               height={800}
               loading="eager"
             />
-
-            {/* Discreet Admin Edit Trigger on Hover */}
-            <button
-              onClick={() => setActiveModal('admin')}
-              className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 text-[11px] font-bold shadow-md backdrop-blur-xs border border-white/80 opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center gap-1.5 cursor-pointer active:scale-95"
-              title="Change banner or quote from Admin Panel"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
-              <span>Admin Edit</span>
-            </button>
           </div>
         </section>
 
@@ -362,17 +336,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           onSaveEntry={(date, entry) => {
             setJournalEntries((prev) => ({ ...prev, [date]: entry }));
           }}
-        />
-      )}
-
-      {activeModal === 'admin' && (
-        <AdminBannerQuoteModal
-          isOpen={true}
-          onClose={() => setActiveModal(null)}
-          banner={banner}
-          quote={quotation}
-          onSaveBanner={handleSaveBanner}
-          onSaveQuote={handleSaveQuote}
         />
       )}
     </div>
