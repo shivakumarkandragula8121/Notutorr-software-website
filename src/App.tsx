@@ -511,18 +511,12 @@ export default function App() {
           {/* Main Workspace Viewport */}
           <main
             className={
-              activeModule === 'notebook'
-                ? 'flex-1 overflow-y-auto p-0 select-text flex flex-col bg-[#FFFFFF]'
-                : activeModule === 'group-discussions'
-                ? 'flex-1 overflow-y-auto p-0 select-text bg-[#FAFCFF]'
-                : activeModule === 'home'
+              activeModule === 'home'
                 ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col'
-                : activeModule === 'study-plan'
-                ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
-                : 'flex-1 overflow-y-auto px-4 sm:px-8 py-6 select-text'
+                : 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
             }
           >
-            <div className={activeModule === 'group-discussions' ? 'w-full' : activeModule === 'study-plan' ? 'w-full h-full flex flex-col overflow-hidden' : getContentContainerClass()}>
+            <div className="w-full h-full flex flex-col overflow-hidden">
               {/* Dynamic Views for All 12 Sidebar Modules */}
               {activeModule === 'home' && (
                 <HomeDashboard

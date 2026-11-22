@@ -31,4 +31,14 @@ import studyPlanBannerBundled from './images/study_plan_banner.jpg';
 export const STUDY_PLAN_BANNER = studyPlanBannerBundled;
 export const STUDY_PLAN_BANNER_PUBLIC = '/assets/images/study_plan_banner.jpg';
 
+// My Notes / Notebook Header Banner
+import myNotesBannerBundled from './images/my_notes_banner_1794025775704.jpg';
+export const MY_NOTES_BANNER = myNotesBannerBundled;
+export const MY_NOTES_BANNER_PUBLIC = '/assets/images/my_notes_banner.jpg';
+
+// UPSC Archive & Library Banner
+import upscHomeBannerBundled from './images/upsc_home_banner_1793868188549.jpg';
+export const UPSC_LIBRARY_BANNER = upscHomeBannerBundled;
+export const UPSC_LIBRARY_BANNER_PUBLIC = '/assets/images/upsc_home_banner.jpg';
+
 
