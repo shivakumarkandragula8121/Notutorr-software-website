@@ -156,7 +156,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   return (
     <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col justify-between items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">
-      {/* 1. TOP SECTION WITH MORE HEADROOM: HEADROOM -> MAIN HEADING -> BANNER */}
+      {/* 1. CENTRAL STACK: HEADROOM -> MAIN HEADING -> BANNER -> 4 BUTTONS (DIRECTLY UNDER BANNER) */}
       <div className="w-full max-w-4xl flex flex-col items-center pt-8 sm:pt-12 md:pt-16">
         {/* Main Heading in Font Playfair Display */}
         <section aria-label="Welcome Greeting" className="text-center mb-3 sm:mb-4">
@@ -192,75 +192,75 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </button>
           </div>
         </section>
+
+        {/* 4 BUTTONS DIRECTLY UNDER BANNER */}
+        <section aria-label="Quick Actions" className="w-full shrink-0 pt-3.5 sm:pt-4.5">
+          <div className="flex items-center justify-center gap-2.5 sm:gap-4 flex-wrap">
+            {/* ICON 1: HABITS */}
+            <button
+              type="button"
+              onClick={() => setActiveModal('habits')}
+              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-emerald-300 hover:shadow-[0_8px_20px_rgba(16,185,129,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              title="1. Track daily UPSC habits"
+            >
+              <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+                <Repeat className="w-4 h-4" />
+              </div>
+              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
+                Habits
+              </span>
+            </button>
+
+            {/* ICON 2: SKILLS */}
+            <button
+              type="button"
+              onClick={() => setActiveModal('skills')}
+              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-amber-300 hover:shadow-[0_8px_20px_rgba(245,158,11,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              title="2. Manage UPSC skills & answer writing"
+            >
+              <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+                <Lightbulb className="w-4 h-4" />
+              </div>
+              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-amber-700 transition-colors">
+                Skills
+              </span>
+            </button>
+
+            {/* ICON 3: TODAY PLAN */}
+            <button
+              type="button"
+              onClick={() => setActiveModal('plan')}
+              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-blue-300 hover:shadow-[0_8px_20px_rgba(59,130,246,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              title="3. View and organize today's study plan"
+            >
+              <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+                <CalendarCheck2 className="w-4 h-4" />
+              </div>
+              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 transition-colors">
+                Today plan
+              </span>
+            </button>
+
+            {/* ICON 4: JOURNAL */}
+            <button
+              type="button"
+              onClick={() => setActiveModal('journal')}
+              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-indigo-300 hover:shadow-[0_8px_20px_rgba(99,102,241,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              title="4. Private encrypted student reflection journal"
+            >
+              <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+                <BookMarked className="w-4 h-4" />
+              </div>
+              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-indigo-700 transition-colors">
+                Journal
+              </span>
+            </button>
+          </div>
+        </section>
       </div>
 
-      {/* 2. UNDER BANNER: 4 ICONS (Habits, Skills, Today plan, Journal) */}
-      <section aria-label="Quick Actions" className="shrink-0 py-2 sm:py-3">
-        <div className="flex items-center justify-center gap-2.5 sm:gap-4 flex-wrap">
-          {/* ICON 1: HABITS */}
-          <button
-            type="button"
-            onClick={() => setActiveModal('habits')}
-            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-emerald-300 hover:shadow-[0_8px_20px_rgba(16,185,129,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            title="1. Track daily UPSC habits"
-          >
-            <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
-              <Repeat className="w-4 h-4" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
-              Habits
-            </span>
-          </button>
-
-          {/* ICON 2: SKILLS */}
-          <button
-            type="button"
-            onClick={() => setActiveModal('skills')}
-            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-amber-300 hover:shadow-[0_8px_20px_rgba(245,158,11,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            title="2. Manage UPSC skills & answer writing"
-          >
-            <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
-              <Lightbulb className="w-4 h-4" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-amber-700 transition-colors">
-              Skills
-            </span>
-          </button>
-
-          {/* ICON 3: TODAY PLAN */}
-          <button
-            type="button"
-            onClick={() => setActiveModal('plan')}
-            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-blue-300 hover:shadow-[0_8px_20px_rgba(59,130,246,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            title="3. View and organize today's study plan"
-          >
-            <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
-              <CalendarCheck2 className="w-4 h-4" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 transition-colors">
-              Today plan
-            </span>
-          </button>
-
-          {/* ICON 4: JOURNAL */}
-          <button
-            type="button"
-            onClick={() => setActiveModal('journal')}
-            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-indigo-300 hover:shadow-[0_8px_20px_rgba(99,102,241,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            title="4. Private encrypted student reflection journal"
-          >
-            <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
-              <BookMarked className="w-4 h-4" />
-            </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-indigo-700 transition-colors">
-              Journal
-            </span>
-          </button>
-        </div>
-      </section>
-
-      {/* 3. UNDER 4 BUTTONS: UNDER SPACE -> LAST QUOTE (BOLD TEXT DIRECTLY ON WHITE CANVAS) */}
-      <section aria-label="Motivational Quote" className="shrink-0 pb-3 sm:pb-5 text-center">
+      {/* 2. UNDER 4 BUTTONS: UNDER SPACE -> LAST QUOTE (BOLD TEXT DIRECTLY ON WHITE CANVAS) */}
+      <section aria-label="Motivational Quote" className="shrink-0 pb-4 sm:pb-6 text-center">
         <p className="text-xs sm:text-sm font-bold text-slate-800 tracking-tight max-w-2xl mx-auto px-4 leading-relaxed">
           &ldquo;{quotation.quote}&rdquo;
         </p>
