@@ -1,21 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowLeft,
   GraduationCap,
-  Play,
-  FileText,
-  CheckCircle2,
-  Clock,
-  BookOpen,
-  Award,
-  Sparkles,
-  ChevronRight,
   Layers,
+  Award,
+  FolderTree,
+  ChevronDown,
+  Clock,
+  CheckCircle2,
   LucideIcon,
+  Sparkles,
+  BookOpen,
 } from 'lucide-react';
-import { LearningSubjectItem } from '../../../types/learningSpace';
+import { LearningSubjectItem, SubjectDetailedData, SubjectModule } from '../../../types/learningSpace';
 import { ModuleHeaderBanner } from '../../layout/ModuleHeaderBanner';
 import { LEARNING_SPACE_BANNER, LEARNING_SPACE_BANNER_PUBLIC } from '../../../assets';
+import { LearningSpaceService } from '../../../services/learningSpaceService';
+import { TopicRowItem, DrawerType } from './TopicRowItem';
 
 interface LearningSubjectDetailViewProps {
   subject: LearningSubjectItem;
@@ -28,56 +29,65 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
   subjectIcon: SubjectIcon,
   onBack,
 }) => {
-  const [activeTab, setActiveTab] = useState<'lectures' | 'notes' | 'pyqs'>('lectures');
-  const [completedModules, setCompletedModules] = useState<string[]>(['mod-1']);
+  // Fetch detailed subject data from service (cached/admin managed)
+  const [subjectData] = useState<SubjectDetailedData>(() =>
+    LearningSpaceService.getSubjectData(
+      subject.id,
+      subject.name,
+      subject.paperCode,
+      subject.weightage,
+      subject.estimatedHours
+    )
+  );
 
-  const toggleModuleComplete = (id: string) => {
-    setCompletedModules((prev) =>
-      prev.includes(id) ? prev.filter((m) => m !== id) : [...prev, id]
-    );
+  // Active Module State (Button 3)
+  const [activeModuleId, setActiveModuleId] = useState<string>(
+    subjectData.modules[0]?.id || 'mod-1'
+  );
+  const [isModuleDropdownOpen, setIsModuleDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Active topic drawer state (which row and which of the 5 icons is open)
+  const [activeDrawerState, setActiveDrawerState] = useState<{
+    topicId: string;
+    drawer: DrawerType;
+  } | null>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsModuleDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Find currently active module
+  const activeModule =
+    subjectData.modules.find((m) => m.id === activeModuleId) || subjectData.modules[0];
+
+  const topics = activeModule?.topics || [];
+  const hasMultipleModules = subjectData.modules && subjectData.modules.length > 1;
+
+  // Toggle drawer for a specific topic
+  const handleToggleDrawer = (topicId: string, drawer: DrawerType) => {
+    setActiveDrawerState((prev) => {
+      if (prev && prev.topicId === topicId && prev.drawer === drawer) {
+        return null; // close if clicking the same open icon
+      }
+      return { topicId, drawer };
+    });
   };
 
-  const modules = [
-    {
-      id: 'mod-1',
-      number: '01',
-      title: `${subject.name} · Foundational Framework & Core Principles`,
-      description: 'Historical genesis, fundamental theories, definitions, and constitutional/institutional base.',
-      duration: '8.5 Hours',
-      lectures: 6,
-      level: 'Foundation',
-    },
-    {
-      id: 'mod-2',
-      number: '02',
-      title: `${subject.name} · Advanced Thematic Deep Dive & Interlinkages`,
-      description: 'Contemporary government schemes, landmark reports, case studies, and dynamic global dynamics.',
-      duration: '12.0 Hours',
-      lectures: 10,
-      level: 'Advanced',
-    },
-    {
-      id: 'mod-3',
-      number: '03',
-      title: `${subject.name} · Mains Answer-Writing Blueprint & Case Studies`,
-      description: 'Structured introductions, multi-dimensional body points, flowcharts, and high-scoring conclusions.',
-      duration: '6.5 Hours',
-      lectures: 5,
-      level: 'Mains High-Yield',
-    },
-    {
-      id: 'mod-4',
-      number: '04',
-      title: `${subject.name} · PYQ Masterclass (2014 – 2024 Trends)`,
-      description: 'Comprehensive line-by-line breakdown of previous 10 years Prelims and Mains questions.',
-      duration: '5.0 Hours',
-      lectures: 4,
-      level: 'PYQs & Revision',
-    },
-  ];
+  // Performance calculation
+  const completedCount = topics.filter((t) => t.isCompleted).length;
+  const performancePercent =
+    topics.length > 0 ? Math.round((completedCount / topics.length) * 100) : 0;
 
   return (
-    <div className="w-full min-h-full flex flex-col select-none animate-in fade-in duration-200 bg-[#FAF8F5]">
+    <div className="w-full min-h-full flex flex-col select-none animate-in fade-in duration-200 bg-[#FAF8F5] pb-16">
       {/* 1. TOP ATTACHED 175PX HERO BANNER WITH INTEGRATED BACK BUTTON */}
       <div className="relative w-full shrink-0">
         <ModuleHeaderBanner
@@ -92,12 +102,12 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
           imageAlt={`${subject.name} Lecture Banner`}
         />
 
-        {/* Back to Learning Space Navigation Button */}
+        {/* Back to Learning Space Return Navigation Button */}
         <div className="absolute top-4 left-4 sm:top-5 sm:left-6 z-10">
           <button
             type="button"
             onClick={onBack}
-            className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 text-xs font-bold shadow-md hover:shadow-lg border border-white/80 backdrop-blur-md transition-all cursor-pointer active:scale-95"
+            className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 text-xs font-bold shadow-md hover:shadow-lg border border-white/80 backdrop-blur-md transition-all cursor-pointer active:scale-95"
             title="Return to Learning Space"
           >
             <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-slate-600 group-hover:text-slate-900" />
@@ -107,183 +117,227 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
       </div>
 
       {/* 2. MAIN SUBJECT WORKSPACE */}
-      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Subject KPI Metrics Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02)] flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl ${subject.iconBg} ${subject.iconColor} flex items-center justify-center shrink-0 shadow-2xs`}>
-              <Layers className="w-5 h-5" />
+      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 space-y-6">
+        {/* --- EXACTLY THE 5 BUTTONS REQUESTED --- */}
+        <section
+          aria-label="Subject Control Navigation"
+          className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
+        >
+          {/* Button 1 - Paper */}
+          <div
+            title={`Subject Paper: ${subjectData.paperCode}`}
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl sm:rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
+          >
+            <div className="w-8 h-8 rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 shadow-2xs">
+              <Layers className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Paper Tier</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 truncate block">{subject.paperCode}</span>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02)] flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs">
-              <Award className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Weightage</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 truncate block">{subject.weightage}</span>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02)] flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 shadow-2xs">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Lectures</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 truncate block">{subject.lecturesCount} Masterclasses</span>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02)] flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 shadow-2xs">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Est. Duration</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 truncate block">{subject.estimatedHours} Hours</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Section Heading & Interactive Filter Tabs */}
-        <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-[#E8E5DF]">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <span>{subject.name} Curriculum & Modules</span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                Active Batch 2027
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                Paper
               </span>
+              <span className="text-xs font-bold text-slate-800 truncate block">
+                {subjectData.paperCode}
+              </span>
+            </div>
+          </div>
+
+          {/* Button 2 - Marks and Weightage */}
+          <div
+            title={`Syllabus Weightage: ${subjectData.weightage}`}
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl sm:rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
+          >
+            <div className="w-8 h-8 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 shadow-2xs">
+              <Award className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                Weightage
+              </span>
+              <span className="text-xs font-bold text-slate-800 truncate block">
+                {subjectData.weightage}
+              </span>
+            </div>
+          </div>
+
+          {/* Button 3 - Modules (with dropdown if modules exist) */}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => {
+                if (hasMultipleModules) {
+                  setIsModuleDropdownOpen(!isModuleDropdownOpen);
+                }
+              }}
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl sm:rounded-2xl bg-white border transition-all shadow-[0_2px_8px_rgba(0,0,0,0.03)] text-left ${
+                hasMultipleModules
+                  ? 'border-indigo-200 hover:border-indigo-400 cursor-pointer active:scale-[0.98]'
+                  : 'border-[#E8E5DF] cursor-default'
+              }`}
+              title={
+                hasMultipleModules
+                  ? 'Click to switch syllabus modules'
+                  : 'Core Module Curriculum'
+              }
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0 shadow-2xs">
+                  <FolderTree className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    Modules
+                  </span>
+                  <span className="text-xs font-bold text-slate-800 truncate block">
+                    {hasMultipleModules
+                      ? `Module ${activeModule?.moduleNumber || '01'}`
+                      : 'Module: Core'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Dropdown Chevron: only appears if modules exist */}
+              {hasMultipleModules && (
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                    isModuleDropdownOpen ? 'rotate-180 text-indigo-600' : ''
+                  }`}
+                />
+              )}
+            </button>
+
+            {/* Dropdown Menu */}
+            {hasMultipleModules && isModuleDropdownOpen && (
+              <div className="absolute top-full left-0 right-0 mt-2 z-30 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                  Select Syllabus Module ({subjectData.modules.length}):
+                </div>
+                {subjectData.modules.map((mod) => (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveModuleId(mod.id);
+                      setIsModuleDropdownOpen(false);
+                      setActiveDrawerState(null); // reset open drawer on module change
+                    }}
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                      activeModuleId === mod.id
+                        ? 'bg-indigo-50 text-indigo-950 font-bold'
+                        : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <div className="min-w-0 pr-2">
+                      <span className="text-[11px] text-indigo-600 font-mono font-bold block">
+                        Module {mod.moduleNumber}
+                      </span>
+                      <span className="text-xs font-semibold truncate block">
+                        {mod.title}
+                      </span>
+                    </div>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+                      {mod.topicsCount} Topics
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Button 4 - Est. Duration Hours */}
+          <div
+            title={`Estimated Duration: ${activeModule?.estimatedHours || subjectData.estimatedHours} Hours`}
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl sm:rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
+          >
+            <div className="w-8 h-8 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0 shadow-2xs">
+              <Clock className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                Est. Duration
+              </span>
+              <span className="text-xs font-bold text-slate-800 truncate block">
+                {activeModule?.estimatedHours || subjectData.estimatedHours} Hours
+              </span>
+            </div>
+          </div>
+
+          {/* Button 5 - Performance */}
+          <div
+            title={`User Performance: ${performancePercent}% Completed`}
+            className="col-span-2 sm:col-span-1 flex items-center gap-2.5 px-3 py-2.5 rounded-xl sm:rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
+          >
+            <div className="w-8 h-8 rounded-lg sm:rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center shrink-0 shadow-2xs">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                Performance
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-slate-800">
+                  {performancePercent}%
+                </span>
+                <div className="flex-1 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div
+                    className="bg-purple-600 h-full rounded-full transition-all duration-300"
+                    style={{ width: `${performancePercent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* --- SUBJECT / MODULE MAIN HEADING --- */}
+        <section
+          aria-label="Module Main Header"
+          className="pt-2 pb-1 border-b border-slate-200/80 flex flex-wrap items-end justify-between gap-3"
+        >
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-bold mb-1">
+              <Sparkles className="w-3 h-3 text-amber-600" />
+              <span>
+                {subject.name} · Module {activeModule?.moduleNumber || '01'}
+              </span>
+            </div>
+            <h2 className="font-playfair text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              {activeModule?.title || subject.name}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Structured step-by-step masterclasses designed to build core conceptual clarity.
+            <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
+              {activeModule?.description || subject.description}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-[#E8E5DF] shadow-2xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('lectures')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'lectures'
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              Lectures
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('notes')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'notes'
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              Notes & Synopses
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('pyqs')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'pyqs'
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
-            >
-              PYQs Bank
-            </button>
+          <div className="text-[11px] text-slate-400 font-semibold">
+            Showing all {topics.length} Syllabus Topics
           </div>
-        </div>
+        </section>
 
-        {/* Modules List Cards */}
-        <div className="space-y-3.5">
-          {modules.map((m) => {
-            const isCompleted = completedModules.includes(m.id);
+        {/* --- TOPICS IN ROWS (WITH 5 ICONS & EXPANDABLE DRAWERS) --- */}
+        <section
+          aria-label="Syllabus Topics List"
+          className="space-y-2.5 sm:space-y-3"
+        >
+          {topics.map((topicItem) => {
+            const isTopicDrawerActive =
+              activeDrawerState?.topicId === topicItem.id;
+            const currentDrawer = isTopicDrawerActive
+              ? activeDrawerState.drawer
+              : null;
+
             return (
-              <div
-                key={m.id}
-                className="p-5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_12px_rgba(0,0,0,0.02)] hover:border-slate-300 hover:shadow-[0_6px_20px_rgba(0,0,0,0.05)] transition-all duration-200"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3.5">
-                    <span className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 border border-slate-200">
-                      {m.number}
-                    </span>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                          {m.level}
-                        </span>
-                        <span className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {m.duration}
-                        </span>
-                        <span className="text-[11px] text-slate-500 font-medium">
-                          · {m.lectures} Lectures
-                        </span>
-                      </div>
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-                        {m.title}
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                        {m.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 sm:self-center shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleModuleComplete(m.id)}
-                      className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                        isCompleted
-                          ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                          : 'bg-white text-slate-400 hover:text-slate-600 border-slate-200'
-                      }`}
-                      title={isCompleted ? 'Marked as Completed' : 'Mark as Complete'}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-white" />
-                      <span>Start Lecture</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <TopicRowItem
+                key={topicItem.id}
+                topic={topicItem}
+                subjectName={subject.name}
+                activeDrawer={currentDrawer}
+                onToggleDrawer={(drawerType) =>
+                  handleToggleDrawer(topicItem.id, drawerType)
+                }
+              />
             );
           })}
-        </div>
-
-        {/* Syllabus Coverage Tags */}
-        <div className="p-5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02)]">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-4 h-4 text-amber-500" />
-            <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-              {subject.name} · High-Frequency Micro-Topics
-            </h4>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {subject.syllabusTopics.map((topic, i) => (
-              <span
-                key={i}
-                className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FAF8F5] text-slate-700 border border-[#E8E5DF] hover:border-slate-300 hover:bg-white transition-colors"
-              >
-                {topic}
-              </span>
-            ))}
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   );
