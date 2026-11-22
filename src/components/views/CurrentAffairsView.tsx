@@ -1,119 +1,43 @@
-import React, { useState } from 'react';
-import {
-  CurrentAffairsService,
-  NewspaperSource,
-  NewsArticle,
-} from '../../services/currentAffairsService';
-import { CurrentAffairsHero } from './currentAffairs/CurrentAffairsHero';
-import {
-  CurrentAffairsTabsBar,
-  CurrentAffairsTab,
-} from './currentAffairs/CurrentAffairsTabsBar';
-import { TodaysNewsAnalysisView } from './currentAffairs/TodaysNewsAnalysisView';
-import { KeyConceptsView } from './currentAffairs/KeyConceptsView';
-import { PracticeMCQsView } from './currentAffairs/PracticeMCQsView';
-import { PreviousDaysView } from './currentAffairs/PreviousDaysView';
-import { MonthlyCompendiumView } from './currentAffairs/MonthlyCompendiumView';
-import { DownloadView } from './currentAffairs/DownloadView';
+import React from 'react';
+import { Newspaper, Sparkles } from 'lucide-react';
 
 export const CurrentAffairsView: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<CurrentAffairsTab>('analysis');
-  const [currentDate, setCurrentDate] = useState<string>('2026-11-02');
-  const [selectedSource, setSelectedSource] = useState<NewspaperSource>('All');
-
-  // Load articles for current date and source filter
-  const articles = CurrentAffairsService.getArticles(currentDate, selectedSource);
-  const [selectedArticleId, setSelectedArticleId] = useState<string>(
-    articles[0]?.id || 'ca-2026-11-02-01'
-  );
-
-  const availableDates = CurrentAffairsService.getAllDates();
-  const todayArticle = articles[0] || CurrentAffairsService.getArticleById('ca-2026-11-02-01');
-
-  // Handlers
-  const handleSelectArticleAndRead = (articleId: string) => {
-    setSelectedArticleId(articleId);
-    setActiveTab('analysis');
-  };
-
-  const handleOpenPracticeFromArticle = (article: NewsArticle) => {
-    setActiveTab('practice');
-  };
-
-  const handleNavigateFromHero = (tabIndex: number) => {
-    if (tabIndex === 0) setActiveTab('analysis');
-    else if (tabIndex === 1) setActiveTab('concepts');
-    else if (tabIndex === 2) setActiveTab('practice');
-  };
-
   return (
-    <div className="space-y-6 pb-12 animate-in fade-in duration-200">
-      {/* 1. TOP HERO SECTION */}
-      <CurrentAffairsHero
-        todayDisplayDate={todayArticle ? todayArticle.displayDate : 'Monday, 02 Nov 2026'}
-        onNavigateTab={handleNavigateFromHero}
-      />
+    <div className="w-full max-w-6xl mx-auto p-6 space-y-6 animate-in fade-in duration-200">
+      {/* Pixar Soft-Bubble Header */}
+      <div className="flex items-center justify-between p-6 bg-gradient-to-r from-rose-50/80 via-white to-pink-50/60 rounded-3xl border-2 border-white shadow-[0_10px_25px_-4px_rgba(244,63,94,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)]">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
+            <Newspaper className="w-7 h-7 drop-shadow-xs" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-black text-slate-800 tracking-tight">
+                Current Affairs
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                Pristine Canvas
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 font-medium mt-1">
+              Daily editorial analysis, The Hindu & Indian Express mindmaps, and 5-min MCQs.
+            </p>
+          </div>
+        </div>
+      </div>
 
-      {/* 2. CURRENT AFFAIRS NAVIGATION TABS (6 TABS) */}
-      <CurrentAffairsTabsBar
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
-      />
-
-      {/* 3. TAB 1: TODAY'S NEWS ANALYSIS (TWO-COLUMN WORKSPACE) */}
-      {activeTab === 'analysis' && (
-        <TodaysNewsAnalysisView
-          articles={articles}
-          selectedArticleId={selectedArticleId}
-          onSelectArticle={setSelectedArticleId}
-          selectedSource={selectedSource}
-          onSelectSource={setSelectedSource}
-          currentDate={currentDate}
-          onDateChange={(d) => {
-            setCurrentDate(d);
-            const newArts = CurrentAffairsService.getArticles(d, selectedSource);
-            if (newArts.length > 0) {
-              setSelectedArticleId(newArts[0].id);
-            }
-          }}
-          availableDates={availableDates}
-          onOpenPracticeMCQ={handleOpenPracticeFromArticle}
-        />
-      )}
-
-      {/* 4. TAB 2: KEY CONCEPTS */}
-      {activeTab === 'concepts' && (
-        <KeyConceptsView onSelectArticle={handleSelectArticleAndRead} />
-      )}
-
-      {/* 5. TAB 3: PRACTICE MCQS */}
-      {activeTab === 'practice' && (
-        <PracticeMCQsView articles={articles} />
-      )}
-
-      {/* 6. TAB 4: PREVIOUS DAYS */}
-      {activeTab === 'previous' && (
-        <PreviousDaysView
-          onSelectDate={(d) => {
-            setCurrentDate(d);
-            const newArts = CurrentAffairsService.getArticles(d, selectedSource);
-            if (newArts.length > 0) {
-              setSelectedArticleId(newArts[0].id);
-            }
-          }}
-          onNavigateToAnalysis={() => setActiveTab('analysis')}
-        />
-      )}
-
-      {/* 7. TAB 5: MONTHLY COMPENDIUM */}
-      {activeTab === 'compendium' && (
-        <MonthlyCompendiumView />
-      )}
-
-      {/* 8. TAB 6: DOWNLOAD */}
-      {activeTab === 'download' && (
-        <DownloadView currentDate={currentDate} />
-      )}
+      {/* Clean Soft-Bubble Workspace Canvas */}
+      <div className="min-h-[420px] rounded-3xl p-10 bg-white border-2 border-white shadow-[0_12px_28px_-6px_rgba(100,116,139,0.1),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center">
+        <div className="w-16 h-16 rounded-3xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4 shadow-inner">
+          <Sparkles className="w-8 h-8" />
+        </div>
+        <h3 className="text-lg font-black text-slate-800 tracking-tight">
+          Current Affairs Canvas Ready
+        </h3>
+        <p className="text-xs text-slate-500 max-w-md mt-1 leading-relaxed">
+          This page has been cleared. Tell me your vision for the Current Affairs layout and features, and we will build it together from scratch!
+        </p>
+      </div>
     </div>
   );
 };
