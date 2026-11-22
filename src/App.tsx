@@ -393,8 +393,10 @@ export default function App() {
     if (activeModule === 'notebook') {
       return 'w-full h-full';
     }
+    if (activeModule === 'home') {
+      return 'w-full h-full max-w-5xl mx-auto flex flex-col overflow-hidden px-4 sm:px-6';
+    }
     if (
-      activeModule === 'home' ||
       activeModule === 'study-plan' ||
       activeModule === 'notutorr-courses' ||
       activeModule === 'group-discussions' ||
@@ -513,6 +515,8 @@ export default function App() {
                 ? 'flex-1 overflow-y-auto p-0 select-text flex flex-col bg-[#FFFFFF]'
                 : activeModule === 'group-discussions'
                 ? 'flex-1 overflow-y-auto p-0 select-text bg-[#FAFCFF]'
+                : activeModule === 'home'
+                ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col'
                 : 'flex-1 overflow-y-auto px-4 sm:px-8 py-6 select-text'
             }
           >

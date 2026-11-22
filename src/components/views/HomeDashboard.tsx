@@ -1,6 +1,34 @@
-import React from 'react';
-import { Home, Sparkles } from 'lucide-react';
-import { AspirantProfile, TodayTask, NavigationModuleId } from '../../types';
+import React, { useState, useEffect } from 'react';
+import {
+  Repeat,
+  Lightbulb,
+  CalendarCheck2,
+  BookMarked,
+  SlidersHorizontal,
+} from 'lucide-react';
+import {
+  AspirantProfile,
+  TodayTask,
+  NavigationModuleId,
+  AdminBannerConfig,
+  AdminQuoteConfig,
+  HabitItem,
+  SkillItem,
+  JournalEntry,
+} from '../../types';
+import {
+  initialAdminBanner,
+  initialAdminQuote,
+  initialHabits,
+  initialSkills,
+  initialJournalEntries,
+} from '../../data/mockData';
+import { HabitsTrackerModal } from '../home/HabitsTrackerModal';
+import { SkillsManagerModal } from '../home/SkillsManagerModal';
+import { TodaysPlanModal } from '../home/TodaysPlanModal';
+import { PrivateJournalModal } from '../home/PrivateJournalModal';
+import { AdminBannerQuoteModal } from '../home/AdminBannerQuoteModal';
+import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
 
 interface HomeDashboardProps {
   profile?: AspirantProfile;
@@ -13,43 +41,316 @@ interface HomeDashboardProps {
   onOpenPlan?: () => void;
 }
 
-export const HomeDashboard: React.FC<HomeDashboardProps> = () => {
-  return (
-    <div className="w-full max-w-6xl mx-auto p-6 space-y-6 animate-in fade-in duration-200">
-      {/* Pixar Soft-Bubble Header */}
-      <div className="flex items-center justify-between p-6 bg-gradient-to-r from-blue-50/80 via-white to-sky-50/60 rounded-3xl border-2 border-white shadow-[0_10px_25px_-4px_rgba(59,130,246,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)]">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-sky-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-            <Home className="w-7 h-7 drop-shadow-xs" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-black text-slate-800 tracking-tight">
-                Home
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                Pristine Canvas
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 font-medium mt-1">
-              Main dashboard hub for UPSC preparation.
-            </p>
-          </div>
-        </div>
-      </div>
+export const HomeDashboard: React.FC<HomeDashboardProps> = ({
+  profile,
+  tasks: initialTaskList = [],
+  onToggleTask,
+  onNavigate,
+}) => {
+  // 1. DYNAMIC USER NAME
+  const username = profile?.name ? profile.name.trim() : 'Shivakumar';
 
-      {/* Clean Soft-Bubble Workspace Canvas */}
-      <div className="min-h-[420px] rounded-3xl p-10 bg-white border-2 border-white shadow-[0_12px_28px_-6px_rgba(100,116,139,0.1),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center">
-        <div className="w-16 h-16 rounded-3xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 shadow-inner">
-          <Sparkles className="w-8 h-8" />
+  // 2. DAILY ADVERTISING BANNER (Changed from Admin Panel)
+  const [banner, setBanner] = useState<AdminBannerConfig>(() => {
+    const saved = localStorage.getItem('notutorr_admin_banner');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed?.imageUrl) return parsed;
+      } catch (e) {}
+    }
+    return initialAdminBanner;
+  });
+
+  const [imageSrc, setImageSrc] = useState<string>(() => {
+    const saved = localStorage.getItem('notutorr_admin_banner');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (
+          parsed?.imageUrl &&
+          parsed.imageUrl.startsWith('http') &&
+          !parsed.imageUrl.includes('unsplash') &&
+          !parsed.imageUrl.includes('logo.jpg')
+        ) {
+          return parsed.imageUrl;
+        }
+      } catch (e) {}
+    }
+    return HOME_BANNER_1920X800 || HOME_BANNER_1920X800_PUBLIC;
+  });
+
+  // 3. DAILY MOTIVATIONAL QUOTE (Changed from Admin Panel, Bold text only on canvas)
+  const [quotation, setQuotation] = useState<AdminQuoteConfig>(() => {
+    const saved = localStorage.getItem('notutorr_admin_quote');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed?.quote) return parsed;
+      } catch (e) {}
+    }
+    return initialAdminQuote;
+  });
+
+  // 4. SHARED STATE FOR MODALS (Habits, Skills, Plan, Journal, Admin Panel)
+  const [habits, setHabits] = useState<HabitItem[]>(() => {
+    const saved = localStorage.getItem('notutorr_user_habits');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {}
+    }
+    return initialHabits;
+  });
+
+  const [skills, setSkills] = useState<SkillItem[]>(() => {
+    const saved = localStorage.getItem('notutorr_user_skills');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {}
+    }
+    return initialSkills;
+  });
+
+  const [journalEntries, setJournalEntries] = useState<Record<string, JournalEntry>>(() => {
+    const saved = localStorage.getItem('notutorr_user_journal');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {}
+    }
+    return initialJournalEntries;
+  });
+
+  const [activeModal, setActiveModal] = useState<
+    'habits' | 'skills' | 'plan' | 'journal' | 'admin' | null
+  >(null);
+
+  // Sync to localStorage
+  useEffect(() => {
+    localStorage.setItem('notutorr_user_habits', JSON.stringify(habits));
+  }, [habits]);
+
+  useEffect(() => {
+    localStorage.setItem('notutorr_user_skills', JSON.stringify(skills));
+  }, [skills]);
+
+  useEffect(() => {
+    localStorage.setItem('notutorr_user_journal', JSON.stringify(journalEntries));
+  }, [journalEntries]);
+
+  // Admin save handlers
+  const handleSaveBanner = (newBanner: AdminBannerConfig) => {
+    setBanner(newBanner);
+    if (newBanner.imageUrl) {
+      setImageSrc(newBanner.imageUrl);
+    }
+    localStorage.setItem('notutorr_admin_banner', JSON.stringify(newBanner));
+  };
+
+  const handleSaveQuote = (newQuote: AdminQuoteConfig) => {
+    setQuotation(newQuote);
+    localStorage.setItem('notutorr_admin_quote', JSON.stringify(newQuote));
+  };
+
+  return (
+    <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col justify-between items-center overflow-hidden py-3 sm:py-5 px-4 select-none animate-in fade-in duration-200">
+      {/* 1. TOP MAIN TEXT IN FONT PLAYFAIR DISPLAY: "Hi, {user name}" */}
+      <section aria-label="Welcome Greeting" className="text-center shrink-0 pt-0.5">
+        <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800">
+          Hi, {username}
+        </h1>
+      </section>
+
+      {/* 2. PERFECTLY SIZED ADVERTISING BANNER (Changed daily from Admin Panel) */}
+      <section
+        aria-label="Daily Advertising Banner"
+        className="w-full max-w-4xl flex-1 min-h-0 flex items-center justify-center py-2 sm:py-3"
+      >
+        <div className="w-full h-full max-h-[350px] sm:max-h-[390px] lg:max-h-[430px] aspect-[1920/800] rounded-3xl overflow-hidden border-2 border-white shadow-[0_12px_28px_-6px_rgba(100,116,139,0.15),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] relative group transition-all duration-300">
+          <img
+            src={imageSrc}
+            onError={() => setImageSrc(HOME_BANNER_1920X800_PUBLIC)}
+            alt="Daily Advertising Banner"
+            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
+            width={1920}
+            height={800}
+            loading="eager"
+          />
+
+          {/* Discreet Admin Edit Trigger on Hover */}
+          <button
+            onClick={() => setActiveModal('admin')}
+            className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 text-[11px] font-bold shadow-md backdrop-blur-xs border border-white/80 opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center gap-1.5 cursor-pointer active:scale-95"
+            title="Change banner or quote from Admin Panel"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
+            <span>Admin Edit</span>
+          </button>
         </div>
-        <h3 className="text-lg font-black text-slate-800 tracking-tight">
-          Home Canvas Ready
-        </h3>
-        <p className="text-xs text-slate-500 max-w-md mt-1 leading-relaxed">
-          The Home page has been completely cleared. Tell me what sections, widgets, or components you would like on your Home dashboard, and we will build it from scratch!
+      </section>
+
+      {/* 3. UNDER THE BANNER: 4 ICONS (Habits, Skills, Today plan, Journal) */}
+      <section aria-label="Quick Actions" className="shrink-0 py-1">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-4 flex-wrap">
+          {/* ICON 1: HABITS */}
+          <button
+            type="button"
+            onClick={() => setActiveModal('habits')}
+            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-emerald-300 hover:shadow-[0_8px_20px_rgba(16,185,129,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            title="1. Track daily UPSC habits"
+          >
+            <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <Repeat className="w-4 h-4" />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
+              Habits
+            </span>
+          </button>
+
+          {/* ICON 2: SKILLS */}
+          <button
+            type="button"
+            onClick={() => setActiveModal('skills')}
+            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-amber-300 hover:shadow-[0_8px_20px_rgba(245,158,11,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            title="2. Manage UPSC skills & answer writing"
+          >
+            <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <Lightbulb className="w-4 h-4" />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-amber-700 transition-colors">
+              Skills
+            </span>
+          </button>
+
+          {/* ICON 3: TODAY PLAN */}
+          <button
+            type="button"
+            onClick={() => setActiveModal('plan')}
+            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-blue-300 hover:shadow-[0_8px_20px_rgba(59,130,246,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            title="3. View and organize today's study plan"
+          >
+            <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <CalendarCheck2 className="w-4 h-4" />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 transition-colors">
+              Today plan
+            </span>
+          </button>
+
+          {/* ICON 4: JOURNAL */}
+          <button
+            type="button"
+            onClick={() => setActiveModal('journal')}
+            className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-indigo-300 hover:shadow-[0_8px_20px_rgba(99,102,241,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            title="4. Private encrypted student reflection journal"
+          >
+            <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <BookMarked className="w-4 h-4" />
+            </div>
+            <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-indigo-700 transition-colors">
+              Journal
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* 4. UNDER THE END OF THE PAGE: MOTIVATIONAL QUOTE BOLD TEXT ONLY ON THE WHITE CANVAS */}
+      <section aria-label="Motivational Quote" className="shrink-0 pb-1 sm:pb-2 text-center">
+        <p className="text-xs sm:text-sm font-bold text-slate-800 tracking-tight max-w-2xl mx-auto px-4 leading-relaxed">
+          &ldquo;{quotation.quote}&rdquo;
         </p>
-      </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* MODALS: HABITS, SKILLS, PLAN, JOURNAL, AND ADMIN BANNER/QUOTE EDITOR     */}
+      {/* ========================================================================= */}
+      {activeModal === 'habits' && (
+        <HabitsTrackerModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          habits={habits}
+          onToggleHabit={(id) => {
+            setHabits((prev) =>
+              prev.map((h) =>
+                h.id === id
+                  ? {
+                      ...h,
+                      completedToday: !h.completedToday,
+                      streak: !h.completedToday ? h.streak + 1 : Math.max(0, h.streak - 1),
+                    }
+                  : h
+              )
+            );
+          }}
+          onAddHabit={(newH) => {
+            const created: HabitItem = { ...newH, id: `h-${Date.now()}`, streak: 1, completedToday: false };
+            setHabits((prev) => [...prev, created]);
+          }}
+          onEditHabit={(id, upd) => {
+            setHabits((prev) => prev.map((h) => (h.id === id ? { ...h, ...upd } : h)));
+          }}
+          onDeleteHabit={(id) => {
+            setHabits((prev) => prev.filter((h) => h.id !== id));
+          }}
+        />
+      )}
+
+      {activeModal === 'skills' && (
+        <SkillsManagerModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          skills={skills}
+          onAddSkill={(newS) => {
+            const created: SkillItem = { ...newS, id: `sk-${Date.now()}` };
+            setSkills((prev) => [...prev, created]);
+          }}
+          onEditSkill={(id, upd) => {
+            setSkills((prev) => prev.map((s) => (s.id === id ? { ...s, ...upd } : s)));
+          }}
+          onDeleteSkill={(id) => {
+            setSkills((prev) => prev.filter((s) => s.id !== id));
+          }}
+        />
+      )}
+
+      {activeModal === 'plan' && (
+        <TodaysPlanModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          tasks={initialTaskList}
+          onToggleTask={(id) => {
+            if (onToggleTask) onToggleTask(id);
+          }}
+          onNavigateToStudyPlan={() => {
+            setActiveModal(null);
+            if (onNavigate) onNavigate('study-plan');
+          }}
+        />
+      )}
+
+      {activeModal === 'journal' && (
+        <PrivateJournalModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          entries={journalEntries}
+          onSaveEntry={(date, entry) => {
+            setJournalEntries((prev) => ({ ...prev, [date]: entry }));
+          }}
+        />
+      )}
+
+      {activeModal === 'admin' && (
+        <AdminBannerQuoteModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          banner={banner}
+          quote={quotation}
+          onSaveBanner={handleSaveBanner}
+          onSaveQuote={handleSaveQuote}
+        />
+      )}
     </div>
   );
 };
