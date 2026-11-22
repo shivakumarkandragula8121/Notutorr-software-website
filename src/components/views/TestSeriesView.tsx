@@ -1,41 +1,162 @@
-import React from 'react';
-import { CheckSquare, Sparkles } from 'lucide-react';
-import { ModuleHeaderBanner } from '../layout/ModuleHeaderBanner';
-import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
-import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
+import React, { useState } from 'react';
+import { TestSeriesRoute, PrelimsSubjectInfo, MainsSubjectInfo } from '../../types/testSeries';
+import { PRELIMS_GS_SUBJECTS, MAINS_PAPERS_CONFIG } from '../../data/testSeriesData';
+
+// Sub-views
+import { TestSeriesLandingView } from './test-series/TestSeriesLandingView';
+import { PrelimsTestLandingView } from './test-series/PrelimsTestLandingView';
+import { PrelimsActiveTestView } from './test-series/PrelimsActiveTestView';
+import { MainsTestLandingView } from './test-series/MainsTestLandingView';
+import { MainsActiveTestView } from './test-series/MainsActiveTestView';
+import { MainsUploadEvaluationView } from './test-series/MainsUploadEvaluationView';
+import { OptionalTestLandingView } from './test-series/OptionalTestLandingView';
 
 export const TestSeriesView: React.FC = () => {
-  return (
-    <div className="w-full h-full flex flex-col items-center overflow-hidden select-none animate-in fade-in duration-200">
-      {/* 1. TOP ATTACHED HERO BANNER */}
-      <ModuleHeaderBanner
-        title="Test series"
-        badgeText="UPSC CSE 2027 · Real-Time Mock Test Engine"
-        badgeIcon={CheckSquare}
-        badgeTextColor="text-purple-800"
-        subtitle="Simulated Prelims mock exams, timed test engine, and Mains answer evaluation."
-        bannerImage={HOME_BANNER_1920X800}
-        fallbackImage={HOME_BANNER_1920X800_PUBLIC}
-        imageAlt="Test Series Banner"
+  const [currentRoute, setCurrentRoute] = useState<TestSeriesRoute>('landing');
+
+  // Active Prelims test state
+  const [activePrelimsSubject, setActivePrelimsSubject] = useState<PrelimsSubjectInfo>(
+    PRELIMS_GS_SUBJECTS[0]
+  );
+
+  // Active Mains / Optional test state
+  const [activeMainsPaper, setActiveMainsPaper] = useState<MainsSubjectInfo>(
+    MAINS_PAPERS_CONFIG[1]
+  );
+  const [mainsMode, setMainsMode] = useState<'subject-wise' | 'overall-paper'>('subject-wise');
+
+  // Navigation Handlers
+  const handleGoToLanding = () => {
+    setCurrentRoute('landing');
+  };
+
+  const handleSelectPrelims = () => {
+    setCurrentRoute('prelims');
+  };
+
+  const handleStartPrelimsTest = (subject: PrelimsSubjectInfo) => {
+    setActivePrelimsSubject(subject);
+    setCurrentRoute('prelims-active');
+  };
+
+  const handleSelectMains = () => {
+    setCurrentRoute('mains');
+  };
+
+  const handleStartMainsTest = (paper: MainsSubjectInfo, mode: 'subject-wise' | 'overall-paper') => {
+    setActiveMainsPaper(paper);
+    setMainsMode(mode);
+    setCurrentRoute('mains-active');
+  };
+
+  const handleMainsFinishAndUpload = () => {
+    setCurrentRoute('mains-upload');
+  };
+
+  const handleSelectOptional = () => {
+    setCurrentRoute('optional');
+  };
+
+  const handleStartOptionalTest = (paper: MainsSubjectInfo) => {
+    setActiveMainsPaper(paper);
+    setMainsMode('overall-paper');
+    setCurrentRoute('optional-active');
+  };
+
+  const handleOptionalFinishAndUpload = () => {
+    setCurrentRoute('optional-upload');
+  };
+
+  // ROUTE 1: Prelims Active Test Simulator (120 Mins Live Countdown)
+  if (currentRoute === 'prelims-active') {
+    return (
+      <PrelimsActiveTestView
+        subject={activePrelimsSubject}
+        onExit={handleSelectPrelims}
       />
+    );
+  }
 
-      {/* 2. MAIN WORKSPACE CANVAS AREA */}
-      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 flex flex-col justify-center items-center">
-        <div className="w-full max-w-2xl rounded-3xl p-8 sm:p-10 bg-white border border-[#E8E5DF] shadow-[0_10px_25px_-5px_rgba(100,116,139,0.06),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center">
-          <div className="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 shadow-inner">
-            <Sparkles className="w-7 h-7" />
-          </div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight">
-            Test Series Canvas Ready
-          </h2>
-          <p className="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed font-medium">
-            This module is ready to build. Tell me your vision for sectional tests, full-length mocks, OMR sheets, and instant AI ranking to build it next!
-          </p>
-        </div>
-      </div>
+  // ROUTE 2: Prelims Test Landing (GS & CSAT Subject Selection)
+  if (currentRoute === 'prelims') {
+    return (
+      <PrelimsTestLandingView
+        onBack={handleGoToLanding}
+        onStartTest={handleStartPrelimsTest}
+      />
+    );
+  }
 
-      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
-      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Real-Time Mock Test Engine" />
-    </div>
+  // ROUTE 3: Mains Active Test (3 Hours Live Countdown)
+  if (currentRoute === 'mains-active') {
+    return (
+      <MainsActiveTestView
+        paper={activeMainsPaper}
+        mode={mainsMode}
+        onFinishAndUpload={handleMainsFinishAndUpload}
+        onExit={handleSelectMains}
+      />
+    );
+  }
+
+  // ROUTE 4: Mains Upload & Criteria Valuation (20 Mins Upload Buffer + Marksheet)
+  if (currentRoute === 'mains-upload') {
+    return (
+      <MainsUploadEvaluationView
+        paper={activeMainsPaper}
+        onExit={handleSelectMains}
+      />
+    );
+  }
+
+  // ROUTE 5: Mains Test Landing (Essay, GS 1-4, Subject-wise vs Overall Paper)
+  if (currentRoute === 'mains') {
+    return (
+      <MainsTestLandingView
+        onBack={handleGoToLanding}
+        onStartMainsTest={handleStartMainsTest}
+      />
+    );
+  }
+
+  // ROUTE 6: Optional Active Test (3 Hours Live Countdown)
+  if (currentRoute === 'optional-active') {
+    return (
+      <MainsActiveTestView
+        paper={activeMainsPaper}
+        mode="overall-paper"
+        onFinishAndUpload={handleOptionalFinishAndUpload}
+        onExit={handleSelectOptional}
+      />
+    );
+  }
+
+  // ROUTE 7: Optional Upload & Evaluation
+  if (currentRoute === 'optional-upload') {
+    return (
+      <MainsUploadEvaluationView
+        paper={activeMainsPaper}
+        onExit={handleSelectOptional}
+      />
+    );
+  }
+
+  // ROUTE 8: Optional Test Landing (Subject Dropdown, Paper 1 & 2)
+  if (currentRoute === 'optional') {
+    return (
+      <OptionalTestLandingView
+        onBack={handleGoToLanding}
+        onStartOptionalTest={handleStartOptionalTest}
+      />
+    );
+  }
+
+  // DEFAULT ROUTE: Test Series Landing Page (3 Buttons: Prelims, Mains, Optional)
+  return (
+    <TestSeriesLandingView
+      onSelectPrelims={handleSelectPrelims}
+      onSelectMains={handleSelectMains}
+      onSelectOptional={handleSelectOptional}
+    />
   );
 };
