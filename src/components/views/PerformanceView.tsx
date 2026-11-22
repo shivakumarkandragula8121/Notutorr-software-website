@@ -1,41 +1,36 @@
-import React from 'react';
-import { LineChart, Sparkles } from 'lucide-react';
-import { ModuleHeaderBanner } from '../layout/ModuleHeaderBanner';
-import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../assets';
-import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
+import React, { useState } from 'react';
+import { PerformanceRoute } from '../../types/performance';
+import { PerformanceLandingView } from './performance/PerformanceLandingView';
+import { LearningPerformanceView } from './performance/LearningPerformanceView';
+import { PYQsPerformanceView } from './performance/PYQsPerformanceView';
+import { TestSeriesPerformanceView } from './performance/TestSeriesPerformanceView';
+import { TimeTablePerformanceView } from './performance/TimeTablePerformanceView';
 
 export const PerformanceView: React.FC = () => {
-  return (
-    <div className="w-full h-full flex flex-col items-center overflow-hidden select-none animate-in fade-in duration-200">
-      {/* 1. TOP ATTACHED HERO BANNER */}
-      <ModuleHeaderBanner
-        title="Performance"
-        badgeText="UPSC CSE 2027 · Aspirant Analytics & Accuracy"
-        badgeIcon={LineChart}
-        badgeTextColor="text-teal-800"
-        subtitle="Subject mastery heatmaps, mock test accuracy velocity, and percentile progression."
-        bannerImage={STUDY_PLAN_BANNER}
-        fallbackImage={STUDY_PLAN_BANNER_PUBLIC}
-        imageAlt="Performance Banner"
-      />
+  const [currentRoute, setCurrentRoute] = useState<PerformanceRoute>('landing');
 
-      {/* 2. MAIN WORKSPACE CANVAS AREA */}
-      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 flex flex-col justify-center items-center">
-        <div className="w-full max-w-2xl rounded-3xl p-8 sm:p-10 bg-white border border-[#E8E5DF] shadow-[0_10px_25px_-5px_rgba(100,116,139,0.06),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col items-center justify-center text-center">
-          <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-3 shadow-inner">
-            <Sparkles className="w-7 h-7" />
-          </div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight">
-            Performance Canvas Ready
-          </h2>
-          <p className="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed font-medium">
-            This module is ready to build. Tell me your vision for study heatmaps, accuracy charts, and weak spot diagnostics to build it next!
-          </p>
-        </div>
-      </div>
+  switch (currentRoute) {
+    case 'learning':
+      return <LearningPerformanceView onBack={() => setCurrentRoute('landing')} />;
 
-      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
-      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Aspirant Analytics & Accuracy Velocity" />
-    </div>
-  );
+    case 'pyqs':
+      return <PYQsPerformanceView onBack={() => setCurrentRoute('landing')} />;
+
+    case 'test-series':
+      return <TestSeriesPerformanceView onBack={() => setCurrentRoute('landing')} />;
+
+    case 'timetable':
+      return <TimeTablePerformanceView onBack={() => setCurrentRoute('landing')} />;
+
+    case 'landing':
+    default:
+      return (
+        <PerformanceLandingView
+          onSelectLearning={() => setCurrentRoute('learning')}
+          onSelectPYQs={() => setCurrentRoute('pyqs')}
+          onSelectTestSeries={() => setCurrentRoute('test-series')}
+          onSelectTimeTable={() => setCurrentRoute('timetable')}
+        />
+      );
+  }
 };
