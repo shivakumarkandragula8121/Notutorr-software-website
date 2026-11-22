@@ -155,22 +155,22 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   };
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col justify-between items-center overflow-hidden py-4 sm:py-6 px-4 select-none animate-in fade-in duration-200">
-      {/* 1. TOP SECTION: OPEN SPACE ON TOP + MAIN GREETING JUST ABOVE THE DAILY ADVERTISING BANNER */}
-      <div className="w-full max-w-4xl flex flex-col items-center pt-3 sm:pt-6 md:pt-8">
-        {/* Main Greeting in Font Playfair Display */}
+    <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col justify-between items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">
+      {/* 1. TOP SECTION WITH MORE HEADROOM: HEADROOM -> MAIN HEADING -> BANNER */}
+      <div className="w-full max-w-4xl flex flex-col items-center pt-8 sm:pt-12 md:pt-16">
+        {/* Main Heading in Font Playfair Display */}
         <section aria-label="Welcome Greeting" className="text-center mb-3 sm:mb-4">
           <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800">
             Hi, {username}
           </h1>
         </section>
 
-        {/* Daily Advertising Banner (Placed just below greeting) */}
+        {/* Daily Advertising Banner (Placed under main heading) */}
         <section
           aria-label="Daily Advertising Banner"
           className="w-full"
         >
-          <div className="w-full max-h-[240px] sm:max-h-[270px] lg:max-h-[300px] aspect-[21/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] relative group transition-all duration-300">
+          <div className="w-full max-h-[220px] sm:max-h-[250px] lg:max-h-[275px] aspect-[21/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] relative group transition-all duration-300">
             <img
               src={imageSrc}
               onError={() => setImageSrc(HOME_BANNER_1920X800_PUBLIC)}
@@ -194,7 +194,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </section>
       </div>
 
-      {/* 2. UNDER THE BANNER: 4 ICONS (Habits, Skills, Today plan, Journal) */}
+      {/* 2. UNDER BANNER: 4 ICONS (Habits, Skills, Today plan, Journal) */}
       <section aria-label="Quick Actions" className="shrink-0 py-2 sm:py-3">
         <div className="flex items-center justify-center gap-2.5 sm:gap-4 flex-wrap">
           {/* ICON 1: HABITS */}
@@ -259,8 +259,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       </section>
 
-      {/* 4. UNDER THE END OF THE PAGE: MOTIVATIONAL QUOTE BOLD TEXT ONLY ON THE WHITE CANVAS */}
-      <section aria-label="Motivational Quote" className="shrink-0 pb-1 sm:pb-2 text-center">
+      {/* 3. UNDER 4 BUTTONS: UNDER SPACE -> LAST QUOTE (BOLD TEXT DIRECTLY ON WHITE CANVAS) */}
+      <section aria-label="Motivational Quote" className="shrink-0 pb-3 sm:pb-5 text-center">
         <p className="text-xs sm:text-sm font-bold text-slate-800 tracking-tight max-w-2xl mx-auto px-4 leading-relaxed">
           &ldquo;{quotation.quote}&rdquo;
         </p>
