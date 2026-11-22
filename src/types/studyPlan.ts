@@ -140,3 +140,16 @@ export interface StudyPlanMetrics {
   weeklyCompletedCount: number;
   pendingBacklogsCount: number;
 }
+
+export interface UPSCNotification {
+  id: string;
+  serialNumber: number;
+  name: string;
+  date: string;
+  pdfFileName: string;
+  pdfFileSize?: number;
+  pdfDataUrl: string;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

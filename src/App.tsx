@@ -516,7 +516,11 @@ export default function App() {
                 : 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
             }
           >
-            <div className="w-full h-full flex flex-col overflow-hidden">
+            <div
+              className={`w-full flex flex-col ${
+                activeModule === 'home' ? 'h-full overflow-hidden' : 'min-h-full'
+              }`}
+            >
               {/* Dynamic Views for All 12 Sidebar Modules */}
               {activeModule === 'home' && (
                 <HomeDashboard

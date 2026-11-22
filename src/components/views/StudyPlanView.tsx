@@ -12,7 +12,7 @@ import { TodayTask } from '../../types';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../assets';
 
 // Sub-module placeholder views
-import { UPSCNotificationsView } from './study-plan/UPSCNotificationsView';
+import { UPSCNotificationsSection } from './study-plan/UPSCNotificationsSection';
 import { UPSCSyllabusView } from './study-plan/UPSCSyllabusView';
 import { UPSCStrategyView } from './study-plan/UPSCStrategyView';
 import { NotutorrPlanView } from './study-plan/NotutorrPlanView';
@@ -96,10 +96,15 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
     setActiveRoute(null);
   };
 
-  // Render individual sub-module routes if selected
-  if (activeRoute === 'upsc-notifications') {
-    return <UPSCNotificationsView onBack={handleBackToLanding} />;
-  }
+  const handleNavClick = (id: StudyPlanRoute) => {
+    if (id === 'upsc-notifications') {
+      setActiveRoute((prev) => (prev === 'upsc-notifications' ? null : 'upsc-notifications'));
+    } else {
+      setActiveRoute(id);
+    }
+  };
+
+  // Render individual sub-module routes if selected (except upsc-notifications which stays embedded below the buttons)
   if (activeRoute === 'upsc-syllabus') {
     return <UPSCSyllabusView onBack={handleBackToLanding} />;
   }
@@ -118,7 +123,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
 
   // Default: Study Plan Landing Page
   return (
-    <div className="w-full h-full flex flex-col items-center overflow-hidden select-none animate-in fade-in duration-200">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200">
       {/* 1. COMPACT TOP ATTACHED HERO BANNER (REDUCED SLEEK HEIGHT) */}
       <section
         aria-label="Study Plan Header Banner"
@@ -162,19 +167,32 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {studyPlanNavItems.map((item) => {
             const Icon = item.icon;
+            const isActive = activeRoute === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveRoute(item.id)}
-                className="group flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] hover:scale-[1.015] active:scale-[0.98] transition-all duration-200 cursor-pointer text-left"
+                onClick={() => handleNavClick(item.id)}
+                className={`group flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl border transition-all duration-200 cursor-pointer text-left ${
+                  isActive
+                    ? 'bg-rose-50/70 border-rose-300 shadow-[0_4px_16px_rgba(244,63,94,0.12)] ring-2 ring-rose-200/80 scale-[1.01]'
+                    : 'bg-white border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] hover:scale-[1.015] active:scale-[0.98]'
+                }`}
               >
                 <div
-                  className={`w-9 h-9 rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-200`}
+                  className={`w-9 h-9 rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-200 ${
+                    isActive ? 'ring-2 ring-rose-300/60 shadow-xs' : ''
+                  }`}
                 >
                   <Icon className="w-4 h-4" />
                 </div>
-                <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-slate-950 transition-colors tracking-tight">
+                <span
+                  className={`text-xs sm:text-sm tracking-tight transition-colors ${
+                    isActive
+                      ? 'text-rose-950 font-extrabold'
+                      : 'font-bold text-slate-800 group-hover:text-slate-950'
+                  }`}
+                >
                   {item.name}
                 </span>
               </button>
@@ -182,6 +200,11 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
           })}
         </div>
       </section>
+
+      {/* 3. UPSC NOTIFICATIONS EMBEDDED SECTION (OPENED BELOW THE SIX BUTTONS) */}
+      {activeRoute === 'upsc-notifications' && (
+        <UPSCNotificationsSection />
+      )}
     </div>
   );
 };

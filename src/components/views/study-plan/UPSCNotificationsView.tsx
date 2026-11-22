@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, Bell, Sparkles } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { UPSCNotificationsSection } from './UPSCNotificationsSection';
 
 interface UPSCNotificationsViewProps {
   onBack: () => void;
@@ -25,33 +26,8 @@ export const UPSCNotificationsView: React.FC<UPSCNotificationsViewProps> = ({ on
         </span>
       </div>
 
-      {/* Module Title Card */}
-      <div className="flex items-center gap-4 p-6 bg-white rounded-3xl border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)]">
-        <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs">
-          <Bell className="w-6 h-6" />
-        </div>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            UPSC Notifications
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5 font-medium">
-            Official exam circulars, vacancy updates, and critical dates.
-          </p>
-        </div>
-      </div>
-
-      {/* Pristine Placeholder Canvas */}
-      <div className="min-h-[400px] rounded-3xl p-10 bg-[#FAF8F5]/80 border-2 border-dashed border-[#E8E5DF] flex flex-col items-center justify-center text-center">
-        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mb-3 shadow-inner">
-          <Sparkles className="w-7 h-7" />
-        </div>
-        <h2 className="text-lg font-bold text-slate-800 tracking-tight">
-          UPSC Notifications Module Ready
-        </h2>
-        <p className="text-xs text-slate-500 max-w-md mt-1 leading-relaxed">
-          This module screen is ready to be built in subsequent tasks. Use the back button above to return to the Study Plan landing page.
-        </p>
-      </div>
+      {/* Render Full Notifications Section */}
+      <UPSCNotificationsSection />
     </div>
   );
 };

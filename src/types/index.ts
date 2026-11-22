@@ -196,3 +196,6 @@ export interface CartItem {
   originalPrice: number;
   thumbnail: string;
 }
+
+export type { UPSCNotification } from './studyPlan';
+
