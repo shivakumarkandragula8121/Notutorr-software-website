@@ -1,5 +1,7 @@
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Bell } from 'lucide-react';
+import { ModuleHeaderBanner } from '../../layout/ModuleHeaderBanner';
+import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../../assets';
 import { UPSCNotificationsSection } from './UPSCNotificationsSection';
 
 interface UPSCNotificationsViewProps {
@@ -8,26 +10,39 @@ interface UPSCNotificationsViewProps {
 
 export const UPSCNotificationsView: React.FC<UPSCNotificationsViewProps> = ({ onBack }) => {
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-in fade-in duration-200">
-      {/* Top Navigation & Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E8E5DF] text-xs font-bold text-slate-700 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/50 shadow-2xs transition-all cursor-pointer active:scale-95"
-          title="Return to Study Plan Landing Page"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-          <span>Back to Study Plan</span>
-        </button>
+    <div className="w-full min-h-full flex flex-col select-none animate-in fade-in duration-200">
+      {/* 1. TOP ATTACHED 175PX HERO BANNER WITH INTEGRATED BACK BUTTON */}
+      <div className="relative w-full shrink-0">
+        <ModuleHeaderBanner
+          title="UPSC Notifications"
+          badgeText="UPSC CSE 2027 · Official Circulars"
+          badgeIcon={Bell}
+          badgeBgColor="bg-rose-50/95"
+          badgeTextColor="text-rose-800"
+          subtitle="Official examination circulars, eligibility updates, and public notices."
+          bannerImage={STUDY_PLAN_BANNER}
+          fallbackImage={STUDY_PLAN_BANNER_PUBLIC}
+          imageAlt="UPSC Notifications Banner"
+        />
 
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
-          Module 1 of 6
-        </span>
+        {/* Back to Study Plan Navigation Button */}
+        <div className="absolute top-4 left-4 sm:top-5 sm:left-6 z-10">
+          <button
+            type="button"
+            onClick={onBack}
+            className="group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 text-xs font-bold shadow-md hover:shadow-lg border border-white/80 backdrop-blur-md transition-all cursor-pointer active:scale-95"
+            title="Return to Study Plan Landing Page"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-slate-600 group-hover:text-slate-900" />
+            <span>Back to Study Plan</span>
+          </button>
+        </div>
       </div>
 
-      {/* Render Full Notifications Section */}
-      <UPSCNotificationsSection />
+      {/* 2. NOTIFICATIONS TABLE CONTENT */}
+      <div className="flex-1 w-full pt-4 sm:pt-6">
+        <UPSCNotificationsSection />
+      </div>
     </div>
   );
 };
