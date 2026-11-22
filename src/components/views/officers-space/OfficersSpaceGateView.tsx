@@ -180,7 +180,7 @@ export const OfficersSpaceGateView: React.FC<OfficersSpaceGateViewProps> = ({
         {/* MAIN PAGE HEADING AS REQUIRED */}
         <div className="text-center max-w-2xl mb-6 sm:mb-8">
           <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
-            Join with lakhs of UPSC CSE Aspirants world, elevate your circle with right aspirants around you
+            Connect with lakhs of UPSC aspirants and grow with the right community
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1.5">
             Strictly text-only academic discourse · Absolute equality · Zero-tolerance integrity standard
