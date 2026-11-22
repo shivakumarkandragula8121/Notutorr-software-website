@@ -62,7 +62,7 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
   },
   {
     id: 'notutorr-courses',
-    label: 'learning place',
+    label: 'Learning Space',
     iconName: 'GraduationCap',
     shortcut: '3',
     bubbleColor: 'bg-amber-100 text-amber-600',

@@ -198,4 +198,5 @@ export interface CartItem {
 }
 
 export type { UPSCNotification } from './studyPlan';
+export * from './learningSpace';
 
