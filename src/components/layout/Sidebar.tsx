@@ -216,14 +216,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative flex flex-col h-screen select-none shrink-0 border-r border-[#E7E5E0] bg-[#FAF8F5]/90 backdrop-blur-md overflow-hidden transition-all duration-300 ease-in-out ${
+      className={`relative flex flex-col h-screen select-none shrink-0 border-r border-[#E2E8F0] bg-[#F8FAFC] shadow-[1px_0_4px_rgba(0,0,0,0.02)] overflow-hidden transition-all duration-300 ease-in-out ${
         collapsed ? 'w-[72px]' : 'w-[252px]'
       }`}
       aria-label="Application Navigation"
     >
       {/* 1. PIXAR BRAND HEADER */}
       <div
-        className={`flex items-center justify-between border-b border-[#EBE8E1] px-4 h-16 shrink-0 ${
+        className={`flex items-center justify-between border-b border-[#E2E8F0] px-4 h-16 shrink-0 bg-[#F8FAFC] ${
           collapsed ? 'justify-center px-2' : ''
         }`}
       >
@@ -302,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* 3. FOOTER ACCOUNT PILL */}
-      <div className="p-3 border-t border-[#EBE8E1] bg-white/50 shrink-0">
+      <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
         <SidebarAccountMenu
           isOpen={isAccountMenuOpen}
           onClose={() => setIsAccountMenuOpen(false)}

@@ -80,7 +80,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="h-16 border-b border-[#EBE8E1] bg-[#FAF8F5]/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between shrink-0 select-none sticky top-0 z-20">
+    <header className="h-16 border-b border-[#E2E8F0] bg-white shadow-[0_1px_4px_rgba(0,0,0,0.03)] px-4 sm:px-6 flex items-center justify-between shrink-0 select-none sticky top-0 z-20">
       {/* 1. MODULE TITLE & UPSC TAG */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2">
@@ -99,7 +99,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="w-full h-10 px-4 rounded-full bg-white border border-[#E4E1D8] shadow-[inset_0_2px_4px_rgba(0,0,0,0.03),0_4px_12px_rgba(0,0,0,0.03)] hover:border-blue-400 hover:shadow-[0_4px_16px_rgba(59,130,246,0.12)] flex items-center justify-between transition-all duration-200 group cursor-pointer"
+          className="w-full h-10 px-4 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] hover:border-blue-400 hover:bg-white hover:shadow-[0_4px_16px_rgba(59,130,246,0.12)] flex items-center justify-between transition-all duration-200 group cursor-pointer"
           title="Search anything (Ctrl+K)"
         >
           <div className="flex items-center gap-2.5 text-slate-400 group-hover:text-blue-500 transition-colors">
