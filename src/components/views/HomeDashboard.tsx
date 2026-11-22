@@ -155,9 +155,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   };
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col justify-between items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">
-      {/* 1. CENTRAL STACK: HEADROOM -> MAIN HEADING -> BANNER -> 4 BUTTONS (DIRECTLY UNDER BANNER) */}
-      <div className="w-full max-w-4xl flex flex-col items-center pt-8 sm:pt-12 md:pt-16">
+    <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">
+      {/* 1. TOP BREATHING ROOM: Creates airy headroom above greeting, moving hero section downward */}
+      <div
+        style={{ flex: '1.3 1 0px', minHeight: '2rem' }}
+        className="w-full shrink-0 pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {/* 2. HERO STACK: GREETING -> BANNER -> 4 BUTTONS (DIRECTLY UNDER BANNER) */}
+      <div className="w-full max-w-4xl flex flex-col items-center shrink-0">
         {/* Main Heading in Font Playfair Display */}
         <section aria-label="Welcome Greeting" className="text-center mb-3 sm:mb-4">
           <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800">
@@ -259,12 +266,26 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </section>
       </div>
 
-      {/* 2. UNDER 4 BUTTONS: UNDER SPACE -> LAST QUOTE (BOLD TEXT DIRECTLY ON WHITE CANVAS) */}
-      <section aria-label="Motivational Quote" className="shrink-0 pb-4 sm:pb-6 text-center">
-        <p className="text-xs sm:text-sm font-bold text-slate-800 tracking-tight max-w-2xl mx-auto px-4 leading-relaxed">
+      {/* 3. BALANCED MIDDLE SPACE: Eliminates excessive whitespace below 4 shortcut buttons */}
+      <div
+        style={{ flex: '1.7 1 0px', minHeight: '2rem' }}
+        className="w-full shrink-0 pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {/* 4. MOTIVATIONAL QUOTE: More readable and visually prominent, centered and responsive */}
+      <section aria-label="Motivational Quote" className="w-full shrink-0 text-center px-4">
+        <p className="text-base sm:text-lg md:text-xl font-bold text-slate-800 tracking-tight max-w-3xl mx-auto leading-relaxed">
           &ldquo;{quotation.quote}&rdquo;
         </p>
       </section>
+
+      {/* 5. BALANCED BOTTOM SPACE: Keeps quote beautifully elevated from screen bottom */}
+      <div
+        style={{ flex: '1.2 1 0px', minHeight: '1.5rem' }}
+        className="w-full shrink-0 pointer-events-none"
+        aria-hidden="true"
+      />
 
       {/* ========================================================================= */}
       {/* MODALS: HABITS, SKILLS, PLAN, JOURNAL, AND ADMIN BANNER/QUOTE EDITOR     */}
