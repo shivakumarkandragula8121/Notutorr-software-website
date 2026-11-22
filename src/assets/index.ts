@@ -26,4 +26,9 @@ import homeBanner1920x800Bundled from './images/home_banner_1920x800_17942037202
 export const HOME_BANNER_1920X800 = homeBanner1920x800Bundled;
 export const HOME_BANNER_1920X800_PUBLIC = '/assets/images/home_banner_1920x800.jpg';
 
+// Study Plan Dashboard Header Banner
+import studyPlanBannerBundled from './images/study_plan_banner.jpg';
+export const STUDY_PLAN_BANNER = studyPlanBannerBundled;
+export const STUDY_PLAN_BANNER_PUBLIC = '/assets/images/study_plan_banner.jpg';
+
 

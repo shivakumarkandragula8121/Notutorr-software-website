@@ -517,10 +517,12 @@ export default function App() {
                 ? 'flex-1 overflow-y-auto p-0 select-text bg-[#FAFCFF]'
                 : activeModule === 'home'
                 ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col'
+                : activeModule === 'study-plan'
+                ? 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col'
                 : 'flex-1 overflow-y-auto px-4 sm:px-8 py-6 select-text'
             }
           >
-            <div className={activeModule === 'group-discussions' ? 'w-full' : getContentContainerClass()}>
+            <div className={activeModule === 'group-discussions' || activeModule === 'study-plan' ? 'w-full' : getContentContainerClass()}>
               {/* Dynamic Views for All 12 Sidebar Modules */}
               {activeModule === 'home' && (
                 <HomeDashboard
