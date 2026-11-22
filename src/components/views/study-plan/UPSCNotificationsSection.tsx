@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { FileDown, Bell, Settings, RefreshCw } from 'lucide-react';
+import { FileDown, Bell, RefreshCw } from 'lucide-react';
 import { UPSCNotification } from '../../../types/studyPlan';
 import { notificationStorage } from '../../../services/notificationStorage';
-import { AdminNotificationsModal } from './AdminNotificationsModal';
 
 interface UPSCNotificationsSectionProps {
   onDataChanged?: () => void;
@@ -13,7 +12,6 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
 }) => {
   const [notifications, setNotifications] = useState<UPSCNotification[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(false);
 
   const fetchPublishedNotifications = async () => {
     setLoading(true);
@@ -48,14 +46,9 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
     return d;
   };
 
-  const handleAdminDataChanged = () => {
-    fetchPublishedNotifications();
-    if (onDataChanged) onDataChanged();
-  };
-
   return (
     <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-2 pb-14 animate-in fade-in slide-in-from-top-4 duration-300">
-      {/* 1. SECTION HEADING WITH ADMIN CONTROLS */}
+      {/* 1. SECTION HEADING */}
       <div className="flex items-center justify-between pb-4 border-b border-[#E8E5DF] mb-5">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs">
@@ -68,26 +61,15 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
           </div>
         </div>
 
-        {/* Discreet Admin Management Action */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchPublishedNotifications}
-            title="Refresh notifications"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-rose-600' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAdminOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-2xs"
-            title="Open UPSC Notifications Admin Management"
-          >
-            <Settings className="w-3.5 h-3.5 text-slate-600" />
-            <span>Admin Panel</span>
-          </button>
-        </div>
+        {/* Refresh Action */}
+        <button
+          type="button"
+          onClick={fetchPublishedNotifications}
+          title="Refresh notifications"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-rose-600' : ''}`} />
+        </button>
       </div>
 
       {/* 2. EXACT FOUR-COLUMN TABLE: S.No. | Notification Name | Date | PDF */}
@@ -166,13 +148,6 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
           </tbody>
         </table>
       </div>
-
-      {/* 3. ADMIN MANAGEMENT MODAL */}
-      <AdminNotificationsModal
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-        onDataChanged={handleAdminDataChanged}
-      />
     </div>
   );
 };
