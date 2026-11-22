@@ -166,9 +166,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* 2. PERFECTLY SIZED ADVERTISING BANNER (Changed daily from Admin Panel) */}
       <section
         aria-label="Daily Advertising Banner"
-        className="w-full max-w-4xl flex-1 min-h-0 flex items-center justify-center py-2 sm:py-3"
+        className="w-full max-w-4xl flex-1 min-h-0 flex items-center justify-center py-1 sm:py-2"
       >
-        <div className="w-full h-full max-h-[350px] sm:max-h-[390px] lg:max-h-[430px] aspect-[1920/800] rounded-3xl overflow-hidden border-2 border-white shadow-[0_12px_28px_-6px_rgba(100,116,139,0.15),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] relative group transition-all duration-300">
+        <div className="w-full max-h-[240px] sm:max-h-[270px] lg:max-h-[300px] aspect-[21/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] relative group transition-all duration-300">
           <img
             src={imageSrc}
             onError={() => setImageSrc(HOME_BANNER_1920X800_PUBLIC)}
