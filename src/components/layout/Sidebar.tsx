@@ -9,9 +9,6 @@ import {
   CheckSquare,
   LineChart,
   Users2,
-  Sparkles,
-  LifeBuoy,
-  Crown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
@@ -126,25 +123,6 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
     activeBg: 'bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md shadow-violet-500/25',
     activeColor: 'text-white',
   },
-  {
-    id: 'ask-ai-tutor',
-    label: 'AI professor',
-    iconName: 'Sparkles',
-    badge: 'AI',
-    shortcut: '0',
-    bubbleColor: 'bg-amber-100 text-amber-600',
-    activeBg: 'bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 text-white shadow-md shadow-amber-500/25',
-    activeColor: 'text-white',
-  },
-  {
-    id: 'help-desk',
-    label: 'Help desk',
-    iconName: 'LifeBuoy',
-    shortcut: 'H',
-    bubbleColor: 'bg-slate-100 text-slate-600',
-    activeBg: 'bg-gradient-to-r from-slate-600 to-slate-800 text-white shadow-md shadow-slate-600/25',
-    activeColor: 'text-white',
-  },
 ];
 
 export const getPixarNavIcon = (iconName: string) => {
@@ -168,12 +146,8 @@ export const getPixarNavIcon = (iconName: string) => {
       return <LineChart {...iconProps} />;
     case 'Users2':
       return <Users2 {...iconProps} />;
-    case 'Sparkles':
-      return <Sparkles {...iconProps} />;
-    case 'LifeBuoy':
-      return <LifeBuoy {...iconProps} />;
     default:
-      return <BookOpen {...iconProps} />;
+      return <Home {...iconProps} />;
   }
 };
 
@@ -242,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative flex flex-col h-screen select-none shrink-0 border-r border-[#E7E5E0] bg-[#FAF8F5]/90 backdrop-blur-md transition-all duration-300 ease-in-out ${
+      className={`relative flex flex-col h-screen select-none shrink-0 border-r border-[#E7E5E0] bg-[#FAF8F5]/90 backdrop-blur-md overflow-hidden transition-all duration-300 ease-in-out ${
         collapsed ? 'w-[72px]' : 'w-[252px]'
       }`}
       aria-label="Application Navigation"
@@ -322,59 +296,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* 2. THE 11 REQUESTED NAVIGATION ITEMS */}
-      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1 custom-scrollbar">
+      {/* 2. THE 9 NAVIGATION ITEMS (Fixed Zero-Scroll) */}
+      <nav className="flex-1 overflow-hidden px-3 py-3 space-y-1">
         {pixarNavigationItems.map(renderNavItem)}
       </nav>
 
-      {/* 3. UNDER THAT: UPGRADE TO ADVANCED - MEMBERSHIP PLANS */}
-      <div className="p-3 pt-1 shrink-0">
-        {!collapsed ? (
-          <div
-            onClick={onOpenUpgradePlan}
-            className="group relative overflow-hidden rounded-2xl p-3.5 bg-gradient-to-br from-[#FFB733] via-[#FF9F1A] to-[#F58700] text-white shadow-[0_10px_24px_-4px_rgba(245,135,0,0.38),inset_0_2px_4px_rgba(255,255,255,0.6)] cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-            title="Upgrade to advanced - membership plans"
-          >
-            {/* Soft decorative sparkle orbs */}
-            <div className="absolute -right-3 -top-3 w-16 h-16 rounded-full bg-white/20 blur-md pointer-events-none" />
-            <div className="absolute -left-2 -bottom-2 w-12 h-12 rounded-full bg-amber-300/30 blur-sm pointer-events-none" />
-
-            <div className="relative flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white/25 backdrop-blur-xs flex items-center justify-center shadow-inner shrink-0 group-hover:rotate-6 transition-transform">
-                <Crown className="w-5 h-5 text-white drop-shadow-xs" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-black tracking-tight text-white drop-shadow-xs">
-                    Upgrade to Advanced
-                  </span>
-                  <Sparkles className="w-3.5 h-3.5 text-yellow-200 animate-spin" style={{ animationDuration: '6s' }} />
-                </div>
-                <p className="text-[10px] font-semibold text-amber-100 truncate mt-0.5">
-                  Membership Plans & Mentorship
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-2.5 pt-2 border-t border-white/20 flex items-center justify-between text-[10px] font-bold">
-              <span className="text-amber-100">Get 1-on-1 AI Mentor</span>
-              <span className="px-2 py-0.5 rounded-full bg-white text-amber-700 shadow-2xs group-hover:bg-amber-50">
-                Explore →
-              </span>
-            </div>
-          </div>
-        ) : (
-          <button
-            onClick={onOpenUpgradePlan}
-            className="w-full h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white shadow-md shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer"
-            title="Upgrade to advanced - membership plans"
-          >
-            <Crown className="w-5 h-5 drop-shadow-xs" />
-          </button>
-        )}
-      </div>
-
-      {/* 4. FOOTER ACCOUNT PILL */}
+      {/* 3. FOOTER ACCOUNT PILL */}
       <div className="p-3 border-t border-[#EBE8E1] bg-white/50 shrink-0">
         <SidebarAccountMenu
           isOpen={isAccountMenuOpen}
