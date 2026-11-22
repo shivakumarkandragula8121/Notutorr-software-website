@@ -118,11 +118,11 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
 
   // Default: Study Plan Landing Page
   return (
-    <div className="w-full flex flex-col items-center animate-in fade-in duration-200">
-      {/* 1. TOP ATTACHED HERO BANNER WITH INTEGRATED STUDY PLAN HEADING */}
+    <div className="w-full h-full flex flex-col items-center overflow-hidden select-none animate-in fade-in duration-200">
+      {/* 1. COMPACT TOP ATTACHED HERO BANNER (REDUCED SLEEK HEIGHT) */}
       <section
         aria-label="Study Plan Header Banner"
-        className="w-full relative h-[230px] sm:h-[270px] lg:h-[300px] overflow-hidden border-b-2 border-white shadow-[0_12px_28px_-6px_rgba(100,116,139,0.12)] bg-[#F8FAFC]"
+        className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
           src={STUDY_PLAN_BANNER}
@@ -136,30 +136,30 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
           loading="eager"
         />
 
-        {/* Soft Ambient Cinematic Vignette & Pixar Heading Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-black/20 flex flex-col items-center justify-center text-center p-6 sm:p-8 select-none">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 backdrop-blur-md shadow-sm text-emerald-800 text-xs font-bold mb-3 border border-white/80">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <CalendarCheck2 className="w-3.5 h-3.5 text-emerald-600" />
+        {/* Soft Ambient Scrim & Integrated Playfair Heading */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-black/20 flex flex-col items-center justify-center text-center p-4 sm:p-6 select-none">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-2xs text-emerald-800 text-[11px] font-bold mb-2 border border-white/80">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <CalendarCheck2 className="w-3 h-3 text-emerald-600" />
             <span>UPSC CSE 2027 · Master Blueprint</span>
           </div>
 
-          <h1 className="font-playfair text-3xl sm:text-4xl lg:text-5xl font-black text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] tracking-tight">
+          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] tracking-tight">
             Study Plan
           </h1>
 
-          <p className="text-xs sm:text-sm text-white/90 font-medium max-w-lg mt-2 drop-shadow-sm leading-relaxed">
+          <p className="text-[11px] sm:text-xs text-white/90 font-medium max-w-md mt-1 drop-shadow-xs leading-normal">
             Organize daily syllabus targets, revision orbits, and exam milestone schedules.
           </p>
         </div>
       </section>
 
-      {/* 2. SIX NAVIGATION BUTTONS (EXACT ORDER, MINIMALIST UI) */}
+      {/* 2. SIX NAVIGATION BUTTONS (COMPACT, PROFESSIONAL, MORE WHITE SPACE) */}
       <section
         aria-label="Study Plan Navigation Modules"
-        className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10"
+        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 lg:pt-12 pb-6"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {studyPlanNavItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -167,14 +167,14 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
                 key={item.id}
                 type="button"
                 onClick={() => setActiveRoute(item.id)}
-                className="group flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer text-left"
+                className="group flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] hover:scale-[1.015] active:scale-[0.98] transition-all duration-200 cursor-pointer text-left"
               >
                 <div
-                  className={`w-11 h-11 rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-200`}
+                  className={`w-9 h-9 rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-200`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                 </div>
-                <span className="text-sm sm:text-base font-bold text-slate-800 group-hover:text-slate-950 transition-colors">
+                <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-slate-950 transition-colors tracking-tight">
                   {item.name}
                 </span>
               </button>
