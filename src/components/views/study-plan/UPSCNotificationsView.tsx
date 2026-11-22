@@ -3,6 +3,7 @@ import { ArrowLeft, Bell } from 'lucide-react';
 import { ModuleHeaderBanner } from '../../layout/ModuleHeaderBanner';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../../assets';
 import { UPSCNotificationsSection } from './UPSCNotificationsSection';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface UPSCNotificationsViewProps {
   onBack: () => void;
@@ -43,6 +44,12 @@ export const UPSCNotificationsView: React.FC<UPSCNotificationsViewProps> = ({ on
       <div className="flex-1 w-full pt-4 sm:pt-6">
         <UPSCNotificationsSection />
       </div>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-8"
+        text="Notutorr IAS Academy · UPSC Official Notifications & Circulars"
+      />
     </div>
   );
 };

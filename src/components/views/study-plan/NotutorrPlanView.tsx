@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, Compass, Sparkles } from 'lucide-react';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface NotutorrPlanViewProps {
   onBack: () => void;
@@ -52,6 +53,12 @@ export const NotutorrPlanView: React.FC<NotutorrPlanViewProps> = ({ onBack }) =>
           This module screen is ready to be built in subsequent tasks. Use the back button above to return to the Study Plan landing page.
         </p>
       </div>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text="Notutorr IAS Academy · Curated 365-Day Master Study Roadmap"
+      />
     </div>
   );
 };

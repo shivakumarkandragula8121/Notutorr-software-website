@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { OPTIONAL_SUBJECTS_METAS } from '../../../data/pyqQuestionsData';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface PYQsLandingViewProps {
   onSelectPrelims: () => void;
@@ -154,10 +155,8 @@ export const PYQsLandingView: React.FC<PYQsLandingViewProps> = ({
         <div className="w-full h-8 sm:h-12 pointer-events-none" />
       </div>
 
-      {/* 3. SUBTLE FOOTER STRIP */}
-      <footer className="w-full shrink-0 py-3 text-center text-[11px] text-slate-400 font-medium border-t border-slate-100">
-        Notutorr IAS Academy · CSE 2027 Previous Year Questions Ecosystem
-      </footer>
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Previous Year Questions Ecosystem" />
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React from 'react';
 import { CheckSquare, Sparkles } from 'lucide-react';
 import { ModuleHeaderBanner } from '../layout/ModuleHeaderBanner';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 export const TestSeriesView: React.FC = () => {
   return (
@@ -32,6 +33,9 @@ export const TestSeriesView: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Real-Time Mock Test Engine" />
     </div>
   );
 };

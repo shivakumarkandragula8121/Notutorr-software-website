@@ -18,6 +18,7 @@ import { UPSCStrategyView } from './study-plan/UPSCStrategyView';
 import { NotutorrPlanView } from './study-plan/NotutorrPlanView';
 import { MyPlanView } from './study-plan/MyPlanView';
 import { UPSCToppersView } from './study-plan/UPSCToppersView';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 export type StudyPlanRoute =
   | 'upsc-notifications'
@@ -157,7 +158,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
       {/* 2. SIX NAVIGATION BUTTONS (COMPACT, PROFESSIONAL, MORE WHITE SPACE) */}
       <section
         aria-label="Study Plan Navigation Modules"
-        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 lg:pt-12 pb-6"
+        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 lg:pt-12 pb-6 flex-1 flex flex-col justify-start"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {studyPlanNavItems.map((item) => {
@@ -182,6 +183,9 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
           })}
         </div>
       </section>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Master Blueprint Ecosystem" />
     </div>
   );
 };

@@ -25,6 +25,7 @@ import {
 import { LearningSubjectItem } from '../../types/learningSpace';
 import { LEARNING_SPACE_BANNER, LEARNING_SPACE_BANNER_PUBLIC } from '../../assets';
 import { LearningSubjectDetailView } from './learning/LearningSubjectDetailView';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 interface LearningSubjectNavItem extends LearningSubjectItem {
   icon: LucideIcon;
@@ -405,6 +406,9 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = () => {
           })}
         </div>
       </section>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Learning Space Ecosystem" />
     </div>
   );
 };

@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CurrentAffairsCalendarModal } from './CurrentAffairsCalendarModal';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 
 interface CurrentAffairsLandingViewProps {
@@ -202,10 +203,8 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
         <div className="w-full h-6 sm:h-10 lg:h-12 pointer-events-none" />
       </div>
 
-      {/* 3. SUBTLE FOOTER STRIP (PREVENTS SCROLL, BALANCES SPACING) */}
-      <footer className="w-full shrink-0 py-3 text-center text-[11px] text-slate-400 font-medium border-t border-slate-100">
-        Notutorr IAS Academy · CSE 2027 Daily Current Affairs Ecosystem · Prelims & Mains Standard
-      </footer>
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER (PREVENTS SCROLL, BALANCES SPACING) */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Daily Current Affairs Ecosystem · Prelims & Mains Standard" />
 
       {/* Interactive Calendar Modal */}
       <CurrentAffairsCalendarModal

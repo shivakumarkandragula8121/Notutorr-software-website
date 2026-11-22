@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, Calculator, Calendar, ChevronRight } from 'lucide-
 import { PrelimsPaperType } from '../../../types/pyqs';
 import { PYQ_YEARS_10 } from '../../../data/pyqQuestionsData';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface PYQPrelimsLandingViewProps {
   onBack: () => void;
@@ -174,6 +175,12 @@ export const PYQPrelimsLandingView: React.FC<PYQPrelimsLandingViewProps> = ({
           </div>
         </div>
       </main>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text="Notutorr IAS Academy · CSE 2027 Prelims PYQs 10-Year Archive"
+      />
     </div>
   );
 };

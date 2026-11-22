@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { AspirantProfile } from '../../types';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 interface MyProfileViewProps {
   profile: AspirantProfile;
@@ -205,6 +206,12 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
           </button>
         </div>
       </form>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text="Notutorr IAS Academy · Verified Aspirant Credentials & Enrollment Registry"
+      />
     </div>
   );
 };

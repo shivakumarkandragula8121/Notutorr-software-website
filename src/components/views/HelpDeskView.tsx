@@ -1,5 +1,6 @@
 import React from 'react';
 import { LifeBuoy, Sparkles } from 'lucide-react';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 export const HelpDeskView: React.FC = () => {
   return (
@@ -38,6 +39,12 @@ export const HelpDeskView: React.FC = () => {
           This page has been cleared. Tell me your vision for the Help Desk layout and features, and we will build it together from scratch!
         </p>
       </div>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text="Notutorr IAS Academy · Aspirant Support & Resolution Helpdesk"
+      />
     </div>
   );
 };

@@ -28,6 +28,7 @@ import {
   getOptionalSubjectDetailedData,
   getLanguageDetailedData,
 } from '../../../data/learningTopicsData';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { TopicRowItem, DrawerType } from './TopicRowItem';
 
 interface LearningSubjectDetailViewProps {
@@ -503,6 +504,12 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
           })}
         </section>
       </div>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-8"
+        text={`Notutorr IAS Academy · ${subject.name} Syllabus Archive`}
+      />
     </div>
   );
 };

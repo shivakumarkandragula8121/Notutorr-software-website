@@ -5,6 +5,7 @@ import { getYearPrelimsQuestions, computeThematicDistribution } from '../../../d
 import { PYQThematicBarChart } from './PYQThematicBarChart';
 import { PYQInteractiveMCQCard } from './PYQInteractiveMCQCard';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface PYQPrelimsYearViewProps {
   year: number;
@@ -168,6 +169,12 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
           ))}
         </div>
       </main>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-8"
+        text={`Notutorr IAS Academy · CSE ${year} ${paperType === 'general-studies' ? 'GS' : 'CSAT'} Prelims PYQ Repository`}
+      />
     </div>
   );
 };

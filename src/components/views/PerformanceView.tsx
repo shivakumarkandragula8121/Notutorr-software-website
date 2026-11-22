@@ -2,6 +2,7 @@ import React from 'react';
 import { LineChart, Sparkles } from 'lucide-react';
 import { ModuleHeaderBanner } from '../layout/ModuleHeaderBanner';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../assets';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 export const PerformanceView: React.FC = () => {
   return (
@@ -32,6 +33,9 @@ export const PerformanceView: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Aspirant Analytics & Accuracy Velocity" />
     </div>
   );
 };

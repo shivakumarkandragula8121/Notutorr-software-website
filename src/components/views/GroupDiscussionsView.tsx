@@ -2,6 +2,7 @@ import React from 'react';
 import { Users2, Sparkles } from 'lucide-react';
 import { ModuleHeaderBanner } from '../layout/ModuleHeaderBanner';
 import { LEARNING_SPACE_BANNER, LEARNING_SPACE_BANNER_PUBLIC } from '../../assets';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 export const GroupDiscussionsView: React.FC = () => {
   return (
@@ -32,6 +33,9 @@ export const GroupDiscussionsView: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Aspirants Peer Study Circle" />
     </div>
   );
 };

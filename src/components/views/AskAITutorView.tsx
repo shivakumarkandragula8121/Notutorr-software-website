@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 export const AskAITutorView: React.FC = () => {
   return (
@@ -38,6 +39,12 @@ export const AskAITutorView: React.FC = () => {
           This page has been cleared. Tell me your vision for the AI Professor layout and features, and we will build it together from scratch!
         </p>
       </div>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text="Notutorr IAS Academy · CSE 2027 24/7 Intelligent UPSC AI Professor"
+      />
     </div>
   );
 };

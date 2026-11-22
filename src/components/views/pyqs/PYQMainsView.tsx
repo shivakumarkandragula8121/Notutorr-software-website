@@ -12,6 +12,7 @@ import {
 import { MainsPaperType, PYQMainsQuestionItem } from '../../../types/pyqs';
 import { PYQ_YEARS_10, getMainsQuestionsByPaperAndYear } from '../../../data/pyqQuestionsData';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface PYQMainsViewProps {
   onBack: () => void;
@@ -296,6 +297,12 @@ export const PYQMainsView: React.FC<PYQMainsViewProps> = ({ onBack }) => {
           })}
         </div>
       </main>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-8"
+        text={`Notutorr IAS Academy · CSE ${selectedYear} Mains Question Bank`}
+      />
     </div>
   );
 };

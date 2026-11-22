@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface UPSCSyllabusViewProps {
   onBack: () => void;
@@ -52,6 +53,12 @@ export const UPSCSyllabusView: React.FC<UPSCSyllabusViewProps> = ({ onBack }) =>
           This module screen is ready to be built in subsequent tasks. Use the back button above to return to the Study Plan landing page.
         </p>
       </div>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text="Notutorr IAS Academy · UPSC CSE 2027 Comprehensive Syllabus"
+      />
     </div>
   );
 };

@@ -15,6 +15,7 @@ import {
   getOptionalQuestionsBySubjectPaperYear,
 } from '../../../data/pyqQuestionsData';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface PYQOptionalViewProps {
   initialSubjectId?: string;
@@ -370,6 +371,12 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
           })}
         </div>
       </main>
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-8"
+        text={`Notutorr IAS Academy · ${currentSubject?.name || 'Optional'} · ${selectedPaper === 'paper-1' ? 'Paper 1' : 'Paper 2'} (${selectedYear})`}
+      />
     </div>
   );
 };

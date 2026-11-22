@@ -13,6 +13,7 @@ import { getDailyCurrentAffairsCollection } from '../../../data/currentAffairsDa
 import { CurrentAffairsTopicRow } from './CurrentAffairsTopicRow';
 import { CurrentAffairsCalendarModal } from './CurrentAffairsCalendarModal';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
+import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 
 interface CurrentAffairsDateViewProps {
   selectedDate: string; // YYYY-MM-DD
@@ -170,6 +171,12 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
           onChangeDate(newDate);
           setIsCalendarOpen(false);
         }}
+      />
+
+      {/* NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter
+        className="mt-6"
+        text={`Notutorr IAS Academy · Daily Current Affairs · ${collection.displayDate}`}
       />
     </div>
   );

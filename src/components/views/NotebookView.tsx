@@ -3,6 +3,7 @@ import { BookOpen, Sparkles } from 'lucide-react';
 import { NotebookEntry } from '../../types';
 import { ModuleHeaderBanner } from '../layout/ModuleHeaderBanner';
 import { MY_NOTES_BANNER, MY_NOTES_BANNER_PUBLIC } from '../../assets';
+import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 interface NotebookViewProps {
   entries?: NotebookEntry[];
@@ -38,6 +39,9 @@ export const NotebookView: React.FC<NotebookViewProps> = () => {
           </p>
         </div>
       </div>
+
+      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Digital Notebook & Smart Dossier" />
     </div>
   );
 };
