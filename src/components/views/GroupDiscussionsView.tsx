@@ -263,7 +263,7 @@ export const GroupDiscussionsView: React.FC = () => {
 
   // VIEW 2: ACTIVE OFFICERS SPACE (Quora & Twitter Layout + Live Chats Right Panel)
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full h-full flex flex-col justify-between items-center select-none overflow-hidden animate-in fade-in duration-200 bg-[#FBFBFA]">
       {/* 1. TOP HEADER */}
       <OfficersSpaceHeader
         avatarAccount={avatarAccount}
@@ -277,11 +277,11 @@ export const GroupDiscussionsView: React.FC = () => {
 
       {/* SUSPENSION / REVIEW ALERT BANNER (If reports >= 10) */}
       {isSuspended && (
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4">
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 flex items-start gap-3 shadow-xs">
-            <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-2 shrink-0">
+          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 flex items-start gap-3 shadow-xs">
+            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <strong className="block text-sm font-bold text-rose-900">
+              <strong className="block text-xs font-bold text-rose-900">
                 Account Suspended Pending Administrative Review
               </strong>
               This account has accumulated 10 community reports for potential violation of the Officer Integrity Charter. Your posting privileges are currently held pending inquiry by the Notutorr Administrative Board.
@@ -291,7 +291,7 @@ export const GroupDiscussionsView: React.FC = () => {
       )}
 
       {/* 2. MAIN WORKSPACE 2-COLUMN LAYOUT (FEED + RIGHT LIVE CHATS) */}
-      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-3 flex-1 flex flex-col lg:flex-row gap-5 overflow-hidden min-h-0">
         {/* CENTER / LEFT: QUORA + TWITTER HYBRID DISCUSSION FEED */}
         <OfficersSpaceFeed
           posts={visiblePosts}
@@ -341,8 +341,10 @@ export const GroupDiscussionsView: React.FC = () => {
         onSubmitReport={handleSubmitReport}
       />
 
-      {/* 4. NOTUTORR ACADEMY WATERMARK FOOTER */}
-      <NotutorrWatermarkFooter text="Notutorr IAS Academy · Officers Space · India's Premier Aspirant Forum" />
+      {/* 4. NOTUTORR ACADEMY WATERMARK FOOTER (SHRINK-0 PINNED AT BOTTOM) */}
+      <div className="w-full shrink-0">
+        <NotutorrWatermarkFooter text="Notutorr IAS Academy · Officers Space · India's Premier Aspirant Forum" />
+      </div>
     </div>
   );
 };

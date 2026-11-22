@@ -36,9 +36,9 @@ interface OfficersSpaceFeedProps {
 }
 
 export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
-  posts,
+  posts = [],
   currentAvatar,
-  activeCategory,
+  activeCategory = 'All',
   onSelectCategory,
   onCreatePost,
   onAddComment,
@@ -67,7 +67,8 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
     'Officer Mindset',
   ];
 
-  const filteredPosts = posts.filter((p) => {
+  const safePosts = Array.isArray(posts) ? posts : [];
+  const filteredPosts = safePosts.filter((p) => {
     if (activeCategory === 'All') return true;
     return p.category === activeCategory;
   });
@@ -79,11 +80,11 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
     const post: OfficerPost = {
       id: 'post_' + Date.now(),
       author: {
-        name: currentAvatar.avatarName,
-        userId: currentAvatar.avatarUserId,
-        avatarPic: currentAvatar.avatarPic,
-        cadre: currentAvatar.cadre,
-        stars: currentAvatar.starsReceived,
+        name: currentAvatar?.avatarName || 'Aspirant Officer',
+        userId: currentAvatar?.avatarUserId || '@officer',
+        avatarPic: currentAvatar?.avatarPic || 'ashoka_gold',
+        cadre: currentAvatar?.cadre || 'IAS 2027',
+        stars: currentAvatar?.starsReceived || 10,
       },
       category: newCategory,
       title: newTitle.trim(),
@@ -116,10 +117,10 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
       id: 'c_' + Date.now(),
       postId: postId,
       author: {
-        name: currentAvatar.avatarName,
-        userId: currentAvatar.avatarUserId,
-        avatarPic: currentAvatar.avatarPic,
-        cadre: currentAvatar.cadre,
+        name: currentAvatar?.avatarName || 'Aspirant Officer',
+        userId: currentAvatar?.avatarUserId || '@officer',
+        avatarPic: currentAvatar?.avatarPic || 'ashoka_gold',
+        cadre: currentAvatar?.cadre || 'IAS 2027',
       },
       content: text,
       timestamp: 'Just now',
@@ -136,12 +137,12 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
   };
 
   const userPreset =
-    AVATAR_PRESETS.find((p) => p.id === currentAvatar.avatarPic) || AVATAR_PRESETS[0];
+    AVATAR_PRESETS.find((p) => p.id === currentAvatar?.avatarPic) || AVATAR_PRESETS[0];
 
   return (
-    <div className="flex-1 flex flex-col gap-5 min-w-0">
+    <div className="flex-1 flex flex-col gap-3 min-w-0 h-full overflow-hidden">
       {/* 1. TOP COMPOSE BOX (Quora + Twitter Style) */}
-      <div className="rounded-3xl p-5 bg-white border border-[#E8E5DF] shadow-[0_10px_25px_-5px_rgba(100,116,139,0.06),inset_0_2px_4px_rgba(255,255,255,0.95)]">
+      <div className="shrink-0 rounded-2xl p-3.5 bg-white border border-[#E8E5DF] shadow-[0_4px_16px_-4px_rgba(100,116,139,0.06),inset_0_2px_4px_rgba(255,255,255,0.95)]">
         {!isComposing ? (
           <div
             onClick={() => setIsComposing(true)}
@@ -240,7 +241,7 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
       </div>
 
       {/* 2. CATEGORY FILTER PILLS */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none select-none">
+      <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none select-none">
         {categories.map((cat) => (
           <button
             key={cat}
@@ -258,7 +259,7 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
       </div>
 
       {/* 3. POSTS FEED LIST */}
-      <div className="space-y-4">
+      <div className="flex-1 overflow-y-auto pr-1 space-y-3.5">
         {filteredPosts.length === 0 ? (
           <div className="rounded-3xl p-8 bg-white border border-[#E8E5DF] text-center text-slate-400">
             <Sparkles className="w-8 h-8 mx-auto mb-2 opacity-50 text-amber-500" />
@@ -270,7 +271,7 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
         ) : (
           filteredPosts.map((post) => {
             const authorPreset =
-              AVATAR_PRESETS.find((p) => p.id === post.author.avatarPic) || AVATAR_PRESETS[0];
+              AVATAR_PRESETS.find((p) => p.id === post.author?.avatarPic) || AVATAR_PRESETS[0];
             const isCommentsOpen = expandedCommentsPostId === post.id;
 
             return (
@@ -290,13 +291,13 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs sm:text-sm font-extrabold text-slate-900 leading-none">
-                            {post.author.name}
+                            {post.author?.name || 'Aspirant Officer'}
                           </span>
                           <span className="text-[11px] font-mono font-medium text-slate-400 leading-none">
-                            {post.author.userId}
+                            {post.author?.userId || '@officer'}
                           </span>
                           <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200/60 leading-none">
-                            {post.author.cadre}
+                            {post.author?.cadre || 'IAS 2027'}
                           </span>
                         </div>
                         <span className="text-[10px] text-slate-400 font-medium block mt-1">
@@ -383,14 +384,14 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold border border-slate-200 transition-colors"
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-slate-500" />
-                      <span>{post.comments.length} Responses</span>
+                      <span>{(post.comments || []).length} Responses</span>
                     </button>
                   </div>
 
                   {/* Report Button */}
                   <button
                     type="button"
-                    onClick={() => onOpenReportModal(post.id, post.title, post.author.name)}
+                    onClick={() => onOpenReportModal(post.id, post.title, post.author?.name || 'Officer')}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors text-[11px] font-semibold"
                     title="Report post for misinformation or misconduct"
                   >
@@ -403,19 +404,19 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
                 {isCommentsOpen && (
                   <div className="mt-4 pt-4 border-t border-slate-100 space-y-3 animate-in fade-in duration-150">
                     <span className="text-xs font-extrabold text-slate-800 block">
-                      Peer Contributions & Critiques ({post.comments.length}):
+                      Peer Contributions & Critiques ({(post.comments || []).length}):
                     </span>
 
                     {/* Existing Comments List */}
-                    {post.comments.length === 0 ? (
+                    {(post.comments || []).length === 0 ? (
                       <p className="text-[11px] text-slate-400 italic">
                         No responses yet. Add your structured argument below.
                       </p>
                     ) : (
                       <div className="space-y-2.5">
-                        {post.comments.map((comment) => {
+                        {(post.comments || []).map((comment) => {
                           const cPreset =
-                            AVATAR_PRESETS.find((p) => p.id === comment.author.avatarPic) ||
+                            AVATAR_PRESETS.find((p) => p.id === comment.author?.avatarPic) ||
                             AVATAR_PRESETS[0];
 
                           return (
@@ -427,13 +428,13 @@ export const OfficersSpaceFeed: React.FC<OfficersSpaceFeedProps> = ({
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-sm">{cPreset.symbol}</span>
                                   <span className="font-extrabold text-slate-900">
-                                    {comment.author.name}
+                                    {comment.author?.name || 'Officer'}
                                   </span>
                                   <span className="text-[10px] text-slate-400 font-mono font-medium">
-                                    {comment.author.userId}
+                                    {comment.author?.userId || '@officer'}
                                   </span>
                                   <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-1 rounded">
-                                    {comment.author.cadre}
+                                    {comment.author?.cadre || 'IAS 2027'}
                                   </span>
                                 </div>
                                 <span className="text-[10px] text-slate-400">
