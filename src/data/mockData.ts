@@ -20,13 +20,21 @@ export const mockProfile: AspirantProfile = {
   name: 'Shivakumar Kandragula',
   avatarUrl: '/assets/images/logo.jpg',
   email: 'shivakumar.kandragula@gmail.com',
+  phone: '+91 98765 43210',
   examTarget: 'UPSC CSE 2027',
   optionalSubject: 'Geography Optional',
   aspirantId: 'NT-2027-4892',
   attemptTarget: '1st Attempt',
   mentorName: 'Dr. Rajeshwar Sharma (Retd. IAS)',
   currentStreakDays: 28,
-  planName: 'Essential Plan',
+  planName: 'Free',
+  medium: 'English',
+  category: 'General',
+  state: 'Telangana',
+  servicePreference: ['Indian Administrative Service (IAS)', 'Indian Foreign Service (IFS)', 'Indian Police Service (IPS)'],
+  totalHoursLogged: 342,
+  mockTestsCompleted: 14,
+  mainsEvaluated: 8,
 };
 
 export const mockOverviewStats = {

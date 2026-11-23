@@ -84,7 +84,15 @@ export default function App() {
   >(null);
 
   // App Data States
-  const [profile, setProfile] = useState<AspirantProfile>(mockProfile);
+  const [profile, setProfile] = useState<AspirantProfile>(() => {
+    const saved = localStorage.getItem('notutorr_user_profile');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {}
+    }
+    return mockProfile;
+  });
   const [tasks, setTasks] = useState<TodayTask[]>(initialTasks);
   const [courses, setCourses] = useState<CourseItem[]>(mockCourses);
   const [notebookEntries, setNotebookEntries] = useState<NotebookEntry[]>(mockNotebookEntries);
@@ -274,12 +282,19 @@ export default function App() {
     }));
   };
 
-  // Plan Upgrade Handler
+  // Profile Update Handlers
+  const handleUpdateProfile = (updated: Partial<AspirantProfile>) => {
+    setProfile((prev) => {
+      const next = { ...prev, ...updated };
+      try {
+        localStorage.setItem('notutorr_user_profile', JSON.stringify(next));
+      } catch (e) {}
+      return next;
+    });
+  };
+
   const handleUpgradePlan = (newPlan: string) => {
-    setProfile((prev) => ({
-      ...prev,
-      planName: newPlan,
-    }));
+    handleUpdateProfile({ planName: newPlan });
   };
 
   // Logout Handlers
@@ -504,6 +519,11 @@ export default function App() {
           onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
           sidebarCollapsed={sidebarCollapsed}
           onNavigateHome={() => handleSelectModule('home')}
+          onNavigate={(mod) => handleSelectModule(mod)}
+          onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenHelpDesk={() => handleSelectModule('help-desk')}
+          onLogOut={() => setIsLogoutModalOpen(true)}
         />
 
         {/* Central Content Area + Optional Right Panel */}
@@ -577,7 +597,8 @@ export default function App() {
               {activeModule === 'my-profile' && (
                 <MyProfileView
                   profile={profile}
-                  onUpdateProfile={(updated) => setProfile((p) => ({ ...p, ...updated }))}
+                  onUpdateProfile={handleUpdateProfile}
+                  onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
                 />
               )}
 

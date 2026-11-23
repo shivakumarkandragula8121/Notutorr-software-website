@@ -45,6 +45,33 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // Derive normalized plan tier
+  const getDisplayPlan = (planName?: string) => {
+    if (!planName) return 'Free';
+    const lower = planName.toLowerCase();
+    if (lower.includes('premium')) return 'Premium';
+    if (lower.includes('pro')) return 'Pro';
+    if (lower.includes('basic')) return 'Basic';
+    if (lower.includes('free')) return 'Free';
+    return planName.replace(/ Plan/i, '');
+  };
+
+  const displayPlan = getDisplayPlan(profile.planName);
+
+  const getPlanBadgeClass = (plan: string) => {
+    switch (plan) {
+      case 'Premium':
+        return 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-2xs border border-amber-400/50';
+      case 'Pro':
+        return 'bg-purple-100 text-purple-700 border border-purple-200/80';
+      case 'Basic':
+        return 'bg-blue-100 text-blue-700 border border-blue-200/80';
+      case 'Free':
+      default:
+        return 'bg-slate-100 text-slate-700 border border-slate-200';
+    }
+  };
+
   // Close on outside click and Escape key
   useEffect(() => {
     if (!isOpen) return;
@@ -101,8 +128,8 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
             <span className="text-xs font-bold text-[#191919] truncate">
               {profile.name}
             </span>
-            <span className="text-[10px] font-bold text-[#257AF3] bg-white px-2 py-0.5 rounded-full border border-[#257AF3]/20 shadow-2xs shrink-0">
-              {profile.planName || 'Essential Plan'}
+            <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${getPlanBadgeClass(displayPlan)}`}>
+              {displayPlan}
             </span>
           </div>
           <span className="text-[11px] text-[#858A91] truncate block mt-0.5">

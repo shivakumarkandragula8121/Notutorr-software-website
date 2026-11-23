@@ -23,50 +23,64 @@ interface PlanDefinition {
 
 const PLANS: PlanDefinition[] = [
   {
-    id: 'starter',
-    name: 'Starter',
-    price: '₹49',
-    period: '/month',
-    description: 'Essential toolkit for structured daily self-study and discipline tracking.',
+    id: 'free',
+    name: 'Free',
+    price: '₹0',
+    period: '/forever',
+    description: 'Foundational toolkit for daily study discipline and syllabus tracking.',
     features: [
-      'Full access to Daily Tasks & Habit Tracker',
-      '5 PYQ mock tests with answer keys / month',
-      'Standard AI Tutor (50 queries / day)',
-      'Private Daily Journal with autosave',
-      'Standard UPSC Syllabus tracker',
+      'Daily Study Plan & Habit Tracker',
+      'General Current Affairs Daily Summaries',
+      'Preview 2 Prelims PYQ Papers',
+      'Private Daily Journal & Pomodoro Timer',
+      'Officers Space Reading Access',
     ],
   },
   {
-    id: 'essential',
-    name: 'Essential',
-    price: '₹99',
+    id: 'basic',
+    name: 'Basic',
+    price: '₹499',
+    period: '/month',
+    description: 'Essential revision pack with full PYQs archive, chapter MCQs, and downloadable dossiers.',
+    features: [
+      'Everything in Free',
+      'Complete 10-Year Prelims & Mains PYQ Archive (2017-2026)',
+      'Subject-wise MCQ Question Banks & Thematic Charts',
+      'Daily Current Affairs Word & PDF Dossier Downloads',
+      'Officers Space Discussion & Voting Privileges',
+    ],
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    price: '₹999',
     period: '/month',
     badge: 'Popular',
-    description: 'Complete high-performance workspace for serious UPSC CSE aspirants.',
+    description: 'Full exam simulation environment with real-time timers and AI Mains answer evaluation.',
     features: [
-      'Everything in Starter',
-      'Unlimited Prelims PYQs & Test Series with AI analysis',
-      'Unlimited Ask AI Tutor 24/7 with voice mode',
-      'Personalized Mains GS 1-4 Answer Evaluation',
-      'Real-time Aspirant Performance analytics',
-      'High-yield Daily Current Affairs briefs',
+      'Everything in Basic',
+      'Full Prelims 120-min Simulator with UPSC negative marking',
+      'Mains 3-hr Simulator with 20-min Answer Sheet Upload',
+      '6-Parameter AI Paper Valuation & Detailed Report Card',
+      '4 Downloadable Performance Progress Reports (PDF)',
+      'Officers Space Star Rewards & Live Debate Rooms',
     ],
     recommended: true,
   },
   {
-    id: 'advanced',
-    name: 'Advanced',
-    price: '₹249',
+    id: 'premium',
+    name: 'Premium',
+    price: '₹1,999',
     period: '/month',
-    badge: 'Mentorship',
-    description: 'Comprehensive mentorship program with personal guidance & interview prep.',
+    badge: 'Officer Mentorship',
+    description: 'Elite mentorship program with 1-on-1 IAS guidance, unlimited reviews, and interview prep.',
     features: [
-      'Everything in Essential',
-      'Monthly 1-on-1 Mentorship with Retd. IAS Mentors',
-      'Full Access to All Prelims & Mains Test Series',
-      'Exclusive Interview & Personality Test Guidance',
-      'Private Peer Study Cohorts & Masterclasses',
-      'Priority Help Desk & Academic Support',
+      'Everything in Pro',
+      '1-on-1 Strategy Mentorship with Retd. IAS/IPS Mentors',
+      'Unlimited Hand-evaluated Mains & Optional Answer Reviews',
+      'Optional Subjects Paper 1 & 2 Special Test Series',
+      'Comprehensive DAF (Detailed Application Form) Guidance',
+      'Priority 24/7 Help Desk & Dedicated Academic Manager',
     ],
   },
 ];
@@ -79,9 +93,11 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
   profile,
 }) => {
   const [selectedPlanId, setSelectedPlanId] = useState<string>(() => {
-    if (currentPlan.toLowerCase().includes('starter')) return 'starter';
-    if (currentPlan.toLowerCase().includes('advanced')) return 'advanced';
-    return 'essential';
+    const p = currentPlan.toLowerCase();
+    if (p.includes('premium')) return 'premium';
+    if (p.includes('pro')) return 'pro';
+    if (p.includes('basic')) return 'basic';
+    return 'free';
   });
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
@@ -89,7 +105,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
 
   const handleChoosePlan = (plan: PlanDefinition) => {
     setSelectedPlanId(plan.id);
-    onSelectPlan(`${plan.name} Plan`);
+    onSelectPlan(plan.name);
     setSuccessToast(`Successfully updated to ${plan.name} Plan!`);
     setTimeout(() => {
       setSuccessToast(null);
@@ -103,7 +119,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl bg-white rounded-2xl border border-[#E8EAF0] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-5xl bg-white rounded-2xl border border-[#E8EAF0] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -140,11 +156,10 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
 
         {/* Plans Grid */}
         <div className="p-5 sm:p-6 overflow-y-auto flex-1">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {PLANS.map((plan) => {
-              const isCurrent =
-                currentPlan.toLowerCase().includes(plan.name.toLowerCase()) ||
-                (!currentPlan && plan.id === 'essential');
+              const currentTierNormalized = (currentPlan || 'Free').toLowerCase();
+              const isCurrent = currentTierNormalized.includes(plan.name.toLowerCase());
 
               return (
                 <div

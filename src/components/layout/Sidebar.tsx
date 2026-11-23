@@ -169,6 +169,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [isAccountMenuOpen, setIsAccountMenuOpen] = React.useState(false);
 
+  // Derive plan name
+  const getDisplayPlan = (planName?: string) => {
+    if (!planName) return 'Free';
+    const lower = planName.toLowerCase();
+    if (lower.includes('premium')) return 'Premium';
+    if (lower.includes('pro')) return 'Pro';
+    if (lower.includes('basic')) return 'Basic';
+    if (lower.includes('free')) return 'Free';
+    return planName.replace(/ Plan/i, '');
+  };
+
+  const displayPlan = getDisplayPlan(profile.planName);
+
+  const getPlanBadgeClass = (plan: string) => {
+    switch (plan) {
+      case 'Premium':
+        return 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-2xs border border-amber-400/50';
+      case 'Pro':
+        return 'bg-purple-100 text-purple-700 border border-purple-200/80';
+      case 'Basic':
+        return 'bg-blue-100 text-blue-700 border border-blue-200/80';
+      case 'Free':
+      default:
+        return 'bg-slate-100 text-slate-700 border border-slate-200';
+    }
+  };
+
   const renderNavItem = (item: PixarNavItemConfig) => {
     const isActive = activeModule === item.id;
     return (
@@ -337,9 +364,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             />
 
             <div className="flex-1 min-w-0">
-              <span className="text-xs font-bold text-slate-800 truncate block leading-tight">
-                {profile.name}
-              </span>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-xs font-bold text-slate-800 truncate block leading-tight">
+                  {profile.name}
+                </span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${getPlanBadgeClass(displayPlan)}`}>
+                  {displayPlan}
+                </span>
+              </div>
               <span className="text-[10px] font-medium text-slate-500 truncate block mt-0.5">
                 {profile.examTarget || 'UPSC CSE 2027'}
               </span>

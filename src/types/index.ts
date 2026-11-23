@@ -32,6 +32,14 @@ export interface AspirantProfile {
   mentorName: string;
   currentStreakDays: number;
   planName?: string;
+  phone?: string;
+  medium?: string;
+  category?: string;
+  state?: string;
+  servicePreference?: string[];
+  totalHoursLogged?: number;
+  mockTestsCompleted?: number;
+  mainsEvaluated?: number;
 }
 
 export interface TodayTask {
