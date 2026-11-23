@@ -58,6 +58,7 @@ import { MyProfileView } from './components/views/MyProfileView';
 import { SettingsView } from './components/views/SettingsView';
 import { HabitTrackerView } from './components/views/HabitTrackerView';
 import { SkillMatrixView } from './components/views/SkillMatrixView';
+import { PrivateJournalView } from './components/views/PrivateJournalView';
 import { PlanAccessGate } from './components/common/PlanAccessGate';
 import { courseService } from './services/courseService';
 import { hasPlanAccess, getRequiredPlanForModule, PlanTier } from './services/subscriptionService';
@@ -407,6 +408,8 @@ export default function App() {
         return 'Habit Tracker';
       case 'skills':
         return 'Skill Matrix';
+      case 'journal':
+        return 'Private Journal';
       default:
         return 'Workspace';
     }
@@ -428,6 +431,9 @@ export default function App() {
     }
     if (activeModule === 'skills') {
       return 'w-full max-w-6xl mx-auto';
+    }
+    if (activeModule === 'journal') {
+      return 'w-full h-full flex flex-col overflow-hidden';
     }
     if (
       activeModule === 'study-plan' ||
@@ -508,7 +514,7 @@ export default function App() {
         onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
         onOpenHabits={() => handleSelectModule('habits')}
         onOpenSkills={() => handleSelectModule('skills')}
-        onOpenJournal={() => setActiveInterestModal('journal')}
+        onOpenJournal={() => handleSelectModule('journal')}
         onOpenTerms={() => {
           setLegalModalTab('terms');
           setIsLegalModalOpen(true);
@@ -544,14 +550,14 @@ export default function App() {
           {/* Main Workspace Viewport */}
           <main
             className={
-              activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk'
+              activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal'
                 ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
                 : 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
             }
           >
             <div
               className={`w-full flex flex-col ${
-                activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk'
+                activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal'
                   ? 'h-full overflow-hidden'
                   : 'min-h-full'
               }`}
@@ -565,7 +571,7 @@ export default function App() {
                   onNavigate={handleNavigateWithDetail}
                   onOpenHabits={() => handleSelectModule('habits')}
                   onOpenSkills={() => handleSelectModule('skills')}
-                  onOpenJournal={() => setActiveInterestModal('journal')}
+                  onOpenJournal={() => handleSelectModule('journal')}
                   onOpenPlan={() => setActiveInterestModal('plan')}
                 />
               )}
@@ -712,6 +718,10 @@ export default function App() {
 
               {activeModule === 'skills' && (
                 <SkillMatrixView />
+              )}
+
+              {activeModule === 'journal' && (
+                <PrivateJournalView />
               )}
             </div>
           </main>

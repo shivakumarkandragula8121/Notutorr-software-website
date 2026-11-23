@@ -13,7 +13,8 @@ export type NavigationModuleId =
   | 'my-profile'
   | 'settings'
   | 'habits'
-  | 'skills';
+  | 'skills'
+  | 'journal';
 
 export interface NavItemConfig {
   id: NavigationModuleId;
