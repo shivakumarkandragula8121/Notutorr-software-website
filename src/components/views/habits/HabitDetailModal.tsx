@@ -35,8 +35,6 @@ export const HabitDetailModal: React.FC<HabitDetailModalProps> = ({
 }) => {
   const [currentMonthDate, setCurrentMonthDate] = useState(() => new Date());
 
-  if (!isOpen || !habit) return null;
-
   // Month navigation
   const prevMonth = () => {
     setCurrentMonthDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
@@ -46,8 +44,10 @@ export const HabitDetailModal: React.FC<HabitDetailModalProps> = ({
     setCurrentMonthDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1));
   };
 
-  // Month Calendar Days Matrix
+  // Month Calendar Days Matrix (Unconditional hook call)
   const calendarData = useMemo(() => {
+    if (!habit) return { startOffset: 0, days: [] };
+
     const year = currentMonthDate.getFullYear();
     const month = currentMonthDate.getMonth();
 
@@ -84,8 +84,10 @@ export const HabitDetailModal: React.FC<HabitDetailModalProps> = ({
     return { startOffset, days };
   }, [currentMonthDate, habit]);
 
-  // Completion Rate
+  // Completion Rate (Unconditional hook call)
   const completionPercentage = useMemo(() => {
+    if (!habit) return 0;
+
     let scheduledDays = 0;
     let completedDays = 0;
 
@@ -101,6 +103,8 @@ export const HabitDetailModal: React.FC<HabitDetailModalProps> = ({
     if (scheduledDays === 0) return 100;
     return Math.round((completedDays / scheduledDays) * 100);
   }, [habit]);
+
+  if (!isOpen || !habit) return null;
 
   const monthName = currentMonthDate.toLocaleString('default', {
     month: 'long',
