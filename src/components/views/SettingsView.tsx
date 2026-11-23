@@ -3,6 +3,7 @@ import {
   Sliders,
   BookOpen,
   Bell,
+  Shield,
   ShieldCheck,
   Sun,
   Moon,
@@ -41,6 +42,7 @@ import { ChangePasswordModal } from './settings/ChangePasswordModal';
 import { TwoFactorModal } from './settings/TwoFactorModal';
 import { LogOutOtherDevicesModal } from './settings/LogOutOtherDevicesModal';
 import { DeleteAccountModal } from './settings/DeleteAccountModal';
+import { AdminLegalDocsModal } from '../modals/AdminLegalDocsModal';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 interface SettingsViewProps {
@@ -95,6 +97,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [isTwoFactorModalOpen, setIsTwoFactorModalOpen] = useState(false);
   const [isLogOutDevicesOpen, setIsLogOutDevicesOpen] = useState(false);
   const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
+  const [isAdminLegalOpen, setIsAdminLegalOpen] = useState(false);
 
   // Sync examTarget and optionalSubject to profile when changed in study settings
   const handleUpdateStudyPreferences = (
@@ -1013,6 +1016,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
+          {/* Academy Administration · Legal Policies Manager */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 shadow-xs">
+            <div className="p-4 sm:p-5 bg-slate-50/60 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-blue-600" />
+                  <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                    Academy Administration · Legal Policies Manager
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-blue-100 text-blue-700 border border-blue-200">
+                    Admin Only
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Update platform Terms &amp; Conditions and Privacy Policy. All changes take effect platform-wide immediately.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAdminLegalOpen(true)}
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0 self-start sm:self-auto flex items-center gap-1.5"
+              >
+                <Shield className="w-3.5 h-3.5 text-blue-400" />
+                <span>Open Admin Panel</span>
+              </button>
+            </div>
+          </div>
+
           {/* Data Management & Danger Zone */}
           <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 shadow-xs">
             <div className="p-4 sm:p-5 bg-slate-50/60 rounded-t-2xl">
@@ -1108,6 +1140,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           localStorage.clear();
           onConfirmLogout();
         }}
+      />
+
+      {/* Admin Panel for Legal Documents */}
+      <AdminLegalDocsModal
+        isOpen={isAdminLegalOpen}
+        onClose={() => setIsAdminLegalOpen(false)}
+        onSuccess={() => showToast('Legal policies published live')}
       />
     </div>
   );
