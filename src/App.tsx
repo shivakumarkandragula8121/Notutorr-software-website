@@ -55,7 +55,9 @@ import { GroupDiscussionsView } from './components/views/GroupDiscussionsView';
 import { HelpDeskView } from './components/views/HelpDeskView';
 import { AskAITutorView } from './components/views/AskAITutorView';
 import { MyProfileView } from './components/views/MyProfileView';
+import { PlanAccessGate } from './components/common/PlanAccessGate';
 import { courseService } from './services/courseService';
+import { hasPlanAccess, getRequiredPlanForModule, PlanTier } from './services/subscriptionService';
 
 export default function App() {
   // Navigation & Shell State
@@ -562,16 +564,35 @@ export default function App() {
               )}
 
               {activeModule === 'notebook' && (
-                <NotebookView
-                  entries={notebookEntries}
-                  selectedNoteId={selectedItemDetail}
-                />
+                hasPlanAccess(profile.planName, 'Basic') ? (
+                  <NotebookView
+                    entries={notebookEntries}
+                    selectedNoteId={selectedItemDetail}
+                  />
+                ) : (
+                  <PlanAccessGate
+                    moduleName="Notebook"
+                    requiredPlan="Basic"
+                    currentPlan={profile.planName}
+                    onOpenUpgradeModal={() => setIsUpgradePlanOpen(true)}
+                    onInstantUnlock={(tier) => handleUpgradePlan(tier)}
+                    headline="Notebook is Unlocked on Basic Plan (₹99)"
+                    subheadline="Organize your UPSC CSE preparation with Notion-style digital binders, syllabus-mapped notes, and high-yield revision dossiers."
+                    featureBenefits={[
+                      'Smart Notebook: Notion-style block editor & subject binders',
+                      'Subject-wise organization for GS Papers 1–4, Essay & Optionals',
+                      '24/7 AI Professor syllabus mentor and concept clarity',
+                      'Personal preparation dossier & cloud synchronization',
+                    ]}
+                  />
+                )
               )}
 
               {activeModule === 'notutorr-courses' && (
                 <NotutorrCoursesView
-                  userTier={profile.planName?.toLowerCase().includes('pro') ? 'pro' : profile.planName?.toLowerCase().includes('elite') ? 'elite' : 'basic'}
-                  onUpgradePlan={() => setIsUpgradePlanOpen(true)}
+                  userPlan={profile.planName}
+                  onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
+                  onInstantUnlock={(tier) => handleUpgradePlan(tier)}
                 />
               )}
 
@@ -579,15 +600,77 @@ export default function App() {
 
               {activeModule === 'pyqs' && <PYQsView />}
 
-              {activeModule === 'test-series' && <TestSeriesView />}
+              {activeModule === 'test-series' && (
+                hasPlanAccess(profile.planName, 'Pro') ? (
+                  <TestSeriesView />
+                ) : (
+                  <PlanAccessGate
+                    moduleName="Test Series Simulator"
+                    requiredPlan="Pro"
+                    currentPlan={profile.planName}
+                    onOpenUpgradeModal={() => setIsUpgradePlanOpen(true)}
+                    onInstantUnlock={(tier) => handleUpgradePlan(tier)}
+                    headline="Test Series Simulator is Unlocked on Pro Plan (₹249)"
+                    subheadline="Real examination simulator for UPSC CSE. Includes 120-minute timed Prelims with negative marking and 3-hour Mains with 20-minute answer sheet upload & AI evaluation."
+                    featureBenefits={[
+                      '120-min Prelims Real Exam Simulator with negative marking (-0.66)',
+                      '3-Hour Mains Exam Simulator with 20-min Camera Answer Sheet Upload',
+                      '6-Parameter AI Paper Valuation & Detailed Score Report Card',
+                      'Complete Learning Space study material across all 19 subjects',
+                      'Topic-wise PYQs with model explanations & MCQ test engines',
+                    ]}
+                  />
+                )
+              )}
 
               {activeModule === 'aspirants-performance' && <PerformanceView />}
 
-              {activeModule === 'group-discussions' && <GroupDiscussionsView />}
+              {activeModule === 'group-discussions' && (
+                hasPlanAccess(profile.planName, 'Premium') ? (
+                  <GroupDiscussionsView />
+                ) : (
+                  <PlanAccessGate
+                    moduleName="Officers Space"
+                    requiredPlan="Premium"
+                    currentPlan={profile.planName}
+                    onOpenUpgradeModal={() => setIsUpgradePlanOpen(true)}
+                    onInstantUnlock={(tier) => handleUpgradePlan(tier)}
+                    headline="Officers Space is Unlocked on Premium Plan (₹499)"
+                    subheadline="India's most elite civil service aspirant discussion space. Engage in peer debates, exchange insights, and collaborate under the Officer Charter."
+                    featureBenefits={[
+                      "Officers Space: India’s premier civil service aspirant community",
+                      "Exclusive Live Debate Rooms with real-time participation & peer stars",
+                      "Full Course Lecture Video Classes across all 19 subjects",
+                      "Everything included in Pro Plan (Notes, Test Series, AI Professor, etc.)",
+                      "Officer Charter standing & priority academic grievance redressal",
+                    ]}
+                  />
+                )
+              )}
 
               {activeModule === 'help-desk' && <HelpDeskView />}
 
-              {activeModule === 'ask-ai-tutor' && <AskAITutorView />}
+              {activeModule === 'ask-ai-tutor' && (
+                hasPlanAccess(profile.planName, 'Basic') ? (
+                  <AskAITutorView />
+                ) : (
+                  <PlanAccessGate
+                    moduleName="AI Professor"
+                    requiredPlan="Basic"
+                    currentPlan={profile.planName}
+                    onOpenUpgradeModal={() => setIsUpgradePlanOpen(true)}
+                    onInstantUnlock={(tier) => handleUpgradePlan(tier)}
+                    headline="AI Professor is Unlocked on Basic Plan (₹99)"
+                    subheadline="Ask anything 24/7 to India’s most specialized AI Professor for UPSC CSE syllabus, PYQ breakdowns, and model answers."
+                    featureBenefits={[
+                      '24/7 instant UPSC mentor & syllabus doubt solver',
+                      'Model answer evaluation & concept breakdowns',
+                      'Contextual questioning on Current Affairs & PYQs',
+                      'Smart Notebook access to save AI insights directly to your binders',
+                    ]}
+                  />
+                )
+              )}
 
               {activeModule === 'my-profile' && (
                 <MyProfileView

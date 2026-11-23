@@ -30,17 +30,24 @@ import {
 } from '../../../data/learningTopicsData';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { TopicRowItem, DrawerType } from './TopicRowItem';
+import { PlanTier } from '../../../services/subscriptionService';
 
 interface LearningSubjectDetailViewProps {
   subject: LearningSubjectItem;
   subjectIcon: LucideIcon;
   onBack: () => void;
+  userPlan?: string;
+  onOpenUpgradePlan?: () => void;
+  onInstantUnlock?: (tier: PlanTier) => void;
 }
 
 export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps> = ({
   subject,
   subjectIcon: SubjectIcon,
   onBack,
+  userPlan = 'Free',
+  onOpenUpgradePlan,
+  onInstantUnlock,
 }) => {
   // Check if current subject is "Optional Subjects" or "Languages"
   const isOptionalPage = subject.id === 'optional-subjects';
@@ -499,6 +506,9 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
                 onToggleDrawer={(drawerType) =>
                   handleToggleDrawer(topicItem.id, drawerType)
                 }
+                userPlan={userPlan}
+                onOpenUpgradePlan={onOpenUpgradePlan}
+                onInstantUnlock={onInstantUnlock}
               />
             );
           })}

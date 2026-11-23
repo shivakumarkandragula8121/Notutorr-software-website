@@ -8,7 +8,6 @@ import {
   Lock,
   CheckCircle2,
   X,
-  ChevronDown,
 } from 'lucide-react';
 import { TopicItem } from '../../../types/learningSpace';
 import { TopicVideoDrawer } from './TopicVideoDrawer';
@@ -16,6 +15,8 @@ import { TopicNotesDocumentDrawer } from './TopicNotesDocumentDrawer';
 import { TopicRevisionNotesDrawer } from './TopicRevisionNotesDrawer';
 import { TopicPYQsDrawer } from './TopicPYQsDrawer';
 import { TopicMCQsDrawer } from './TopicMCQsDrawer';
+import { TopicLockedFeatureCard } from './TopicLockedFeatureCard';
+import { PlanTier, hasPlanAccess } from '../../../services/subscriptionService';
 
 export type DrawerType = 'video' | 'notes' | 'revision-notes' | 'pyqs' | 'mcqs';
 
@@ -24,6 +25,9 @@ interface TopicRowItemProps {
   subjectName: string;
   activeDrawer: DrawerType | null;
   onToggleDrawer: (type: DrawerType) => void;
+  userPlan?: string;
+  onOpenUpgradePlan?: () => void;
+  onInstantUnlock?: (tier: PlanTier) => void;
 }
 
 export const TopicRowItem: React.FC<TopicRowItemProps> = ({
@@ -31,9 +35,18 @@ export const TopicRowItem: React.FC<TopicRowItemProps> = ({
   subjectName,
   activeDrawer,
   onToggleDrawer,
+  userPlan = 'Free',
+  onOpenUpgradePlan,
+  onInstantUnlock,
 }) => {
   const serialStr =
     topic.serialNumber < 10 ? `0${topic.serialNumber}` : `${topic.serialNumber}`;
+
+  // Plan Access Checks:
+  // Video requires Premium (₹499)
+  // Core notes, revision notes, topic PYQs, MCQs require Pro (₹249)
+  const hasVideoAccess = hasPlanAccess(userPlan, 'Premium') && topic.video.hasAccess;
+  const hasStudyMaterialAccess = hasPlanAccess(userPlan, 'Pro');
 
   return (
     <div className="w-full flex flex-col rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.02)] transition-all hover:border-slate-300">
@@ -73,94 +86,133 @@ export const TopicRowItem: React.FC<TopicRowItemProps> = ({
 
         {/* Right Side: Exactly 5 Icons in the Same Row */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 self-end sm:self-center">
-          {/* 1. Media Play Button */}
+          {/* 1. Media Play Button (Requires Premium ₹499) */}
           <button
             type="button"
             onClick={() => onToggleDrawer('video')}
             title={
-              topic.video.hasAccess
+              hasVideoAccess
                 ? `Watch Video Lecture (${topic.video.duration})`
-                : 'Video Access Restricted'
+                : `Watch Video Masterclass (${topic.video.duration}) · Premium Plan ₹499`
             }
             className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer relative ${
               activeDrawer === 'video'
                 ? 'bg-amber-500 text-slate-950 border-amber-600 shadow-xs ring-2 ring-amber-300'
-                : topic.video.hasAccess
+                : hasVideoAccess
                 ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 hover:scale-105'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-400 border-slate-200'
             }`}
           >
             <Play className={`w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current ${activeDrawer === 'video' ? 'text-slate-950' : ''}`} />
-            {!topic.video.hasAccess && (
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-slate-700 text-white flex items-center justify-center">
+            {!hasVideoAccess && (
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-600 text-white flex items-center justify-center shadow-xs">
                 <Lock className="w-2 h-2" />
               </span>
             )}
           </button>
 
-          {/* 2. Notes Button */}
+          {/* 2. Notes Button (Requires Pro ₹249) */}
           <button
             type="button"
             onClick={() => onToggleDrawer('notes')}
-            title="Open Comprehensive Notes (Protected Word Doc)"
-            className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer ${
+            title={
+              hasStudyMaterialAccess
+                ? 'Open Comprehensive Notes (Protected Word Doc)'
+                : 'Comprehensive Notes (Word Doc) · Pro Plan ₹249'
+            }
+            className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer relative ${
               activeDrawer === 'notes'
                 ? 'bg-blue-600 text-white border-blue-700 shadow-xs ring-2 ring-blue-300'
-                : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 hover:scale-105'
+                : hasStudyMaterialAccess
+                ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 hover:scale-105'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-400 border-slate-200'
             }`}
           >
             <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            {!hasStudyMaterialAccess && (
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                <Lock className="w-2 h-2" />
+              </span>
+            )}
           </button>
 
-          {/* 3. Revision Notes Button */}
+          {/* 3. Revision Notes Button (Requires Pro ₹249) */}
           <button
             type="button"
             onClick={() => onToggleDrawer('revision-notes')}
-            title="Open Revision Notes Synopsis (PDF Downloadable)"
-            className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer ${
+            title={
+              hasStudyMaterialAccess
+                ? 'Open Revision Notes Synopsis (PDF Downloadable)'
+                : 'Quick Revision Notes Synopsis (PDF) · Pro Plan ₹249'
+            }
+            className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer relative ${
               activeDrawer === 'revision-notes'
                 ? 'bg-amber-600 text-white border-amber-700 shadow-xs ring-2 ring-amber-300'
-                : 'bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200 hover:scale-105'
+                : hasStudyMaterialAccess
+                ? 'bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200 hover:scale-105'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-400 border-slate-200'
             }`}
           >
             <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            {!hasStudyMaterialAccess && (
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-orange-600 text-white flex items-center justify-center shadow-xs">
+                <Lock className="w-2 h-2" />
+              </span>
+            )}
           </button>
 
-          {/* 4. PYQs Button */}
+          {/* 4. PYQs Button (Requires Pro ₹249) */}
           <button
             type="button"
             onClick={() => onToggleDrawer('pyqs')}
             title={
-              topic.hasPYQs
-                ? 'View Previous Years Questions (Prelims & Mains)'
-                : 'No PYQs for this topic'
+              hasStudyMaterialAccess
+                ? 'View Topic Previous Years Questions (Prelims & Mains)'
+                : 'Topic-wise PYQs & Model Explanations · Pro Plan ₹249'
             }
             className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer relative ${
               activeDrawer === 'pyqs'
                 ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs ring-2 ring-indigo-300'
-                : topic.hasPYQs
+                : hasStudyMaterialAccess
                 ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 hover:scale-105'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-400 border-slate-200'
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            {topic.hasPYQs && (
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-indigo-500" />
+            {!hasStudyMaterialAccess ? (
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                <Lock className="w-2 h-2" />
+              </span>
+            ) : (
+              topic.hasPYQs && (
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-indigo-500" />
+              )
             )}
           </button>
 
-          {/* 5. MCQs Practice Button */}
+          {/* 5. MCQs Practice Button (Requires Pro ₹249) */}
           <button
             type="button"
             onClick={() => onToggleDrawer('mcqs')}
-            title="Practice MCQs & Test Engine (Prelims & Mains)"
-            className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer ${
+            title={
+              hasStudyMaterialAccess
+                ? 'Practice MCQs & Test Engine (Prelims & Mains)'
+                : 'Topic Chapter MCQs Practice Engine · Pro Plan ₹249'
+            }
+            className={`group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border transition-all cursor-pointer relative ${
               activeDrawer === 'mcqs'
                 ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-300'
-                : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 hover:scale-105'
+                : hasStudyMaterialAccess
+                ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 hover:scale-105'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-400 border-slate-200'
             }`}
           >
             <CheckSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            {!hasStudyMaterialAccess && (
+              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                <Lock className="w-2 h-2" />
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -180,23 +232,73 @@ export const TopicRowItem: React.FC<TopicRowItemProps> = ({
 
           {/* Render Active Feature */}
           {activeDrawer === 'video' && (
-            <TopicVideoDrawer topic={topic} subjectName={subjectName} />
+            hasVideoAccess ? (
+              <TopicVideoDrawer topic={topic} subjectName={subjectName} />
+            ) : (
+              <TopicLockedFeatureCard
+                featureName="Course Video Lecture Classes"
+                requiredPlan="Premium"
+                userPlan={userPlan}
+                onOpenUpgradePlan={onOpenUpgradePlan}
+                onInstantUnlock={onInstantUnlock}
+              />
+            )
           )}
 
           {activeDrawer === 'notes' && (
-            <TopicNotesDocumentDrawer topic={topic} subjectName={subjectName} />
+            hasStudyMaterialAccess ? (
+              <TopicNotesDocumentDrawer topic={topic} subjectName={subjectName} />
+            ) : (
+              <TopicLockedFeatureCard
+                featureName="Comprehensive Syllabus Notes"
+                requiredPlan="Pro"
+                userPlan={userPlan}
+                onOpenUpgradePlan={onOpenUpgradePlan}
+                onInstantUnlock={onInstantUnlock}
+              />
+            )
           )}
 
           {activeDrawer === 'revision-notes' && (
-            <TopicRevisionNotesDrawer topic={topic} subjectName={subjectName} />
+            hasStudyMaterialAccess ? (
+              <TopicRevisionNotesDrawer topic={topic} subjectName={subjectName} />
+            ) : (
+              <TopicLockedFeatureCard
+                featureName="Quick Revision Mindmaps & Synopsis"
+                requiredPlan="Pro"
+                userPlan={userPlan}
+                onOpenUpgradePlan={onOpenUpgradePlan}
+                onInstantUnlock={onInstantUnlock}
+              />
+            )
           )}
 
           {activeDrawer === 'pyqs' && (
-            <TopicPYQsDrawer topic={topic} subjectName={subjectName} />
+            hasStudyMaterialAccess ? (
+              <TopicPYQsDrawer topic={topic} subjectName={subjectName} />
+            ) : (
+              <TopicLockedFeatureCard
+                featureName="Topic-wise Previous Years Questions & Model Solutions"
+                requiredPlan="Pro"
+                userPlan={userPlan}
+                onOpenUpgradePlan={onOpenUpgradePlan}
+                onInstantUnlock={onInstantUnlock}
+              />
+            )
           )}
 
           {activeDrawer === 'mcqs' && (
-            <TopicMCQsDrawer topic={topic} subjectName={subjectName} />
+            hasStudyMaterialAccess ? (
+              <TopicMCQsDrawer topic={topic} subjectName={subjectName} />
+            ) : (
+              <TopicLockedFeatureCard
+                featureName="Chapter MCQ Practice Engine & Detailed Solutions"
+                requiredPlan="Pro"
+                userPlan={userPlan}
+                onOpenUpgradePlan={onOpenUpgradePlan}
+                onInstantUnlock={onInstantUnlock}
+              />
+            )
           )}
         </div>
       )}

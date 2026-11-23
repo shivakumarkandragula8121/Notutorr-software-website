@@ -26,6 +26,7 @@ import { LearningSubjectItem } from '../../types/learningSpace';
 import { LEARNING_SPACE_BANNER, LEARNING_SPACE_BANNER_PUBLIC } from '../../assets';
 import { LearningSubjectDetailView } from './learning/LearningSubjectDetailView';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
+import { PlanTier } from '../../services/subscriptionService';
 
 interface LearningSubjectNavItem extends LearningSubjectItem {
   icon: LucideIcon;
@@ -321,11 +322,16 @@ export const LEARNING_SPACE_SUBJECTS: LearningSubjectNavItem[] = [
 ];
 
 interface NotutorrCoursesViewProps {
-  userTier?: 'basic' | 'pro' | 'elite';
-  onUpgradePlan?: () => void;
+  userPlan?: string;
+  onOpenUpgradePlan?: () => void;
+  onInstantUnlock?: (tier: PlanTier) => void;
 }
 
-export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = () => {
+export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = ({
+  userPlan = 'Free',
+  onOpenUpgradePlan,
+  onInstantUnlock,
+}) => {
   const [activeSubject, setActiveSubject] = useState<LearningSubjectNavItem | null>(null);
 
   // If a subject is selected, render its dedicated new page
@@ -335,6 +341,9 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = () => {
         subject={activeSubject}
         subjectIcon={activeSubject.icon}
         onBack={() => setActiveSubject(null)}
+        userPlan={userPlan}
+        onOpenUpgradePlan={onOpenUpgradePlan}
+        onInstantUnlock={onInstantUnlock}
       />
     );
   }

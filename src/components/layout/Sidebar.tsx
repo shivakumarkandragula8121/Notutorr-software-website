@@ -198,6 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const renderNavItem = (item: PixarNavItemConfig) => {
     const isActive = activeModule === item.id;
+
     return (
       <button
         key={item.id}
