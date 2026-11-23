@@ -56,6 +56,7 @@ import { HelpDeskView } from './components/views/HelpDeskView';
 import { AskAITutorView } from './components/views/AskAITutorView';
 import { MyProfileView } from './components/views/MyProfileView';
 import { SettingsView } from './components/views/SettingsView';
+import { HabitTrackerView } from './components/views/HabitTrackerView';
 import { PlanAccessGate } from './components/common/PlanAccessGate';
 import { courseService } from './services/courseService';
 import { hasPlanAccess, getRequiredPlanForModule, PlanTier } from './services/subscriptionService';
@@ -401,6 +402,8 @@ export default function App() {
         return 'My Profile';
       case 'settings':
         return 'Settings';
+      case 'habits':
+        return 'Habit Tracker';
       default:
         return 'Workspace';
     }
@@ -416,6 +419,9 @@ export default function App() {
     }
     if (activeModule === 'help-desk') {
       return 'w-full h-full max-w-7xl mx-auto flex flex-col overflow-hidden';
+    }
+    if (activeModule === 'habits') {
+      return 'w-full max-w-4xl mx-auto';
     }
     if (
       activeModule === 'study-plan' ||
@@ -494,7 +500,7 @@ export default function App() {
         onOpenSettings={() => handleSelectModule('settings')}
         onOpenHelpDesk={() => handleSelectModule('help-desk')}
         onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
-        onOpenHabits={() => setActiveInterestModal('habits')}
+        onOpenHabits={() => handleSelectModule('habits')}
         onOpenSkills={() => setActiveInterestModal('skills')}
         onOpenJournal={() => setActiveInterestModal('journal')}
         onOpenTerms={() => {
@@ -551,7 +557,7 @@ export default function App() {
                   tasks={tasks}
                   onToggleTask={handleToggleTask}
                   onNavigate={handleNavigateWithDetail}
-                  onOpenHabits={() => setActiveInterestModal('habits')}
+                  onOpenHabits={() => handleSelectModule('habits')}
                   onOpenSkills={() => setActiveInterestModal('skills')}
                   onOpenJournal={() => setActiveInterestModal('journal')}
                   onOpenPlan={() => setActiveInterestModal('plan')}
@@ -689,6 +695,12 @@ export default function App() {
                   profile={profile}
                   onUpdateProfile={handleUpdateProfile}
                   onConfirmLogout={handleConfirmLogout}
+                />
+              )}
+
+              {activeModule === 'habits' && (
+                <HabitTrackerView
+                  onSyncWithHome={(updatedHabits) => setHabits(updatedHabits)}
                 />
               )}
             </div>
