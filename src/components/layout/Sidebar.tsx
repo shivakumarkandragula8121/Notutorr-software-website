@@ -328,13 +328,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {pixarNavigationItems.map(renderNavItem)}
       </nav>
 
-      {/* 3. FOOTER ACCOUNT PILL */}
-      <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
+      {/* 3. FOOTER ACCOUNT PILL -> MY PROFILE */}
+      <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0 relative">
         <SidebarAccountMenu
           isOpen={isAccountMenuOpen}
           onClose={() => setIsAccountMenuOpen(false)}
           profile={profile}
           collapsed={collapsed}
+          onNavigateToProfile={() => onSelectModule('my-profile')}
           onOpenSettings={onOpenSettings}
           onOpenHelpDesk={onOpenHelpDesk}
           onOpenUpgradePlan={onOpenUpgradePlan}
@@ -348,13 +349,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {!collapsed ? (
           <button
+            type="button"
             onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-            className={`w-full flex items-center gap-3 p-2 rounded-2xl border transition-all text-left cursor-pointer group select-none ${
+            className={`w-full flex items-center gap-2.5 p-2 rounded-2xl border transition-all text-left cursor-pointer group select-none active:scale-[0.98] ${
               isAccountMenuOpen
-                ? 'bg-blue-50 border-blue-200 shadow-2xs'
-                : 'bg-white border-[#E8E5DF] hover:bg-slate-50 hover:border-slate-300'
+                ? 'bg-blue-50/80 border-blue-300 ring-2 ring-blue-100 shadow-xs'
+                : 'bg-white border-[#E8E5DF] hover:bg-slate-50 hover:border-slate-300 shadow-2xs'
             }`}
-            title="Account Menu"
+            title="My Profile & Options"
             aria-expanded={isAccountMenuOpen}
           >
             <img
@@ -365,30 +367,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-xs font-bold text-slate-800 truncate block leading-tight">
-                  {profile.name}
+                <span className="text-xs font-black text-slate-800 truncate block leading-tight group-hover:text-blue-600 transition-colors">
+                  My Profile
                 </span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${getPlanBadgeClass(displayPlan)}`}>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${getPlanBadgeClass(
+                    displayPlan
+                  )}`}
+                >
                   {displayPlan}
                 </span>
               </div>
               <span className="text-[10px] font-medium text-slate-500 truncate block mt-0.5">
-                {profile.examTarget || 'UPSC CSE 2027'}
+                {profile.name}
               </span>
             </div>
 
             <ChevronUp
               className={`w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform duration-200 shrink-0 ${
-                isAccountMenuOpen ? 'rotate-180' : ''
+                isAccountMenuOpen ? 'rotate-180 text-blue-600' : ''
               }`}
             />
           </button>
         ) : (
           <div className="flex justify-center">
             <button
+              type="button"
               onClick={() => setIsAccountMenuOpen((prev) => !prev)}
               className="w-9 h-9 rounded-full ring-2 ring-amber-400/80 hover:ring-amber-500 transition-all cursor-pointer overflow-hidden shadow-xs"
-              title={`${profile.name} · UPSC CSE 2027`}
+              title={`My Profile (${displayPlan}) · ${profile.name}`}
             >
               <img
                 src={profile.avatarUrl}

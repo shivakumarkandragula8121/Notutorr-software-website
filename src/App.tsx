@@ -519,11 +519,6 @@ export default function App() {
           onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
           sidebarCollapsed={sidebarCollapsed}
           onNavigateHome={() => handleSelectModule('home')}
-          onNavigate={(mod) => handleSelectModule(mod)}
-          onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenHelpDesk={() => handleSelectModule('help-desk')}
-          onLogOut={() => setIsLogoutModalOpen(true)}
         />
 
         {/* Central Content Area + Optional Right Panel */}
