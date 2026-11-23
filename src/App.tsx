@@ -550,14 +550,14 @@ export default function App() {
           {/* Main Workspace Viewport */}
           <main
             className={
-              activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal'
+              activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal' || activeModule === 'notebook'
                 ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
                 : 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
             }
           >
             <div
               className={`w-full flex flex-col ${
-                activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal'
+                activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal' || activeModule === 'notebook'
                   ? 'h-full overflow-hidden'
                   : 'min-h-full'
               }`}

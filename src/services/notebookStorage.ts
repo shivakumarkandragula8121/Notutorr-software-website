@@ -7,796 +7,66 @@ import {
   NotebookRevision,
   StudyResourceItem,
   BlockType,
+  PageLayoutSettings,
 } from '../types/notebook';
 
-const FOLDERS_STORAGE_KEY = 'notutorr_notebook_folders_v3';
-const PAGES_STORAGE_KEY = 'notutorr_notebook_pages_v3';
-const BLOCKS_STORAGE_KEY = 'notutorr_notebook_blocks_v3';
-const REVISIONS_STORAGE_KEY = 'notutorr_notebook_revisions_v3';
-const RESOURCES_STORAGE_KEY = 'notutorr_notebook_resources_v3';
+const FOLDERS_STORAGE_KEY = 'notutorr_notebook_folders_v4';
+const PAGES_STORAGE_KEY = 'notutorr_notebook_pages_v4';
+const BLOCKS_STORAGE_KEY = 'notutorr_notebook_blocks_v4';
+const REVISIONS_STORAGE_KEY = 'notutorr_notebook_revisions_v4';
+const RESOURCES_STORAGE_KEY = 'notutorr_notebook_resources_v4';
 
-// Initial UPSC folder structure
-export const initialFoldersSeed: NotebookFolder[] = [
-  {
-    id: 'folder-upsc-2027',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: null,
-    name: 'UPSC CSE 2027',
-    position: 0,
-    icon: '🏛️',
-    color: '#2563EB',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-  },
-  {
-    id: 'folder-gs1',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'General Studies 1',
-    position: 0,
-    icon: '🏛️',
-    color: '#3B82F6',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 1 * 86400000).toISOString(),
-  },
-  {
-    id: 'folder-gs2',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'General Studies 2',
-    position: 1,
-    icon: '⚖️',
-    color: '#3B82F6',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 1 * 86400000).toISOString(),
-  },
-  {
-    id: 'folder-gs3',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'General Studies 3',
-    position: 2,
-    icon: '📈',
-    color: '#10B981',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 22 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: 'folder-gs4',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'General Studies 4',
-    position: 3,
-    icon: '🎯',
-    color: '#8B5CF6',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: 'folder-geo-opt',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'Geography Optional',
-    position: 4,
-    icon: '🌍',
-    color: '#059669',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 22 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: 'folder-essay',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'Essay',
-    position: 5,
-    icon: '✒️',
-    color: '#D97706',
-    isFavorite: false,
-    createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: 'folder-ca',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'Current Affairs',
-    position: 6,
-    icon: '📰',
-    color: '#F59E0B',
-    isFavorite: false,
-    createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 12 * 3600000).toISOString(),
-  },
-  {
-    id: 'folder-prelims',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'Prelims',
-    position: 7,
-    icon: '📋',
-    color: '#2563EB',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 12 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 6 * 3600000).toISOString(),
-  },
-  {
-    id: 'folder-mains',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'Mains',
-    position: 8,
-    icon: '📝',
-    color: '#7C3AED',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 10 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 4 * 3600000).toISOString(),
-  },
-  {
-    id: 'folder-revision',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-upsc-2027',
-    name: 'Revision Notes',
-    position: 9,
-    icon: '🔄',
-    color: '#0284C7',
-    isFavorite: true,
-    createdAt: new Date(Date.now() - 8 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 2 * 3600000).toISOString(),
-  },
-  // Subfolder example under GS-2
-  {
-    id: 'folder-fundamental-rights',
-    userId: 'aspirant-shivakumar',
-    parentFolderId: 'folder-gs2',
-    name: 'Fundamental Rights & Judiciary',
-    position: 0,
-    icon: '📜',
-    color: '#60A5FA',
-    isFavorite: false,
-    createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000).toISOString(),
-  },
-];
-
-// Initial UPSC pages seed
-export const initialPagesSeed: NotebookPage[] = [
-  {
-    id: 'page-fundamental-rights',
-    userId: 'aspirant-shivakumar',
-    folderId: 'folder-gs2',
-    title: 'Fundamental Rights — Key Provisions',
-    icon: '⚖️',
-    cover: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80',
-    paper: 'GS-2',
-    subject: 'Indian Polity',
-    topic: 'Fundamental Rights & Judicial Review',
-    tags: ['Polity', 'Constitution', 'Mains GS-2'],
-    isFavorite: true,
-    isPinned: true,
-    revisionStatus: 'in_progress',
-    fileAttachmentsCount: 2,
-    wordCount: 840,
-    readingTimeMinutes: 4,
-    createdAt: new Date(Date.now() - 8 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000).toISOString(),
-    lastOpenedAt: new Date().toISOString(),
-  },
-  {
-    id: 'page-indian-economy',
-    userId: 'aspirant-shivakumar',
-    folderId: 'folder-gs3',
-    title: 'Indian Economy — Growth and Inflation',
-    icon: '📈',
-    cover: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
-    paper: 'GS-3',
-    subject: 'Macroeconomics',
-    topic: 'Monetary Policy & Inflation Targeting',
-    tags: ['Economy', 'RBI', 'GS-3'],
-    isFavorite: true,
-    isPinned: true,
-    revisionStatus: 'mastered',
-    fileAttachmentsCount: 3,
-    wordCount: 1250,
-    readingTimeMinutes: 6,
-    createdAt: new Date(Date.now() - 6 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 2 * 3600000).toISOString(),
-    lastOpenedAt: new Date(Date.now() - 2 * 3600000).toISOString(),
-  },
-  {
-    id: 'page-pyq-polity',
-    userId: 'aspirant-shivakumar',
-    folderId: 'folder-prelims',
-    title: 'PYQ Analysis — Polity',
-    icon: '📋',
-    cover: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1200&q=80',
-    paper: 'GS-2',
-    subject: 'Polity PYQs',
-    topic: 'Parliament, Governor & Schedules 2014-2025',
-    tags: ['Prelims', 'PYQ Trends', 'High Yield'],
-    isFavorite: false,
-    isPinned: false,
-    revisionStatus: 'due_for_revision',
-    fileAttachmentsCount: 1,
-    wordCount: 920,
-    readingTimeMinutes: 5,
-    createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 5 * 3600000).toISOString(),
-    lastOpenedAt: new Date(Date.now() - 5 * 3600000).toISOString(),
-  },
-  {
-    id: 'page-climate-change',
-    userId: 'aspirant-shivakumar',
-    folderId: 'folder-gs3',
-    title: "Climate Change — India's Response",
-    icon: '🌱',
-    cover: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80',
-    paper: 'GS-3',
-    subject: 'Environment & Ecology',
-    topic: 'Panchamrit Targets, COP Decisions & Renewable Transition',
-    tags: ['Environment', 'COP30', 'GS-3'],
-    isFavorite: true,
-    isPinned: false,
-    revisionStatus: 'in_progress',
-    fileAttachmentsCount: 4,
-    wordCount: 1100,
-    readingTimeMinutes: 5,
-    createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 8 * 3600000).toISOString(),
-    lastOpenedAt: new Date(Date.now() - 8 * 3600000).toISOString(),
-  },
-  {
-    id: 'page-geomorphic-cycles',
-    userId: 'aspirant-shivakumar',
-    folderId: 'folder-geo-opt',
-    title: 'Davis vs Penck vs King: Comparative Geomorphic Cycles of Erosion',
-    icon: '⛰️',
-    cover: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-    paper: 'Optional',
-    subject: 'Geography Optional',
-    topic: 'Geomorphology',
-    tags: ['Geography Optional', 'Geomorphology', 'Mains Diagrams'],
-    isFavorite: true,
-    isPinned: false,
-    revisionStatus: 'mastered',
-    fileAttachmentsCount: 2,
-    wordCount: 1120,
-    readingTimeMinutes: 6,
-    createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000).toISOString(),
-    lastOpenedAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: 'page-nolan-principles',
-    userId: 'aspirant-shivakumar',
-    folderId: 'folder-gs4',
-    title: 'Nolan Principles of Public Life Applied to District Administration Dilemmas',
-    icon: '🎯',
-    paper: 'GS-4',
-    subject: 'Ethics & Integrity',
-    topic: 'Administrative Ethics & Case Studies',
-    tags: ['GS-4', 'Ethics', 'Mains', 'Important'],
-    isFavorite: true,
-    isPinned: false,
-    revisionStatus: 'mastered',
-    fileAttachmentsCount: 2,
-    wordCount: 780,
-    readingTimeMinutes: 4,
-    createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 8 * 3600000).toISOString(),
-    lastOpenedAt: new Date(Date.now() - 8 * 3600000).toISOString(),
-  },
-];
-
-// Initial Study Resources Seed
-export const initialResourcesSeed: StudyResourceItem[] = [
-  {
-    id: 'res-pdf-1',
-    title: 'NCERT Class XI Indian Constitution at Work (Official Edition)',
-    type: 'pdf',
-    url: 'https://ncert.nic.in/textbook/pdf/keps2dd.zip',
-    fileSize: '12.4 MB',
-    format: 'PDF',
-    subject: 'Indian Polity (GS-2)',
-    category: 'PDFs',
-    addedAt: '2 days ago',
-  },
-  {
-    id: 'res-pdf-2',
-    title: 'NITI Aayog Strategy for New India @ 75 Policy Dossier',
-    type: 'pdf',
-    url: 'https://www.niti.gov.in',
-    fileSize: '8.6 MB',
-    format: 'PDF',
-    subject: 'Governance & Development',
-    category: 'PDFs',
-    addedAt: '3 days ago',
-  },
-  {
-    id: 'res-pdf-3',
-    title: 'Economic Survey 2025-26 Volume 1 Key Highlights & Analytical Data',
-    type: 'pdf',
-    url: 'https://indiabudget.gov.in',
-    fileSize: '15.1 MB',
-    format: 'PDF',
-    subject: 'Economy (GS-3)',
-    category: 'PDFs',
-    addedAt: '5 days ago',
-  },
-  {
-    id: 'res-pdf-4',
-    title: 'Ramsar Wetlands of India Official Environmental Registry',
-    type: 'pdf',
-    url: 'https://moef.gov.in',
-    fileSize: '6.2 MB',
-    format: 'PDF',
-    subject: 'Environment & Ecology',
-    category: 'PDFs',
-    addedAt: '1 week ago',
-  },
-  {
-    id: 'res-doc-1',
-    title: 'GS-3 Agriculture Sector Subsidies, MSP & WTO Green Box Compendium',
-    type: 'docx',
-    url: '#',
-    fileSize: '2.4 MB',
-    format: 'DOCX',
-    subject: 'Agriculture & Economy',
-    category: 'Documents',
-    addedAt: '2 days ago',
-  },
-  {
-    id: 'res-doc-2',
-    title: 'Mains 10-Marker & 15-Marker Answer Introduction & Structuring Framework',
-    type: 'docx',
-    url: '#',
-    fileSize: '1.1 MB',
-    format: 'DOCX',
-    subject: 'Mains Answer Writing',
-    category: 'Documents',
-    addedAt: '4 days ago',
-  },
-  {
-    id: 'res-doc-3',
-    title: 'Ethics Nolan Principles & Administrative Dilemmas Stakeholder Matrix',
-    type: 'docx',
-    url: '#',
-    fileSize: '850 KB',
-    format: 'DOCX',
-    subject: 'Ethics (GS-4)',
-    category: 'Documents',
-    addedAt: '1 week ago',
-  },
-  {
-    id: 'res-doc-4',
-    title: 'CSAT Quant Permutation & Speed Math Cheat-Sheet Formulas',
-    type: 'docx',
-    url: '#',
-    fileSize: '420 KB',
-    format: 'XLSX',
-    subject: 'CSAT Paper 2',
-    category: 'Documents',
-    addedAt: '1 week ago',
-  },
-  {
-    id: 'res-img-1',
-    title: 'Plate Tectonics Boundaries, Benioff Zones & Wilson Cycle Landforms',
-    type: 'image',
-    url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-    fileSize: '3.8 MB',
-    format: 'PNG',
-    subject: 'Geography Optional',
-    category: 'Images',
-    addedAt: '1 day ago',
-  },
-  {
-    id: 'res-img-2',
-    title: 'Indian River Basins, Peninsular Drainages & Himalayan Water Divide',
-    type: 'image',
-    url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-    fileSize: '5.2 MB',
-    format: 'WEBP',
-    subject: 'Indian Geography',
-    category: 'Images',
-    addedAt: '3 days ago',
-  },
-  {
-    id: 'res-img-3',
-    title: 'Puttaswamy 3-Fold Proportionality Test Constitutional Triangle',
-    type: 'image',
-    url: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80',
-    fileSize: '1.4 MB',
-    format: 'JPG',
-    subject: 'Indian Polity (GS-2)',
-    category: 'Images',
-    addedAt: '5 days ago',
-  },
-  {
-    id: 'res-vid-1',
-    title: 'Mechanism of Indian Monsoons & El Niño Teleconnections Explained',
-    type: 'video',
-    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    fileSize: '45 mins',
-    format: 'YouTube',
-    subject: 'Physical Geography',
-    category: 'Videos',
-    domain: 'youtube.com',
-    addedAt: 'Yesterday',
-  },
-  {
-    id: 'res-vid-2',
-    title: 'Governor Discretionary Powers Under Article 200 & Landmark SC Precedents',
-    type: 'video',
-    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    fileSize: '38 mins',
-    format: 'YouTube',
-    subject: 'Indian Polity (GS-2)',
-    category: 'Videos',
-    domain: 'youtube.com',
-    addedAt: '3 days ago',
-  },
-  {
-    id: 'res-vid-3',
-    title: 'Union Budget 2026: Capital Expenditure & Fiscal Deficit Roadmap',
-    type: 'video',
-    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    fileSize: '52 mins',
-    format: 'YouTube',
-    subject: 'Economy (GS-3)',
-    category: 'Videos',
-    domain: 'youtube.com',
-    addedAt: '4 days ago',
-  },
-  {
-    id: 'res-link-1',
-    title: 'PRS Legislative Research: Monthly Parliament Bill Tracker & Standing Committee Reports',
-    type: 'link',
-    url: 'https://prsindia.org',
-    format: 'Website',
-    subject: 'Polity & Legislation',
-    category: 'Links',
-    domain: 'prsindia.org',
-    addedAt: '2 days ago',
-  },
-  {
-    id: 'res-link-2',
-    title: 'Press Information Bureau (PIB) Daily Cabinet Briefings & Government Schemes',
-    type: 'link',
-    url: 'https://pib.gov.in',
-    format: 'Website',
-    subject: 'Current Affairs',
-    category: 'Links',
-    domain: 'pib.gov.in',
-    addedAt: '3 days ago',
-  },
-  {
-    id: 'res-link-3',
-    title: 'Yojana Official Portal: Sustainable Agriculture, Irrigation & Rural Development',
-    type: 'link',
-    url: 'https://yojana.gov.in',
-    format: 'Website',
-    subject: 'Socio-Economic Development',
-    category: 'Links',
-    domain: 'yojana.gov.in',
-    addedAt: '5 days ago',
-  },
-];
-
-// Initial blocks seed for the landmark notes
-export const initialBlocksSeed: Record<string, NotebookBlock[]> = {
-  'page-fundamental-rights': [
-    {
-      id: 'blk-1',
-      pageId: 'page-fundamental-rights',
-      type: 'heading_1',
-      content: 'Constitutional Foundations of Fundamental Rights (Part III, Articles 12-35)',
-      properties: { level: 1 },
-      position: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-2',
-      pageId: 'page-fundamental-rights',
-      type: 'callout',
-      content: 'Fundamental Rights are justiciable guarantees against arbitrary state action, described by Dr. B.R. Ambedkar as the "Heart and Soul of the Indian Constitution".',
-      properties: {
-        calloutIcon: '💡',
-        calloutBg: '#EFF6FF',
-      },
-      position: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-3',
-      pageId: 'page-fundamental-rights',
-      type: 'heading_2',
-      content: 'Core Articles and Key Doctrine Tests',
-      properties: { level: 2 },
-      position: 2,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-4',
-      pageId: 'page-fundamental-rights',
-      type: 'bullet_list',
-      content: 'Article 14: Equality before law & equal protection of laws. Introduces test of reasonable classification and non-arbitrariness (E.P. Royappa doctrine).',
-      position: 3,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-5',
-      pageId: 'page-fundamental-rights',
-      type: 'bullet_list',
-      content: 'Article 19: Six basic freedoms subject to reasonable restrictions under 19(2)-(6). Strict proportionality applies.',
-      position: 4,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-6',
-      pageId: 'page-fundamental-rights',
-      type: 'bullet_list',
-      content: 'Article 21: Protection of life & personal liberty. Expanded through Maneka Gandhi (1978) to incorporate procedural due process.',
-      position: 5,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-  ],
-  'page-indian-economy': [
-    {
-      id: 'blk-ec-1',
-      pageId: 'page-indian-economy',
-      type: 'heading_1',
-      content: 'Macroeconomic Equilibrium: Growth Trends vs Inflation Dynamics',
-      properties: { level: 1 },
-      position: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-ec-2',
-      pageId: 'page-indian-economy',
-      type: 'callout',
-      content: 'Flexible Inflation Targeting (FIT) Framework mandates the RBI Monetary Policy Committee (MPC) to maintain CPI headline inflation at 4% with a tolerance band of +/- 2%.',
-      properties: { calloutIcon: '📊', calloutBg: '#F0FDF4' },
-      position: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-  ],
-  'page-climate-change': [
-    {
-      id: 'blk-cc-1',
-      pageId: 'page-climate-change',
-      type: 'heading_1',
-      content: "India's Panchamrit Climate Commitments & Net Zero 2070 Pathway",
-      properties: { level: 1 },
-      position: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-  ],
-  'page-privacy-puttaswamy': [
-    {
-      id: 'blk-1',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'heading_1',
-      content: 'Constitutional Foundations of the Right to Privacy in India',
-      properties: { level: 1 },
-      position: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-2',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'callout',
-      content: 'Supreme Court 9-Judge Bench Ruling in Justice K.S. Puttaswamy (Retd.) v. Union of India (2017) unanimously held that Privacy is an intrinsic fundamental right guaranteed under Article 21, Part III.',
-      properties: {
-        calloutIcon: '💡',
-        calloutBg: '#EFF6FF',
-      },
-      position: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-3',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'heading_2',
-      content: 'The Three-Fold Proportionality Standard (Mains Framework)',
-      properties: { level: 2 },
-      position: 2,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-4',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'numbered_list',
-      content: 'Legality: The state action encroaching upon privacy must have sanction of a valid enacted law.',
-      position: 3,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-5',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'numbered_list',
-      content: 'Legitimate State Aim: The encroaching measure must serve an objective explicitly sanctioned by constitutional values.',
-      position: 4,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-6',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'numbered_list',
-      content: 'Proportionality & Rational Nexus: The means chosen must be least intrusive and directly proportional to the intended objective.',
-      position: 5,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-7',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'heading_2',
-      content: 'Comparative Jurisprudence Timeline',
-      properties: { level: 2 },
-      position: 6,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-8',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'table',
-      content: 'Comparative Analysis of Pre- and Post-Puttaswamy Cases',
-      properties: {
-        tableData: {
-          hasHeaderRow: true,
-          rows: [
-            ['Case Name & Year', 'Bench Strength', 'Holding on Privacy', 'Impact on Article 21'],
-            ['M.P. Sharma (1954)', '8-Judge Bench', 'Denied absolute privacy right', 'Search & seizure held valid'],
-            ['Kharak Singh (1962)', '6-Judge Bench', 'Struck down domiciliary visits', 'Privacy not an explicit Part III right'],
-            ['Govind v. State of MP (1975)', '3-Judge Bench', 'Recognised limited right to privacy', 'Subject to compelling state interest'],
-            ['Puttaswamy (2017)', '9-Judge Bench (Unanimous)', 'Fundamental right under Art 21', 'Overruled MP Sharma & Kharak Singh'],
-          ],
-        },
-      },
-      position: 7,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-9',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'heading_2',
-      content: 'Key Mains Answer Writing Checklist',
-      properties: { level: 2 },
-      position: 8,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-10',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'todo_list',
-      content: 'Cite Justice Chandrachud judgment on Informational Privacy & Digital Autonomy',
-      properties: { checked: true },
-      position: 9,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-11',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'todo_list',
-      content: 'Link with Digital Personal Data Protection (DPDP) Act 2023 principles',
-      properties: { checked: true },
-      position: 10,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-12',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'todo_list',
-      content: 'Draw 3-Fold proportionality triangle diagram in answer sheet margin',
-      properties: { checked: false },
-      position: 11,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-13',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'toggle',
-      content: 'Click to expand: Justice B.N. Srikrishna Committee Recommendations',
-      properties: {
-        isOpen: true,
-      },
-      position: 12,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-14',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'quote',
-      content: '"Privacy is the ultimate bastion against intrusive surveillance and totalitarian creep. Without autonomy over personal data, freedom of expression is rendered illusory."',
-      position: 13,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    {
-      id: 'blk-15',
-      pageId: 'page-privacy-puttaswamy',
-      type: 'bookmark',
-      content: 'DPDP Act 2023 Official Gazette Notification & Analysis',
-      properties: {
-        bookmarkUrl: 'https://pib.gov.in/PressReleasePage.aspx?PRID=1947814',
-        bookmarkTitle: 'Digital Personal Data Protection Act 2023 — Ministry of Electronics & IT',
-        bookmarkDomain: 'pib.gov.in',
-        bookmarkDescription: 'Official summary of rights, duties of Data Fiduciary, and exemptions under national security provisions.',
-      },
-      position: 14,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-  ],
+export const DEFAULT_LAYOUT_SETTINGS: PageLayoutSettings = {
+  fontFamily: 'sans',
+  baseFontSize: 'base',
+  lineSpacing: 'normal',
+  canvasWidth: 'normal',
+  margins: 'normal',
+  a4Simulation: false,
 };
 
 class NotebookStorageService {
-  // Folder Operations
+  // ==================== FOLDERS ====================
   getFolders(): NotebookFolder[] {
     try {
       const raw = localStorage.getItem(FOLDERS_STORAGE_KEY);
-      if (raw) {
-        return JSON.parse(raw);
-      }
+      if (!raw) return [];
+      return JSON.parse(raw);
     } catch (e) {
-      console.error('Failed to load folders from localStorage', e);
+      console.error('Failed to load notebook folders', e);
+      return [];
     }
-    // Seed initial folders
-    localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(initialFoldersSeed));
-    return initialFoldersSeed;
   }
 
   saveFolders(folders: NotebookFolder[]): void {
     try {
       localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(folders));
     } catch (e) {
-      console.error('Failed to save folders', e);
+      console.error('Failed to save notebook folders', e);
     }
   }
 
-  createFolder(name: string, parentFolderId: string | null = null, icon: string = '📁', color?: string): NotebookFolder {
+  createFolder(
+    name: string,
+    parentFolderId: string | null = null,
+    icon: string = '📁',
+    color?: string
+  ): NotebookFolder {
     const folders = this.getFolders();
     const newFolder: NotebookFolder = {
-      id: `folder-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      userId: 'aspirant-shivakumar',
+      id: `folder-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      userId: 'aspirant-current',
       parentFolderId,
-      name: name.trim() || 'Untitled Folder',
+      name: name.trim() || 'New Folder',
       position: folders.filter((f) => f.parentFolderId === parentFolderId).length,
       icon,
       color: color || '#2563EB',
       isFavorite: false,
-      isCollapsed: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    const updated = [...folders, newFolder];
-    this.saveFolders(updated);
+    folders.push(newFolder);
+    this.saveFolders(folders);
     return newFolder;
   }
 
@@ -804,36 +74,34 @@ class NotebookStorageService {
     const folders = this.getFolders();
     const idx = folders.findIndex((f) => f.id === id);
     if (idx === -1) return null;
-    const updatedFolder = {
+    folders[idx] = {
       ...folders[idx],
       ...updates,
       updatedAt: new Date().toISOString(),
     };
-    folders[idx] = updatedFolder;
     this.saveFolders(folders);
-    return updatedFolder;
+    return folders[idx];
   }
 
-  deleteFolder(id: string): void {
+  deleteFolder(folderId: string): void {
     const folders = this.getFolders();
-    // Recursively collect all descendant folder IDs
-    const toDeleteIds = new Set<string>([id]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const f of folders) {
+    // Recursively find all descendant folder IDs
+    const toDeleteIds = new Set<string>([folderId]);
+    let added = true;
+    while (added) {
+      added = false;
+      folders.forEach((f) => {
         if (f.parentFolderId && toDeleteIds.has(f.parentFolderId) && !toDeleteIds.has(f.id)) {
           toDeleteIds.add(f.id);
-          changed = true;
+          added = true;
         }
-      }
+      });
     }
 
-    // Filter out deleted folders
-    const remaining = folders.filter((f) => !toDeleteIds.has(f.id));
-    this.saveFolders(remaining);
+    const remainingFolders = folders.filter((f) => !toDeleteIds.has(f.id));
+    this.saveFolders(remainingFolders);
 
-    // Re-link or move pages belonging to deleted folders to root (null) or trash
+    // Unassign or delete pages in these folders
     const pages = this.getPages();
     const updatedPages = pages.map((p) => {
       if (p.folderId && toDeleteIds.has(p.folderId)) {
@@ -844,36 +112,57 @@ class NotebookStorageService {
     this.savePages(updatedPages);
   }
 
-  toggleFolderFavorite(id: string): void {
+  duplicateFolder(folderId: string): NotebookFolder | null {
     const folders = this.getFolders();
-    const folder = folders.find((f) => f.id === id);
-    if (folder) {
-      folder.isFavorite = !folder.isFavorite;
-      folder.updatedAt = new Date().toISOString();
-      this.saveFolders(folders);
-    }
+    const target = folders.find((f) => f.id === folderId);
+    if (!target) return null;
+
+    const newFolder: NotebookFolder = {
+      ...target,
+      id: `folder-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      name: `${target.name} (Copy)`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    folders.push(newFolder);
+    this.saveFolders(folders);
+
+    // Duplicate pages inside folder
+    const pages = this.getPages();
+    const pagesToDup = pages.filter((p) => p.folderId === folderId && !p.isTrash);
+    pagesToDup.forEach((p) => {
+      const dupPage = this.createPage(`${p.title} (Copy)`, newFolder.id);
+      const blocks = this.getBlocks(p.id);
+      this.saveBlocks(
+        dupPage.id,
+        blocks.map((b) => ({
+          ...b,
+          id: `blk-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+          pageId: dupPage.id,
+        }))
+      );
+    });
+
+    return newFolder;
   }
 
-  // Page Operations
+  // ==================== PAGES / DOCUMENTS ====================
   getPages(): NotebookPage[] {
     try {
       const raw = localStorage.getItem(PAGES_STORAGE_KEY);
-      if (raw) {
-        return JSON.parse(raw);
-      }
+      if (!raw) return [];
+      return JSON.parse(raw);
     } catch (e) {
-      console.error('Failed to load pages', e);
+      console.error('Failed to load notebook pages', e);
+      return [];
     }
-    // Seed initial pages
-    localStorage.setItem(PAGES_STORAGE_KEY, JSON.stringify(initialPagesSeed));
-    return initialPagesSeed;
   }
 
   savePages(pages: NotebookPage[]): void {
     try {
       localStorage.setItem(PAGES_STORAGE_KEY, JSON.stringify(pages));
     } catch (e) {
-      console.error('Failed to save pages', e);
+      console.error('Failed to save notebook pages', e);
     }
   }
 
@@ -883,63 +172,105 @@ class NotebookStorageService {
   }
 
   createPage(
-    title: string = 'Untitled Note',
+    title: string = '',
     folderId: string | null = null,
-    initialBlocks?: NotebookBlock[]
+    initialBlocks?: NotebookBlock[],
+    importedSource?: NotebookPage['importedSource']
   ): NotebookPage {
     const pages = this.getPages();
+    const now = new Date().toISOString();
     const newPage: NotebookPage = {
-      id: `page-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      userId: 'aspirant-shivakumar',
+      id: `page-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      userId: 'aspirant-current',
       folderId,
-      title: title.trim() || 'Untitled Note',
-      icon: '📄',
-      tags: ['UPSC Draft'],
-      paper: 'General',
+      title: title.trim(),
+      tags: [],
       isFavorite: false,
+      isPinned: false,
       isTrash: false,
-      revisionStatus: 'not_started',
       wordCount: 0,
-      readingTimeMinutes: 1,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      lastOpenedAt: new Date().toISOString(),
+      readingTimeMinutes: 0,
+      layoutSettings: { ...DEFAULT_LAYOUT_SETTINGS },
+      importedSource,
+      createdAt: now,
+      updatedAt: now,
+      lastOpenedAt: now,
     };
 
-    const updatedPages = [newPage, ...pages];
-    this.savePages(updatedPages);
+    pages.unshift(newPage);
+    this.savePages(pages);
 
-    // Create default starting paragraph block
-    const startingBlocks: NotebookBlock[] = initialBlocks && initialBlocks.length > 0
-      ? initialBlocks.map((b, i) => ({ ...b, pageId: newPage.id, position: i }))
-      : [
-          {
-            id: `blk-${Date.now()}-1`,
-            pageId: newPage.id,
-            type: 'paragraph',
-            content: '',
-            position: 0,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          },
-        ];
+    // Initial blocks
+    const startingBlocks: NotebookBlock[] =
+      initialBlocks && initialBlocks.length > 0
+        ? initialBlocks.map((b, idx) => ({ ...b, pageId: newPage.id, position: idx }))
+        : [
+            {
+              id: `blk-${Date.now()}-init`,
+              pageId: newPage.id,
+              type: 'paragraph',
+              content: '',
+              position: 0,
+              createdAt: now,
+              updatedAt: now,
+            },
+          ];
+
     this.saveBlocks(newPage.id, startingBlocks);
-
     return newPage;
+  }
+
+  ensureInitialDocument(): NotebookPage {
+    const pages = this.getPages().filter((p) => !p.isTrash);
+    if (pages.length > 0) {
+      return pages[0];
+    }
+    return this.createPage('');
   }
 
   updatePage(id: string, updates: Partial<NotebookPage>): NotebookPage | null {
     const pages = this.getPages();
     const idx = pages.findIndex((p) => p.id === id);
     if (idx === -1) return null;
-    const updated = {
+
+    pages[idx] = {
       ...pages[idx],
       ...updates,
       updatedAt: new Date().toISOString(),
     };
-    pages[idx] = updated;
     this.savePages(pages);
-    return updated;
+    return pages[idx];
+  }
+
+  duplicatePage(pageId: string): NotebookPage | null {
+    const page = this.getPageById(pageId);
+    if (!page) return null;
+
+    const blocks = this.getBlocks(pageId);
+    const newPage = this.createPage(
+      page.title ? `${page.title} (Copy)` : 'Untitled (Copy)',
+      page.folderId
+    );
+
+    const dupBlocks = blocks.map((b, idx) => ({
+      ...b,
+      id: `blk-${Date.now()}-${idx}-${Math.random().toString(36).substring(2, 7)}`,
+      pageId: newPage.id,
+      position: idx,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }));
+
+    this.saveBlocks(newPage.id, dupBlocks);
+    this.updatePage(newPage.id, {
+      icon: page.icon,
+      cover: page.cover,
+      tags: [...page.tags],
+      wordCount: page.wordCount,
+      layoutSettings: page.layoutSettings ? { ...page.layoutSettings } : undefined,
+    });
+
+    return this.getPageById(newPage.id);
   }
 
   moveToTrash(pageId: string): void {
@@ -956,348 +287,346 @@ class NotebookStorageService {
     });
   }
 
-  togglePinPage(pageId: string): void {
-    const page = this.getPageById(pageId);
-    if (page) {
-      this.updatePage(pageId, { isPinned: !page.isPinned });
-    }
+  deletePermanently(pageId: string): void {
+    const pages = this.getPages();
+    const filtered = pages.filter((p) => p.id !== pageId);
+    this.savePages(filtered);
+
+    // Delete blocks
+    const allBlocks = this.getAllBlocksMap();
+    delete allBlocks[pageId];
+    localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(allBlocks));
+  }
+
+  emptyTrash(): void {
+    const pages = this.getPages();
+    const trashPages = pages.filter((p) => p.isTrash);
+    const remaining = pages.filter((p) => !p.isTrash);
+    this.savePages(remaining);
+
+    const allBlocks = this.getAllBlocksMap();
+    trashPages.forEach((p) => {
+      delete allBlocks[p.id];
+    });
+    localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(allBlocks));
   }
 
   toggleFavoritePage(pageId: string): void {
-    const page = this.getPageById(pageId);
-    if (page) {
-      this.updatePage(pageId, { isFavorite: !page.isFavorite });
+    const p = this.getPageById(pageId);
+    if (p) {
+      this.updatePage(pageId, { isFavorite: !p.isFavorite });
     }
-  }
-
-  duplicatePage(pageId: string): NotebookPage | null {
-    const original = this.getPageById(pageId);
-    if (!original) return null;
-    const blocks = this.getBlocks(pageId);
-
-    const copyTitle = `${original.title} (Copy)`;
-    const newPage = this.createPage(copyTitle, original.folderId, blocks);
-    this.updatePage(newPage.id, {
-      paper: original.paper,
-      subject: original.subject,
-      topic: original.topic,
-      tags: [...original.tags],
-      icon: original.icon,
-      cover: original.cover,
-      revisionStatus: original.revisionStatus,
-      fileAttachmentsCount: original.fileAttachmentsCount,
-    });
-    return newPage;
-  }
-
-  duplicateFolder(folderId: string): NotebookFolder | null {
-    const original = this.getFolders().find((f) => f.id === folderId);
-    if (!original) return null;
-    const newFolder = this.createFolder(
-      `${original.name} (Copy)`,
-      original.parentFolderId,
-      original.icon,
-      original.color
-    );
-    return newFolder;
   }
 
   movePage(pageId: string, targetFolderId: string | null): void {
     this.updatePage(pageId, { folderId: targetFolderId });
   }
 
-  deletePermanently(pageId: string): void {
-    const pages = this.getPages().filter((p) => p.id !== pageId);
-    this.savePages(pages);
-    // Delete associated blocks from storage
-    try {
-      const allBlocksRaw = localStorage.getItem(BLOCKS_STORAGE_KEY);
-      if (allBlocksRaw) {
-        const allBlocks = JSON.parse(allBlocksRaw);
-        delete allBlocks[pageId];
-        localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(allBlocks));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
-  // Study Resources Operations
-  getResources(): StudyResourceItem[] {
-    try {
-      const raw = localStorage.getItem(RESOURCES_STORAGE_KEY);
-      if (raw) {
-        return JSON.parse(raw);
-      }
-    } catch (e) {
-      console.error('Failed to load study resources', e);
-    }
-    localStorage.setItem(RESOURCES_STORAGE_KEY, JSON.stringify(initialResourcesSeed));
-    return initialResourcesSeed;
-  }
-
-  saveResources(resources: StudyResourceItem[]): void {
-    try {
-      localStorage.setItem(RESOURCES_STORAGE_KEY, JSON.stringify(resources));
-    } catch (e) {
-      console.error('Failed to save study resources', e);
-    }
-  }
-
-  addResource(item: Omit<StudyResourceItem, 'id' | 'addedAt'>): StudyResourceItem {
-    const resources = this.getResources();
-    const newRes: StudyResourceItem = {
-      ...item,
-      id: `res-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      addedAt: 'Just now',
-    };
-    this.saveResources([newRes, ...resources]);
-    return newRes;
-  }
-
-  deleteResource(id: string): void {
-    const resources = this.getResources().filter((r) => r.id !== id);
-    this.saveResources(resources);
-  }
-
-  // Revision Analytics
-  getRevisionStats() {
-    const pages = this.getPages().filter((p) => !p.isTrash);
-    const total = pages.length;
-    const completed = pages.filter((p) => p.revisionStatus === 'mastered').length;
-    const inProgress = pages.filter((p) => p.revisionStatus === 'in_progress').length;
-    const pending = pages.filter(
-      (p) => !p.revisionStatus || p.revisionStatus === 'not_started' || p.revisionStatus === 'due_for_revision'
-    ).length;
-
-    // Use actual counts, falling back to realistic student revision demo if empty
-    const progressPercentage = total > 0 ? Math.round((completed / total) * 100) : 72;
-
-    return {
-      total,
-      completed,
-      inProgress,
-      pending,
-      progressPercentage,
-    };
-  }
-
-  // Block Operations
-  getBlocks(pageId: string): NotebookBlock[] {
+  // ==================== BLOCKS ====================
+  private getAllBlocksMap(): Record<string, NotebookBlock[]> {
     try {
       const raw = localStorage.getItem(BLOCKS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed[pageId]) {
-          return parsed[pageId];
-        }
-      }
+      if (!raw) return {};
+      return JSON.parse(raw);
     } catch (e) {
-      console.error('Failed to load blocks for page', pageId, e);
+      console.error('Failed to parse blocks map', e);
+      return {};
     }
+  }
 
-    // Check seed data
-    if (initialBlocksSeed[pageId]) {
-      const seed = initialBlocksSeed[pageId];
-      this.saveBlocks(pageId, seed);
-      return seed;
+  getBlocks(pageId: string): NotebookBlock[] {
+    const map = this.getAllBlocksMap();
+    const blocks = map[pageId];
+    if (blocks && Array.isArray(blocks) && blocks.length > 0) {
+      return blocks;
     }
-
-    // Default starting block for empty page
-    const fallback: NotebookBlock[] = [
-      {
-        id: `blk-${Date.now()}-default`,
-        pageId,
-        type: 'paragraph',
-        content: '',
-        position: 0,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
-    ];
-    this.saveBlocks(pageId, fallback);
-    return fallback;
+    // Return single blank paragraph if none exist
+    const blank: NotebookBlock = {
+      id: `blk-${Date.now()}-init`,
+      pageId,
+      type: 'paragraph',
+      content: '',
+      position: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    return [blank];
   }
 
   saveBlocks(pageId: string, blocks: NotebookBlock[]): void {
     try {
-      const raw = localStorage.getItem(BLOCKS_STORAGE_KEY);
-      const allBlocks = raw ? JSON.parse(raw) : { ...initialBlocksSeed };
-      allBlocks[pageId] = blocks;
-      localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(allBlocks));
+      const map = this.getAllBlocksMap();
+      map[pageId] = blocks;
+      localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(map));
 
       // Calculate word count
       const totalWords = blocks.reduce((acc, b) => {
         const text = b.content || '';
-        return acc + (text.trim() ? text.trim().split(/\s+/).length : 0);
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        return acc + words;
       }, 0);
+
+      const readingTime = Math.max(1, Math.ceil(totalWords / 200));
 
       this.updatePage(pageId, {
         wordCount: totalWords,
-        readingTimeMinutes: Math.max(1, Math.ceil(totalWords / 200)),
-        updatedAt: new Date().toISOString(),
+        readingTimeMinutes: totalWords > 0 ? readingTime : 0,
       });
     } catch (e) {
       console.error('Failed to save blocks for page', pageId, e);
     }
   }
 
-  // Revisions & Snapshots
-  createRevisionSnapshot(pageId: string, summary?: string): void {
+  // ==================== REVISIONS ====================
+  createRevisionSnapshot(pageId: string, summary: string = 'Autosaved version'): NotebookRevision {
+    const page = this.getPageById(pageId);
+    const blocks = this.getBlocks(pageId);
+    const rev: NotebookRevision = {
+      id: `rev-${Date.now()}`,
+      pageId,
+      userId: 'aspirant-current',
+      pageTitle: page?.title || 'Untitled',
+      blocksSnapshot: blocks,
+      createdAt: new Date().toISOString(),
+      summary,
+    };
+
     try {
-      const page = this.getPageById(pageId);
-      if (!page) return;
-      const blocks = this.getBlocks(pageId);
-
       const raw = localStorage.getItem(REVISIONS_STORAGE_KEY);
-      const revisions: NotebookRevision[] = raw ? JSON.parse(raw) : [];
-
-      const newRev: NotebookRevision = {
-        id: `rev-${Date.now()}`,
-        pageId,
-        userId: 'aspirant-shivakumar',
-        pageTitle: page.title,
-        blocksSnapshot: blocks,
-        summary: summary || `Snapshot at ${new Date().toLocaleTimeString()}`,
-        createdAt: new Date().toISOString(),
-      };
-
-      // Keep maximum 20 revisions per page
-      const pageRevs = revisions.filter((r) => r.pageId === pageId);
-      const otherRevs = revisions.filter((r) => r.pageId !== pageId);
-      const updatedPageRevs = [newRev, ...pageRevs].slice(0, 20);
-
-      localStorage.setItem(REVISIONS_STORAGE_KEY, JSON.stringify([...updatedPageRevs, ...otherRevs]));
+      const revs: NotebookRevision[] = raw ? JSON.parse(raw) : [];
+      revs.unshift(rev);
+      // Keep last 40 revisions
+      localStorage.setItem(REVISIONS_STORAGE_KEY, JSON.stringify(revs.slice(0, 40)));
     } catch (e) {
-      console.error('Failed to create revision', e);
+      console.error('Failed to save revision', e);
     }
+
+    return rev;
   }
 
   getRevisions(pageId: string): NotebookRevision[] {
     try {
       const raw = localStorage.getItem(REVISIONS_STORAGE_KEY);
-      if (raw) {
-        const revisions: NotebookRevision[] = JSON.parse(raw);
-        return revisions.filter((r) => r.pageId === pageId);
-      }
+      if (!raw) return [];
+      const revs: NotebookRevision[] = JSON.parse(raw);
+      return revs.filter((r) => r.pageId === pageId);
     } catch (e) {
-      console.error(e);
+      return [];
     }
-    return [];
   }
 
-  // Global Search across pages, blocks, folders
-  searchAll(query: string) {
+  // ==================== SEARCH ====================
+  searchAll(query: string): {
+    matchingPages: NotebookPage[];
+    matchingFolders: NotebookFolder[];
+    matchingBlocks: { page: NotebookPage; block: NotebookBlock }[];
+  } {
     const q = query.trim().toLowerCase();
-    if (!q) return { pages: [], blocks: [], folders: [] };
+    if (!q) {
+      return { matchingPages: [], matchingFolders: [], matchingBlocks: [] };
+    }
 
-    const folders = this.getFolders().filter((f) => f.name.toLowerCase().includes(q));
-    const pages = this.getPages().filter(
+    const pages = this.getPages().filter((p) => !p.isTrash);
+    const folders = this.getFolders();
+    const blocksMap = this.getAllBlocksMap();
+
+    const matchingFolders = folders.filter((f) => f.name.toLowerCase().includes(q));
+
+    const matchingPages = pages.filter(
       (p) =>
-        !p.isTrash &&
-        (p.title.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.toLowerCase().includes(q)) ||
-          (p.subject && p.subject.toLowerCase().includes(q)) ||
-          (p.topic && p.topic.toLowerCase().includes(q)))
+        p.title.toLowerCase().includes(q) ||
+        (p.tags && p.tags.some((t) => t.toLowerCase().includes(q)))
     );
 
-    // Search block content
-    let allBlocksObj: Record<string, NotebookBlock[]> = {};
-    try {
-      const raw = localStorage.getItem(BLOCKS_STORAGE_KEY);
-      if (raw) allBlocksObj = JSON.parse(raw);
-    } catch (e) {}
-
     const matchingBlocks: { page: NotebookPage; block: NotebookBlock }[] = [];
-    const activePagesMap = new Map(this.getPages().map((p) => [p.id, p]));
-
-    for (const [pageId, blocks] of Object.entries(allBlocksObj)) {
-      const parentPage = activePagesMap.get(pageId);
-      if (!parentPage || parentPage.isTrash) continue;
-
-      for (const block of blocks) {
-        if (block.content && block.content.toLowerCase().includes(q)) {
-          matchingBlocks.push({ page: parentPage, block });
-          if (matchingBlocks.length >= 25) break;
+    pages.forEach((page) => {
+      const blocks = blocksMap[page.id] || [];
+      blocks.forEach((blk) => {
+        if (blk.content && blk.content.toLowerCase().includes(q)) {
+          matchingBlocks.push({ page, block: blk });
         }
-      }
-      if (matchingBlocks.length >= 25) break;
-    }
+      });
+    });
 
-    return {
-      folders,
-      pages,
-      blocks: matchingBlocks,
-    };
+    return { matchingPages, matchingFolders, matchingBlocks };
   }
 
-  // Export page as Markdown
+  // ==================== EXPORT UTILITIES ====================
   exportPageAsMarkdown(pageId: string): string {
     const page = this.getPageById(pageId);
-    if (!page) return '';
     const blocks = this.getBlocks(pageId);
+    const lines: string[] = [];
 
-    let md = `# ${page.title}\n\n`;
-    if (page.paper) md += `**Paper:** ${page.paper} | **Subject:** ${page.subject || ''}\n`;
-    if (page.tags && page.tags.length) md += `**Tags:** ${page.tags.join(', ')}\n\n---\n\n`;
+    if (page?.title) {
+      lines.push(`# ${page.title}\n`);
+    }
 
-    for (const b of blocks) {
+    blocks.forEach((b) => {
       switch (b.type) {
         case 'heading_1':
-          md += `# ${b.content}\n\n`;
+          lines.push(`\n# ${b.content}\n`);
           break;
         case 'heading_2':
-          md += `## ${b.content}\n\n`;
+          lines.push(`\n## ${b.content}\n`);
           break;
         case 'heading_3':
-          md += `### ${b.content}\n\n`;
+          lines.push(`\n### ${b.content}\n`);
           break;
         case 'bullet_list':
-          md += `- ${b.content}\n`;
+          lines.push(`- ${b.content}`);
           break;
         case 'numbered_list':
-          md += `1. ${b.content}\n`;
+          lines.push(`1. ${b.content}`);
+          break;
+        case 'multilevel_list':
+          const indent = '  '.repeat(b.properties?.multilevelLevel || 0);
+          lines.push(`${indent}- ${b.content}`);
           break;
         case 'todo_list':
-          md += `- [${b.properties?.checked ? 'x' : ' '}] ${b.content}\n`;
+          lines.push(`- [${b.properties?.checked ? 'x' : ' '}] ${b.content}`);
           break;
         case 'quote':
-          md += `> ${b.content}\n\n`;
-          break;
-        case 'callout':
-          md += `> **${b.properties?.calloutIcon || '💡'} Note:** ${b.content}\n\n`;
-          break;
-        case 'divider':
-          md += `\n---\n\n`;
+          lines.push(`> ${b.content}`);
           break;
         case 'code':
-          md += `\`\`\`${b.properties?.language || ''}\n${b.content}\n\`\`\`\n\n`;
+          lines.push(`\`\`\`${b.properties?.language || ''}\n${b.content}\n\`\`\``);
           break;
-        case 'equation':
-          md += `$$\n${b.content}\n$$\n\n`;
+        case 'divider':
+          lines.push('\n---\n');
+          break;
+        case 'image':
+          lines.push(`![${b.properties?.imageCaption || 'Image'}](${b.properties?.imageUrl || ''})`);
+          break;
+        case 'bookmark':
+          lines.push(`[${b.properties?.bookmarkTitle || b.properties?.bookmarkUrl}](${b.properties?.bookmarkUrl})`);
           break;
         case 'table':
           if (b.properties?.tableData?.rows) {
             const rows = b.properties.tableData.rows;
             if (rows.length > 0) {
-              md += `| ${rows[0].join(' | ')} |\n`;
-              md += `| ${rows[0].map(() => '---').join(' | ')} |\n`;
-              for (let i = 1; i < rows.length; i++) {
-                md += `| ${rows[i].join(' | ')} |\n`;
-              }
-              md += '\n';
+              lines.push('\n' + rows[0].map((c) => `| ${c} `).join('') + '|');
+              lines.push(rows[0].map(() => '| --- ').join('') + '|');
+              rows.slice(1).forEach((r) => {
+                lines.push(r.map((c) => `| ${c} `).join('') + '|');
+              });
+              lines.push('\n');
             }
           }
           break;
-        case 'bookmark':
-          md += `[${b.properties?.bookmarkTitle || b.content}](${b.properties?.bookmarkUrl})\n\n`;
+        case 'columns':
+          if (b.properties?.columnsData) {
+            lines.push(`\n${b.properties.columnsData.col1}\n\n${b.properties.columnsData.col2}\n`);
+          }
           break;
         default:
-          md += `${b.content}\n\n`;
+          lines.push(b.content);
+          break;
       }
+    });
+
+    return lines.join('\n');
+  }
+
+  exportPageAsText(pageId: string): string {
+    const page = this.getPageById(pageId);
+    const blocks = this.getBlocks(pageId);
+    const lines: string[] = [];
+
+    if (page?.title) {
+      lines.push(`${page.title.toUpperCase()}\n${'='.repeat(page.title.length)}\n`);
     }
 
-    return md;
+    blocks.forEach((b) => {
+      if (b.type === 'divider') {
+        lines.push('----------------------------------------');
+      } else if (b.type === 'bullet_list') {
+        lines.push(`• ${b.content}`);
+      } else if (b.type === 'numbered_list') {
+        lines.push(`  ${b.content}`);
+      } else if (b.type === 'table' && b.properties?.tableData?.rows) {
+        b.properties.tableData.rows.forEach((r) => lines.push(r.join(' \t| ')));
+      } else if (b.type === 'columns' && b.properties?.columnsData) {
+        lines.push(`[Col 1]: ${b.properties.columnsData.col1}`);
+        lines.push(`[Col 2]: ${b.properties.columnsData.col2}`);
+      } else {
+        lines.push(b.content);
+      }
+    });
+
+    return lines.join('\n\n');
+  }
+
+  exportPageAsDocxHtml(pageId: string): string {
+    const page = this.getPageById(pageId);
+    const blocks = this.getBlocks(pageId);
+    const title = page?.title || 'Untitled Document';
+
+    let bodyHtml = `<h1>${title}</h1>`;
+    blocks.forEach((b) => {
+      switch (b.type) {
+        case 'heading_1':
+          bodyHtml += `<h1>${b.content}</h1>`;
+          break;
+        case 'heading_2':
+          bodyHtml += `<h2>${b.content}</h2>`;
+          break;
+        case 'heading_3':
+          bodyHtml += `<h3>${b.content}</h3>`;
+          break;
+        case 'bullet_list':
+        case 'multilevel_list':
+          bodyHtml += `<ul><li>${b.content}</li></ul>`;
+          break;
+        case 'numbered_list':
+          bodyHtml += `<ol><li>${b.content}</li></ol>`;
+          break;
+        case 'quote':
+          bodyHtml += `<blockquote style="border-left: 3px solid #2563EB; padding-left: 12px; color: #475569;">${b.content}</blockquote>`;
+          break;
+        case 'code':
+          bodyHtml += `<pre style="background: #F1F5F9; padding: 10px; border-radius: 6px;"><code>${b.content}</code></pre>`;
+          break;
+        case 'divider':
+          bodyHtml += `<hr style="border: none; border-top: 1px solid #E2E8F0; margin: 20px 0;" />`;
+          break;
+        case 'table':
+          if (b.properties?.tableData?.rows) {
+            bodyHtml += `<table border="1" cellpadding="6" style="border-collapse: collapse; width: 100%;">`;
+            b.properties.tableData.rows.forEach((r, ri) => {
+              bodyHtml += `<tr>`;
+              r.forEach((c) => {
+                bodyHtml += ri === 0 ? `<th style="background: #F8FAFC;">${c}</th>` : `<td>${c}</td>`;
+              });
+              bodyHtml += `</tr>`;
+            });
+            bodyHtml += `</table>`;
+          }
+          break;
+        default:
+          bodyHtml += `<p style="line-height: 1.6; margin: 8px 0;">${b.content || '&nbsp;'}</p>`;
+          break;
+      }
+    });
+
+    return `
+      <!DOCTYPE html>
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>${title}</title>
+        <style>
+          body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #1E293B; margin: 40px; }
+          h1 { font-size: 20pt; color: #0F172A; margin-top: 16pt; margin-bottom: 6pt; }
+          h2 { font-size: 15pt; color: #1E293B; margin-top: 12pt; margin-bottom: 4pt; }
+          h3 { font-size: 12pt; color: #334155; margin-top: 10pt; margin-bottom: 4pt; }
+          p { margin: 6pt 0; line-height: 1.5; }
+        </style>
+      </head>
+      <body>
+        ${bodyHtml}
+      </body>
+      </html>
+    `;
   }
 }
 
