@@ -12,7 +12,8 @@ export type NavigationModuleId =
   | 'ask-ai-tutor'
   | 'my-profile'
   | 'settings'
-  | 'habits';
+  | 'habits'
+  | 'skills';
 
 export interface NavItemConfig {
   id: NavigationModuleId;
