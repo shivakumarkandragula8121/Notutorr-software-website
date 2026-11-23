@@ -55,6 +55,7 @@ import { GroupDiscussionsView } from './components/views/GroupDiscussionsView';
 import { HelpDeskView } from './components/views/HelpDeskView';
 import { AskAITutorView } from './components/views/AskAITutorView';
 import { MyProfileView } from './components/views/MyProfileView';
+import { SettingsView } from './components/views/SettingsView';
 import { PlanAccessGate } from './components/common/PlanAccessGate';
 import { courseService } from './services/courseService';
 import { hasPlanAccess, getRequiredPlanForModule, PlanTier } from './services/subscriptionService';
@@ -413,6 +414,9 @@ export default function App() {
     if (activeModule === 'home') {
       return 'w-full h-full max-w-5xl mx-auto flex flex-col overflow-hidden px-4 sm:px-6';
     }
+    if (activeModule === 'help-desk') {
+      return 'w-full h-full max-w-7xl mx-auto flex flex-col overflow-hidden';
+    }
     if (
       activeModule === 'study-plan' ||
       activeModule === 'notutorr-courses' ||
@@ -487,7 +491,7 @@ export default function App() {
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         profile={profile}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSettings={() => handleSelectModule('settings')}
         onOpenHelpDesk={() => handleSelectModule('help-desk')}
         onOpenUpgradePlan={() => setIsUpgradePlanOpen(true)}
         onOpenHabits={() => setActiveInterestModal('habits')}
@@ -528,14 +532,14 @@ export default function App() {
           {/* Main Workspace Viewport */}
           <main
             className={
-              activeModule === 'home' || activeModule === 'group-discussions'
+              activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk'
                 ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
                 : 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
             }
           >
             <div
               className={`w-full flex flex-col ${
-                activeModule === 'home' || activeModule === 'group-discussions'
+                activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk'
                   ? 'h-full overflow-hidden'
                   : 'min-h-full'
               }`}
@@ -681,20 +685,11 @@ export default function App() {
               )}
 
               {activeModule === 'settings' && (
-                <div className="p-6 bg-white rounded-xl border border-[#E8EAF0] max-w-2xl">
-                  <h2 className="text-lg font-bold text-[#202124] mb-2">
-                    Workspace Preferences
-                  </h2>
-                  <p className="text-xs text-[#747B86] mb-4">
-                    Configure your daily study targets, notification triggers, and default editor mode.
-                  </p>
-                  <button
-                    onClick={() => setIsSettingsOpen(true)}
-                    className="px-4 py-2 bg-[#2563EB] text-white text-xs font-semibold rounded-lg shadow-xs"
-                  >
-                    Open Settings Configuration Dialog
-                  </button>
-                </div>
+                <SettingsView
+                  profile={profile}
+                  onUpdateProfile={handleUpdateProfile}
+                  onConfirmLogout={handleConfirmLogout}
+                />
               )}
             </div>
           </main>
@@ -764,7 +759,7 @@ export default function App() {
           setIsProfileDropdownOpen(false);
         }}
         onOpenSettings={() => {
-          setIsSettingsOpen(true);
+          handleSelectModule('settings');
           setIsProfileDropdownOpen(false);
         }}
       />
