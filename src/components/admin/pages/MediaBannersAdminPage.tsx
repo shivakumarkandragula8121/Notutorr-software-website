@@ -8,6 +8,7 @@ import {
   MY_NOTES_BANNER,
   UPSC_LIBRARY_BANNER,
 } from '../../../assets';
+import { UploadCloud } from 'lucide-react';
 
 interface BannerDefinition {
   id: keyof PageBannersConfig;
@@ -295,6 +296,42 @@ export const MediaBannersAdminPage: React.FC = () => {
                     <span className="text-[11px] font-semibold text-white/95 truncate">
                       {def.title} (Live Preview)
                     </span>
+                  </div>
+                </div>
+
+                {/* Upload Button & Resolution Specification */}
+                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                  <input
+                    id={`file-input-${def.id}`}
+                    type="file"
+                    accept="image/png, image/jpeg, image/jpg, image/webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          const dataUrl = ev.target?.result as string;
+                          if (dataUrl) {
+                            handleUpdateUrl(def.id, dataUrl);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById(`file-input-${def.id}`)?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0A2540] text-xs font-semibold border border-slate-300 transition-all cursor-pointer active:scale-95"
+                  >
+                    <UploadCloud className="w-3.5 h-3.5 text-[#0052CC]" />
+                    <span>Upload Image Banner</span>
+                  </button>
+
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shadow-2xs">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Banner Resolution:</span>
+                    <span className="text-[11px] font-mono font-bold text-[#0052CC]">{def.recommendedSize}</span>
                   </div>
                 </div>
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   HomePageConfig,
 } from '../../../types/admin';
@@ -19,6 +19,10 @@ import {
   Sparkles,
   Save,
   RotateCcw,
+  UploadCloud,
+  CheckCircle2,
+  AlertCircle,
+  Trash2,
 } from 'lucide-react';
 
 interface HomeAdminPageProps {
@@ -30,6 +34,10 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
 }) => {
   const [config, setConfig] = useState<HomePageConfig>(() => adminService.getConfig().homePage);
   const [saveToast, setSaveToast] = useState(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const BANNER_PRESETS = [
     { label: 'Notutorr Official Hero (1920×800)', url: HOME_BANNER_1920X800 },
@@ -37,6 +45,45 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
     { label: 'Study Plan Classroom', url: STUDY_PLAN_BANNER },
     { label: 'Learning Space Study Room', url: LEARNING_SPACE_BANNER },
   ];
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError('Image size exceeds 10MB limit. Please upload an image under 10MB.');
+      setUploadSuccess(null);
+      return;
+    }
+
+    // Validate image MIME type
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please select a valid image file (JPG, PNG, or WEBP).');
+      setUploadSuccess(null);
+      return;
+    }
+
+    setUploadError(null);
+    setUploadedFileName(file.name);
+
+    const reader = new FileReader();
+    reader.onload = (uploadEvent) => {
+      const base64Url = uploadEvent.target?.result as string;
+      if (base64Url) {
+        setConfig((prev) => ({
+          ...prev,
+          heroBannerUrl: base64Url,
+        }));
+        setUploadSuccess(`✓ "${file.name}" loaded into preview! Click "Save Changes" to publish live.`);
+        setTimeout(() => setUploadSuccess(null), 4500);
+      }
+    };
+    reader.onerror = () => {
+      setUploadError('Failed to read the image file from your computer. Please try again.');
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSave = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -48,6 +95,9 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
   const handleReset = () => {
     const fresh = adminService.resetToDefaults().homePage;
     setConfig(fresh);
+    setUploadedFileName(null);
+    setUploadError(null);
+    setUploadSuccess(null);
     setSaveToast(true);
     setTimeout(() => setSaveToast(false), 2500);
   };
@@ -131,6 +181,82 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
               <h3 className="text-lg sm:text-2xl font-bold">{config.headline}</h3>
               <p className="text-xs text-slate-200 max-w-xl mt-1">{config.subtitle}</p>
             </div>
+          </div>
+
+          {/* UPLOAD BANNER FROM COMPUTER WITH RESOLUTION SPEC */}
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0052CC] hover:bg-[#0747A6] active:scale-95 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+                >
+                  <UploadCloud className="w-4 h-4" />
+                  <span>Upload Image Banner</span>
+                </button>
+
+                {/* Banner Resolution Specification Directly Next to Upload Button */}
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Banner Resolution:
+                  </span>
+                  <span className="text-[12px] font-black font-mono text-[#0052CC] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    1920 × 800 px
+                  </span>
+                  <span className="text-[11px] text-slate-500 font-medium hidden md:inline">
+                    (Aspect Ratio 2.4 : 1 · Ultra-Wide HD)
+                  </span>
+                </div>
+              </div>
+
+              {uploadedFileName && (
+                <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="truncate max-w-[180px]" title={uploadedFileName}>
+                    {uploadedFileName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploadedFileName(null);
+                      setConfig({ ...config, heroBannerUrl: HOME_BANNER_1920X800 });
+                    }}
+                    className="text-slate-400 hover:text-rose-600 ml-1 font-bold text-sm cursor-pointer"
+                    title="Remove uploaded image"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/60 gap-1">
+              <span>Supports JPG, PNG, WEBP · Uploads directly from your PC and loads into live preview</span>
+              <span className="text-slate-400 font-medium">Max Size: 10MB</span>
+            </div>
+
+            {uploadError && (
+              <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-xs flex items-center gap-2">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{uploadError}</span>
+              </div>
+            )}
+
+            {uploadSuccess && (
+              <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>{uploadSuccess}</span>
+              </div>
+            )}
           </div>
 
           {/* Presets and URL Input */}
