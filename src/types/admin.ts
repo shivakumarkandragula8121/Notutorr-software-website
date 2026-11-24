@@ -209,6 +209,125 @@ export interface AdminBroadcast {
   createdAt: string;
 }
 
+export interface AspirantAddress {
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+export interface AspirantEducation {
+  degree: string;
+  institution: string;
+  graduationYear: number;
+  scoreOrCgpa: string;
+}
+
+export interface AspirantPrelimsMarks {
+  gs1Score: number;
+  csatScore: number;
+}
+
+export interface AspirantMainsMarks {
+  essay: number;
+  gs1: number;
+  gs2: number;
+  gs3: number;
+  gs4Ethics: number;
+  optional1: number;
+  optional2: number;
+  interview: number;
+  totalMainsScore: number;
+  finalRank?: string;
+}
+
+export interface AspirantUpscDetails {
+  targetYear: number;
+  totalAttempts: number;
+  prelimsQualifiedCount: number;
+  mainsQualifiedCount: number;
+  interviewAttendedCount: number;
+  optionalSubject: string;
+  postPreferences: string[];
+  prelimsMarks: AspirantPrelimsMarks;
+  mainsMarks: AspirantMainsMarks;
+}
+
+export interface AspirantMembership {
+  plan: 'Free' | 'Basic' | 'Pro' | 'Premium';
+  status: 'Active' | 'Expired' | 'Suspended' | 'Trial';
+  autoSubscription: boolean;
+  billingCycle: 'Monthly' | 'Annual';
+  joinedDate: string;
+  nextBillingDate: string;
+}
+
+export interface AspirantSubscriptionInvoice {
+  id: string;
+  invoiceNo: string;
+  plan: string;
+  date: string;
+  amount: number;
+  status: 'Paid' | 'Renewed' | 'Refunded';
+  paymentMethod: 'UPI' | 'Credit Card' | 'NetBanking';
+}
+
+export interface AspirantOfficersSpaceAvatar {
+  handle: string;
+  avatarPic: string;
+  cadre: string;
+  reputationPoints: number;
+  totalDebates: number;
+}
+
+export interface AspirantMentorship {
+  hasJoined: boolean;
+  assignedMentorName?: string;
+  mentorshipBatch?: string;
+  nextOneOnOneSlot?: string;
+  mentorNotes?: string;
+}
+
+export interface AspirantCustomNotification {
+  id: string;
+  title: string;
+  message: string;
+  imageUrl?: string;
+  linkUrl?: string;
+  sentAt: string;
+  status: 'Delivered' | 'Read';
+}
+
+export interface AspirantAdminControls {
+  accountStatus: 'Active' | 'Suspended' | 'Under Review';
+  adminNotes: string;
+  canAccessMockTests: boolean;
+  canAccessAiProfessor: boolean;
+  canPostInOfficersSpace: boolean;
+}
+
+export interface AdminAspirantUser {
+  sNo: number;
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  avatarUrl: string;
+  address: AspirantAddress;
+  education: AspirantEducation;
+  upscCseDetails: AspirantUpscDetails;
+  membership: AspirantMembership;
+  references: {
+    source: string;
+    referralCodeUsed?: string;
+  };
+  subscriptionHistory: AspirantSubscriptionInvoice[];
+  officersSpaceAvatar: AspirantOfficersSpaceAvatar;
+  personalMentorship: AspirantMentorship;
+  customNotificationsSent: AspirantCustomNotification[];
+  adminControls: AspirantAdminControls;
+}
+
 export interface AdminPlatformConfig {
   homePage: HomePageConfig;
   studyPlan: StudyPlanConfig;
@@ -221,4 +340,5 @@ export interface AdminPlatformConfig {
   tickets: AdminSupportTicket[];
   discussionRooms: AdminDiscussionRoom[];
   broadcasts: AdminBroadcast[];
+  aspirants?: AdminAspirantUser[];
 }

@@ -12,6 +12,10 @@ import {
   AdminSupportTicket,
   AdminDiscussionRoom,
   AdminBroadcast,
+  AdminAspirantUser,
+  AspirantCustomNotification,
+  AspirantMentorship,
+  AspirantAdminControls,
 } from '../types/admin';
 import {
   HOME_BANNER_1920X800,
@@ -20,6 +24,7 @@ import {
   MY_NOTES_BANNER,
   UPSC_LIBRARY_BANNER,
 } from '../assets';
+import { INITIAL_ADMIN_ASPIRANTS } from '../data/adminAspirantsData';
 
 const ADMIN_STORAGE_KEY = 'notutorr_admin_platform_config_v1';
 export const ADMIN_UPDATE_EVENT = 'notutorr:admin_updated';
@@ -404,6 +409,7 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
       createdAt: new Date().toISOString(),
     },
   ],
+  aspirants: INITIAL_ADMIN_ASPIRANTS,
 };
 
 class AdminService {
@@ -422,6 +428,10 @@ class AdminService {
       }
       if (!parsed.studyPlan.notifications) {
         parsed.studyPlan.notifications = [...DEFAULT_ADMIN_CONFIG.studyPlan.notifications];
+        needsSave = true;
+      }
+      if (!parsed.aspirants || parsed.aspirants.length === 0) {
+        parsed.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
         needsSave = true;
       }
       if (needsSave) {
@@ -661,6 +671,113 @@ class AdminService {
     const config = this.getConfig();
     config.broadcasts = config.broadcasts.filter((b) => b.id !== id);
     this.saveConfig(config);
+  }
+
+  // --- Registered Aspirants Management ---
+  getAspirants(): AdminAspirantUser[] {
+    const config = this.getConfig();
+    return config.aspirants || INITIAL_ADMIN_ASPIRANTS;
+  }
+
+  updateAspirantPlan(id: string, plan: 'Free' | 'Basic' | 'Pro' | 'Premium'): AdminAspirantUser | null {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    const idx = config.aspirants.findIndex((a) => a.id === id);
+    if (idx === -1) return null;
+    config.aspirants[idx] = {
+      ...config.aspirants[idx],
+      membership: {
+        ...config.aspirants[idx].membership,
+        plan,
+      },
+    };
+    this.saveConfig(config);
+    return config.aspirants[idx];
+  }
+
+  toggleAspirantAutoSubscription(id: string, autoSubscription: boolean): AdminAspirantUser | null {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    const idx = config.aspirants.findIndex((a) => a.id === id);
+    if (idx === -1) return null;
+    config.aspirants[idx] = {
+      ...config.aspirants[idx],
+      membership: {
+        ...config.aspirants[idx].membership,
+        autoSubscription,
+      },
+    };
+    this.saveConfig(config);
+    return config.aspirants[idx];
+  }
+
+  sendCustomNotificationToAspirant(
+    aspirantId: string,
+    notif: Omit<AspirantCustomNotification, 'id' | 'sentAt' | 'status'>
+  ): AspirantCustomNotification | null {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    const idx = config.aspirants.findIndex((a) => a.id === aspirantId);
+    if (idx === -1) return null;
+
+    const newNotif: AspirantCustomNotification = {
+      ...notif,
+      id: `notif-${Date.now()}`,
+      sentAt: new Date().toISOString(),
+      status: 'Delivered',
+    };
+
+    if (!config.aspirants[idx].customNotificationsSent) {
+      config.aspirants[idx].customNotificationsSent = [];
+    }
+    config.aspirants[idx].customNotificationsSent.unshift(newNotif);
+    this.saveConfig(config);
+    return newNotif;
+  }
+
+  updateAspirantMentorship(id: string, updates: Partial<AspirantMentorship>): AdminAspirantUser | null {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    const idx = config.aspirants.findIndex((a) => a.id === id);
+    if (idx === -1) return null;
+    config.aspirants[idx] = {
+      ...config.aspirants[idx],
+      personalMentorship: {
+        ...config.aspirants[idx].personalMentorship,
+        ...updates,
+      },
+    };
+    this.saveConfig(config);
+    return config.aspirants[idx];
+  }
+
+  updateAspirantAdminControls(id: string, updates: Partial<AspirantAdminControls>): AdminAspirantUser | null {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    const idx = config.aspirants.findIndex((a) => a.id === id);
+    if (idx === -1) return null;
+    config.aspirants[idx] = {
+      ...config.aspirants[idx],
+      adminControls: {
+        ...config.aspirants[idx].adminControls,
+        ...updates,
+      },
+    };
+    this.saveConfig(config);
+    return config.aspirants[idx];
+  }
+
+  updateAspirant(id: string, updates: Partial<AdminAspirantUser>): AdminAspirantUser | null {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    const idx = config.aspirants.findIndex((a) => a.id === id);
+    if (idx === -1) return null;
+    config.aspirants[idx] = {
+      ...config.aspirants[idx],
+      ...updates,
+    };
+    this.saveConfig(config);
+    return config.aspirants[idx];
   }
 
   resetToDefaults(): AdminPlatformConfig {
