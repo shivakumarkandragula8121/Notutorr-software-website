@@ -11,6 +11,7 @@ import {
   LogOut,
   User,
   ChevronRight,
+  Shield,
 } from 'lucide-react';
 import { AspirantProfile } from '../../types';
 
@@ -28,6 +29,7 @@ interface SidebarAccountMenuProps {
   onOpenJournal: () => void;
   onOpenTerms: () => void;
   onOpenPrivacy: () => void;
+  onOpenAdminDashboard?: () => void;
   onLogOut: () => void;
 }
 
@@ -45,6 +47,7 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
   onOpenJournal,
   onOpenTerms,
   onOpenPrivacy,
+  onOpenAdminDashboard,
   onLogOut,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -195,6 +198,21 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
           <Settings className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Settings</span>
         </button>
+
+        {/* 3.1. ADMIN DASHBOARD */}
+        {onOpenAdminDashboard && (
+          <button
+            onClick={() => handleAction(onOpenAdminDashboard)}
+            className="w-full h-9 px-3 rounded-xl text-xs font-semibold text-[#0052CC] hover:bg-blue-50 flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
+            role="menuitem"
+          >
+            <Shield className="w-4 h-4 text-[#0052CC] shrink-0" />
+            <span className="flex-1 text-left truncate">Admin Dashboard</span>
+            <span className="text-[10px] font-bold bg-[#EBF3FF] text-[#0052CC] px-1.5 py-0.5 rounded">
+              Portal
+            </span>
+          </button>
+        )}
 
         {/* 4. UNDER: LOGOUT */}
         <button

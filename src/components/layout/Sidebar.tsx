@@ -31,6 +31,7 @@ interface SidebarProps {
   onOpenJournal: () => void;
   onOpenTerms: () => void;
   onOpenPrivacy: () => void;
+  onOpenAdminDashboard?: () => void;
   onLogOut: () => void;
 }
 
@@ -165,6 +166,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenJournal,
   onOpenTerms,
   onOpenPrivacy,
+  onOpenAdminDashboard,
   onLogOut,
 }) => {
   const [isAccountMenuOpen, setIsAccountMenuOpen] = React.useState(false);
@@ -345,6 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onOpenJournal={onOpenJournal}
           onOpenTerms={onOpenTerms}
           onOpenPrivacy={onOpenPrivacy}
+          onOpenAdminDashboard={onOpenAdminDashboard}
           onLogOut={onLogOut}
         />
 

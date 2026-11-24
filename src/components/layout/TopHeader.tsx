@@ -4,6 +4,7 @@ import {
   Bell,
   Timer,
   Sparkles,
+  Shield,
 } from 'lucide-react';
 import { NavigationModuleId, AspirantProfile } from '../../types';
 
@@ -21,6 +22,7 @@ interface TopHeaderProps {
   onToggleSidebar?: () => void;
   sidebarCollapsed?: boolean;
   onNavigateHome?: () => void;
+  onOpenAdminDashboard?: () => void;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -34,6 +36,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onOpenPomodoro,
   pomodoroSecondsLeft,
   isPomodoroRunning,
+  onOpenAdminDashboard,
 }) => {
   const [isMaximized, setIsMaximized] = useState<boolean>(() => {
     if (typeof document !== 'undefined') {
@@ -117,6 +120,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
       {/* 3. RIGHT CONTROLS: FOCUS TIMER + NOTIFICATIONS */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Admin Dashboard Switcher */}
+        {onOpenAdminDashboard && (
+          <button
+            type="button"
+            onClick={onOpenAdminDashboard}
+            className="inline-flex items-center gap-1.5 px-3 h-8 sm:h-9 rounded-full bg-[#0A2540] hover:bg-[#153a5e] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-95"
+            title="Open Academy Admin Panel"
+          >
+            <Shield className="w-3.5 h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Admin Panel</span>
+            <span className="sm:hidden">Admin</span>
+          </button>
+        )}
+
         {/* Active Focus Timer Bubble */}
         {isPomodoroRunning ? (
           <button

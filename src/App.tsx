@@ -41,6 +41,7 @@ import { HabitsTrackerModal } from './components/home/HabitsTrackerModal';
 import { SkillsManagerModal } from './components/home/SkillsManagerModal';
 import { TodaysPlanModal } from './components/home/TodaysPlanModal';
 import { PrivateJournalModal } from './components/home/PrivateJournalModal';
+import { AdminDashboard } from './components/admin/AdminDashboard';
 
 // Views
 import { HomeDashboard } from './components/views/HomeDashboard';
@@ -85,6 +86,7 @@ export default function App() {
   const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy'>('terms');
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggedOut, setIsLoggedOut] = useState(false);
+  const [isAdminPortalOpen, setIsAdminPortalOpen] = useState(false);
   const [activeInterestModal, setActiveInterestModal] = useState<
     'habits' | 'skills' | 'journal' | 'plan' | null
   >(null);
@@ -189,6 +191,12 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
         e.preventDefault();
         setSidebarCollapsed((prev) => !prev);
+      }
+
+      // Ctrl+Shift+A -> Toggle Academy Admin Dashboard
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setIsAdminPortalOpen((prev) => !prev);
       }
     };
 
@@ -523,6 +531,7 @@ export default function App() {
           setLegalModalTab('privacy');
           setIsLegalModalOpen(true);
         }}
+        onOpenAdminDashboard={() => setIsAdminPortalOpen(true)}
         onLogOut={() => setIsLogoutModalOpen(true)}
       />
 
@@ -543,6 +552,7 @@ export default function App() {
           onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
           sidebarCollapsed={sidebarCollapsed}
           onNavigateHome={() => handleSelectModule('home')}
+          onOpenAdminDashboard={() => setIsAdminPortalOpen(true)}
         />
 
         {/* Central Content Area + Optional Right Panel */}
@@ -868,6 +878,11 @@ export default function App() {
         onConfirmLogout={handleConfirmLogout}
         profile={profile}
       />
+
+      {/* Academy Admin Dashboard Portal */}
+      {isAdminPortalOpen && (
+        <AdminDashboard onClose={() => setIsAdminPortalOpen(false)} />
+      )}
     </div>
   );
 }

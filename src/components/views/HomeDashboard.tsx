@@ -27,6 +27,7 @@ import { SkillsManagerModal } from '../home/SkillsManagerModal';
 import { TodaysPlanModal } from '../home/TodaysPlanModal';
 import { PrivateJournalModal } from '../home/PrivateJournalModal';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
+import { adminService } from '../../services/adminService';
 
 interface HomeDashboardProps {
   profile?: AspirantProfile;
@@ -61,6 +62,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   });
 
   const [imageSrc, setImageSrc] = useState<string>(() => {
+    try {
+      const adminCfg = adminService.getConfig();
+      if (adminCfg?.homePage?.heroBannerUrl) {
+        return adminCfg.homePage.heroBannerUrl;
+      }
+    } catch (e) {}
+
     const saved = localStorage.getItem('notutorr_admin_banner');
     if (saved) {
       try {
@@ -80,6 +88,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   // 3. DAILY MOTIVATIONAL QUOTE (Changed from Admin Panel, Bold text only on canvas)
   const [quotation, setQuotation] = useState<AdminQuoteConfig>(() => {
+    try {
+      const adminCfg = adminService.getConfig();
+      if (adminCfg?.homePage?.quoteOfTheDay) {
+        return {
+          quote: adminCfg.homePage.quoteOfTheDay,
+          author: adminCfg.homePage.quoteAuthor || 'Marcus Aurelius',
+          updatedAt: new Date().toISOString(),
+        };
+      }
+    } catch (e) {}
+
     const saved = localStorage.getItem('notutorr_admin_quote');
     if (saved) {
       try {
@@ -137,6 +156,27 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   useEffect(() => {
     localStorage.setItem('notutorr_user_journal', JSON.stringify(journalEntries));
   }, [journalEntries]);
+
+  // Listen for live updates from Academy Admin Panel
+  useEffect(() => {
+    const handleAdminSync = () => {
+      try {
+        const adminCfg = adminService.getConfig();
+        if (adminCfg?.homePage?.heroBannerUrl) {
+          setImageSrc(adminCfg.homePage.heroBannerUrl);
+        }
+        if (adminCfg?.homePage?.quoteOfTheDay) {
+          setQuotation({
+            quote: adminCfg.homePage.quoteOfTheDay,
+            author: adminCfg.homePage.quoteAuthor || '',
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('notutorr:admin_updated', handleAdminSync);
+    return () => window.removeEventListener('notutorr:admin_updated', handleAdminSync);
+  }, []);
 
   return (
     <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">

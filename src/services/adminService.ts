@@ -1,0 +1,559 @@
+import {
+  AdminPlatformConfig,
+  HomePageConfig,
+  StudyPlanConfig,
+  AdminCourse,
+  AdminNewsCapsule,
+  AdminMockTest,
+  AdminPYQItem,
+  AdminPlanTier,
+  AdminSupportTicket,
+  AdminDiscussionRoom,
+  AdminBroadcast,
+} from '../types/admin';
+import {
+  HOME_BANNER_1920X800,
+  STUDY_PLAN_BANNER,
+  LEARNING_SPACE_BANNER,
+} from '../assets';
+
+const ADMIN_STORAGE_KEY = 'notutorr_admin_platform_config_v1';
+export const ADMIN_UPDATE_EVENT = 'notutorr:admin_updated';
+
+export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
+  homePage: {
+    heroBannerUrl: HOME_BANNER_1920X800,
+    badgeText: 'UPSC CSE 2027 · ACADEMY MASTER WORKSPACE',
+    headline: 'Welcome back, Shivakumar',
+    subtitle: 'Strategic daily preparation, high-yield revision dossiers, and syllabus mastery.',
+    quoteOfTheDay: 'Success is the sum of small efforts, repeated day in and day out.',
+    quoteAuthor: 'Robert Collier',
+    announcementPillText: 'Prelims 2027 Foundation Batch Modules & Test Series Now Live',
+    announcementBadge: 'NEW BATCH',
+    isAnnouncementActive: true,
+  },
+  studyPlan: {
+    planTitle: '365-Day UPSC CSE 2027 Comprehensive Master Plan',
+    prelimsTargetDate: '2027-05-23',
+    mainsTargetDate: '2027-09-17',
+    dailyRecommendedHours: 7,
+    bannerUrl: STUDY_PLAN_BANNER,
+  },
+  courses: [
+    {
+      id: 'course-polity-2027',
+      title: 'Indian Polity & Constitutional Governance',
+      category: 'Foundation',
+      instructor: 'Dr. M. S. Rao, Senior Faculty & Former IAS Mentor',
+      thumbnail: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80',
+      rating: 4.9,
+      enrolledStudentsCount: 3840,
+      description: 'Complete syllabus coverage from Preamble, Fundamental Rights to Constitutional Bodies with PYQ integration.',
+      requiredPlan: 'Premium',
+      modules: [
+        {
+          id: 'mod-1',
+          title: 'Module 1: Constitutional Framework & Evolution',
+          lectures: [
+            {
+              id: 'lec-1-1',
+              title: 'Historical Underpinnings & Acts (1773-1947)',
+              durationMinutes: 65,
+              videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+              pdfTitle: 'Historical_Evolution_Summary.pdf',
+              isFreePreview: true,
+            },
+            {
+              id: 'lec-1-2',
+              title: 'Constituent Assembly & Salient Features',
+              durationMinutes: 72,
+              videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+              pdfTitle: 'Salient_Features_CheatSheet.pdf',
+            },
+          ],
+        },
+        {
+          id: 'mod-2',
+          title: 'Module 2: Fundamental Rights & Judicial Doctrines',
+          lectures: [
+            {
+              id: 'lec-2-1',
+              title: 'Article 14 to 18: Right to Equality Analysis',
+              durationMinutes: 80,
+              videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+              pdfTitle: 'Fundamental_Rights_Cases.pdf',
+            },
+          ],
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'course-economy-2027',
+      title: 'Indian Economy & Macroeconomic Stability',
+      category: 'Foundation',
+      instructor: 'Prof. Ramesh Kumar, Eminent Economist',
+      thumbnail: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=600&q=80',
+      rating: 4.85,
+      enrolledStudentsCount: 2950,
+      description: 'National Income, Inflation, Monetary Policy, Banking Sector Reforms, and Union Budget Analysis.',
+      requiredPlan: 'Premium',
+      modules: [
+        {
+          id: 'mod-econ-1',
+          title: 'Module 1: National Income & Growth Models',
+          lectures: [
+            {
+              id: 'lec-e-1',
+              title: 'GDP, GVA, Real vs Nominal Income',
+              durationMinutes: 58,
+              videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+              pdfTitle: 'Macroeconomics_Formulas.pdf',
+              isFreePreview: true,
+            },
+          ],
+        },
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ],
+  currentAffairs: [
+    {
+      id: 'ca-news-1',
+      date: '2026-11-24',
+      title: 'India-ASEAN Digital Trade & Supply Chain Resilience Pact',
+      gsPaper: 'GS-2',
+      tags: ['International Relations', 'Trade Agreements', 'Act East Policy'],
+      summary: 'India and ASEAN member states finalized high-level protocols to accelerate digital public infrastructure integration and resilient maritime trade corridors.',
+      editorialAnalysis: 'The pact marks a decisive strategic upgrade from traditional tariff reduction toward digital regulatory harmonization. For UPSC Mains (GS-2), this highlights India’s proactive leadership in Indo-Pacific mini-lateralism.',
+      keyFacts: [
+        'Focuses on cross-border UPI integration with ASEAN national gateways.',
+        'Counters vulnerability in semiconductor and clean-energy supply chains.',
+        'Aligned with the Act East Policy and Indo-Pacific Oceans Initiative (IPOI).',
+      ],
+      sourceUrl: 'https://mea.gov.in',
+      isPublished: true,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'ca-news-2',
+      date: '2026-11-24',
+      title: 'Supreme Court on Environmental Impact Assessment & Precautionary Principle',
+      gsPaper: 'GS-3',
+      tags: ['Environment & Ecology', 'Judicial Precedents', 'EIA 2020'],
+      summary: 'The apex court reiterated that post-facto environmental clearances must remain exceptional and cannot dilute the Precautionary Principle enshrined under Article 21.',
+      editorialAnalysis: 'A critical judicial touchpoint for GS-3 Environment. Balances sustainable development with strict statutory deterrence against ecologically fragile zone encroachments.',
+      keyFacts: [
+        'Reaffirms the Vellore Citizens Welfare Forum landmark precedent.',
+        'Mandates cumulative impact assessments in Western Ghats and Himalayan ecologies.',
+      ],
+      sourceUrl: 'https://sci.gov.in',
+      isPublished: true,
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  testSeries: [
+    {
+      id: 'test-prelims-mock-1',
+      title: 'All-India Prelims Open Mock 1: Indian Polity & Governance',
+      paperType: 'Prelims GS-1',
+      totalQuestions: 50,
+      durationMinutes: 60,
+      totalMarks: 100,
+      negativeMarksPerWrong: 0.66,
+      requiredPlan: 'Pro',
+      scheduledDate: '2026-11-29',
+      isLive: true,
+      questions: [
+        {
+          id: 'q-1',
+          questionNumber: 1,
+          questionText: 'Consider the following statements regarding the Writ Jurisdiction of the Supreme Court and High Courts:\n1. The Supreme Court can issue writs only for the enforcement of Fundamental Rights.\n2. The High Courts can issue writs for the enforcement of Fundamental Rights as well as ordinary legal rights.\nWhich of the statements given above is/are correct?',
+          options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'],
+          correctOptionIndex: 2,
+          explanation: 'Statement 1 is correct: Article 32 writ jurisdiction of the Supreme Court is strictly limited to Part III Fundamental Rights. Statement 2 is correct: Article 226 gives High Courts wider jurisdiction covering Fundamental Rights and other legal rights.',
+          subject: 'Indian Polity',
+          difficulty: 'medium',
+        },
+        {
+          id: 'q-2',
+          questionNumber: 2,
+          questionText: 'Which of the following bodies is NOT established by the Constitution of India?',
+          options: [
+            'Inter-State Council',
+            'Finance Commission',
+            'NITI Aayog',
+            'National Commission for Scheduled Tribes',
+          ],
+          correctOptionIndex: 2,
+          explanation: 'NITI Aayog was established via an executive resolution of the Union Cabinet on January 1, 2015, not by a constitutional provision. Inter-State Council is under Art 263, Finance Commission under Art 280, NCST under Art 338A.',
+          subject: 'Indian Polity',
+          difficulty: 'easy',
+        },
+      ],
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  pyqs: [
+    {
+      id: 'pyq-2024-polity-1',
+      year: 2024,
+      examType: 'Prelims',
+      paper: 'GS-1',
+      subject: 'Polity',
+      topic: 'Constitutional Bodies & Election Commission',
+      questionText: 'In India, which of the following is responsible for preparing and updating the electoral roll?',
+      options: [
+        'Ministry of Law and Justice',
+        'Election Commission of India',
+        'State Election Commission',
+        'Delimitation Commission',
+      ],
+      correctOptionIndex: 1,
+      modelAnswerEnglish: 'Under Article 324 of the Constitution, the superintendence, direction, and control of the preparation of electoral rolls is vested in the Election Commission of India.',
+      modelAnswerTelugu: 'భారత రాజ్యాంగంలోని 324వ అధికరణ ప్రకారం ఓటరు జాబితాల తయారీ మరియు నవీకరణను భారత ఎన్నికల సంఘం నిర్వహిస్తుంది.',
+      modelAnswerHindi: 'भारतीय संविधान के अनुच्छेद 324 के तहत निर्वाचक नामावलियों की तैयारी और अद्यतनीकरण भारत निर्वाचन आयोग द्वारा किया जाता है।',
+    },
+  ],
+  plans: [
+    {
+      id: 'free',
+      name: 'Free Plan',
+      monthlyPrice: 0,
+      annualPrice: 0,
+      tagline: 'Ideal for beginners starting self-directed UPSC preparation.',
+      features: [
+        'Software installation & workspace access',
+        'Daily Study Plan & micro-tasks',
+        'Habit Tracker & Skill Matrix',
+        'Private Personal Journal',
+        'Daily Current Affairs News & Editorials',
+        '10-Year UPSC PYQ Question Banks',
+      ],
+    },
+    {
+      id: 'basic',
+      name: 'Basic Plan',
+      monthlyPrice: 99,
+      annualPrice: 999,
+      tagline: 'Smart knowledge organization and 24/7 AI syllabus mentor.',
+      badge: 'POPULAR STARTER',
+      features: [
+        'Everything in Free Plan',
+        'Notutorr Notebook (Notion-style Open Canvas)',
+        '24/7 AI Professor concept clarity chat',
+        'Custom subject binders & nested folders',
+        'Export notes to PDF, DOCX & Markdown',
+      ],
+    },
+    {
+      id: 'pro',
+      name: 'Pro Plan',
+      monthlyPrice: 249,
+      annualPrice: 2490,
+      tagline: 'Full test series, topic-wise question papers and revision dossiers.',
+      badge: 'ASPIRANTS CHOICE',
+      highlighted: true,
+      features: [
+        'Everything in Basic Plan',
+        'Learning Space study material & revision summaries',
+        'Topic-wise Prelims MCQs & Mains model answers',
+        'Full Test Series with timer & automated evaluation',
+        'Cohort benchmark percentile analytics',
+        'High-yield monthly current affairs compilation PDFs',
+      ],
+    },
+    {
+      id: 'premium',
+      name: 'Premium Plan',
+      monthlyPrice: 499,
+      annualPrice: 4990,
+      tagline: 'Full course video lectures & India’s most elite Officers Space.',
+      badge: 'ELITE CADRE',
+      features: [
+        'Everything in Pro Plan',
+        'Full Course Video Lectures (GS 1-4 & Optionals)',
+        'Officers Space: India’s elite group discussion cadre',
+        'Mentor-moderated answer evaluation exchanges',
+        'Direct 1-on-1 Faculty Doubts Clearance Desk',
+        'Exclusive Toppers Masterclasses & Case Study Labs',
+      ],
+    },
+  ],
+  tickets: [
+    {
+      id: 'tkt-101',
+      aspirantId: 'asp-1049',
+      aspirantName: 'Ravi Teja',
+      aspirantEmail: 'ravi.teja@gmail.com',
+      category: 'Course & Subscription',
+      subject: 'Inquiry regarding Pro Plan video access',
+      message: 'Hello, I subscribed to Pro Plan (₹249), but I see full course video lectures require Premium Plan (₹499). Can I pay the differential amount of ₹250 to upgrade?',
+      adminReply: 'Hello Ravi, yes! You can easily upgrade by clicking "Upgrade Plan" in your profile menu and selecting Premium. The system will automatically calculate your prorated differential balance.',
+      status: 'Resolved',
+      createdAt: new Date(Date.now() - 86400000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'tkt-102',
+      aspirantId: 'asp-2091',
+      aspirantName: 'Pooja Sharma',
+      aspirantEmail: 'pooja.sharma@outlook.com',
+      category: 'Study Material',
+      subject: 'Unable to open Geography Optional PDF compilation',
+      message: 'I am in the Pro plan and trying to download the GS-1 Geography geomorphology notes PDF, but getting a blank preview.',
+      status: 'In Progress',
+      createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'tkt-103',
+      aspirantId: 'asp-3382',
+      aspirantName: 'Anand Verma',
+      aspirantEmail: 'anand.verma@gmail.com',
+      category: 'Payments & Billing',
+      subject: 'GST Invoice request for annual subscription',
+      message: 'Please share the GST tax invoice for my annual subscription payment dated 15 Nov 2026.',
+      status: 'Open',
+      createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ],
+  discussionRooms: [
+    {
+      id: 'room-gs2-polity',
+      name: 'GS-2 Constitutional & Policy Debates',
+      description: 'Daily analysis of constitutional amendments, judicial pronouncements, and parliamentary bills.',
+      icon: '⚖️',
+      pinnedNotice: 'Cadre Rule: Cite specific Articles and landmark SC rulings in every analytical response.',
+      requiredPlan: 'Premium',
+      totalPosts: 412,
+      isLocked: false,
+    },
+    {
+      id: 'room-ethics-cases',
+      name: 'GS-4 Ethics Dilemmas & Case Studies',
+      description: 'Peer evaluation of administrative dilemmas, Nolan principles, and governance scenarios.',
+      icon: '🎯',
+      pinnedNotice: 'Focus on administrative practicality and ethical integrity.',
+      requiredPlan: 'Premium',
+      totalPosts: 298,
+      isLocked: false,
+    },
+  ],
+  broadcasts: [
+    {
+      id: 'bcast-1',
+      title: 'Prelims 2027 Sprint Mock Test 1 Live This Sunday',
+      message: 'All Pro and Premium enrolled aspirants can take the all-India simulated Prelims Mock 1 on 29 Nov 2026 from 9:30 AM to 11:30 AM.',
+      type: 'info',
+      linkUrl: 'test-series',
+      linkLabel: 'Go to Test Series',
+      targetPlan: 'all',
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    },
+  ],
+};
+
+class AdminService {
+  getConfig(): AdminPlatformConfig {
+    try {
+      const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
+      if (!raw) {
+        this.saveConfig(DEFAULT_ADMIN_CONFIG);
+        return DEFAULT_ADMIN_CONFIG;
+      }
+      return JSON.parse(raw);
+    } catch (e) {
+      console.error('Failed to parse admin config, returning defaults', e);
+      return DEFAULT_ADMIN_CONFIG;
+    }
+  }
+
+  saveConfig(config: AdminPlatformConfig): void {
+    try {
+      localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(config));
+      window.dispatchEvent(new CustomEvent(ADMIN_UPDATE_EVENT, { detail: config }));
+    } catch (e) {
+      console.error('Failed to save admin config', e);
+    }
+  }
+
+  // --- Home Page ---
+  updateHomePage(updates: Partial<HomePageConfig>): HomePageConfig {
+    const config = this.getConfig();
+    config.homePage = { ...config.homePage, ...updates };
+    this.saveConfig(config);
+
+    // Also sync legacy keys for backwards compatibility
+    if (updates.heroBannerUrl) {
+      try {
+        localStorage.setItem(
+          'notutorr_admin_banner',
+          JSON.stringify({ imageUrl: updates.heroBannerUrl, updatedAt: new Date().toISOString() })
+        );
+      } catch (e) {}
+    }
+    if (updates.quoteOfTheDay) {
+      try {
+        localStorage.setItem(
+          'notutorr_admin_quote',
+          JSON.stringify({ quote: updates.quoteOfTheDay, author: updates.quoteAuthor || '', updatedAt: new Date().toISOString() })
+        );
+      } catch (e) {}
+    }
+
+    return config.homePage;
+  }
+
+  // --- Study Plan ---
+  updateStudyPlan(updates: Partial<StudyPlanConfig>): StudyPlanConfig {
+    const config = this.getConfig();
+    config.studyPlan = { ...config.studyPlan, ...updates };
+    this.saveConfig(config);
+    return config.studyPlan;
+  }
+
+  // --- Courses ---
+  addCourse(course: Omit<AdminCourse, 'id' | 'createdAt' | 'updatedAt'>): AdminCourse {
+    const config = this.getConfig();
+    const newCourse: AdminCourse = {
+      ...course,
+      id: `course-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    config.courses.unshift(newCourse);
+    this.saveConfig(config);
+    return newCourse;
+  }
+
+  updateCourse(id: string, updates: Partial<AdminCourse>): AdminCourse | null {
+    const config = this.getConfig();
+    const idx = config.courses.findIndex((c) => c.id === id);
+    if (idx === -1) return null;
+    config.courses[idx] = {
+      ...config.courses[idx],
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    this.saveConfig(config);
+    return config.courses[idx];
+  }
+
+  deleteCourse(id: string): void {
+    const config = this.getConfig();
+    config.courses = config.courses.filter((c) => c.id !== id);
+    this.saveConfig(config);
+  }
+
+  // --- Current Affairs ---
+  addNewsCapsule(capsule: Omit<AdminNewsCapsule, 'id' | 'createdAt'>): AdminNewsCapsule {
+    const config = this.getConfig();
+    const newCapsule: AdminNewsCapsule = {
+      ...capsule,
+      id: `ca-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    config.currentAffairs.unshift(newCapsule);
+    this.saveConfig(config);
+    return newCapsule;
+  }
+
+  deleteNewsCapsule(id: string): void {
+    const config = this.getConfig();
+    config.currentAffairs = config.currentAffairs.filter((c) => c.id !== id);
+    this.saveConfig(config);
+  }
+
+  // --- Test Series ---
+  addMockTest(test: Omit<AdminMockTest, 'id' | 'createdAt'>): AdminMockTest {
+    const config = this.getConfig();
+    const newTest: AdminMockTest = {
+      ...test,
+      id: `test-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    config.testSeries.unshift(newTest);
+    this.saveConfig(config);
+    return newTest;
+  }
+
+  deleteMockTest(id: string): void {
+    const config = this.getConfig();
+    config.testSeries = config.testSeries.filter((t) => t.id !== id);
+    this.saveConfig(config);
+  }
+
+  // --- PYQs ---
+  addPYQ(pyq: Omit<AdminPYQItem, 'id'>): AdminPYQItem {
+    const config = this.getConfig();
+    const newPYQ: AdminPYQItem = {
+      ...pyq,
+      id: `pyq-${Date.now()}`,
+    };
+    config.pyqs.unshift(newPYQ);
+    this.saveConfig(config);
+    return newPYQ;
+  }
+
+  deletePYQ(id: string): void {
+    const config = this.getConfig();
+    config.pyqs = config.pyqs.filter((p) => p.id !== id);
+    this.saveConfig(config);
+  }
+
+  // --- Subscription Plans ---
+  updatePlan(planId: string, updates: Partial<AdminPlanTier>): AdminPlanTier | null {
+    const config = this.getConfig();
+    const idx = config.plans.findIndex((p) => p.id === planId);
+    if (idx === -1) return null;
+    config.plans[idx] = { ...config.plans[idx], ...updates };
+    this.saveConfig(config);
+    return config.plans[idx];
+  }
+
+  // --- Tickets ---
+  replyToTicket(ticketId: string, replyText: string, newStatus: AdminSupportTicket['status']): AdminSupportTicket | null {
+    const config = this.getConfig();
+    const idx = config.tickets.findIndex((t) => t.id === ticketId);
+    if (idx === -1) return null;
+    config.tickets[idx] = {
+      ...config.tickets[idx],
+      adminReply: replyText,
+      status: newStatus,
+      updatedAt: new Date().toISOString(),
+    };
+    this.saveConfig(config);
+    return config.tickets[idx];
+  }
+
+  // --- Broadcasts ---
+  addBroadcast(bcast: Omit<AdminBroadcast, 'id' | 'createdAt'>): AdminBroadcast {
+    const config = this.getConfig();
+    const newBcast: AdminBroadcast = {
+      ...bcast,
+      id: `bcast-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    config.broadcasts.unshift(newBcast);
+    this.saveConfig(config);
+    return newBcast;
+  }
+
+  deleteBroadcast(id: string): void {
+    const config = this.getConfig();
+    config.broadcasts = config.broadcasts.filter((b) => b.id !== id);
+    this.saveConfig(config);
+  }
+
+  resetToDefaults(): AdminPlatformConfig {
+    this.saveConfig(DEFAULT_ADMIN_CONFIG);
+    return DEFAULT_ADMIN_CONFIG;
+  }
+}
+
+export const adminService = new AdminService();
