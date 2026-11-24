@@ -35,6 +35,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     openTickets: 0,
     totalCourses: 0,
     totalTests: 0,
+    totalUsers: 0,
   });
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         openTickets: cfg.tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress').length,
         totalCourses: cfg.courses.length,
         totalTests: cfg.testSeries.length,
+        totalUsers: (cfg.aspirants && cfg.aspirants.length) || adminService.getAspirants().length,
       });
     };
     updateStats();
@@ -178,15 +180,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       description: 'AI model parameters, system prompt, tier daily quotas',
     },
     {
-      id: 'aspirants-directory',
-      label: 'Aspirants Directory',
+      id: 'users-data',
+      label: 'Users Data',
       category: 'Software Pages',
+      badge: `${stats.totalUsers} users`,
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
       ),
-      description: 'Student profiles, enrollments, manual plan overrides',
+      description: 'Manage registered users, UPSC track records, plans & mentorship',
     },
 
     // Commerce & Operations
@@ -263,6 +266,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         return <HelpDeskAdminPage />;
       case 'ask-ai-tutor':
         return <AskAiAdminPage />;
+      case 'users-data':
       case 'aspirants-directory':
         return <AspirantsAdminPage />;
       case 'subscription-plans':

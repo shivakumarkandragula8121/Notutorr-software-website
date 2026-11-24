@@ -29,6 +29,10 @@ import {
   Eye,
   RefreshCw,
   Plus,
+  Download,
+  Trash2,
+  UserPlus,
+  Edit3,
 } from 'lucide-react';
 import {
   AdminAspirantUser,
@@ -43,8 +47,37 @@ export const AspirantsAdminPage: React.FC = () => {
     adminService.getAspirants()
   );
   const [activePlanFilter, setActivePlanFilter] = useState<PlanFilter>('all');
+  const [mentorshipFilter, setMentorshipFilter] = useState<'all' | 'joined' | 'notJoined'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Suspended' | 'Under Review'>('all');
   const [search, setSearch] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Add User modal state
+  const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<AdminAspirantUser | null>(null);
+
+  // New User Form fields
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserPhone, setNewUserPhone] = useState('+91 ');
+  const [newUserStreet, setNewUserStreet] = useState('');
+  const [newUserCity, setNewUserCity] = useState('');
+  const [newUserState, setNewUserState] = useState('');
+  const [newUserPincode, setNewUserPincode] = useState('');
+  const [newUserDegree, setNewUserDegree] = useState('B.Tech in Computer Science & Engineering');
+  const [newUserCollege, setNewUserCollege] = useState('Delhi University');
+  const [newUserPassingYear, setNewUserPassingYear] = useState(2024);
+  const [newUserScore, setNewUserScore] = useState('8.4 CGPA');
+  const [newUserTargetYear, setNewUserTargetYear] = useState(2027);
+  const [newUserAttempts, setNewUserAttempts] = useState(1);
+  const [newUserOptional, setNewUserOptional] = useState('Geography');
+  const [newUserPref1, setNewUserPref1] = useState('Indian Administrative Service (IAS)');
+  const [newUserPlan, setNewUserPlan] = useState<'Free' | 'Basic' | 'Pro' | 'Premium'>('Basic');
+  const [newUserCycle, setNewUserCycle] = useState<'Monthly' | 'Annual'>('Monthly');
+  const [newUserAutoSub, setNewUserAutoSub] = useState(true);
+  const [newUserMentorshipJoined, setNewUserMentorshipJoined] = useState(false);
+  const [newUserMentorName, setNewUserMentorName] = useState('Dr. M. S. Rao');
+  const [newUserHandle, setNewUserHandle] = useState('');
 
   // Selected aspirant for deep-dive dossier drawer
   const [selectedAspirant, setSelectedAspirant] = useState<AdminAspirantUser | null>(null);
@@ -114,6 +147,153 @@ export const AspirantsAdminPage: React.FC = () => {
     showToast(`✓ Student dossier for ${updatedAspirant.name} saved successfully!`);
   };
 
+  const handleCreateUser = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newUserName.trim() || !newUserEmail.trim()) {
+      showToast('⚠️ Please provide candidate full name and email address');
+      return;
+    }
+
+    const randomSuffix = Math.floor(10000 + Math.random() * 90000);
+    const newId = `ASP-2027-${randomSuffix}`;
+    const cleanHandle = newUserHandle.trim()
+      ? newUserHandle.startsWith('@')
+        ? newUserHandle
+        : `@${newUserHandle}`
+      : `@officer_${newUserName.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+
+    const newAspirant: AdminAspirantUser = {
+      id: newId,
+      sNo: aspirants.length + 1,
+      name: newUserName.trim(),
+      email: newUserEmail.trim(),
+      phone: newUserPhone.trim() || '+91 98000 00000',
+      avatarUrl: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80`,
+      enrolledDate: new Date().toISOString().split('T')[0],
+      address: {
+        street: newUserStreet.trim() || 'Civic Center Road',
+        city: newUserCity.trim() || 'New Delhi',
+        state: newUserState.trim() || 'Delhi (NCT)',
+        pincode: newUserPincode.trim() || '110001',
+      },
+      education: {
+        degree: newUserDegree.trim() || 'Bachelor of Arts',
+        college: newUserCollege.trim() || 'Central University',
+        passingYear: Number(newUserPassingYear) || 2024,
+        scoreOrCgpa: newUserScore.trim() || '75%',
+      },
+      upscCseDetails: {
+        yearOfAppearing: Number(newUserTargetYear) || 2027,
+        totalAttempts: Number(newUserAttempts) || 1,
+        pastPrelimsQualified: 0,
+        pastMainsQualified: 0,
+        pastInterviewAttended: 0,
+        optionalSubject: newUserOptional.trim() || 'Geography',
+        postPreferences: [
+          newUserPref1 || 'Indian Administrative Service (IAS)',
+          'Indian Foreign Service (IFS)',
+          'Indian Police Service (IPS)',
+          'Indian Revenue Service (IRS)',
+          'Indian Audit and Accounts Service (IAAS)',
+        ],
+        paperWiseMarks: {
+          prelims: { gsPaper1: 0, csatPaper2: 0 },
+          mains: {
+            essay: 0,
+            gsPaper1: 0,
+            gsPaper2: 0,
+            gsPaper3: 0,
+            gsPaper4Ethics: 0,
+            optionalPaper1: 0,
+            optionalPaper2: 0,
+            personalityTestInterview: 0,
+            totalMarks: 0,
+          },
+        },
+      },
+      membership: {
+        plan: newUserPlan,
+        billingCycle: newUserCycle,
+        autoSubscription: newUserAutoSub,
+        status: 'Active',
+      },
+      references: {
+        source: 'Direct Portal Registration',
+        referralCode: `NOTUTORR_${newUserName.slice(0, 4).toUpperCase()}`,
+      },
+      subscriptionInvoices: [
+        {
+          invoiceNumber: `INV-2026-${randomSuffix}`,
+          plan: newUserPlan,
+          date: new Date().toISOString().split('T')[0],
+          amount: newUserPlan === 'Premium' ? 499 : newUserPlan === 'Pro' ? 249 : newUserPlan === 'Basic' ? 99 : 0,
+          paymentMethod: newUserPlan === 'Free' ? 'Free Tier' : 'UPI / Razorpay',
+          status: 'Paid',
+        },
+      ],
+      personalMentorship: {
+        hasJoined: newUserMentorshipJoined,
+        assignedMentorName: newUserMentorshipJoined ? newUserMentorName : undefined,
+        cohortBatch: newUserMentorshipJoined ? '2027 Officer Guidance Batch' : undefined,
+        nextOneOnOneSlot: newUserMentorshipJoined ? 'TBD' : undefined,
+      },
+      officersSpaceAvatar: {
+        handle: cleanHandle,
+        cadre: `${newUserPref1.includes('IAS') ? 'IAS' : newUserPref1.includes('IPS') ? 'IPS' : 'IFS'} 2027`,
+        reputationPoints: 100,
+        totalDebates: 0,
+        officerBadgeUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=120&h=120&q=80',
+        conductStanding: 'Account verified. Active candidate with zero conduct violations.',
+      },
+      customNotificationsSent: [],
+      adminControls: {
+        accountStatus: 'Active',
+        canAttemptMockTests: true,
+        canAskAiProfessor: true,
+        canParticipateOfficersSpace: true,
+        internalNotes: 'Onboarded via Admin Portal.',
+      },
+    };
+
+    adminService.addAspirant(newAspirant);
+    showToast(`✓ Candidate ${newAspirant.name} (${newAspirant.id}) registered successfully!`);
+    setIsAddUserModalOpen(false);
+    // Reset form
+    setNewUserName('');
+    setNewUserEmail('');
+    setNewUserPhone('+91 ');
+    setNewUserStreet('');
+    setNewUserCity('');
+    setNewUserState('');
+    setNewUserPincode('');
+    setNewUserHandle('');
+  };
+
+  const handleConfirmDelete = () => {
+    if (!userToDelete) return;
+    const name = userToDelete.name;
+    const id = userToDelete.id;
+    adminService.deleteAspirant(id);
+    if (selectedAspirant?.id === id) {
+      setSelectedAspirant(null);
+    }
+    setUserToDelete(null);
+    showToast(`✓ Candidate ${name} (${id}) removed from database.`);
+  };
+
+  const handleExportCSV = () => {
+    const csvContent = adminService.exportAspirantsCSV();
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `notutorr_users_data_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`✓ Users data exported to notutorr_users_data.csv!`);
+  };
+
   // --- Filtering & Calculations ---
   const totalCount = aspirants.length;
   const freeCount = aspirants.filter((a) => a.membership.plan === 'Free').length;
@@ -126,6 +306,13 @@ export const AspirantsAdminPage: React.FC = () => {
     if (activePlanFilter !== 'all') {
       if (a.membership.plan.toLowerCase() !== activePlanFilter) return false;
     }
+
+    // Mentorship filter
+    if (mentorshipFilter === 'joined' && !a.personalMentorship.hasJoined) return false;
+    if (mentorshipFilter === 'notJoined' && a.personalMentorship.hasJoined) return false;
+
+    // Status filter
+    if (statusFilter !== 'all' && a.adminControls.accountStatus !== statusFilter) return false;
 
     // Search query
     const q = search.toLowerCase().trim();
@@ -150,28 +337,39 @@ export const AspirantsAdminPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 text-[11px] font-semibold bg-[#0A2540] text-white rounded">
-              REGISTERED ASPIRANTS DIRECTORY
+              USERS DATA & OPERATIONS
             </span>
             <span className="text-[12px] text-slate-500 font-medium">UPSC CSE Candidate Database</span>
           </div>
           <h1 className="text-2xl font-bold text-[#0A2540] tracking-tight">
-            Registered Users & Candidate Records
+            Users Data — Manage Registered Candidates
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Complete database of enrolled aspirants, past attempts, paper-wise marks, post preferences, officers space avatars, auto-subscription controls, and direct 1-to-1 notifications.
+            Complete database to onboard, search, inspect, edit, and manage all registered UPSC CSE aspirants, qualifications, paper-wise marks, plans, auto-subscriptions, and direct notifications.
           </p>
         </div>
 
-        {/* Global Search Bar */}
-        <div className="relative min-w-[280px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Search by name, phone, email, city, optional..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs border border-slate-300 rounded-xl bg-white shadow-2xs outline-none focus:border-[#0052CC] focus:ring-1 focus:ring-[#0052CC]"
-          />
+        {/* Global User Management Actions */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold text-xs rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Export all candidates to CSV spreadsheet"
+          >
+            <Download className="w-3.5 h-3.5 text-slate-600" />
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsAddUserModalOpen(true)}
+            className="px-4 py-2 bg-[#0052CC] hover:bg-[#0040A8] text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Register a new student / candidate"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>+ Add New User</span>
+          </button>
         </div>
       </div>
 
@@ -296,8 +494,9 @@ export const AspirantsAdminPage: React.FC = () => {
         </button>
       </div>
 
-      {/* 2. PLAN FILTER TABS BAR */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+      {/* 2. PLAN FILTER TABS BAR & ADVANCED FILTERS */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
+        {/* Left: Plan Tabs */}
         <div className="flex items-center gap-1.5 flex-wrap">
           {(['all', 'free', 'basic', 'pro', 'premium'] as PlanFilter[]).map((tab) => {
             const isActive = activePlanFilter === tab;
@@ -325,8 +524,48 @@ export const AspirantsAdminPage: React.FC = () => {
           })}
         </div>
 
-        <div className="text-xs text-slate-500 font-medium px-2">
-          Showing <span className="font-bold text-slate-800">{filteredAspirants.length}</span> candidates
+        {/* Right: Search, Mentorship, & Status Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Mentorship Filter */}
+          <select
+            value={mentorshipFilter}
+            onChange={(e) => setMentorshipFilter(e.target.value as any)}
+            className="text-xs font-semibold py-1.5 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:border-[#0052CC]"
+            title="Filter by Mentorship enrollment"
+          >
+            <option value="all">All Mentorship</option>
+            <option value="joined">Mentorship Enrolled</option>
+            <option value="notJoined">Self Study</option>
+          </select>
+
+          {/* Account Status Filter */}
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as any)}
+            className="text-xs font-semibold py-1.5 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none focus:border-[#0052CC]"
+            title="Filter by account status"
+          >
+            <option value="all">All Statuses</option>
+            <option value="Active">Active Only</option>
+            <option value="Suspended">Suspended</option>
+            <option value="Under Review">Under Review</option>
+          </select>
+
+          {/* Real-time search bar */}
+          <div className="relative min-w-[200px] sm:min-w-[240px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+            <input
+              type="text"
+              placeholder="Search candidate name, phone, optional..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-slate-50 outline-none focus:border-[#0052CC] focus:bg-white"
+            />
+          </div>
+
+          <div className="text-[11px] text-slate-500 font-semibold px-1 whitespace-nowrap">
+            <span className="font-bold text-slate-800">{filteredAspirants.length}</span> found
+          </div>
         </div>
       </div>
 
@@ -518,6 +757,16 @@ export const AspirantsAdminPage: React.FC = () => {
                           <option value="Pro">Pro (₹249)</option>
                           <option value="Premium">Premium (₹499)</option>
                         </select>
+
+                        {/* Delete User Button */}
+                        <button
+                          type="button"
+                          onClick={() => setUserToDelete(aspirant)}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          title="Delete / Deactivate Candidate"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -559,13 +808,24 @@ export const AspirantsAdminPage: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setSelectedAspirant(null)}
-                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-full cursor-pointer transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setUserToDelete(selectedAspirant)}
+                  className="px-2.5 py-1.5 text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Delete candidate from platform"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAspirant(null)}
+                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-full cursor-pointer transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Dossier Tabs Navigation */}
@@ -1306,6 +1566,360 @@ export const AspirantsAdminPage: React.FC = () => {
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Send Notification Now</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 5. CONFIRM DELETE CANDIDATE MODAL */}
+      {userToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200 select-none">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 space-y-4">
+            <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <div className="text-center">
+              <h3 className="text-lg font-bold text-slate-900">Delete Candidate Record</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Are you sure you want to permanently delete <strong className="text-slate-800">{userToDelete.name}</strong> ({userToDelete.id})? All UPSC marks track records, invoice histories, and mentorship allocations will be purged.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setUserToDelete(null)}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Yes, Delete Candidate</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. ADD NEW CANDIDATE MODAL */}
+      {isAddUserModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200 select-none">
+          <div
+            className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#0052CC] text-white flex items-center justify-center">
+                  <UserPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Onboard & Register New Candidate</h2>
+                  <p className="text-xs text-slate-500">
+                    Create a registered aspirant account with personal details, UPSC CSE profile, and plan.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddUserModalOpen(false)}
+                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-full cursor-pointer transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleCreateUser} className="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
+              {/* Section 1: Candidate Identity */}
+              <div className="space-y-3">
+                <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-slate-100">
+                  <Users className="w-3.5 h-3.5 text-blue-600" />
+                  <span>1. Identity & Contact Information</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Candidate Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Aditi Singhal"
+                      value={newUserName}
+                      onChange={(e) => setNewUserName(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="e.g. aditi.singhal@gmail.com"
+                      value={newUserEmail}
+                      onChange={(e) => setNewUserEmail(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Primary Phone *</label>
+                    <input
+                      type="text"
+                      placeholder="+91 98..."
+                      value={newUserPhone}
+                      onChange={(e) => setNewUserPhone(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 2: Residential Address */}
+              <div className="space-y-3">
+                <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-slate-100">
+                  <MapPin className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>2. Residential Address</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Street / Flat Address</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Flat 104, Green Meadows, Civil Lines"
+                      value={newUserStreet}
+                      onChange={(e) => setNewUserStreet(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">City</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Jaipur"
+                      value={newUserCity}
+                      onChange={(e) => setNewUserCity(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">State & Pincode</label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="text"
+                        placeholder="State"
+                        value={newUserState}
+                        onChange={(e) => setNewUserState(e.target.value)}
+                        className="w-full px-2 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Pin"
+                        value={newUserPincode}
+                        onChange={(e) => setNewUserPincode(e.target.value)}
+                        className="w-full px-2 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 3: Educational Qualifications */}
+              <div className="space-y-3">
+                <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-slate-100">
+                  <GraduationCap className="w-3.5 h-3.5 text-purple-600" />
+                  <span>3. Educational Qualifications</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Degree / Major</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. B.A. (Hons) Political Science"
+                      value={newUserDegree}
+                      onChange={(e) => setNewUserDegree(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">College / University</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. St. Stephen's College, DU"
+                      value={newUserCollege}
+                      onChange={(e) => setNewUserCollege(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Year & Score / CGPA</label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="number"
+                        placeholder="Year"
+                        value={newUserPassingYear}
+                        onChange={(e) => setNewUserPassingYear(Number(e.target.value))}
+                        className="w-full px-2 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="CGPA / %"
+                        value={newUserScore}
+                        onChange={(e) => setNewUserScore(e.target.value)}
+                        className="w-full px-2 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 4: UPSC CSE Details */}
+              <div className="space-y-3">
+                <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-slate-100">
+                  <Trophy className="w-3.5 h-3.5 text-amber-600" />
+                  <span>4. UPSC CSE Target & Preferences</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Target CSE Year</label>
+                    <select
+                      value={newUserTargetYear}
+                      onChange={(e) => setNewUserTargetYear(Number(e.target.value))}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC] bg-white font-medium"
+                    >
+                      <option value={2026}>2026</option>
+                      <option value={2027}>2027</option>
+                      <option value={2028}>2028</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Total Attempts</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={6}
+                      value={newUserAttempts}
+                      onChange={(e) => setNewUserAttempts(Number(e.target.value))}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Optional Subject</label>
+                    <select
+                      value={newUserOptional}
+                      onChange={(e) => setNewUserOptional(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC] bg-white font-medium"
+                    >
+                      <option value="Geography">Geography</option>
+                      <option value="Sociology">Sociology</option>
+                      <option value="PSIR">PSIR (Pol Science)</option>
+                      <option value="Anthropology">Anthropology</option>
+                      <option value="Public Administration">Public Administration</option>
+                      <option value="History">History</option>
+                      <option value="Philosophy">Philosophy</option>
+                      <option value="Urdu Literature">Urdu Literature</option>
+                      <option value="Telugu Literature">Telugu Literature</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Service Preference</label>
+                    <select
+                      value={newUserPref1}
+                      onChange={(e) => setNewUserPref1(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC] bg-white font-medium"
+                    >
+                      <option value="Indian Administrative Service (IAS)">1. IAS</option>
+                      <option value="Indian Foreign Service (IFS)">1. IFS</option>
+                      <option value="Indian Police Service (IPS)">1. IPS</option>
+                      <option value="Indian Revenue Service (IRS)">1. IRS</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 5: Plan, Auto-Sub, & Mentorship */}
+              <div className="space-y-3">
+                <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 pb-1 border-b border-slate-100">
+                  <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>5. Membership Plan & Governance Controls</span>
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Membership Plan</label>
+                    <select
+                      value={newUserPlan}
+                      onChange={(e) => setNewUserPlan(e.target.value as any)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC] bg-white font-bold text-[#0052CC]"
+                    >
+                      <option value="Free">Free Tier</option>
+                      <option value="Basic">Basic (₹99)</option>
+                      <option value="Pro">Pro (₹249)</option>
+                      <option value="Premium">Premium (₹499)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Billing Cycle</label>
+                    <select
+                      value={newUserCycle}
+                      onChange={(e) => setNewUserCycle(e.target.value as any)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-[#0052CC] bg-white"
+                    >
+                      <option value="Monthly">Monthly</option>
+                      <option value="Annual">Annual</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Auto-Subscription</label>
+                    <button
+                      type="button"
+                      onClick={() => setNewUserAutoSub(!newUserAutoSub)}
+                      className={`w-full py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                        newUserAutoSub
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                          : 'bg-slate-100 text-slate-500 border-slate-300'
+                      }`}
+                    >
+                      <span className={`w-2 h-2 rounded-full ${newUserAutoSub ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                      <span>{newUserAutoSub ? 'Auto-Sub: ON' : 'Auto-Sub: OFF'}</span>
+                    </button>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-600 mb-1 text-[11px]">Personal Mentorship</label>
+                    <button
+                      type="button"
+                      onClick={() => setNewUserMentorshipJoined(!newUserMentorshipJoined)}
+                      className={`w-full py-2 px-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                        newUserMentorshipJoined
+                          ? 'bg-blue-50 text-blue-700 border-blue-300'
+                          : 'bg-slate-50 text-slate-500 border-slate-200'
+                      }`}
+                    >
+                      <span>{newUserMentorshipJoined ? 'Mentorship: Enrolled' : 'Mentorship: Not Joined'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Buttons */}
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setIsAddUserModalOpen(false)}
+                  className="px-4 py-2 text-slate-600 hover:text-slate-800 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 bg-[#0052CC] hover:bg-[#0040A8] text-white font-bold rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Register Candidate</span>
                 </button>
               </div>
             </form>

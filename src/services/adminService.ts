@@ -780,6 +780,97 @@ class AdminService {
     return config.aspirants[idx];
   }
 
+  addAspirant(newAspirant: AdminAspirantUser): AdminAspirantUser {
+    const config = this.getConfig();
+    if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+    config.aspirants.unshift(newAspirant);
+    this.saveConfig(config);
+    return newAspirant;
+  }
+
+  deleteAspirant(id: string): boolean {
+    const config = this.getConfig();
+    if (!config.aspirants) return false;
+    const initialLen = config.aspirants.length;
+    config.aspirants = config.aspirants.filter((a) => a.id !== id);
+    if (config.aspirants.length !== initialLen) {
+      this.saveConfig(config);
+      return true;
+    }
+    return false;
+  }
+
+  exportAspirantsCSV(): string {
+    const aspirants = this.getAspirants();
+    const headers = [
+      'S.No',
+      'Student ID',
+      'Full Name',
+      'Email',
+      'Phone',
+      'Street Address',
+      'City',
+      'State',
+      'Pincode',
+      'Degree',
+      'College',
+      'Graduation Year',
+      'CGPA or Percentage',
+      'Target Year',
+      'Total Attempts',
+      'Prelims Cleared',
+      'Mains Cleared',
+      'Interview Cleared',
+      'Optional Subject',
+      'Post Preference 1',
+      'Membership Plan',
+      'Billing Cycle',
+      'Auto-Subscription',
+      'Mentorship Status',
+      'Assigned Mentor',
+      'Officers Space Handle',
+      'Officers Cadre',
+      'Reputation Points',
+      'Debates Count',
+      'Account Status'
+    ];
+
+    const rows = aspirants.map((a, idx) => [
+      idx + 1,
+      `"${a.id || ''}"`,
+      `"${(a.name || '').replace(/"/g, '""')}"`,
+      `"${a.email || ''}"`,
+      `"${a.phone || ''}"`,
+      `"${(a.address?.street || '').replace(/"/g, '""')}"`,
+      `"${(a.address?.city || '').replace(/"/g, '""')}"`,
+      `"${(a.address?.state || '').replace(/"/g, '""')}"`,
+      `"${a.address?.pincode || ''}"`,
+      `"${(a.education?.degree || '').replace(/"/g, '""')}"`,
+      `"${(a.education?.college || '').replace(/"/g, '""')}"`,
+      a.education?.passingYear || a.education?.graduationYear || 2024,
+      `"${a.education?.scoreOrCgpa || ''}"`,
+      a.upscCseDetails?.yearOfAppearing || a.upscCseDetails?.targetYear || 2027,
+      a.upscCseDetails?.totalAttempts || 1,
+      a.upscCseDetails?.pastPrelimsQualified || 0,
+      a.upscCseDetails?.pastMainsQualified || 0,
+      a.upscCseDetails?.pastInterviewAttended || 0,
+      `"${(a.upscCseDetails?.optionalSubject || '').replace(/"/g, '""')}"`,
+      `"${(a.upscCseDetails?.postPreferences?.[0] || '1. IAS').replace(/"/g, '""')}"`,
+      a.membership?.plan || 'Free',
+      a.membership?.billingCycle || 'Monthly',
+      a.membership?.autoSubscription ? 'ON' : 'OFF',
+      a.personalMentorship?.hasJoined || a.personalMentorship?.joined ? 'Joined' : 'Not Joined',
+      `"${(a.personalMentorship?.assignedMentorName || a.personalMentorship?.mentorName || '').replace(/"/g, '""')}"`,
+      `"${a.officersSpaceAvatar?.handle || ''}"`,
+      `"${a.officersSpaceAvatar?.cadre || ''}"`,
+      a.officersSpaceAvatar?.reputationPoints || 0,
+      a.officersSpaceAvatar?.totalDebates || 0,
+      a.adminControls?.accountStatus || 'Active'
+    ]);
+
+    return [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  }
+
   resetToDefaults(): AdminPlatformConfig {
     this.saveConfig(DEFAULT_ADMIN_CONFIG);
     return DEFAULT_ADMIN_CONFIG;

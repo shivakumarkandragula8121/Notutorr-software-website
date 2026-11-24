@@ -10,6 +10,7 @@ export type AdminPageId =
   | 'group-discussions'
   | 'help-desk'
   | 'ask-ai-tutor'
+  | 'users-data'
   | 'aspirants-directory'
   | 'subscription-plans'
   | 'legal-policies'
