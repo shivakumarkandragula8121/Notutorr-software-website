@@ -2,6 +2,8 @@ import {
   AdminPlatformConfig,
   HomePageConfig,
   StudyPlanConfig,
+  PageBannersConfig,
+  AdminUPSCNotification,
   AdminCourse,
   AdminNewsCapsule,
   AdminMockTest,
@@ -15,10 +17,23 @@ import {
   HOME_BANNER_1920X800,
   STUDY_PLAN_BANNER,
   LEARNING_SPACE_BANNER,
+  MY_NOTES_BANNER,
+  UPSC_LIBRARY_BANNER,
 } from '../assets';
 
 const ADMIN_STORAGE_KEY = 'notutorr_admin_platform_config_v1';
 export const ADMIN_UPDATE_EVENT = 'notutorr:admin_updated';
+
+export const DEFAULT_PAGE_BANNERS: PageBannersConfig = {
+  home: HOME_BANNER_1920X800,
+  studyPlan: STUDY_PLAN_BANNER,
+  courses: LEARNING_SPACE_BANNER,
+  currentAffairs: HOME_BANNER_1920X800,
+  pyqs: UPSC_LIBRARY_BANNER,
+  testSeries: HOME_BANNER_1920X800,
+  performance: STUDY_PLAN_BANNER,
+  officersSpace: UPSC_LIBRARY_BANNER,
+};
 
 export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
   homePage: {
@@ -38,7 +53,40 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
     mainsTargetDate: '2027-09-17',
     dailyRecommendedHours: 7,
     bannerUrl: STUDY_PLAN_BANNER,
+    notifications: [
+      {
+        id: 'notif-1',
+        title: 'Civil Services (Preliminary) Examination 2027 Official Notification & Rules',
+        circularNo: 'UPSC/CSE/2027/01',
+        date: '2027-02-10',
+        category: 'Prelims',
+        pdfUrl: 'https://upsc.gov.in/sites/default/files/ExamNotif-CSP-2027-Engl.pdf',
+        isActive: true,
+        isImportant: true,
+      },
+      {
+        id: 'notif-2',
+        title: 'Revised Examination Calendar 2027: Prelims on 23rd May, Mains on 17th Sept',
+        circularNo: 'UPSC/CAL/2027/04',
+        date: '2026-11-15',
+        category: 'General',
+        pdfUrl: 'https://upsc.gov.in/calendar/annual-calendar-2027.pdf',
+        isActive: true,
+        isImportant: true,
+      },
+      {
+        id: 'notif-3',
+        title: 'DAF-1 Electronic Submission Schedule & Certificate Format Guidelines',
+        circularNo: 'UPSC/CSE/2026/DAF-1',
+        date: '2026-10-28',
+        category: 'Mains',
+        pdfUrl: 'https://upsc.gov.in/daf/daf1_guidelines_2026.pdf',
+        isActive: true,
+        isImportant: false,
+      },
+    ],
   },
+  pageBanners: DEFAULT_PAGE_BANNERS,
   courses: [
     {
       id: 'course-polity-2027',
@@ -366,7 +414,20 @@ class AdminService {
         this.saveConfig(DEFAULT_ADMIN_CONFIG);
         return DEFAULT_ADMIN_CONFIG;
       }
-      return JSON.parse(raw);
+      const parsed: AdminPlatformConfig = JSON.parse(raw);
+      let needsSave = false;
+      if (!parsed.pageBanners) {
+        parsed.pageBanners = { ...DEFAULT_ADMIN_CONFIG.pageBanners };
+        needsSave = true;
+      }
+      if (!parsed.studyPlan.notifications) {
+        parsed.studyPlan.notifications = [...DEFAULT_ADMIN_CONFIG.studyPlan.notifications];
+        needsSave = true;
+      }
+      if (needsSave) {
+        this.saveConfig(parsed);
+      }
+      return parsed;
     } catch (e) {
       console.error('Failed to parse admin config, returning defaults', e);
       return DEFAULT_ADMIN_CONFIG;
@@ -380,6 +441,58 @@ class AdminService {
     } catch (e) {
       console.error('Failed to save admin config', e);
     }
+  }
+
+  // --- Page Banners Hub ---
+  updatePageBanner(page: keyof PageBannersConfig, url: string): void {
+    const config = this.getConfig();
+    if (!config.pageBanners) {
+      config.pageBanners = { ...DEFAULT_PAGE_BANNERS };
+    }
+    config.pageBanners[page] = url;
+    if (page === 'home') {
+      config.homePage.heroBannerUrl = url;
+    } else if (page === 'studyPlan') {
+      config.studyPlan.bannerUrl = url;
+    }
+    this.saveConfig(config);
+  }
+
+  getPageBanner(page: keyof PageBannersConfig): string {
+    const config = this.getConfig();
+    return config.pageBanners?.[page] || DEFAULT_PAGE_BANNERS[page];
+  }
+
+  // --- UPSC Notifications ---
+  addUPSCNotification(notif: Omit<AdminUPSCNotification, 'id'>): AdminUPSCNotification {
+    const config = this.getConfig();
+    const newNotif: AdminUPSCNotification = {
+      ...notif,
+      id: `notif-${Date.now()}`,
+    };
+    if (!config.studyPlan.notifications) {
+      config.studyPlan.notifications = [];
+    }
+    config.studyPlan.notifications.unshift(newNotif);
+    this.saveConfig(config);
+    return newNotif;
+  }
+
+  updateUPSCNotification(id: string, updated: Partial<AdminUPSCNotification>): AdminUPSCNotification | null {
+    const config = this.getConfig();
+    if (!config.studyPlan.notifications) return null;
+    const idx = config.studyPlan.notifications.findIndex((n) => n.id === id);
+    if (idx === -1) return null;
+    config.studyPlan.notifications[idx] = { ...config.studyPlan.notifications[idx], ...updated };
+    this.saveConfig(config);
+    return config.studyPlan.notifications[idx];
+  }
+
+  deleteUPSCNotification(id: string): void {
+    const config = this.getConfig();
+    if (!config.studyPlan.notifications) return;
+    config.studyPlan.notifications = config.studyPlan.notifications.filter((n) => n.id !== id);
+    this.saveConfig(config);
   }
 
   // --- Home Page ---

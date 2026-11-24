@@ -1,15 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Bell } from 'lucide-react';
 import { ModuleHeaderBanner } from '../../layout/ModuleHeaderBanner';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../../assets';
 import { UPSCNotificationsSection } from './UPSCNotificationsSection';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface UPSCNotificationsViewProps {
   onBack: () => void;
 }
 
 export const UPSCNotificationsView: React.FC<UPSCNotificationsViewProps> = ({ onBack }) => {
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().studyPlan.bannerUrl || STUDY_PLAN_BANNER;
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setBannerUrl(adminService.getConfig().studyPlan.bannerUrl || STUDY_PLAN_BANNER);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
   return (
     <div className="w-full min-h-full flex flex-col select-none animate-in fade-in duration-200">
       {/* 1. TOP ATTACHED 175PX HERO BANNER WITH INTEGRATED BACK BUTTON */}
@@ -21,7 +34,7 @@ export const UPSCNotificationsView: React.FC<UPSCNotificationsViewProps> = ({ on
           badgeBgColor="bg-rose-50/95"
           badgeTextColor="text-rose-800"
           subtitle="Official examination circulars, eligibility updates, and public notices."
-          bannerImage={STUDY_PLAN_BANNER}
+          bannerImage={bannerUrl}
           fallbackImage={STUDY_PLAN_BANNER_PUBLIC}
           imageAlt="UPSC Notifications Banner"
         />

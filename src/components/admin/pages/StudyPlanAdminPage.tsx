@@ -1,11 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../../services/adminService';
-import { StudyPlanConfig } from '../../../types/admin';
+import { StudyPlanConfig, AdminUPSCNotification } from '../../../types/admin';
 import { STUDY_PLAN_BANNER, HOME_BANNER_1920X800, LEARNING_SPACE_BANNER } from '../../../assets';
 
 export const StudyPlanAdminPage: React.FC = () => {
   const [config, setConfig] = useState<StudyPlanConfig>(() => adminService.getConfig().studyPlan);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
+
+  // New notification modal / form state
+  const [isAddingNotif, setIsAddingNotif] = useState(false);
+  const [newNotifTitle, setNewNotifTitle] = useState('');
+  const [newNotifCircularNo, setNewNotifCircularNo] = useState('');
+  const [newNotifDate, setNewNotifDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [newNotifCategory, setNewNotifCategory] = useState<AdminUPSCNotification['category']>('Prelims');
+  const [newNotifPdfUrl, setNewNotifPdfUrl] = useState('');
+  const [newNotifIsImportant, setNewNotifIsImportant] = useState(false);
 
   useEffect(() => {
     const handleUpdate = () => {
@@ -20,6 +29,39 @@ export const StudyPlanAdminPage: React.FC = () => {
     adminService.updateStudyPlan(config);
     setSaveStatus('Study Plan settings successfully published live to all students!');
     setTimeout(() => setSaveStatus(null), 3500);
+  };
+
+  const handleAddNotificationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNotifTitle.trim()) return;
+
+    const added = adminService.addUPSCNotification({
+      title: newNotifTitle.trim(),
+      circularNo: newNotifCircularNo.trim() || `UPSC/CSE/${new Date().getFullYear()}/${Date.now().toString().slice(-4)}`,
+      date: newNotifDate,
+      category: newNotifCategory,
+      pdfUrl: newNotifPdfUrl.trim() || 'https://upsc.gov.in',
+      isActive: true,
+      isImportant: newNotifIsImportant,
+    });
+
+    setIsAddingNotif(false);
+    setNewNotifTitle('');
+    setNewNotifCircularNo('');
+    setNewNotifPdfUrl('');
+    setNewNotifIsImportant(false);
+    setSaveStatus(`✓ Official notification "${added.title.slice(0, 40)}..." published live!`);
+    setTimeout(() => setSaveStatus(null), 3500);
+  };
+
+  const handleDeleteNotification = (id: string) => {
+    adminService.deleteUPSCNotification(id);
+    setSaveStatus('Notification removed from student view.');
+    setTimeout(() => setSaveStatus(null), 3000);
+  };
+
+  const handleToggleNotifStatus = (id: string, currentActive: boolean) => {
+    adminService.updateUPSCNotification(id, { isActive: !currentActive });
   };
 
   const bannerPresets = [
@@ -230,6 +272,225 @@ export const StudyPlanAdminPage: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Official UPSC Circulars & Notifications Manager */}
+      <div className="bg-white rounded-xl border border-[#EAEAEA] p-6 shadow-xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#F0F0F0] pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-[16px] font-bold text-[#0A2540]">Official UPSC Circulars & Public Notices</h3>
+              <span className="text-[11px] font-semibold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">
+                Live on Student App
+              </span>
+            </div>
+            <p className="text-[12px] text-[#6B7280] mt-0.5">
+              Publish official examination gazettes, DAF instructions, and prelims/mains calendar notices.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsAddingNotif(!isAddingNotif)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0A2540] hover:bg-[#1E293B] text-white text-[12px] font-semibold rounded-lg shadow-2xs transition-all cursor-pointer self-start sm:self-auto"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>{isAddingNotif ? 'Cancel' : 'Publish New Circular'}</span>
+          </button>
+        </div>
+
+        {/* Add Circular Inline Form */}
+        {isAddingNotif && (
+          <form
+            onSubmit={handleAddNotificationSubmit}
+            className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-4 animate-in fade-in duration-200"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span className="text-[12px] font-bold text-slate-800 uppercase tracking-wider">
+                New Official UPSC Circular Details
+              </span>
+              <span className="text-[11px] text-slate-500 font-medium">All fields synced to student view</span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="md:col-span-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Circular Title / Gazette Heading *
+                </label>
+                <input
+                  type="text"
+                  value={newNotifTitle}
+                  onChange={(e) => setNewNotifTitle(e.target.value)}
+                  placeholder="e.g. Civil Services Examination 2027 – Official Notification (Prelims & Mains)"
+                  className="w-full px-3.5 py-2 text-[13px] border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0052CC]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Circular / Gazette Ref No.
+                </label>
+                <input
+                  type="text"
+                  value={newNotifCircularNo}
+                  onChange={(e) => setNewNotifCircularNo(e.target.value)}
+                  placeholder="e.g. UPSC/CSE/2027/01"
+                  className="w-full px-3.5 py-2 text-[13px] border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0052CC] font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Official Gazette Date
+                </label>
+                <input
+                  type="date"
+                  value={newNotifDate}
+                  onChange={(e) => setNewNotifDate(e.target.value)}
+                  className="w-full px-3.5 py-2 text-[13px] border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0052CC] font-mono"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Examination Stage / Category
+                </label>
+                <select
+                  value={newNotifCategory}
+                  onChange={(e) => setNewNotifCategory(e.target.value as AdminUPSCNotification['category'])}
+                  className="w-full px-3.5 py-2 text-[13px] border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0052CC]"
+                >
+                  <option value="Prelims">Prelims Examination</option>
+                  <option value="Mains">Mains Examination & DAF</option>
+                  <option value="Interview">Personality Test / Interview</option>
+                  <option value="Corrigendum">Corrigendum / Addendum</option>
+                  <option value="General">General UPSC Notice</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  Official PDF Download URL
+                </label>
+                <input
+                  type="text"
+                  value={newNotifPdfUrl}
+                  onChange={(e) => setNewNotifPdfUrl(e.target.value)}
+                  placeholder="https://upsc.gov.in/sites/default/files/..."
+                  className="w-full px-3.5 py-2 text-[13px] border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-[#0052CC] font-mono text-xs"
+                />
+              </div>
+
+              <div className="md:col-span-2 flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="notifImportant"
+                  checked={newNotifIsImportant}
+                  onChange={(e) => setNewNotifIsImportant(e.target.checked)}
+                  className="w-4 h-4 text-[#0052CC] rounded border-slate-300 cursor-pointer"
+                />
+                <label htmlFor="notifImportant" className="text-[12px] font-medium text-slate-700 cursor-pointer">
+                  Mark as High Priority / Urgent Notice (Displays prominent badge)
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => setIsAddingNotif(false)}
+                className="px-4 py-2 text-[12px] font-medium text-slate-600 hover:text-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 bg-[#0052CC] hover:bg-[#0747A6] text-white text-[12px] font-semibold rounded-lg shadow-xs cursor-pointer"
+              >
+                Publish to Students
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Existing Circulars List */}
+        <div className="space-y-3">
+          {(!config.notifications || config.notifications.length === 0) ? (
+            <div className="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl">
+              <p className="text-[13px] text-slate-500 font-medium">No official circulars published yet.</p>
+              <button
+                type="button"
+                onClick={() => setIsAddingNotif(true)}
+                className="mt-2 text-[12px] text-[#0052CC] font-bold hover:underline"
+              >
+                + Publish your first UPSC circular
+              </button>
+            </div>
+          ) : (
+            config.notifications.map((notif, idx) => (
+              <div
+                key={notif.id}
+                className="p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs transition-all"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 uppercase">
+                        {notif.category}
+                      </span>
+                      <span className="text-[11px] font-mono text-slate-500">
+                        {notif.circularNo}
+                      </span>
+                      {notif.isImportant && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">
+                          URGENT
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-[14px] font-semibold text-slate-900 leading-snug truncate">
+                      {notif.title}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Gazette Date: {notif.date} · PDF: <a href={notif.pdfUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline font-mono text-[10px] truncate">{notif.pdfUrl}</a>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleNotifStatus(notif.id, notif.isActive)}
+                    className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-all cursor-pointer ${
+                      notif.isActive
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {notif.isActive ? 'Active Live' : 'Archived'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteNotification(notif.id)}
+                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                    title="Delete Notification"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 };

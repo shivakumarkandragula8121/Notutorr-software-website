@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -14,6 +14,7 @@ import { PrelimsPaperCategory, PrelimsSubjectInfo } from '../../../types/testSer
 import { PRELIMS_GS_SUBJECTS, PRELIMS_CSAT_SUBJECTS } from '../../../data/testSeriesData';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface PrelimsTestLandingViewProps {
   onBack: () => void;
@@ -25,9 +26,51 @@ export const PrelimsTestLandingView: React.FC<PrelimsTestLandingViewProps> = ({
   onStartTest,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<PrelimsPaperCategory>('general-studies');
+  const [adminTick, setAdminTick] = useState(0);
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.testSeries || HOME_BANNER_1920X800;
+  });
 
-  const currentSubjects =
-    selectedCategory === 'general-studies' ? PRELIMS_GS_SUBJECTS : PRELIMS_CSAT_SUBJECTS;
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.testSeries || HOME_BANNER_1920X800);
+      setAdminTick((t) => t + 1);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  const currentSubjects = useMemo(() => {
+    const baseSubjects =
+      selectedCategory === 'general-studies' ? PRELIMS_GS_SUBJECTS : PRELIMS_CSAT_SUBJECTS;
+    
+    // Merge tests created in Admin Dashboard
+    const adminTests = adminService.getConfig().testSeries || [];
+    const adminMapped: PrelimsSubjectInfo[] = adminTests
+      .filter((t) => t.isLive && (selectedCategory === 'general-studies' ? t.paperType.includes('GS') : t.paperType.includes('CSAT')))
+      .map((t) => ({
+        id: t.id,
+        name: t.title,
+        badgeText: 'text-emerald-700',
+        badgeBg: 'bg-emerald-50',
+        questionCount: t.totalQuestions || 50,
+        timeMinutes: t.durationMinutes || 60,
+        maxMarks: t.totalMarks || 100,
+        description: `Official academy mock paper scheduled for ${t.scheduledDate}. Features negative marking of -${t.negativeMarksPerWrong || 0.66}.`,
+        chapters: [
+          {
+            id: `${t.id}-c1`,
+            chapterNumber: 1,
+            title: 'Full Length Examination Section',
+            questionCount: t.totalQuestions || 50,
+            status: 'unlocked',
+          },
+        ],
+      }));
+
+    return [...baseSubjects, ...adminMapped];
+  }, [selectedCategory, adminTick]);
 
   return (
     <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
@@ -37,7 +80,7 @@ export const PrelimsTestLandingView: React.FC<PrelimsTestLandingViewProps> = ({
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={HOME_BANNER_1920X800}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = HOME_BANNER_1920X800_PUBLIC;
           }}

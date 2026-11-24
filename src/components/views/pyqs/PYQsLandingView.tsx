@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileQuestion,
   Target,
@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface PYQsLandingViewProps {
   onSelectPrelims: () => void;
@@ -22,6 +23,19 @@ export const PYQsLandingView: React.FC<PYQsLandingViewProps> = ({
   onSelectOptional,
   onSelectLanguages,
 }) => {
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.pyqs || UPSC_LIBRARY_BANNER;
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.pyqs || UPSC_LIBRARY_BANNER);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
   return (
     <div className="w-full h-full flex flex-col justify-between items-center overflow-hidden select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
       {/* 1. TOP ATTACHED HERO BANNER (175px ESTABLISHED HEIGHT) */}
@@ -30,7 +44,7 @@ export const PYQsLandingView: React.FC<PYQsLandingViewProps> = ({
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={UPSC_LIBRARY_BANNER}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = UPSC_LIBRARY_BANNER_PUBLIC;
           }}

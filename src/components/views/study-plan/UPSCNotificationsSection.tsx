@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileDown, Bell, RefreshCw } from 'lucide-react';
 import { UPSCNotification } from '../../../types/studyPlan';
 import { notificationStorage } from '../../../services/notificationStorage';
+import { adminService } from '../../../services/adminService';
 
 interface UPSCNotificationsSectionProps {
   onDataChanged?: () => void;
@@ -17,9 +18,32 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
     setLoading(true);
     try {
       const data = await notificationStorage.getPublishedNotifications();
-      // Ensure sorted strictly by S.No.
-      data.sort((a, b) => Number(a.serialNumber) - Number(b.serialNumber));
-      setNotifications(data);
+      // Also merge any notifications configured in Admin Panel
+      const adminNotifs = adminService.getConfig().studyPlan.notifications || [];
+      const adminMapped: UPSCNotification[] = adminNotifs
+        .filter((n) => n.isActive)
+        .map((n, i) => ({
+          id: n.id,
+          serialNumber: data.length + i + 1,
+          name: n.title,
+          date: n.date,
+          pdfFileName: `${n.title.slice(0, 30).replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
+          pdfFileSize: 380000,
+          pdfDataUrl: n.pdfUrl,
+          isPublished: true,
+          createdAt: n.date,
+          updatedAt: n.date,
+        }));
+
+      const combined = [...data];
+      adminMapped.forEach((am) => {
+        if (!combined.some((c) => c.id === am.id || c.name === am.name)) {
+          combined.push(am);
+        }
+      });
+
+      combined.sort((a, b) => Number(a.serialNumber) - Number(b.serialNumber));
+      setNotifications(combined);
     } catch (err) {
       console.error('Failed to load published notifications:', err);
     } finally {
@@ -29,6 +53,11 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
 
   useEffect(() => {
     fetchPublishedNotifications();
+    const handleAdminUpdate = () => {
+      fetchPublishedNotifications();
+    };
+    window.addEventListener('notutorr:admin_updated', handleAdminUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleAdminUpdate);
   }, []);
 
   const handleDownload = (notif: UPSCNotification) => {

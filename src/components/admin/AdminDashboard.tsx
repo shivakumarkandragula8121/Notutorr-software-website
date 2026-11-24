@@ -18,6 +18,7 @@ import { AspirantsAdminPage } from './pages/AspirantsAdminPage';
 import { SubscriptionsAdminPage } from './pages/SubscriptionsAdminPage';
 import { LegalAdminPage } from './pages/LegalAdminPage';
 import { BroadcastsAdminPage } from './pages/BroadcastsAdminPage';
+import { MediaBannersAdminPage } from './pages/MediaBannersAdminPage';
 
 interface AdminDashboardProps {
   onClose: () => void;
@@ -222,6 +223,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       ),
       description: 'Push tickers, urgent exam alerts, cohort messages',
     },
+    {
+      id: 'media-banners',
+      label: 'Software Banners Hub',
+      category: 'Commerce & Operations',
+      icon: (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      ),
+      description: 'Manage banners across all 8 pages of the software',
+    },
   ];
 
   const softwarePageItems = navItems.filter((i) => i.category === 'Software Pages');
@@ -259,6 +271,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         return <LegalAdminPage />;
       case 'broadcasts':
         return <BroadcastsAdminPage />;
+      case 'media-banners':
+        return <MediaBannersAdminPage />;
       default:
         return <HomeAdminPage />;
     }

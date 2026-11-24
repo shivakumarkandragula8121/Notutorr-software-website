@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Target, PenTool, GraduationCap, CheckSquare } from 'lucide-react';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface TestSeriesLandingViewProps {
   onSelectPrelims: () => void;
@@ -14,6 +15,19 @@ export const TestSeriesLandingView: React.FC<TestSeriesLandingViewProps> = ({
   onSelectMains,
   onSelectOptional,
 }) => {
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.testSeries || HOME_BANNER_1920X800;
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.testSeries || HOME_BANNER_1920X800);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
   return (
     <div className="w-full h-full flex flex-col justify-between items-center overflow-hidden select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
       {/* 1. TOP ATTACHED HERO BANNER (175px ESTABLISHED HEIGHT) */}
@@ -22,7 +36,7 @@ export const TestSeriesLandingView: React.FC<TestSeriesLandingViewProps> = ({
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={HOME_BANNER_1920X800}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = HOME_BANNER_1920X800_PUBLIC;
           }}

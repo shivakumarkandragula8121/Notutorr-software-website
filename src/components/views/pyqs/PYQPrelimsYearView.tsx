@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, BookOpen, Layers, CheckCircle2 } from 'lucide-react';
 import { PrelimsPaperType, PYQPrelimsMCQ } from '../../../types/pyqs';
 import { getYearPrelimsQuestions, computeThematicDistribution } from '../../../data/pyqQuestionsData';
@@ -6,6 +6,7 @@ import { PYQThematicBarChart } from './PYQThematicBarChart';
 import { PYQInteractiveMCQCard } from './PYQInteractiveMCQCard';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface PYQPrelimsYearViewProps {
   year: number;
@@ -18,10 +19,53 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
   paperType,
   onBack,
 }) => {
+  const [adminTick, setAdminTick] = useState(0);
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.pyqs || UPSC_LIBRARY_BANNER;
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.pyqs || UPSC_LIBRARY_BANNER);
+      setAdminTick((t) => t + 1);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
   // Fetch questions for this year & paper
   const questions: PYQPrelimsMCQ[] = useMemo(() => {
-    return getYearPrelimsQuestions(year, paperType);
-  }, [year, paperType]);
+    const baseQuestions = getYearPrelimsQuestions(year, paperType);
+    const adminPYQs = adminService.getConfig().pyqs || [];
+    const adminFiltered = adminPYQs
+      .filter((p) => p.year === year && (paperType === 'general-studies' ? (!p.paper || p.paper.includes('GS')) : p.paper?.includes('CSAT')))
+      .map((p, idx) => {
+        const optionKeys: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
+        const chosenKey = optionKeys[p.correctOptionIndex ?? 1] || 'B';
+        return {
+          id: p.id,
+          year: p.year,
+          paperType,
+          questionNumber: baseQuestions.length + idx + 1,
+          serialNo: `Q.${baseQuestions.length + idx + 1}`,
+          subject: p.subject || 'Polity',
+          topic: p.topic || 'General',
+          difficulty: 'Medium' as const,
+          questionText: p.questionText,
+          options: [
+            { key: 'A' as const, text: p.options?.[0] || 'Option A' },
+            { key: 'B' as const, text: p.options?.[1] || 'Option B' },
+            { key: 'C' as const, text: p.options?.[2] || 'Option C' },
+            { key: 'D' as const, text: p.options?.[3] || 'Option D' },
+          ],
+          correctOption: chosenKey,
+          explanation: `${p.modelAnswerEnglish || ''}${p.modelAnswerTelugu ? `\n\n[తెలుగు వివరణ]: ${p.modelAnswerTelugu}` : ''}${p.modelAnswerHindi ? `\n\n[हिंदी विवरण]: ${p.modelAnswerHindi}` : ''}`,
+        };
+      });
+
+    return [...baseQuestions, ...adminFiltered];
+  }, [year, paperType, adminTick]);
 
   // Compute thematic distribution dynamically
   const thematicData = useMemo(() => {
@@ -53,7 +97,7 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={UPSC_LIBRARY_BANNER}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = UPSC_LIBRARY_BANNER_PUBLIC;
           }}

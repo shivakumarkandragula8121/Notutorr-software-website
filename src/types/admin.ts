@@ -13,15 +13,27 @@ export type AdminPageId =
   | 'aspirants-directory'
   | 'subscription-plans'
   | 'legal-policies'
-  | 'broadcasts';
+  | 'broadcasts'
+  | 'media-banners';
 
 export interface AdminNavItem {
   id: AdminPageId;
   label: string;
   category: 'Software Pages' | 'Commerce & Operations';
-  icon: string;
+  icon: string | React.ReactNode;
   badge?: string;
   description: string;
+}
+
+export interface PageBannersConfig {
+  home: string;
+  studyPlan: string;
+  courses: string;
+  currentAffairs: string;
+  pyqs: string;
+  testSeries: string;
+  performance: string;
+  officersSpace: string;
 }
 
 export interface HomePageConfig {
@@ -36,12 +48,24 @@ export interface HomePageConfig {
   isAnnouncementActive: boolean;
 }
 
+export interface AdminUPSCNotification {
+  id: string;
+  title: string;
+  circularNo: string;
+  date: string;
+  category: 'Prelims' | 'Mains' | 'Interview' | 'Corrigendum' | 'General';
+  pdfUrl: string;
+  isActive: boolean;
+  isImportant?: boolean;
+}
+
 export interface StudyPlanConfig {
   planTitle: string;
   prelimsTargetDate: string;
   mainsTargetDate: string;
   dailyRecommendedHours: number;
   bannerUrl: string;
+  notifications: AdminUPSCNotification[];
 }
 
 export interface AdminCourseLecture {
@@ -188,6 +212,7 @@ export interface AdminBroadcast {
 export interface AdminPlatformConfig {
   homePage: HomePageConfig;
   studyPlan: StudyPlanConfig;
+  pageBanners: PageBannersConfig;
   courses: AdminCourse[];
   currentAffairs: AdminNewsCapsule[];
   testSeries: AdminMockTest[];

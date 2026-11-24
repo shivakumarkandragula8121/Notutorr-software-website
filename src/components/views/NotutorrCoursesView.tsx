@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Palette,
   Landmark,
@@ -27,6 +27,7 @@ import { LEARNING_SPACE_BANNER, LEARNING_SPACE_BANNER_PUBLIC } from '../../asset
 import { LearningSubjectDetailView } from './learning/LearningSubjectDetailView';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 import { PlanTier } from '../../services/subscriptionService';
+import { adminService } from '../../services/adminService';
 
 interface LearningSubjectNavItem extends LearningSubjectItem {
   icon: LucideIcon;
@@ -333,6 +334,18 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = ({
   onInstantUnlock,
 }) => {
   const [activeSubject, setActiveSubject] = useState<LearningSubjectNavItem | null>(null);
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.courses || LEARNING_SPACE_BANNER;
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.courses || LEARNING_SPACE_BANNER);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
 
   // If a subject is selected, render its dedicated new page
   if (activeSubject) {
@@ -357,7 +370,7 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = ({
         className="w-full shrink-0 relative h-[120px] sm:h-[135px] lg:h-[145px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={LEARNING_SPACE_BANNER}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = LEARNING_SPACE_BANNER_PUBLIC;
           }}

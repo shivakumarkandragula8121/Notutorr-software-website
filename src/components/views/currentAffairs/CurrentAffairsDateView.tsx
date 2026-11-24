@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   CalendarDays,
@@ -8,12 +8,13 @@ import {
   BookOpen,
   Sparkles,
 } from 'lucide-react';
-import { DailyCurrentAffairsCollection } from '../../../types/currentAffairs';
+import { DailyCurrentAffairsCollection, DailyCurrentAffairsTopic } from '../../../types/currentAffairs';
 import { getDailyCurrentAffairsCollection } from '../../../data/currentAffairsDailyData';
 import { CurrentAffairsTopicRow } from './CurrentAffairsTopicRow';
 import { CurrentAffairsCalendarModal } from './CurrentAffairsCalendarModal';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface CurrentAffairsDateViewProps {
   selectedDate: string; // YYYY-MM-DD
@@ -26,8 +27,103 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
   onBack,
   onChangeDate,
 }) => {
-  // Retrieve collection for selected date
-  const collection: DailyCurrentAffairsCollection = getDailyCurrentAffairsCollection(selectedDate);
+  // Banner state
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.currentAffairs || HOME_BANNER_1920X800;
+  });
+
+  // Admin sync counter to trigger re-renders
+  const [adminSyncTick, setAdminSyncTick] = useState<number>(0);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.currentAffairs || HOME_BANNER_1920X800);
+      setAdminSyncTick((t) => t + 1);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  // Retrieve base collection for selected date
+  const baseCollection: DailyCurrentAffairsCollection = getDailyCurrentAffairsCollection(selectedDate);
+
+  // Merge admin published news capsules
+  const adminCapsules = adminService.getConfig().currentAffairs || [];
+  const relevantAdminCapsules = adminCapsules.filter((c) => c.isPublished);
+
+  const adminMappedTopics: DailyCurrentAffairsTopic[] = relevantAdminCapsules.map((c, idx) => ({
+    id: c.id,
+    serialNo: String(baseCollection.topics.length + idx + 1).padStart(2, '0'),
+    date: c.date,
+    displayDate: `Published Capsule · ${c.date}`,
+    topicName: c.title,
+    paperName: c.gsPaper,
+    paperTag: `${c.gsPaper} · ${c.tags.slice(0, 2).join(' & ')}`,
+    subjectName: c.gsPaper,
+    source: 'Notutorr Editorial Bureau',
+    sourceCitation: 'Notutorr IAS Daily Academy Dispatch',
+    tags: c.tags,
+    summary: c.summary,
+    wordDocument: {
+      title: c.title,
+      subtitle: c.summary,
+      readTime: '6 mins',
+      lastUpdated: c.createdAt,
+      sourceCitation: 'Notutorr Academy Research & Analysis Desk',
+      sourceEdition: 'Delhi & Hyderabad National Brief',
+      pdfFileName: `Notutorr_CA_${c.id}.pdf`,
+      syllabusMapping: [
+        {
+          paper: c.gsPaper,
+          topic: c.tags.join(', '),
+          relevanceType: 'Both',
+        },
+      ],
+      context: c.summary,
+      keyHighlights: c.keyFacts,
+      detailedAnalysis: [
+        {
+          heading: 'In-Depth Analytical Breakdown & Constitutional / Policy Linkages',
+          paragraphs: [c.editorialAnalysis],
+          bulletPoints: c.keyFacts,
+        },
+      ],
+      prelimsPointers: c.keyFacts.map((fact, fIdx) => ({
+        title: `Core Concept Pointer ${fIdx + 1}`,
+        explanation: fact,
+      })),
+      mainsPracticeQuestion: {
+        question: `Examine the strategic and governance ramifications of "${c.title}". Suggest actionable policy measures. (15 Marks, 250 Words)`,
+        marks: 15,
+        wordLimit: 250,
+        framework: {
+          introduction: 'Introduce the core topic with contemporary background and constitutional/statutory backing.',
+          bodyDimensions: [
+            'Socio-economic and strategic dimensions',
+            'Administrative, legal, and operational bottlenecks',
+            'International best practices and comparative analysis',
+          ],
+          conclusion: 'Conclude with a forward-looking roadmap aligned with sustainable governance.',
+        },
+      },
+      sourcesAttribution: 'Notutorr Academy Faculty & Research Board',
+    },
+  }));
+
+  // Combined collection
+  const existingIds = new Set(baseCollection.topics.map((t) => t.id));
+  const mergedTopics = [...baseCollection.topics];
+  adminMappedTopics.forEach((at) => {
+    if (!existingIds.has(at.id)) {
+      mergedTopics.push(at);
+    }
+  });
+
+  const collection: DailyCurrentAffairsCollection = {
+    ...baseCollection,
+    topics: mergedTopics,
+  };
 
   // Expanded topics state (set of IDs)
   const [expandedTopicIds, setExpandedTopicIds] = useState<string[]>(['ca-2026-11-22-01']);
@@ -57,7 +153,7 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={HOME_BANNER_1920X800}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = HOME_BANNER_1920X800_PUBLIC;
           }}

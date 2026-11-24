@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Shield,
   KeyRound,
@@ -19,6 +19,7 @@ import {
 import { AVATAR_PRESETS } from '../../../data/officersSpaceData';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface OfficersSpaceGateViewProps {
   avatarAccount: OfficerAvatarAccount | null;
@@ -37,6 +38,18 @@ export const OfficersSpaceGateView: React.FC<OfficersSpaceGateViewProps> = ({
   onUpdatePassword,
   onResetAccount,
 }) => {
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.officersSpace || STUDY_PLAN_BANNER;
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.officersSpace || STUDY_PLAN_BANNER);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
   // Form states for creation
   const [name, setName] = useState('');
   const [userId, setUserId] = useState('');
@@ -146,7 +159,7 @@ export const OfficersSpaceGateView: React.FC<OfficersSpaceGateViewProps> = ({
         className="w-full shrink-0 relative h-[105px] sm:h-[120px] lg:h-[130px] overflow-hidden border-b-2 border-white shadow-[0_4px_16px_-4px_rgba(100,116,139,0.08)] bg-[#0f172a]"
       >
         <img
-          src={STUDY_PLAN_BANNER}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = STUDY_PLAN_BANNER_PUBLIC;
           }}
