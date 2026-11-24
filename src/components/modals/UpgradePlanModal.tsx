@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Check, Sparkles, Shield, Zap, Award } from 'lucide-react';
 import { AspirantProfile } from '../../types';
-import { NOTUTORR_PLANS, PlanDetails, normalizePlanTier } from '../../services/subscriptionService';
+import { getAvailablePlans, PlanDetails, normalizePlanTier } from '../../services/subscriptionService';
 
 interface UpgradePlanModalProps {
   isOpen: boolean;
@@ -19,8 +19,17 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
   profile,
 }) => {
   const currentTier = normalizePlanTier(currentPlan);
+  const [plans, setPlans] = useState<PlanDetails[]>(() => getAvailablePlans());
   const [selectedPlanId, setSelectedPlanId] = useState<string>(() => currentTier.toLowerCase());
   const [successToast, setSuccessToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleSync = () => {
+      setPlans(getAvailablePlans());
+    };
+    window.addEventListener('notutorr:admin_updated', handleSync);
+    return () => window.removeEventListener('notutorr:admin_updated', handleSync);
+  }, []);
 
   if (!isOpen) return null;
 
@@ -78,7 +87,7 @@ export const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({
         {/* Plans Grid (4 Plans) */}
         <div className="p-5 sm:p-6 overflow-y-auto flex-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {NOTUTORR_PLANS.map((plan) => {
+            {plans.map((plan) => {
               const isCurrent = currentTier.toLowerCase() === plan.tier.toLowerCase();
 
               return (

@@ -157,6 +157,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     localStorage.setItem('notutorr_user_journal', JSON.stringify(journalEntries));
   }, [journalEntries]);
 
+  const [announcement, setAnnouncement] = useState<{
+    isActive: boolean;
+    badge: string;
+    text: string;
+  }>(() => {
+    try {
+      const cfg = adminService.getConfig().homePage;
+      return {
+        isActive: cfg.isAnnouncementActive,
+        badge: cfg.announcementBadge || 'NEW BATCH',
+        text: cfg.announcementPillText || '',
+      };
+    } catch (e) {
+      return { isActive: true, badge: 'NEW BATCH', text: 'Prelims 2027 Foundation Batch Live' };
+    }
+  });
+
   // Listen for live updates from Academy Admin Panel
   useEffect(() => {
     const handleAdminSync = () => {
@@ -170,6 +187,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             quote: adminCfg.homePage.quoteOfTheDay,
             author: adminCfg.homePage.quoteAuthor || '',
             updatedAt: new Date().toISOString(),
+          });
+        }
+        if (adminCfg?.homePage) {
+          setAnnouncement({
+            isActive: adminCfg.homePage.isAnnouncementActive,
+            badge: adminCfg.homePage.announcementBadge,
+            text: adminCfg.homePage.announcementPillText,
           });
         }
       } catch (e) {}
@@ -191,6 +215,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       <div className="w-full max-w-4xl flex flex-col items-center shrink-0">
         {/* Main Heading in Font Playfair Display */}
         <section aria-label="Welcome Greeting" className="text-center mb-3 sm:mb-4">
+          {announcement?.isActive && announcement.text && (
+            <div className="mb-2 sm:mb-2.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50/95 border border-blue-200/80 text-[#0052CC] text-xs font-semibold shadow-2xs animate-in fade-in">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#0052CC] text-white text-[9px] font-black uppercase tracking-wider">
+                {announcement.badge}
+              </span>
+              <span className="truncate max-w-sm sm:max-w-md">{announcement.text}</span>
+            </div>
+          )}
+
           <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800">
             Hi, {username}
           </h1>

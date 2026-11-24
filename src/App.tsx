@@ -27,6 +27,7 @@ import {
 import { NOTUTORR_LOGO, NOTUTORR_LOGO_FALLBACK } from './assets';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopHeader } from './components/layout/TopHeader';
+import { PlatformBroadcastTicker } from './components/layout/PlatformBroadcastTicker';
 import { RightContextualPanel } from './components/layout/RightContextualPanel';
 import { GlobalSearchModal } from './components/modals/GlobalSearchModal';
 import { PomodoroModal } from './components/modals/PomodoroModal';
@@ -554,6 +555,9 @@ export default function App() {
           onNavigateHome={() => handleSelectModule('home')}
           onOpenAdminDashboard={() => setIsAdminPortalOpen(true)}
         />
+
+        {/* Global Platform Broadcast Ticker (Live from Admin Panel) */}
+        <PlatformBroadcastTicker />
 
         {/* Central Content Area + Optional Right Panel */}
         <div className="flex-1 flex overflow-hidden">

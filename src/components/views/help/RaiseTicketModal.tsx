@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { X, Ticket, CheckCircle2, Clock, Send, AlertCircle, Copy, Check, Paperclip } from 'lucide-react';
 import { HelpCategoryId, SupportTicketFormData, SubmittedTicket } from '../../../types/helpDesk';
 import { HELP_CATEGORIES } from '../../../data/helpDeskData';
+import { adminService } from '../../../services/adminService';
+import { AdminSupportTicket } from '../../../types/admin';
 
 interface RaiseTicketModalProps {
   isOpen: boolean;
@@ -49,6 +51,35 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({
       status: 'Open',
       attachmentName: attachment || undefined,
     };
+
+    // Forward to central Academy Admin ticket inbox
+    try {
+      const categoryMap: Record<HelpCategoryId, AdminSupportTicket['category']> = {
+        'course-subscription': 'Course & Subscription',
+        'payments-billing': 'Payments & Billing',
+        'account-login': 'Account & Login',
+        'study-material': 'Study Material',
+        'technical-support': 'Technical Support',
+        'mentor-support': 'Mentor Support',
+      };
+
+      const cfg = adminService.getConfig();
+      cfg.tickets.unshift({
+        id: newTicket.ticketId,
+        aspirantId: 'asp-shivakumar',
+        aspirantName: 'Shivakumar Kandragula',
+        aspirantEmail: 'shivakumar.k@gmail.com',
+        category: categoryMap[category] || 'Technical Support',
+        subject: newTicket.subject,
+        message: newTicket.description,
+        status: 'Open',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+      adminService.saveConfig(cfg);
+    } catch (err) {
+      console.error('Failed to sync ticket to admin inbox', err);
+    }
 
     onSubmitTicket(newTicket);
     setSubmittedTicket(newTicket);

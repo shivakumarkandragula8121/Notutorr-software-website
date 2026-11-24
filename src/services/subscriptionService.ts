@@ -1,4 +1,5 @@
 import { NavigationModuleId } from '../types';
+import { adminService } from './adminService';
 
 export type PlanTier = 'Free' | 'Basic' | 'Pro' | 'Premium';
 
@@ -133,7 +134,33 @@ export const getRequiredPlanForModule = (moduleId: NavigationModuleId): PlanTier
 };
 
 export const getPlanDetails = (tier: PlanTier): PlanDetails => {
-  return NOTUTORR_PLANS.find((p) => p.tier === tier) || NOTUTORR_PLANS[0];
+  const plans = getAvailablePlans();
+  return plans.find((p) => p.tier === tier) || plans[0];
+};
+
+export const getAvailablePlans = (): PlanDetails[] => {
+  try {
+    const config = adminService.getConfig();
+    if (config?.plans && config.plans.length > 0) {
+      return config.plans.map((p) => {
+        const tier = (p.id.charAt(0).toUpperCase() + p.id.slice(1)) as PlanTier;
+        return {
+          id: p.id,
+          tier,
+          name: p.name,
+          price: p.monthlyPrice,
+          priceDisplay: p.monthlyPrice === 0 ? '₹0' : `₹${p.monthlyPrice}`,
+          period: p.monthlyPrice === 0 ? 'forever' : '/month',
+          badge: p.badge,
+          recommended: p.highlighted,
+          tagline: p.tagline,
+          description: p.tagline,
+          features: p.features,
+        };
+      });
+    }
+  } catch (e) {}
+  return NOTUTORR_PLANS;
 };
 
 export const getPlanBadgeClass = (plan: PlanTier): string => {

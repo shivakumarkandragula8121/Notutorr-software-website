@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bell,
   BookOpen,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { TodayTask } from '../../types';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../assets';
+import { adminService } from '../../services/adminService';
 
 // Sub-module placeholder views
 import { UPSCNotificationsView } from './study-plan/UPSCNotificationsView';
@@ -92,6 +93,23 @@ interface StudyPlanViewProps {
 
 export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = null }) => {
   const [activeRoute, setActiveRoute] = useState<StudyPlanRoute | null>(initialRoute);
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    try {
+      return adminService.getConfig().studyPlan.bannerUrl || STUDY_PLAN_BANNER;
+    } catch (e) {
+      return STUDY_PLAN_BANNER;
+    }
+  });
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      try {
+        setBannerUrl(adminService.getConfig().studyPlan.bannerUrl || STUDY_PLAN_BANNER);
+      } catch (e) {}
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
 
   const handleBackToLanding = () => {
     setActiveRoute(null);
@@ -126,7 +144,7 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={STUDY_PLAN_BANNER}
+          src={bannerUrl}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = STUDY_PLAN_BANNER_PUBLIC;
           }}
