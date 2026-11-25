@@ -848,6 +848,11 @@ class AdminService {
   }
 
   // --- Test Series ---
+  getMockTests(): AdminMockTest[] {
+    const config = this.getConfig();
+    return config.testSeries || [];
+  }
+
   addMockTest(test: Omit<AdminMockTest, 'id' | 'createdAt'>): AdminMockTest {
     const config = this.getConfig();
     const newTest: AdminMockTest = {
@@ -860,6 +865,16 @@ class AdminService {
     return newTest;
   }
 
+  updateMockTest(id: string, updated: Partial<AdminMockTest>): AdminMockTest | null {
+    const config = this.getConfig();
+    if (!config.testSeries) return null;
+    const idx = config.testSeries.findIndex((t) => t.id === id);
+    if (idx === -1) return null;
+    config.testSeries[idx] = { ...config.testSeries[idx], ...updated };
+    this.saveConfig(config);
+    return config.testSeries[idx];
+  }
+
   deleteMockTest(id: string): void {
     const config = this.getConfig();
     config.testSeries = config.testSeries.filter((t) => t.id !== id);
@@ -867,6 +882,11 @@ class AdminService {
   }
 
   // --- PYQs ---
+  getPYQs(): AdminPYQItem[] {
+    const config = this.getConfig();
+    return config.pyqs || [];
+  }
+
   addPYQ(pyq: Omit<AdminPYQItem, 'id'>): AdminPYQItem {
     const config = this.getConfig();
     const newPYQ: AdminPYQItem = {
@@ -876,6 +896,16 @@ class AdminService {
     config.pyqs.unshift(newPYQ);
     this.saveConfig(config);
     return newPYQ;
+  }
+
+  updatePYQ(id: string, updated: Partial<AdminPYQItem>): AdminPYQItem | null {
+    const config = this.getConfig();
+    if (!config.pyqs) return null;
+    const idx = config.pyqs.findIndex((p) => p.id === id);
+    if (idx === -1) return null;
+    config.pyqs[idx] = { ...config.pyqs[idx], ...updated };
+    this.saveConfig(config);
+    return config.pyqs[idx];
   }
 
   deletePYQ(id: string): void {

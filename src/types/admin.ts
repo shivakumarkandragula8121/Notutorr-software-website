@@ -148,18 +148,30 @@ export interface AdminNewsCapsule {
 export interface AdminMockQuestion {
   id: string;
   questionNumber: number;
+  heading?: string;
   questionText: string;
-  options: [string, string, string, string];
-  correctOptionIndex: number; // 0, 1, 2, 3
-  explanation: string;
+  options?: [string, string, string, string] | string[];
+  correctOptionIndex?: number; // 0, 1, 2, 3
+  correctAnswer?: string; // 'A' | 'B' | 'C' | 'D'
+  explanation?: string;
+  marks?: number;
+  wordLimit?: number;
+  modelAnswer?: string;
   subject: string;
+  paper?: string;
+  topic?: string;
   difficulty: 'easy' | 'medium' | 'hard';
 }
 
 export interface AdminMockTest {
   id: string;
   title: string;
-  paperType: 'Prelims GS-1' | 'CSAT Paper-2' | 'Mains GS-1' | 'Mains GS-2' | 'Mains GS-3' | 'Mains GS-4' | 'Essay';
+  category?: 'Prelims' | 'Mains' | 'Optional' | 'Languages';
+  prelimsType?: 'GS' | 'CSAT';
+  paperType: string;
+  subject?: string;
+  topic?: string;
+  year?: number;
   totalQuestions: number;
   durationMinutes: number;
   totalMarks: number;
@@ -174,16 +186,25 @@ export interface AdminMockTest {
 export interface AdminPYQItem {
   id: string;
   year: number;
-  examType: 'Prelims' | 'Mains';
+  category?: 'Prelims' | 'Mains' | 'Optional' | 'Languages';
+  prelimsType?: 'GS' | 'CSAT';
+  examType: 'Prelims' | 'Mains' | 'Optional' | 'Languages' | string;
   paper: string;
   subject: string;
   topic: string;
+  heading?: string;
   questionText: string;
+  marks?: number;
+  wordLimit?: number;
   modelAnswerEnglish: string;
   modelAnswerTelugu?: string;
   modelAnswerHindi?: string;
-  options?: [string, string, string, string];
+  options?: [string, string, string, string] | string[];
   correctOptionIndex?: number;
+  correctAnswer?: string;
+  explanation?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AdminPlanTier {
