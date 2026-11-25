@@ -49,6 +49,68 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   // 1. DYNAMIC USER NAME
   const username = profile?.name ? profile.name.trim() : 'Shivakumar';
 
+  const [currentUsername, setCurrentUsername] = useState<string>(() => {
+    if (profile?.name) return profile.name.trim();
+    try {
+      const saved = localStorage.getItem('notutorr_user_profile');
+      if (saved) {
+        const p = JSON.parse(saved);
+        if (p?.name) return p.name.trim();
+      }
+    } catch (e) {}
+    return 'Shivakumar';
+  });
+
+  useEffect(() => {
+    if (profile?.name) {
+      setCurrentUsername(profile.name.trim());
+    }
+  }, [profile?.name]);
+
+  useEffect(() => {
+    const handleProfileSync = () => {
+      try {
+        const saved = localStorage.getItem('notutorr_user_profile');
+        if (saved) {
+          const p = JSON.parse(saved);
+          if (p?.name) setCurrentUsername(p.name.trim());
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('notutorr:profile_updated', handleProfileSync);
+    window.addEventListener('storage', handleProfileSync);
+    return () => {
+      window.removeEventListener('notutorr:profile_updated', handleProfileSync);
+      window.removeEventListener('storage', handleProfileSync);
+    };
+  }, []);
+
+  // Dynamic Greeting Headline template from Admin Panel
+  const [headlineTemplate, setHeadlineTemplate] = useState<string>(() => {
+    try {
+      const adminCfg = adminService.getConfig();
+      return adminCfg?.homePage?.headline || 'Hi, {userName}';
+    } catch (e) {
+      return 'Hi, {userName}';
+    }
+  });
+
+  const formatGreeting = (template: string, name: string) => {
+    const cleanName = name ? name.trim() : 'Shivakumar';
+    if (!template) return `Hi, ${cleanName}`;
+    if (template.includes('{userName}')) return template.replace(/{userName}/g, cleanName);
+    if (template.includes('{name}')) return template.replace(/{name}/g, cleanName);
+    if (template.includes('{username}')) return template.replace(/{username}/g, cleanName);
+    if (template.includes('[User Name]')) return template.replace(/\[User Name\]/g, cleanName);
+    if (template.includes('[Candidate Name]')) return template.replace(/\[Candidate Name\]/g, cleanName);
+    if (/^hi,?\s*$/i.test(template.trim())) return `Hi, ${cleanName}`;
+    if (/^welcome\s*(back)?,?\s*$/i.test(template.trim())) return `Hi, ${cleanName}`;
+    if (/^hi,?\s+/i.test(template.trim())) {
+      return `Hi, ${cleanName}`;
+    }
+    return `${template} ${cleanName}`;
+  };
+
   // 2. DAILY ADVERTISING BANNER (Changed from Admin Panel)
   const [banner, setBanner] = useState<AdminBannerConfig>(() => {
     const saved = localStorage.getItem('notutorr_admin_banner');
@@ -182,6 +244,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         if (adminCfg?.homePage?.heroBannerUrl) {
           setImageSrc(adminCfg.homePage.heroBannerUrl);
         }
+        if (adminCfg?.homePage?.headline) {
+          setHeadlineTemplate(adminCfg.homePage.headline);
+        }
         if (adminCfg?.homePage?.quoteOfTheDay) {
           setQuotation({
             quote: adminCfg.homePage.quoteOfTheDay,
@@ -225,7 +290,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           )}
 
           <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800">
-            Hi, {username}
+            {formatGreeting(headlineTemplate, currentUsername)}
           </h1>
         </section>
 

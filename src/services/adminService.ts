@@ -49,7 +49,7 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
   homePage: {
     heroBannerUrl: HOME_BANNER_1920X800,
     badgeText: 'UPSC CSE 2027 · ACADEMY MASTER WORKSPACE',
-    headline: 'Welcome back, Shivakumar',
+    headline: 'Hi, {userName}',
     subtitle: 'Strategic daily preparation, high-yield revision dossiers, and syllabus mastery.',
     quoteOfTheDay: 'Success is the sum of small efforts, repeated day in and day out.',
     quoteAuthor: 'Robert Collier',
@@ -663,6 +663,11 @@ class AdminService {
       }
       if (!parsed.softwareFeedback || parsed.softwareFeedback.length === 0) {
         parsed.softwareFeedback = [...(DEFAULT_ADMIN_CONFIG.softwareFeedback || [])];
+        needsSave = true;
+      }
+      if (!parsed.homePage?.headline || parsed.homePage?.headline === 'Welcome back, Shivakumar') {
+        if (!parsed.homePage) parsed.homePage = { ...DEFAULT_ADMIN_CONFIG.homePage };
+        parsed.homePage.headline = 'Hi, {userName}';
         needsSave = true;
       }
       if (needsSave) {

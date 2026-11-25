@@ -38,6 +38,7 @@ import {
   AdminAspirantUser,
   AspirantCustomNotification,
 } from '../../../types/admin';
+import { AspirantProfile } from '../../../types';
 import { adminService } from '../../../services/adminService';
 
 type PlanFilter = 'all' | 'free' | 'basic' | 'pro' | 'premium';
@@ -104,6 +105,60 @@ export const AspirantsAdminPage: React.FC = () => {
     window.addEventListener('notutorr:admin_updated', handleUpdate);
     return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
   }, [selectedAspirant]);
+
+  // Active Session Candidate Profile Sync
+  const [activeCandidateName, setActiveCandidateName] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem('notutorr_user_profile');
+      if (saved) {
+        const p = JSON.parse(saved);
+        if (p?.name) return p.name;
+      }
+    } catch (e) {}
+    return 'Shivakumar';
+  });
+
+  useEffect(() => {
+    const handleProfileSync = () => {
+      try {
+        const saved = localStorage.getItem('notutorr_user_profile');
+        if (saved) {
+          const p = JSON.parse(saved);
+          if (p?.name) setActiveCandidateName(p.name);
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('notutorr:profile_updated', handleProfileSync);
+    window.addEventListener('storage', handleProfileSync);
+    return () => {
+      window.removeEventListener('notutorr:profile_updated', handleProfileSync);
+      window.removeEventListener('storage', handleProfileSync);
+    };
+  }, []);
+
+  const handleSetActiveCandidate = (cand: AdminAspirantUser) => {
+    const studentProfile: AspirantProfile = {
+      name: cand.name,
+      avatarUrl: cand.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80',
+      email: cand.email,
+      examTarget: `UPSC CSE ${cand.upscCseDetails.yearOfAppearing}`,
+      optionalSubject: `${cand.upscCseDetails.optionalSubject} Optional`,
+      aspirantId: cand.id,
+      attemptTarget: `Attempt #${cand.upscCseDetails.totalAttempts}`,
+      mentorName: cand.personalMentorship?.assignedMentorName || 'Dr. Vikas Divyakirti',
+      currentStreakDays: 1,
+      planName: `${cand.membership.plan} Plan`,
+      phone: cand.phone,
+      state: cand.address.state,
+      servicePreference: cand.upscCseDetails.postPreferences,
+    };
+    try {
+      localStorage.setItem('notutorr_user_profile', JSON.stringify(studentProfile));
+      window.dispatchEvent(new CustomEvent('notutorr:profile_updated', { detail: studentProfile }));
+      setActiveCandidateName(cand.name);
+      showToast(`✓ Active candidate session switched to ${cand.name}! Home greeting now displays "Hi, ${cand.name}"`);
+    } catch (e) {}
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -256,7 +311,30 @@ export const AspirantsAdminPage: React.FC = () => {
     };
 
     adminService.addAspirant(newAspirant);
-    showToast(`✓ Candidate ${newAspirant.name} (${newAspirant.id}) registered successfully!`);
+
+    // Automatically bind newly registered candidate as the active session profile so Home Dashboard greets them
+    const registeredProfile: AspirantProfile = {
+      name: newAspirant.name,
+      avatarUrl: newAspirant.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80',
+      email: newAspirant.email,
+      examTarget: `UPSC CSE ${newAspirant.upscCseDetails.yearOfAppearing}`,
+      optionalSubject: `${newAspirant.upscCseDetails.optionalSubject} Optional`,
+      aspirantId: newAspirant.id,
+      attemptTarget: `Attempt #${newAspirant.upscCseDetails.totalAttempts}`,
+      mentorName: newAspirant.personalMentorship?.assignedMentorName || 'Dr. Vikas Divyakirti',
+      currentStreakDays: 1,
+      planName: `${newAspirant.membership.plan} Plan`,
+      phone: newAspirant.phone,
+      state: newAspirant.address.state,
+      servicePreference: newAspirant.upscCseDetails.postPreferences,
+    };
+    try {
+      localStorage.setItem('notutorr_user_profile', JSON.stringify(registeredProfile));
+      window.dispatchEvent(new CustomEvent('notutorr:profile_updated', { detail: registeredProfile }));
+      setActiveCandidateName(newAspirant.name);
+    } catch (e) {}
+
+    showToast(`✓ Registered candidate ${newAspirant.name}! Home greeting automatically bound to "Hi, ${newAspirant.name}".`);
     setIsAddUserModalOpen(false);
     // Reset form
     setNewUserName('');
@@ -730,6 +808,22 @@ export const AspirantsAdminPage: React.FC = () => {
                           <Send className="w-3.5 h-3.5" />
                         </button>
 
+                        {/* Active Candidate Session Switcher */}
+                        {activeCandidateName === aspirant.name ? (
+                          <span className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
+                            Active
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSetActiveCandidate(aspirant)}
+                            className="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-[#0052CC] text-[10px] font-bold rounded-lg border border-blue-200 transition-colors cursor-pointer"
+                            title={`Switch candidate session to ${aspirant.name} (Updates Home greeting)`}
+                          >
+                            Login
+                          </button>
+                        )}
+
                         {/* View Dossier Button */}
                         <button
                           type="button"
@@ -809,6 +903,22 @@ export const AspirantsAdminPage: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2">
+                {activeCandidateName === selectedAspirant.name ? (
+                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Active Session</span>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleSetActiveCandidate(selectedAspirant)}
+                    className="px-2.5 py-1.5 bg-[#0052CC] hover:bg-[#0040A8] text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                    title="Login as this candidate & bind greeting"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span>Login as this Candidate</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setUserToDelete(selectedAspirant)}

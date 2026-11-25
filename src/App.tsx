@@ -154,6 +154,27 @@ export default function App() {
     localStorage.setItem('notutorr_user_journal', JSON.stringify(journalEntries));
   }, [journalEntries]);
 
+  // Listen for candidate registration / active session profile updates
+  useEffect(() => {
+    const handleProfileUpdate = () => {
+      try {
+        const saved = localStorage.getItem('notutorr_user_profile');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.name) {
+            setProfile(parsed);
+          }
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('notutorr:profile_updated', handleProfileUpdate);
+    window.addEventListener('storage', handleProfileUpdate);
+    return () => {
+      window.removeEventListener('notutorr:profile_updated', handleProfileUpdate);
+      window.removeEventListener('storage', handleProfileUpdate);
+    };
+  }, []);
+
   // Pomodoro Timer State
   const [pomodoroSecondsLeft, setPomodoroSecondsLeft] = useState(25 * 60);
   const [isPomodoroRunning, setIsPomodoroRunning] = useState(false);
