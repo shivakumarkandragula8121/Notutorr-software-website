@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { AdminPageId, AdminNavItem } from '../../types/admin';
 import { adminService } from '../../services/adminService';
-
-// Page components
+import { AdminPageId, AdminNavItem } from '../../types/admin';
 import { HomeAdminPage } from './pages/HomeAdminPage';
 import { StudyPlanAdminPage } from './pages/StudyPlanAdminPage';
 import { CoursesAdminPage } from './pages/CoursesAdminPage';
@@ -19,16 +17,15 @@ import { SubscriptionsAdminPage } from './pages/SubscriptionsAdminPage';
 import { LegalAdminPage } from './pages/LegalAdminPage';
 import { BroadcastsAdminPage } from './pages/BroadcastsAdminPage';
 import { MediaBannersAdminPage } from './pages/MediaBannersAdminPage';
+import { NotificationsAdminPage } from './pages/NotificationsAdminPage';
+import { SettingsAdminPage } from './pages/SettingsAdminPage';
 
 interface AdminDashboardProps {
   onClose: () => void;
   initialPageId?: AdminPageId;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({
-  onClose,
-  initialPageId = 'home',
-}) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initialPageId = 'home' }) => {
   const [activePageId, setActivePageId] = useState<AdminPageId>(initialPageId);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stats, setStats] = useState({
@@ -36,16 +33,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     totalCourses: 0,
     totalTests: 0,
     totalUsers: 0,
+    totalNotifications: 0,
   });
 
   useEffect(() => {
     const updateStats = () => {
       const cfg = adminService.getConfig();
+      const upscCount = (cfg.studyPlan?.notifications || []).length;
+      const pushCount = adminService.getPushNotifications().length;
       setStats({
         openTickets: cfg.tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress').length,
         totalCourses: cfg.courses.length,
         totalTests: cfg.testSeries.length,
         totalUsers: (cfg.aspirants && cfg.aspirants.length) || adminService.getAspirants().length,
+        totalNotifications: upscCount + pushCount,
       });
     };
     updateStats();
@@ -53,12 +54,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return () => window.removeEventListener('notutorr:admin_updated', updateStats);
   }, []);
 
+  // Ordered strictly as requested by user:
+  // 1. Home Management
+  // 2. Studyplan Management
+  // 3. Current Affairs management
+  // 4. Pyqs
+  // 5. Test Series
+  // 6. Aspirants Directory
+  // 7. Notifications
+  // 8. Subscriptions
+  // 9. Notebook
+  // 10. Help Desk
+  // 11. Ask AI Tutorr
+  // 12. Officers Space
+  // 13. Global Broadcasting
+  // 14. Legal and Policy
+  // 15. Settings
   const navItems: AdminNavItem[] = [
-    // Software Pages (mirroring student navigation)
     {
       id: 'home',
-      label: 'Home Dashboard',
-      category: 'Software Pages',
+      label: 'Home Management',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -68,53 +83,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     {
       id: 'study-plan',
-      label: '365-Day Study Plan',
-      category: 'Software Pages',
+      label: 'Studyplan Management',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
       ),
-      description: 'Milestone dates, daily study hours, header banner',
-    },
-    {
-      id: 'notutorr-courses',
-      label: 'Notutorr Courses',
-      category: 'Software Pages',
-      badge: `${stats.totalCourses}`,
-      icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-        </svg>
-      ),
-      description: 'Course curriculum, video lectures, PDF notes',
-    },
-    {
-      id: 'notebook',
-      label: 'Open Canvas Notebook',
-      category: 'Software Pages',
-      icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-        </svg>
-      ),
-      description: 'Official answer frameworks & storage quotas',
+      description: 'Prelims/Mains target dates, daily study hours, header banner',
     },
     {
       id: 'current-affairs',
-      label: 'Current Affairs 360',
-      category: 'Software Pages',
+      label: 'Current Affairs Management',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
         </svg>
       ),
-      description: 'Daily news capsules, GS papers 1-4, key facts',
+      description: 'Daily news capsules, GS papers 1-4, editorial facts',
     },
     {
       id: 'pyqs',
-      label: 'UPSC PYQs Archive',
-      category: 'Software Pages',
+      label: 'Pyqs',
+      badge: '15 Yrs',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -124,9 +114,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     {
       id: 'test-series',
-      label: 'Mock Test Series',
-      category: 'Software Pages',
-      badge: `${stats.totalTests}`,
+      label: 'Test Series',
+      badge: `${stats.totalTests} tests`,
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
@@ -135,31 +124,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       description: 'Prelims MCQs and Mains full-length papers',
     },
     {
-      id: 'aspirants-performance',
-      label: 'Performance Benchmarks',
-      category: 'Software Pages',
+      id: 'aspirants-directory',
+      label: 'Aspirants Directory',
+      badge: `${stats.totalUsers} users`,
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
       ),
-      description: 'Cohort score cutoffs, rankings, analytics calibration',
+      description: 'Manage registered users, UPSC track records, plans & mentorship',
     },
     {
-      id: 'group-discussions',
-      label: 'Officers Space Rooms',
-      category: 'Software Pages',
+      id: 'notifications',
+      label: 'Notifications',
+      badge: `${stats.totalNotifications} alerts`,
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
       ),
-      description: 'Discussion forums, pinned mentor alerts, lock status',
+      description: 'Official UPSC circulars, PDFs & push broadcast alerts',
+    },
+    {
+      id: 'subscription-plans',
+      label: 'Subscriptions',
+      badge: '4 Plans',
+      icon: (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        </svg>
+      ),
+      description: 'Tiers (Free, Basic ₹99, Pro ₹249, Premium ₹499)',
+    },
+    {
+      id: 'notebook',
+      label: 'Notebook',
+      icon: (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+      ),
+      description: 'Official answer frameworks & storage quotas',
     },
     {
       id: 'help-desk',
-      label: 'Help Desk Tickets',
-      category: 'Software Pages',
+      label: 'Help Desk',
       badge: stats.openTickets > 0 ? `${stats.openTickets} open` : undefined,
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -170,8 +179,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     },
     {
       id: 'ask-ai-tutor',
-      label: 'Ask AI Tutor Settings',
-      category: 'Software Pages',
+      label: 'Ask AI Tutorr',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -180,45 +188,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       description: 'AI model parameters, system prompt, tier daily quotas',
     },
     {
-      id: 'users-data',
-      label: 'Users Data',
-      category: 'Software Pages',
-      badge: `${stats.totalUsers} users`,
+      id: 'group-discussions',
+      label: 'Officers Space',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
         </svg>
       ),
-      description: 'Manage registered users, UPSC track records, plans & mentorship',
-    },
-
-    // Commerce & Operations
-    {
-      id: 'subscription-plans',
-      label: 'Subscription Plans',
-      category: 'Commerce & Operations',
-      icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-        </svg>
-      ),
-      description: 'Tiers (Free, Basic ₹99, Pro ₹249, Premium ₹499)',
-    },
-    {
-      id: 'legal-policies',
-      label: 'Legal & Policies',
-      category: 'Commerce & Operations',
-      icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      ),
-      description: 'Terms & Conditions, Privacy Policy, DPDP Act 2023',
+      description: 'Discussion forums, pinned mentor alerts, lock status',
     },
     {
       id: 'broadcasts',
-      label: 'Global Broadcasts',
-      category: 'Commerce & Operations',
+      label: 'Global Broadcasting',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
@@ -227,20 +208,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       description: 'Push tickers, urgent exam alerts, cohort messages',
     },
     {
-      id: 'media-banners',
-      label: 'Software Banners Hub',
-      category: 'Commerce & Operations',
+      id: 'legal-policies',
+      label: 'Legal and Policy',
+      badge: 'DPDP',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
       ),
-      description: 'Manage banners across all 8 pages of the software',
+      description: 'Terms & Conditions, Privacy Policy, DPDP Act 2023',
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      badge: 'Config',
+      icon: (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      ),
+      description: 'Academy branding, maintenance mode, backups & reset',
     },
   ];
-
-  const softwarePageItems = navItems.filter((i) => i.category === 'Software Pages');
-  const commercePageItems = navItems.filter((i) => i.category === 'Commerce & Operations');
 
   const renderActivePage = () => {
     switch (activePageId) {
@@ -248,33 +238,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         return <HomeAdminPage />;
       case 'study-plan':
         return <StudyPlanAdminPage />;
-      case 'notutorr-courses':
-        return <CoursesAdminPage />;
-      case 'notebook':
-        return <NotebookAdminPage />;
       case 'current-affairs':
         return <CurrentAffairsAdminPage />;
       case 'pyqs':
         return <PYQsAdminPage />;
       case 'test-series':
         return <TestSeriesAdminPage />;
-      case 'aspirants-performance':
-        return <PerformanceAdminPage />;
-      case 'group-discussions':
-        return <OfficersSpaceAdminPage />;
+      case 'aspirants-directory':
+      case 'users-data':
+        return <AspirantsAdminPage />;
+      case 'notifications':
+        return <NotificationsAdminPage />;
+      case 'subscription-plans':
+      case 'subscriptions':
+        return <SubscriptionsAdminPage />;
+      case 'notebook':
+        return <NotebookAdminPage />;
       case 'help-desk':
         return <HelpDeskAdminPage />;
       case 'ask-ai-tutor':
         return <AskAiAdminPage />;
-      case 'users-data':
-      case 'aspirants-directory':
-        return <AspirantsAdminPage />;
-      case 'subscription-plans':
-        return <SubscriptionsAdminPage />;
-      case 'legal-policies':
-        return <LegalAdminPage />;
+      case 'group-discussions':
+      case 'officers-space':
+        return <OfficersSpaceAdminPage />;
       case 'broadcasts':
         return <BroadcastsAdminPage />;
+      case 'legal-policies':
+        return <LegalAdminPage />;
+      case 'settings':
+        return <SettingsAdminPage onNavigateToPage={(id) => setActivePageId(id)} />;
+      // Backwards-compatible routes
+      case 'notutorr-courses':
+        return <CoursesAdminPage />;
+      case 'aspirants-performance':
+        return <PerformanceAdminPage />;
       case 'media-banners':
         return <MediaBannersAdminPage />;
       default:
@@ -336,82 +333,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <span className="text-[10px] text-slate-500 font-mono">v2.5</span>
         </div>
 
-        {/* Navigation Items (Page by Page) */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-6">
-          {/* Software Pages Group */}
-          <div>
-            <div className="px-3 pb-2 text-[10px] font-bold text-[#89837D] uppercase tracking-wider">
-              Software Pages (Daily Operations)
-            </div>
-            <div className="space-y-1">
-              {softwarePageItems.map((item) => {
-                const isActive = activePageId === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setActivePageId(item.id);
-                      setSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-all text-[13px] ${
-                      isActive
-                        ? 'bg-[#EBF3FF] text-[#0052CC] font-semibold shadow-xs'
-                        : 'text-[#475569] hover:bg-slate-50 hover:text-[#0A2540] font-normal'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={isActive ? 'text-[#0052CC]' : 'text-slate-400'}>{item.icon}</span>
-                      <span className="truncate">{item.label}</span>
-                    </div>
-
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          item.badge.includes('open')
-                            ? 'bg-rose-100 text-rose-800'
-                            : isActive
-                            ? 'bg-blue-200 text-[#0052CC]'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Navigation Items (Strict 15-Module Ordered List) */}
+        <div className="flex-1 overflow-y-auto p-3 space-y-1">
+          <div className="px-3 pb-2 pt-1 flex items-center justify-between text-[10px] font-bold text-[#89837D] uppercase tracking-wider">
+            <span>Management Modules</span>
+            <span className="font-mono text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">
+              15 Modules
+            </span>
           </div>
+          <div className="space-y-1">
+            {navItems.map((item) => {
+              const isActive =
+                activePageId === item.id ||
+                (item.id === 'aspirants-directory' && activePageId === 'users-data') ||
+                (item.id === 'group-discussions' && activePageId === 'officers-space') ||
+                (item.id === 'subscription-plans' && activePageId === 'subscriptions');
 
-          {/* Commerce & Operations Group */}
-          <div>
-            <div className="px-3 pb-2 text-[10px] font-bold text-[#89837D] uppercase tracking-wider">
-              Commerce & Governance
-            </div>
-            <div className="space-y-1">
-              {commercePageItems.map((item) => {
-                const isActive = activePageId === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setActivePageId(item.id);
-                      setSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-all text-[13px] ${
-                      isActive
-                        ? 'bg-[#EBF3FF] text-[#0052CC] font-semibold shadow-xs'
-                        : 'text-[#475569] hover:bg-slate-50 hover:text-[#0A2540] font-normal'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={isActive ? 'text-[#0052CC]' : 'text-slate-400'}>{item.icon}</span>
-                      <span className="truncate">{item.label}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActivePageId(item.id);
+                    setSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-all text-[13px] group ${
+                    isActive
+                      ? 'bg-[#EBF3FF] text-[#0052CC] font-semibold shadow-xs'
+                      : 'text-[#475569] hover:bg-slate-50 hover:text-[#0A2540] font-normal'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={isActive ? 'text-[#0052CC]' : 'text-slate-400 group-hover:text-slate-600'}>
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </div>
+
+                  {item.badge && (
+                    <span
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        item.badge.includes('open')
+                          ? 'bg-rose-100 text-rose-800 animate-pulse'
+                          : isActive
+                          ? 'bg-blue-200 text-[#0052CC]'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -447,7 +420,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="flex items-center gap-2 text-[13px]">
               <span className="text-[#6B7280]">Admin Dashboard</span>
               <span className="text-[#9CA3AF]">/</span>
-              <span className="font-semibold text-[#0A2540]">{activeItem?.label}</span>
+              <span className="font-semibold text-[#0A2540]">{activeItem?.label || 'Management'}</span>
             </div>
           </div>
 
@@ -478,7 +451,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {/* Scrollable Page Content */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
-          <div className="mx-auto max-w-6xl">{renderActivePage()}</div>
+          <div className="max-w-7xl mx-auto">{renderActivePage()}</div>
         </main>
       </div>
     </div>

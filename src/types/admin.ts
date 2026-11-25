@@ -8,19 +8,23 @@ export type AdminPageId =
   | 'test-series'
   | 'aspirants-performance'
   | 'group-discussions'
+  | 'officers-space'
   | 'help-desk'
   | 'ask-ai-tutor'
   | 'users-data'
   | 'aspirants-directory'
+  | 'notifications'
   | 'subscription-plans'
+  | 'subscriptions'
   | 'legal-policies'
   | 'broadcasts'
-  | 'media-banners';
+  | 'media-banners'
+  | 'settings';
 
 export interface AdminNavItem {
   id: AdminPageId;
   label: string;
-  category: 'Software Pages' | 'Commerce & Operations';
+  category?: 'Management Modules' | 'Software Pages' | 'Commerce & Operations';
   icon: string | React.ReactNode;
   badge?: string;
   description: string;
@@ -329,6 +333,31 @@ export interface AdminAspirantUser {
   adminControls: AspirantAdminControls;
 }
 
+export interface PlatformPushNotification {
+  id: string;
+  title: string;
+  message: string;
+  category: 'announcement' | 'evaluation' | 'test' | 'milestone' | 'general';
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+  targetAudience: 'All Students' | 'Free' | 'Basic' | 'Pro' | 'Premium';
+  actionUrl?: string;
+  createdAt: string;
+  isActive: boolean;
+}
+
+export interface PlatformSettingsConfig {
+  academyName: string;
+  tagline: string;
+  supportEmail: string;
+  helplinePhone: string;
+  academicYear: string;
+  maintenanceMode: boolean;
+  allowRegistrations: boolean;
+  aiTutorActive: boolean;
+  officersSpaceActive: boolean;
+  portalVersion: string;
+}
+
 export interface AdminPlatformConfig {
   homePage: HomePageConfig;
   studyPlan: StudyPlanConfig;
@@ -342,4 +371,6 @@ export interface AdminPlatformConfig {
   discussionRooms: AdminDiscussionRoom[];
   broadcasts: AdminBroadcast[];
   aspirants?: AdminAspirantUser[];
+  platformSettings?: PlatformSettingsConfig;
+  pushNotifications?: PlatformPushNotification[];
 }

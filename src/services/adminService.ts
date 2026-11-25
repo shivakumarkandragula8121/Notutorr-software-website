@@ -16,6 +16,8 @@ import {
   AspirantCustomNotification,
   AspirantMentorship,
   AspirantAdminControls,
+  PlatformSettingsConfig,
+  PlatformPushNotification,
 } from '../types/admin';
 import {
   HOME_BANNER_1920X800,
@@ -410,6 +412,53 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
     },
   ],
   aspirants: INITIAL_ADMIN_ASPIRANTS,
+  platformSettings: {
+    academyName: 'Notutorr IAS Academy',
+    tagline: 'Precision Mentorship & Advanced Analytics for UPSC CSE',
+    supportEmail: 'support@notutorr.in',
+    helplinePhone: '+91 98480 22338',
+    academicYear: '2026 - 2027',
+    maintenanceMode: false,
+    allowRegistrations: true,
+    aiTutorActive: true,
+    officersSpaceActive: true,
+    portalVersion: 'v2.5.0 Enterprise',
+  },
+  pushNotifications: [
+    {
+      id: 'push-1',
+      title: 'Prelims 2027 Sprint Mock Test 1 is Live',
+      message: 'All enrolled aspirants can take the all-India simulated Prelims Mock 1 on Indian Polity.',
+      category: 'test',
+      priority: 'high',
+      targetAudience: 'All Students',
+      actionUrl: 'test-series',
+      createdAt: new Date().toISOString(),
+      isActive: true,
+    },
+    {
+      id: 'push-2',
+      title: 'Daily Current Affairs 360 Analysis Published',
+      message: 'Deep dive into Supreme Court landmark environmental rulings and multilateral climate summits.',
+      category: 'announcement',
+      priority: 'normal',
+      targetAudience: 'All Students',
+      actionUrl: 'current-affairs',
+      createdAt: new Date().toISOString(),
+      isActive: true,
+    },
+    {
+      id: 'push-3',
+      title: 'DAF-1 Electronic Submission Schedule Released',
+      message: 'UPSC has published official DAF-1 certificate format guidelines and electronic timeline.',
+      category: 'milestone',
+      priority: 'urgent',
+      targetAudience: 'All Students',
+      actionUrl: 'study-plan',
+      createdAt: new Date().toISOString(),
+      isActive: true,
+    },
+  ],
 };
 
 class AdminService {
@@ -432,6 +481,14 @@ class AdminService {
       }
       if (!parsed.aspirants || parsed.aspirants.length === 0) {
         parsed.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
+        needsSave = true;
+      }
+      if (!parsed.platformSettings) {
+        parsed.platformSettings = { ...DEFAULT_ADMIN_CONFIG.platformSettings! };
+        needsSave = true;
+      }
+      if (!parsed.pushNotifications || parsed.pushNotifications.length === 0) {
+        parsed.pushNotifications = [...(DEFAULT_ADMIN_CONFIG.pushNotifications || [])];
         needsSave = true;
       }
       if (needsSave) {
@@ -869,6 +926,78 @@ class AdminService {
     ]);
 
     return [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  }
+
+  // --- Platform Settings ---
+  getPlatformSettings(): PlatformSettingsConfig {
+    const config = this.getConfig();
+    return config.platformSettings || DEFAULT_ADMIN_CONFIG.platformSettings!;
+  }
+
+  updatePlatformSettings(settings: Partial<PlatformSettingsConfig>): PlatformSettingsConfig {
+    const config = this.getConfig();
+    config.platformSettings = {
+      ...(config.platformSettings || DEFAULT_ADMIN_CONFIG.platformSettings!),
+      ...settings,
+    };
+    this.saveConfig(config);
+    return config.platformSettings;
+  }
+
+  // --- Platform Push Notifications ---
+  getPushNotifications(): PlatformPushNotification[] {
+    const config = this.getConfig();
+    return config.pushNotifications || DEFAULT_ADMIN_CONFIG.pushNotifications || [];
+  }
+
+  addPushNotification(notif: Omit<PlatformPushNotification, 'id' | 'createdAt'>): PlatformPushNotification {
+    const config = this.getConfig();
+    if (!config.pushNotifications) {
+      config.pushNotifications = [...(DEFAULT_ADMIN_CONFIG.pushNotifications || [])];
+    }
+    const newNotif: PlatformPushNotification = {
+      ...notif,
+      id: `push-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    config.pushNotifications.unshift(newNotif);
+    this.saveConfig(config);
+    return newNotif;
+  }
+
+  deletePushNotification(id: string): void {
+    const config = this.getConfig();
+    if (!config.pushNotifications) return;
+    config.pushNotifications = config.pushNotifications.filter((p) => p.id !== id);
+    this.saveConfig(config);
+  }
+
+  togglePushNotificationStatus(id: string): boolean {
+    const config = this.getConfig();
+    if (!config.pushNotifications) return false;
+    const notif = config.pushNotifications.find((p) => p.id === id);
+    if (notif) {
+      notif.isActive = !notif.isActive;
+      this.saveConfig(config);
+      return notif.isActive;
+    }
+    return false;
+  }
+
+  // --- Backup & JSON Export/Import ---
+  exportPlatformConfigJSON(): string {
+    return JSON.stringify(this.getConfig(), null, 2);
+  }
+
+  importPlatformConfigJSON(jsonStr: string): boolean {
+    try {
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed || typeof parsed !== 'object') return false;
+      this.saveConfig(parsed);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   resetToDefaults(): AdminPlatformConfig {
