@@ -19,7 +19,8 @@ export type AdminPageId =
   | 'legal-policies'
   | 'broadcasts'
   | 'media-banners'
-  | 'settings';
+  | 'settings'
+  | 'software-update';
 
 export interface AdminNavItem {
   id: AdminPageId;
@@ -358,6 +359,53 @@ export interface PlatformSettingsConfig {
   portalVersion: string;
 }
 
+export interface SoftwareVersionRelease {
+  id: string;
+  version: string;
+  buildNumber: string | number;
+  releaseDate: string;
+  releaseType: 'Major Release' | 'Minor Update' | 'Security Hotfix';
+  title: string;
+  changelog: string[];
+  packageFileName: string;
+  packageFileSize: string;
+  downloadUrl: string;
+  sha256Checksum: string;
+  minOsVersion: string;
+  isCurrentLive: boolean;
+  downloadCount: number;
+  installCount: number;
+  activeUsersCount: number;
+  adoptionPercentage: number;
+}
+
+export interface SoftwareUpdateConfig {
+  currentVersion: string;
+  currentBuild: string;
+  forceUpdateEnabled: boolean;
+  minRequiredVersion: string;
+  forceUpdateMessage: string;
+  releases: SoftwareVersionRelease[];
+}
+
+export interface SoftwareFeedbackReport {
+  id: string;
+  candidateName: string;
+  candidateEmail: string;
+  candidateId: string;
+  appVersion: string;
+  osPlatform: string;
+  category: 'Bug / Crash Report' | 'Performance / Lag' | 'Feature Request' | 'UI / UX Feedback' | 'Update Installation Issue';
+  severity: 'Critical Blocker' | 'High' | 'Medium' | 'Low';
+  title: string;
+  description: string;
+  screenshotUrl?: string;
+  status: 'New' | 'Investigating' | 'Resolved in Next Build' | 'Closed';
+  adminResponse?: string;
+  createdAt: string;
+  resolvedInVersion?: string;
+}
+
 export interface AdminPlatformConfig {
   homePage: HomePageConfig;
   studyPlan: StudyPlanConfig;
@@ -373,4 +421,6 @@ export interface AdminPlatformConfig {
   aspirants?: AdminAspirantUser[];
   platformSettings?: PlatformSettingsConfig;
   pushNotifications?: PlatformPushNotification[];
+  softwareUpdate?: SoftwareUpdateConfig;
+  softwareFeedback?: SoftwareFeedbackReport[];
 }

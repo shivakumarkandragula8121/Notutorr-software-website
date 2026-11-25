@@ -19,6 +19,7 @@ import { BroadcastsAdminPage } from './pages/BroadcastsAdminPage';
 import { MediaBannersAdminPage } from './pages/MediaBannersAdminPage';
 import { NotificationsAdminPage } from './pages/NotificationsAdminPage';
 import { SettingsAdminPage } from './pages/SettingsAdminPage';
+import { SoftwareUpdateAdminPage } from './pages/SoftwareUpdateAdminPage';
 
 interface AdminDashboardProps {
   onClose: () => void;
@@ -34,6 +35,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
     totalTests: 0,
     totalUsers: 0,
     totalNotifications: 0,
+    currentAppVersion: 'v2.5.0',
   });
 
   useEffect(() => {
@@ -41,12 +43,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
       const cfg = adminService.getConfig();
       const upscCount = (cfg.studyPlan?.notifications || []).length;
       const pushCount = adminService.getPushNotifications().length;
+      const softwareCfg = adminService.getSoftwareUpdateConfig();
       setStats({
         openTickets: cfg.tickets.filter((t) => t.status === 'Open' || t.status === 'In Progress').length,
         totalCourses: cfg.courses.length,
         totalTests: cfg.testSeries.length,
         totalUsers: (cfg.aspirants && cfg.aspirants.length) || adminService.getAspirants().length,
         totalNotifications: upscCount + pushCount,
+        currentAppVersion: softwareCfg.currentVersion,
       });
     };
     updateStats();
@@ -230,6 +234,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
       ),
       description: 'Academy branding, maintenance mode, backups & reset',
     },
+    {
+      id: 'software-update',
+      label: 'Software Update',
+      badge: stats.currentAppVersion,
+      icon: (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      ),
+      description: 'Version deployment, force update switch, user metrics & bug feedback',
+    },
   ];
 
   const renderActivePage = () => {
@@ -267,6 +282,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
         return <LegalAdminPage />;
       case 'settings':
         return <SettingsAdminPage onNavigateToPage={(id) => setActivePageId(id)} />;
+      case 'software-update':
+        return <SoftwareUpdateAdminPage />;
       // Backwards-compatible routes
       case 'notutorr-courses':
         return <CoursesAdminPage />;
@@ -333,12 +350,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
           <span className="text-[10px] text-slate-500 font-mono">v2.5</span>
         </div>
 
-        {/* Navigation Items (Strict 15-Module Ordered List) */}
+        {/* Navigation Items (Strict 16-Module Ordered List) */}
         <div className="flex-1 overflow-y-auto p-3 space-y-1">
           <div className="px-3 pb-2 pt-1 flex items-center justify-between text-[10px] font-bold text-[#89837D] uppercase tracking-wider">
             <span>Management Modules</span>
             <span className="font-mono text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">
-              15 Modules
+              16 Modules
             </span>
           </div>
           <div className="space-y-1">

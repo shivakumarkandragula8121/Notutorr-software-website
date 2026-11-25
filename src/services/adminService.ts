@@ -18,6 +18,9 @@ import {
   AspirantAdminControls,
   PlatformSettingsConfig,
   PlatformPushNotification,
+  SoftwareVersionRelease,
+  SoftwareUpdateConfig,
+  SoftwareFeedbackReport,
 } from '../types/admin';
 import {
   HOME_BANNER_1920X800,
@@ -459,6 +462,169 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
       isActive: true,
     },
   ],
+  softwareUpdate: {
+    currentVersion: 'v2.5.0',
+    currentBuild: 'Build 2501',
+    forceUpdateEnabled: false,
+    minRequiredVersion: 'v2.5.0',
+    forceUpdateMessage: 'A critical platform update is required to continue using Notutorr IAS. Please install the latest release to access current test series and study materials.',
+    releases: [
+      {
+        id: 'rel-v2-5-0',
+        version: 'v2.5.0',
+        buildNumber: 'Build 2501',
+        releaseDate: '2026-11-20T09:00:00Z',
+        releaseType: 'Major Release',
+        title: 'Central Admin Architecture, UPSC 2027 Syllabus & Live Banner Synchronization',
+        changelog: [
+          'Introduced page-by-page Admin Operations Portal with live reactive sync',
+          'Updated UPSC Prelims & Mains 2027 milestone countdown meters',
+          'High-resolution 1920x800 banner asset pipeline with image upload support',
+          'Aspirants Directory with paper-wise marks sheets and candidate dossiers',
+          'Resolved Open Canvas notebook auto-save race condition',
+        ],
+        packageFileName: 'Notutorr-Setup-v2.5.0.exe',
+        packageFileSize: '138.4 MB',
+        downloadUrl: 'https://downloads.notutorr.in/releases/Notutorr-Setup-v2.5.0.exe',
+        sha256Checksum: 'a7b8c9d0e1f234567890abcdef1234567890abcdef1234567890abcdef123456',
+        minOsVersion: 'Windows 10/11 (64-bit), macOS 12+ (Apple Silicon/Intel), Linux x64',
+        isCurrentLive: true,
+        downloadCount: 1420,
+        installCount: 1288,
+        activeUsersCount: 842,
+        adoptionPercentage: 65.4,
+      },
+      {
+        id: 'rel-v2-4-2',
+        version: 'v2.4.2',
+        buildNumber: 'Build 2408',
+        releaseDate: '2026-10-15T14:30:00Z',
+        releaseType: 'Minor Update',
+        title: 'Current Affairs 360 Word Document Export & Multilingual PYQ Solutions',
+        changelog: [
+          'Added Hindi and Telugu model answers to 15-Year UPSC PYQ bank',
+          'Optimized offline SQLite indexing for 10,000+ past questions',
+          'Enhanced memory footprint during multi-hour Pomodoro study sprints',
+        ],
+        packageFileName: 'Notutorr-Setup-v2.4.2.exe',
+        packageFileSize: '134.1 MB',
+        downloadUrl: 'https://downloads.notutorr.in/releases/Notutorr-Setup-v2.4.2.exe',
+        sha256Checksum: '9876543210fedcba0987654321fedcba0987654321fedcba0987654321fedcba',
+        minOsVersion: 'Windows 10/11, macOS 11+, Linux x64',
+        isCurrentLive: false,
+        downloadCount: 2150,
+        installCount: 1980,
+        activeUsersCount: 320,
+        adoptionPercentage: 24.8,
+      },
+      {
+        id: 'rel-v2-4-0',
+        version: 'v2.4.0',
+        buildNumber: 'Build 2400',
+        releaseDate: '2026-09-01T11:00:00Z',
+        releaseType: 'Major Release',
+        title: 'Officers Space Community Forum & AI Tutor 2.0 Integration',
+        changelog: [
+          'Real-time peer discussion rooms with cadre avatars and reputation scores',
+          'Upgraded AI syllabus mentor to reasoning-first evaluation engine',
+          'Customizable daily habit tracker and personal reflection journal',
+        ],
+        packageFileName: 'Notutorr-Setup-v2.4.0.exe',
+        packageFileSize: '131.8 MB',
+        downloadUrl: 'https://downloads.notutorr.in/releases/Notutorr-Setup-v2.4.0.exe',
+        sha256Checksum: 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210',
+        minOsVersion: 'Windows 10/11, macOS 11+, Linux x64',
+        isCurrentLive: false,
+        downloadCount: 1890,
+        installCount: 1750,
+        activeUsersCount: 98,
+        adoptionPercentage: 7.6,
+      },
+      {
+        id: 'rel-v2-3-1',
+        version: 'v2.3.1',
+        buildNumber: 'Build 2304',
+        releaseDate: '2026-07-20T16:00:00Z',
+        releaseType: 'Security Hotfix',
+        title: 'DPDP Act 2023 Encryption Patch & Local Storage Migration',
+        changelog: [
+          'End-to-end local AES-256 encryption for student private journals',
+          'Fixed occasional timer drift in Prelims mock test engine',
+        ],
+        packageFileName: 'Notutorr-Setup-v2.3.1.exe',
+        packageFileSize: '128.5 MB',
+        downloadUrl: 'https://downloads.notutorr.in/releases/Notutorr-Setup-v2.3.1.exe',
+        sha256Checksum: '1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef',
+        minOsVersion: 'Windows 10/11, macOS 11+, Linux x64',
+        isCurrentLive: false,
+        downloadCount: 3100,
+        installCount: 2950,
+        activeUsersCount: 28,
+        adoptionPercentage: 2.2,
+      },
+    ],
+  },
+  softwareFeedback: [
+    {
+      id: 'fb-2026-001',
+      candidateName: 'Aditya Vardhan',
+      candidateEmail: 'aditya.vardhan@gmail.com',
+      candidateId: 'ASP-2027-10492',
+      appVersion: 'v2.5.0',
+      osPlatform: 'Windows 11 (64-bit)',
+      category: 'Bug / Crash Report',
+      severity: 'High',
+      title: 'Mock test timer freezes after minimizing window for 5 minutes',
+      description: 'During Prelims Mock Test 1, when I minimized the desktop app to review reference notes for 5 minutes, the countdown timer remained stuck at 42:15 until refreshed.',
+      status: 'Investigating',
+      adminResponse: 'Tech team verified timer backgrounding throttling. WebWorker clock tick fix scheduled for next release.',
+      createdAt: '2026-11-23T14:20:00Z',
+    },
+    {
+      id: 'fb-2026-002',
+      candidateName: 'Priya Sharma',
+      candidateEmail: 'priya.sharma@gmail.com',
+      candidateId: 'ASP-2027-10493',
+      appVersion: 'v2.4.2',
+      osPlatform: 'macOS Sonoma 14.5 (M2)',
+      category: 'Update Installation Issue',
+      severity: 'Critical Blocker',
+      title: 'Auto-update prompt fails with permission error on macOS gatekeeper',
+      description: 'When clicking update to v2.5.0, macOS Gatekeeper blocked the helper installer until manually cleared in Security & Privacy settings.',
+      status: 'Resolved in Next Build',
+      adminResponse: 'Apple Developer ID notarization certificate renewed. Patched in v2.5.0 package.',
+      resolvedInVersion: 'v2.5.0',
+      createdAt: '2026-11-21T09:15:00Z',
+    },
+    {
+      id: 'fb-2026-003',
+      candidateName: 'Rohan Deshmukh',
+      candidateEmail: 'rohan.deshmukh@gmail.com',
+      candidateId: 'ASP-2027-10494',
+      appVersion: 'v2.5.0',
+      osPlatform: 'Windows 10',
+      category: 'Performance / Lag',
+      severity: 'Medium',
+      title: 'Current Affairs 360 scrolling stutters on heavy images',
+      description: 'The editorial infographics take 2-3 seconds to load on slower Wi-Fi networks causing scroll hitching.',
+      status: 'New',
+      createdAt: '2026-11-24T18:05:00Z',
+    },
+    {
+      id: 'fb-2026-004',
+      candidateName: 'Meera Nambiar',
+      candidateEmail: 'meera.nambiar@gmail.com',
+      candidateId: 'ASP-2027-10495',
+      appVersion: 'v2.5.0',
+      osPlatform: 'Windows 11',
+      category: 'Feature Request',
+      severity: 'Low',
+      title: 'Request dark mode shortcut for late night answer writing in Notebook',
+      description: 'Would love a single-click Ctrl+Shift+D shortcut to toggle high-contrast night mode while writing GS 15-marker answers.',
+      status: 'New',
+      createdAt: '2026-11-25T08:30:00Z',
+    },
+  ],
 };
 
 class AdminService {
@@ -489,6 +655,14 @@ class AdminService {
       }
       if (!parsed.pushNotifications || parsed.pushNotifications.length === 0) {
         parsed.pushNotifications = [...(DEFAULT_ADMIN_CONFIG.pushNotifications || [])];
+        needsSave = true;
+      }
+      if (!parsed.softwareUpdate) {
+        parsed.softwareUpdate = { ...DEFAULT_ADMIN_CONFIG.softwareUpdate! };
+        needsSave = true;
+      }
+      if (!parsed.softwareFeedback || parsed.softwareFeedback.length === 0) {
+        parsed.softwareFeedback = [...(DEFAULT_ADMIN_CONFIG.softwareFeedback || [])];
         needsSave = true;
       }
       if (needsSave) {
@@ -982,6 +1156,153 @@ class AdminService {
       return notif.isActive;
     }
     return false;
+  }
+
+  // --- Software Versioning & Updates ---
+  getSoftwareUpdateConfig(): SoftwareUpdateConfig {
+    const config = this.getConfig();
+    return config.softwareUpdate || DEFAULT_ADMIN_CONFIG.softwareUpdate!;
+  }
+
+  updateSoftwareUpdateConfig(cfg: Partial<SoftwareUpdateConfig>): SoftwareUpdateConfig {
+    const config = this.getConfig();
+    config.softwareUpdate = {
+      ...(config.softwareUpdate || DEFAULT_ADMIN_CONFIG.softwareUpdate!),
+      ...cfg,
+    };
+    this.saveConfig(config);
+    return config.softwareUpdate;
+  }
+
+  setForceUpdate(enabled: boolean, minRequiredVersion?: string, message?: string): boolean {
+    const config = this.getConfig();
+    if (!config.softwareUpdate) {
+      config.softwareUpdate = { ...DEFAULT_ADMIN_CONFIG.softwareUpdate! };
+    }
+    config.softwareUpdate.forceUpdateEnabled = enabled;
+    if (minRequiredVersion) {
+      config.softwareUpdate.minRequiredVersion = minRequiredVersion;
+    }
+    if (message) {
+      config.softwareUpdate.forceUpdateMessage = message;
+    }
+    this.saveConfig(config);
+    return config.softwareUpdate.forceUpdateEnabled;
+  }
+
+  publishNewRelease(
+    release: Omit<
+      SoftwareVersionRelease,
+      | 'id'
+      | 'releaseDate'
+      | 'downloadCount'
+      | 'installCount'
+      | 'activeUsersCount'
+      | 'adoptionPercentage'
+      | 'isCurrentLive'
+    >,
+    setAsLive: boolean = true,
+    forceUpdate: boolean = false
+  ): SoftwareVersionRelease {
+    const config = this.getConfig();
+    if (!config.softwareUpdate) {
+      config.softwareUpdate = { ...DEFAULT_ADMIN_CONFIG.softwareUpdate! };
+    }
+
+    if (setAsLive) {
+      config.softwareUpdate.releases.forEach((r) => {
+        r.isCurrentLive = false;
+      });
+      config.softwareUpdate.currentVersion = release.version;
+      config.softwareUpdate.currentBuild = String(release.buildNumber);
+    }
+
+    const newRelease: SoftwareVersionRelease = {
+      ...release,
+      id: `rel-${release.version.replace(/\./g, '-')}-${Date.now().toString().slice(-4)}`,
+      releaseDate: new Date().toISOString(),
+      isCurrentLive: setAsLive,
+      downloadCount: 0,
+      installCount: 0,
+      activeUsersCount: 0,
+      adoptionPercentage: 0,
+    };
+
+    config.softwareUpdate.releases.unshift(newRelease);
+
+    if (forceUpdate) {
+      config.softwareUpdate.forceUpdateEnabled = true;
+      config.softwareUpdate.minRequiredVersion = release.version;
+    }
+
+    this.saveConfig(config);
+    return newRelease;
+  }
+
+  setCurrentLiveRelease(releaseId: string): void {
+    const config = this.getConfig();
+    if (!config.softwareUpdate) return;
+
+    const target = config.softwareUpdate.releases.find((r) => r.id === releaseId);
+    if (!target) return;
+
+    config.softwareUpdate.releases.forEach((r) => {
+      r.isCurrentLive = r.id === releaseId;
+    });
+    config.softwareUpdate.currentVersion = target.version;
+    config.softwareUpdate.currentBuild = String(target.buildNumber);
+    this.saveConfig(config);
+  }
+
+  // --- Software Feedback & Issues ---
+  getSoftwareFeedback(): SoftwareFeedbackReport[] {
+    const config = this.getConfig();
+    return config.softwareFeedback || DEFAULT_ADMIN_CONFIG.softwareFeedback || [];
+  }
+
+  addSoftwareFeedback(
+    feedback: Omit<SoftwareFeedbackReport, 'id' | 'createdAt' | 'status'>
+  ): SoftwareFeedbackReport {
+    const config = this.getConfig();
+    if (!config.softwareFeedback) {
+      config.softwareFeedback = [...(DEFAULT_ADMIN_CONFIG.softwareFeedback || [])];
+    }
+
+    const newFeedback: SoftwareFeedbackReport = {
+      ...feedback,
+      id: `fb-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`,
+      createdAt: new Date().toISOString(),
+      status: 'New',
+    };
+
+    config.softwareFeedback.unshift(newFeedback);
+    this.saveConfig(config);
+    return newFeedback;
+  }
+
+  updateFeedbackStatus(
+    id: string,
+    status: SoftwareFeedbackReport['status'],
+    adminResponse?: string,
+    resolvedInVersion?: string
+  ): void {
+    const config = this.getConfig();
+    if (!config.softwareFeedback) return;
+
+    const item = config.softwareFeedback.find((f) => f.id === id);
+    if (item) {
+      item.status = status;
+      if (adminResponse !== undefined) item.adminResponse = adminResponse;
+      if (resolvedInVersion !== undefined) item.resolvedInVersion = resolvedInVersion;
+      this.saveConfig(config);
+    }
+  }
+
+  deleteFeedback(id: string): void {
+    const config = this.getConfig();
+    if (!config.softwareFeedback) return;
+    config.softwareFeedback = config.softwareFeedback.filter((f) => f.id !== id);
+    this.saveConfig(config);
   }
 
   // --- Backup & JSON Export/Import ---

@@ -38,6 +38,7 @@ import { CartDrawer } from './components/modals/CartDrawer';
 import { UpgradePlanModal } from './components/modals/UpgradePlanModal';
 import { LegalDocsModal } from './components/modals/LegalDocsModal';
 import { LogoutModal } from './components/modals/LogoutModal';
+import { SoftwareForceUpdateModal } from './components/modals/SoftwareForceUpdateModal';
 import { HabitsTrackerModal } from './components/home/HabitsTrackerModal';
 import { SkillsManagerModal } from './components/home/SkillsManagerModal';
 import { TodaysPlanModal } from './components/home/TodaysPlanModal';
@@ -882,6 +883,9 @@ export default function App() {
         onConfirmLogout={handleConfirmLogout}
         profile={profile}
       />
+
+      {/* Mandatory Software Force Update Modal */}
+      <SoftwareForceUpdateModal />
 
       {/* Academy Admin Dashboard Portal */}
       {isAdminPortalOpen && (
