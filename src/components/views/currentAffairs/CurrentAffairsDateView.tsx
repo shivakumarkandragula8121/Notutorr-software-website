@@ -50,66 +50,106 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
 
   // Merge admin published news capsules
   const adminCapsules = adminService.getConfig().currentAffairs || [];
-  const relevantAdminCapsules = adminCapsules.filter((c) => c.isPublished);
+  const dateSpecificAdminCapsules = adminCapsules.filter(
+    (c) => c.isPublished && c.date === selectedDate
+  );
+  const relevantAdminCapsules =
+    dateSpecificAdminCapsules.length > 0
+      ? dateSpecificAdminCapsules
+      : adminCapsules.filter((c) => c.isPublished);
 
-  const adminMappedTopics: DailyCurrentAffairsTopic[] = relevantAdminCapsules.map((c, idx) => ({
-    id: c.id,
-    serialNo: String(baseCollection.topics.length + idx + 1).padStart(2, '0'),
-    date: c.date,
-    displayDate: `Published Capsule · ${c.date}`,
-    topicName: c.title,
-    paperName: c.gsPaper,
-    paperTag: `${c.gsPaper} · ${c.tags.slice(0, 2).join(' & ')}`,
-    subjectName: c.gsPaper,
-    source: 'Notutorr Editorial Bureau',
-    sourceCitation: 'Notutorr IAS Daily Academy Dispatch',
-    tags: c.tags,
-    summary: c.summary,
-    wordDocument: {
-      title: c.title,
-      subtitle: c.summary,
-      readTime: '6 mins',
-      lastUpdated: c.createdAt,
-      sourceCitation: 'Notutorr Academy Research & Analysis Desk',
-      sourceEdition: 'Delhi & Hyderabad National Brief',
-      pdfFileName: `Notutorr_CA_${c.id}.pdf`,
-      syllabusMapping: [
-        {
-          paper: c.gsPaper,
-          topic: c.tags.join(', '),
-          relevanceType: 'Both',
-        },
-      ],
-      context: c.summary,
-      keyHighlights: c.keyFacts,
-      detailedAnalysis: [
-        {
-          heading: 'In-Depth Analytical Breakdown & Constitutional / Policy Linkages',
-          paragraphs: [c.editorialAnalysis],
-          bulletPoints: c.keyFacts,
-        },
-      ],
-      prelimsPointers: c.keyFacts.map((fact, fIdx) => ({
+  const adminMappedTopics: DailyCurrentAffairsTopic[] = relevantAdminCapsules.map((c, idx) => {
+    // Generate paragraphs from articleContent if available
+    const contentParagraphs = c.articleContent
+      ? c.articleContent.split('\n\n').filter((p) => p.trim().length > 0)
+      : [c.editorialAnalysis || c.summary];
+
+    const prelimsItems: Array<{ title: string; explanation: string }> = [];
+    if (c.prelimsMcq && c.prelimsMcq.question) {
+      const opts = c.prelimsMcq.options || ['A', 'B', 'C', 'D'];
+      const optStr = opts.map((o, oi) => `[${['A', 'B', 'C', 'D'][oi]}] ${o}`).join('\n');
+      prelimsItems.push({
+        title: 'Prelims High-Yield Practice MCQ',
+        explanation: `${c.prelimsMcq.question}\n\n${optStr}\n\n✓ Correct Option: [${c.prelimsMcq.correctAnswer || 'A'}]\nExplanation: ${c.prelimsMcq.explanation || 'Refer to the comprehensive editorial synthesis.'}`,
+      });
+    }
+    (c.keyFacts || []).forEach((fact, fIdx) => {
+      prelimsItems.push({
         title: `Core Concept Pointer ${fIdx + 1}`,
         explanation: fact,
-      })),
-      mainsPracticeQuestion: {
-        question: `Examine the strategic and governance ramifications of "${c.title}". Suggest actionable policy measures. (15 Marks, 250 Words)`,
-        marks: 15,
-        wordLimit: 250,
-        framework: {
-          introduction: 'Introduce the core topic with contemporary background and constitutional/statutory backing.',
-          bodyDimensions: [
-            'Socio-economic and strategic dimensions',
-            'Administrative, legal, and operational bottlenecks',
-            'International best practices and comparative analysis',
-          ],
-          conclusion: 'Conclude with a forward-looking roadmap aligned with sustainable governance.',
+      });
+    });
+
+    const mainsQuestionText =
+      c.mainsPracticeQuestion?.question ||
+      `Examine the strategic and governance ramifications of "${c.title}". Suggest actionable policy measures. (${c.mainsPracticeQuestion?.marks || 15} Marks, ${c.mainsPracticeQuestion?.wordLimit || 250} Words)`;
+
+    const mainsFrameworkIntro =
+      c.mainsPracticeQuestion?.modelFramework ||
+      'Introduce the core topic with contemporary background and constitutional/statutory backing.';
+
+    const attributionText =
+      c.sourceWatermark?.attributionText ||
+      `Official Source Attribution: ${c.source || 'The Hindu'} · Verified Academic Digest © Notutorr Academy`;
+
+    return {
+      id: c.id,
+      serialNo: c.serialNumber
+        ? String(c.serialNumber).padStart(2, '0')
+        : String(baseCollection.topics.length + idx + 1).padStart(2, '0'),
+      date: c.date,
+      displayDate: `Published Capsule · ${c.date}`,
+      topicName: c.title,
+      paperName: c.gsPaper,
+      paperTag: `${c.gsPaper} · ${c.subject || c.tags.slice(0, 2).join(' & ')}`,
+      subjectName: c.subject || c.gsPaper,
+      source: c.source || 'The Hindu',
+      sourceCitation: attributionText,
+      tags: c.tags,
+      summary: c.summary,
+      wordDocument: {
+        title: c.title,
+        subtitle: c.summary,
+        readTime: '6 mins',
+        lastUpdated: c.createdAt,
+        sourceCitation: attributionText,
+        sourceEdition: c.sourceWatermark?.edition || `${c.source || 'The Hindu'} National & Editorial Edition`,
+        pdfFileName: `Notutorr_CA_${c.id}.pdf`,
+        syllabusMapping: [
+          {
+            paper: c.gsPaper,
+            topic: `${c.subject ? c.subject + ' · ' : ''}${c.tags.join(', ')}`,
+            relevanceType: 'Both',
+          },
+        ],
+        context: c.summary,
+        keyHighlights: c.keyFacts && c.keyFacts.length > 0 ? c.keyFacts : [c.summary],
+        detailedAnalysis: [
+          {
+            heading: 'In-Depth Analytical Breakdown & Editorial Synthesis',
+            paragraphs: contentParagraphs,
+            bulletPoints: c.keyFacts,
+          },
+        ],
+        prelimsPointers: prelimsItems,
+        mainsPracticeQuestion: {
+          question: mainsQuestionText,
+          marks: c.mainsPracticeQuestion?.marks || 15,
+          wordLimit: c.mainsPracticeQuestion?.wordLimit || 250,
+          framework: {
+            introduction: mainsFrameworkIntro,
+            bodyDimensions: [
+              'Constitutional, statutory, and institutional aspects',
+              'Socio-economic, administrative, and strategic dimensions',
+              'Actionable policy measures and international comparative insights',
+            ],
+            conclusion: 'Conclude with a forward-looking roadmap aligned with sustainable administrative governance.',
+          },
         },
+        sourcesAttribution: attributionText,
       },
-      sourcesAttribution: 'Notutorr Academy Faculty & Research Board',
-    },
-  }));
+    };
+  });
 
   // Combined collection
   const existingIds = new Set(baseCollection.topics.map((t) => t.id));

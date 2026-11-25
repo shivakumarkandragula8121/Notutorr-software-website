@@ -107,13 +107,39 @@ export interface AdminCourse {
 
 export interface AdminNewsCapsule {
   id: string;
-  date: string;
+  serialNumber?: number | string;
+  date: string; // YYYY-MM-DD
   title: string;
-  gsPaper: 'GS-1' | 'GS-2' | 'GS-3' | 'GS-4' | 'Current Affairs';
+  gsPaper: 'GS-1' | 'GS-2' | 'GS-3' | 'GS-4' | 'Current Affairs' | string;
+  subject?: string; // e.g. 'Polity & Governance', 'Economy', 'International Relations', etc.
+  source?: string; // e.g. 'The Hindu', 'The Indian Express', 'PIB'
   tags: string[];
+  articleContent?: string; // The full pasted current affair text
   summary: string;
   editorialAnalysis: string;
   keyFacts: string[];
+  imageUrl?: string;
+  imageLinks?: Array<{ url: string; caption?: string }>;
+  prelimsMcq?: {
+    question: string;
+    options?: [string, string, string, string] | string[];
+    correctAnswer?: string; // 'A' | 'B' | 'C' | 'D'
+    explanation?: string;
+    rawText?: string;
+  };
+  mainsPracticeQuestion?: {
+    question: string;
+    marks?: number; // 10 or 15 or 20
+    wordLimit?: number; // 150 or 250
+    modelFramework?: string; // Model answer points / structure
+    rawText?: string;
+  };
+  sourceWatermark?: {
+    newspaperName: string; // e.g. "The Hindu"
+    attributionText: string;
+    sourceUrl?: string;
+    edition?: string;
+  };
   sourceUrl?: string;
   isPublished: boolean;
   createdAt: string;

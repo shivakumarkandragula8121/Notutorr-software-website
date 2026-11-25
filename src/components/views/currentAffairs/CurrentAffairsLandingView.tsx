@@ -12,6 +12,7 @@ import {
 import { CurrentAffairsCalendarModal } from './CurrentAffairsCalendarModal';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
+import { adminService } from '../../../services/adminService';
 
 interface CurrentAffairsLandingViewProps {
   selectedDate: string; // YYYY-MM-DD
@@ -27,6 +28,18 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
   onChangeDateDelta,
 }) => {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [bannerUrl, setBannerUrl] = useState<string>(() => {
+    return adminService.getConfig().pageBanners?.currentAffairs || HOME_BANNER_1920X800;
+  });
+
+  React.useEffect(() => {
+    const handleUpdate = () => {
+      const cfg = adminService.getConfig();
+      setBannerUrl(cfg.pageBanners?.currentAffairs || HOME_BANNER_1920X800);
+    };
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
 
   // Format the selected date for the center broad button
   const dateObj = new Date(selectedDate || '2026-11-22');
@@ -66,7 +79,7 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
         className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
       >
         <img
-          src={HOME_BANNER_1920X800}
+          src={bannerUrl || HOME_BANNER_1920X800}
           onError={(e) => {
             (e.currentTarget as HTMLImageElement).src = HOME_BANNER_1920X800_PUBLIC;
           }}

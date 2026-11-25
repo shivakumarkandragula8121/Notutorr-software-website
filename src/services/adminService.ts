@@ -810,8 +810,16 @@ class AdminService {
   }
 
   // --- Current Affairs ---
+  getNewsCapsules(): AdminNewsCapsule[] {
+    const config = this.getConfig();
+    return config.currentAffairs || [];
+  }
+
   addNewsCapsule(capsule: Omit<AdminNewsCapsule, 'id' | 'createdAt'>): AdminNewsCapsule {
     const config = this.getConfig();
+    if (!config.currentAffairs) {
+      config.currentAffairs = [];
+    }
     const newCapsule: AdminNewsCapsule = {
       ...capsule,
       id: `ca-${Date.now()}`,
@@ -822,8 +830,19 @@ class AdminService {
     return newCapsule;
   }
 
+  updateNewsCapsule(id: string, updated: Partial<AdminNewsCapsule>): AdminNewsCapsule | null {
+    const config = this.getConfig();
+    if (!config.currentAffairs) return null;
+    const idx = config.currentAffairs.findIndex((c) => c.id === id);
+    if (idx === -1) return null;
+    config.currentAffairs[idx] = { ...config.currentAffairs[idx], ...updated };
+    this.saveConfig(config);
+    return config.currentAffairs[idx];
+  }
+
   deleteNewsCapsule(id: string): void {
     const config = this.getConfig();
+    if (!config.currentAffairs) return;
     config.currentAffairs = config.currentAffairs.filter((c) => c.id !== id);
     this.saveConfig(config);
   }

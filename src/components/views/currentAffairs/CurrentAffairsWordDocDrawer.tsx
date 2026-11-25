@@ -7,6 +7,49 @@ interface CurrentAffairsWordDocDrawerProps {
   topic: DailyCurrentAffairsTopic;
 }
 
+const renderFormattedText = (text: string) => {
+  if (!text) return null;
+  const imageRegex = /!\[(.*?)\]\((.*?)\)/g;
+  if (!imageRegex.test(text)) return text;
+
+  imageRegex.lastIndex = 0;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = imageRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const altText = match[1] || 'Infographic Diagram';
+    const imgSrc = match[2];
+    parts.push(
+      <figure key={match.index} className="my-3 flex flex-col items-center">
+        <div className="max-w-xl max-h-[360px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+          <img
+            src={imgSrc}
+            alt={altText}
+            className="w-full h-auto object-cover max-h-[350px]"
+            loading="lazy"
+          />
+        </div>
+        {altText && (
+          <figcaption className="text-[11px] text-slate-500 font-sans italic mt-1.5 text-center">
+            {altText}
+          </figcaption>
+        )}
+      </figure>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+};
+
 export const CurrentAffairsWordDocDrawer: React.FC<CurrentAffairsWordDocDrawerProps> = ({ topic }) => {
   const doc = topic.wordDocument;
 
@@ -163,7 +206,7 @@ export const CurrentAffairsWordDocDrawer: React.FC<CurrentAffairsWordDocDrawerPr
                 className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0" />
-                <span className="font-serif">{highlight}</span>
+                <div className="font-serif w-full">{renderFormattedText(highlight)}</div>
               </li>
             ))}
           </ul>
@@ -181,14 +224,14 @@ export const CurrentAffairsWordDocDrawer: React.FC<CurrentAffairsWordDocDrawerPr
                   {sec.heading}
                 </h4>
                 {sec.paragraphs.map((p, pIdx) => (
-                  <p key={pIdx} className="text-xs sm:text-sm text-slate-700 font-serif leading-relaxed mb-2 text-justify">
-                    {p}
-                  </p>
+                  <div key={pIdx} className="text-xs sm:text-sm text-slate-700 font-serif leading-relaxed mb-2 text-justify">
+                    {renderFormattedText(p)}
+                  </div>
                 ))}
                 {sec.bulletPoints && sec.bulletPoints.length > 0 && (
                   <ul className="space-y-1.5 mt-2 pl-4 list-disc text-xs sm:text-sm text-slate-700 font-serif">
                     {sec.bulletPoints.map((bp, bIdx) => (
-                      <li key={bIdx}>{bp}</li>
+                      <li key={bIdx}>{renderFormattedText(bp)}</li>
                     ))}
                   </ul>
                 )}
