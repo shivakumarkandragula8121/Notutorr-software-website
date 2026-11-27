@@ -168,13 +168,52 @@ export const AspirantsAdminPage: React.FC = () => {
   // --- Handlers ---
   const handleUpdatePlan = (aspirantId: string, newPlan: 'Free' | 'Basic' | 'Pro' | 'Premium') => {
     adminService.updateAspirantPlan(aspirantId, newPlan);
+    setAspirants(adminService.getAspirants());
+    if (selectedAspirant && selectedAspirant.id === aspirantId) {
+      setSelectedAspirant({
+        ...selectedAspirant,
+        membership: { ...selectedAspirant.membership, plan: newPlan },
+      });
+    }
     showToast(`✓ Plan updated to ${newPlan} for student ${aspirantId}!`);
   };
 
   const handleToggleAutoSub = (aspirantId: string, currentAutoSub: boolean) => {
-    adminService.toggleAspirantAutoSubscription(aspirantId, !currentAutoSub);
+    const nextAuto = !currentAutoSub;
+    adminService.toggleAspirantAutoSubscription(aspirantId, nextAuto);
+    setAspirants(adminService.getAspirants());
+    if (selectedAspirant && selectedAspirant.id === aspirantId) {
+      setSelectedAspirant({
+        ...selectedAspirant,
+        membership: { ...selectedAspirant.membership, autoSubscription: nextAuto },
+      });
+    }
     showToast(
-      `✓ Auto-Subscription turned ${!currentAutoSub ? 'ON' : 'OFF'} for ${aspirantId}!`
+      `✓ Auto-Subscription turned ${nextAuto ? 'ON' : 'OFF'} for ${aspirantId}!`
+    );
+  };
+
+  const handleToggleMentorship = (aspirantId: string, currentJoined: boolean) => {
+    const nextJoined = !currentJoined;
+    adminService.updateAspirantMentorship(aspirantId, {
+      hasJoined: nextJoined,
+      assignedMentorName: nextJoined ? 'Dr. Vikas Divyakirti' : undefined,
+      mentorshipBatch: nextJoined ? '2027 Officer Guidance Batch' : undefined,
+    });
+    setAspirants(adminService.getAspirants());
+    if (selectedAspirant && selectedAspirant.id === aspirantId) {
+      setSelectedAspirant({
+        ...selectedAspirant,
+        personalMentorship: {
+          ...selectedAspirant.personalMentorship,
+          hasJoined: nextJoined,
+          assignedMentorName: nextJoined ? 'Dr. Vikas Divyakirti' : undefined,
+          mentorshipBatch: nextJoined ? '2027 Officer Guidance Batch' : undefined,
+        },
+      });
+    }
+    showToast(
+      `✓ Mentorship ${nextJoined ? 'ACTIVATED (Dr. Vikas Divyakirti assigned)' : 'DEACTIVATED'} for ${aspirantId}!`
     );
   };
 
@@ -233,15 +272,21 @@ export const AspirantsAdminPage: React.FC = () => {
       },
       education: {
         degree: newUserDegree.trim() || 'Bachelor of Arts',
+        institution: newUserCollege.trim() || 'Central University',
         college: newUserCollege.trim() || 'Central University',
+        graduationYear: Number(newUserPassingYear) || 2024,
         passingYear: Number(newUserPassingYear) || 2024,
         scoreOrCgpa: newUserScore.trim() || '75%',
       },
       upscCseDetails: {
+        targetYear: Number(newUserTargetYear) || 2027,
         yearOfAppearing: Number(newUserTargetYear) || 2027,
         totalAttempts: Number(newUserAttempts) || 1,
+        prelimsQualifiedCount: 0,
         pastPrelimsQualified: 0,
+        mainsQualifiedCount: 0,
         pastMainsQualified: 0,
+        interviewAttendedCount: 0,
         pastInterviewAttended: 0,
         optionalSubject: newUserOptional.trim() || 'Geography',
         postPreferences: [
@@ -251,6 +296,22 @@ export const AspirantsAdminPage: React.FC = () => {
           'Indian Revenue Service (IRS)',
           'Indian Audit and Accounts Service (IAAS)',
         ],
+        prelimsMarks: {
+          gs1Score: 0,
+          csatScore: 0,
+        },
+        mainsMarks: {
+          essay: 0,
+          gs1: 0,
+          gs2: 0,
+          gs3: 0,
+          gs4Ethics: 0,
+          optional1: 0,
+          optional2: 0,
+          interview: 0,
+          totalMainsScore: 0,
+          finalRank: 'Awaiting Examination',
+        },
         paperWiseMarks: {
           prelims: { gsPaper1: 0, csatPaper2: 0 },
           mains: {
@@ -647,20 +708,56 @@ export const AspirantsAdminPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. REGISTERED USERS MASTER DATA TABLE */}
+      {/* 3. REGISTERED USERS MASTER DATA TABLE WITH SCROLLBAR & ROW POPUP */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                <th className="py-3.5 px-3 text-center w-12">S.No</th>
-                <th className="py-3.5 px-4 min-w-[200px]">Aspirant Name & Contact</th>
-                <th className="py-3.5 px-4 min-w-[150px]">Location & Education</th>
-                <th className="py-3.5 px-4 min-w-[170px]">UPSC CSE & Optional</th>
-                <th className="py-3.5 px-3 min-w-[140px]">Membership Plan</th>
-                <th className="py-3.5 px-3 min-w-[120px] text-center">Auto-Sub</th>
-                <th className="py-3.5 px-3 min-w-[140px]">Mentorship</th>
-                <th className="py-3.5 px-4 min-w-[160px] text-right">Actions</th>
+        {/* Scroll Bar Notice & Instruction Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs">
+          <div className="flex items-center gap-2 text-slate-700 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
+            <span>
+              Showing <strong className="text-slate-900">{filteredAspirants.length}</strong> Aspirant Records
+            </span>
+            <span className="text-slate-400 hidden md:inline">·</span>
+            <span className="text-blue-700 font-bold hidden md:inline">
+              Click anywhere on a candidate row to open all details in popup window
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
+            <span className="px-2 py-0.5 rounded bg-white border border-slate-200 shadow-2xs font-bold text-slate-700">
+              ↔ Horizontal & Vertical Scrollbar Active
+            </span>
+          </div>
+        </div>
+
+        {/* Scrollable Table Viewport with Dedicated Scrollbars */}
+        <div className="overflow-x-auto overflow-y-auto max-h-[700px] scrollbar-thin scrollbar-thumb-slate-300 hover:scrollbar-thumb-slate-400 bg-white">
+          <table className="w-full text-left border-collapse min-w-[1450px]">
+            <thead className="sticky top-0 z-20 bg-slate-100/95 backdrop-blur-xs border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider shadow-2xs">
+              <tr>
+                <th className="py-3.5 px-3 text-center w-14 sticky left-0 bg-slate-100 z-30 border-r border-slate-200">
+                  S.No
+                </th>
+                <th className="py-3.5 px-4 min-w-[260px]">
+                  Aspirants Name & Contact
+                </th>
+                <th className="py-3.5 px-4 min-w-[240px]">
+                  Location & Education
+                </th>
+                <th className="py-3.5 px-3.5 min-w-[170px]">
+                  Membership Plan
+                </th>
+                <th className="py-3.5 px-3 min-w-[150px] text-center">
+                  Auto Subscription
+                </th>
+                <th className="py-3.5 px-3.5 min-w-[190px]">
+                  Mentorship
+                </th>
+                <th className="py-3.5 px-4 min-w-[230px]">
+                  Avatar Details (Officers Space)
+                </th>
+                <th className="py-3.5 px-4 min-w-[180px] text-right">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
@@ -677,123 +774,208 @@ export const AspirantsAdminPage: React.FC = () => {
                 return (
                   <tr
                     key={aspirant.id}
-                    className="hover:bg-slate-50/80 transition-colors group"
+                    onClick={() => {
+                      setSelectedAspirant(aspirant);
+                      setDossierTab('profile');
+                    }}
+                    className="hover:bg-blue-50/70 transition-colors group cursor-pointer border-b border-slate-100"
+                    title={`Click to open full dossier popup for ${aspirant.name}`}
                   >
-                    {/* S.No */}
-                    <td className="py-3 px-3 text-center font-bold text-slate-500 font-mono">
+                    {/* 1. S.No (Pinned Left) */}
+                    <td className="py-3.5 px-3 text-center font-bold text-slate-500 font-mono sticky left-0 bg-white group-hover:bg-blue-50/70 z-10 border-r border-slate-100">
                       {aspirant.sNo}
                     </td>
 
-                    {/* Name & Contact */}
-                    <td className="py-3 px-4">
+                    {/* 2. Aspirants Name & Contact with Profile Picture */}
+                    <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={aspirant.avatarUrl}
                           alt={aspirant.name}
-                          className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0 shadow-2xs"
+                          className="w-11 h-11 rounded-full object-cover border-2 border-slate-200 shrink-0 shadow-xs ring-1 ring-slate-100"
                         />
                         <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedAspirant(aspirant);
-                              setDossierTab('profile');
-                            }}
-                            className="font-bold text-slate-900 hover:text-[#0052CC] text-left truncate block transition-colors cursor-pointer"
-                          >
-                            {aspirant.name}
-                          </button>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
-                            <span>{aspirant.id}</span>
-                            <span>·</span>
+                          <div className="font-bold text-slate-900 group-hover:text-[#0052CC] text-sm truncate flex items-center gap-1.5 transition-colors">
+                            <span>{aspirant.name}</span>
+                            <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold">
+                              {aspirant.id}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 font-mono mt-0.5">
+                            <Phone className="w-3 h-3 text-slate-400 shrink-0" />
                             <span>{aspirant.phone}</span>
                           </div>
-                          <div className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                            {aspirant.email}
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 truncate max-w-[220px] mt-0.5">
+                            <Mail className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span className="truncate">{aspirant.email}</span>
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    {/* Location & Education */}
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-800">
-                        {aspirant.address.city}, {aspirant.address.state}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate max-w-[160px]" title={aspirant.education.degree}>
-                        {aspirant.education.degree}
-                      </div>
-                      <div className="text-[10px] text-slate-400">
-                        {aspirant.education.scoreOrCgpa} · Class of {aspirant.education.graduationYear}
-                      </div>
-                    </td>
-
-                    {/* UPSC CSE Details */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-slate-900">
-                          Target {aspirant.upscCseDetails.targetYear}
-                        </span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-mono">
-                          {aspirant.upscCseDetails.totalAttempts} Att.
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-semibold text-indigo-700 mt-0.5">
-                        Opt: {aspirant.upscCseDetails.optionalSubject}
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5 truncate max-w-[160px]" title={aspirant.upscCseDetails.postPreferences[0]}>
-                        Pref: {aspirant.upscCseDetails.postPreferences[0] || '1. IAS'}
+                    {/* 3. Location & Education */}
+                    <td className="py-3.5 px-4">
+                      <div className="space-y-1.5">
+                        <div className="flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <div className="font-bold text-slate-800 truncate max-w-[210px]">
+                              {aspirant.address.city}, {aspirant.address.state}
+                            </div>
+                            <div className="text-[10px] text-slate-400 truncate max-w-[210px]">
+                              {aspirant.address.street} {aspirant.address.pincode ? `- ${aspirant.address.pincode}` : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-start gap-1.5 pt-1 border-t border-slate-100">
+                          <GraduationCap className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <div className="text-[11px] font-semibold text-slate-700 truncate max-w-[210px]" title={aspirant.education.degree}>
+                              {aspirant.education.degree}
+                            </div>
+                            <div className="text-[10px] text-slate-400 truncate max-w-[210px]">
+                              {aspirant.education.institution || aspirant.education.college} · {aspirant.education.scoreOrCgpa} (Class of {aspirant.education.graduationYear || aspirant.education.passingYear})
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </td>
 
-                    {/* Membership Plan */}
-                    <td className="py-3 px-3">
-                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${planBadge}`}>
-                        {aspirant.membership.plan}
+                    {/* 4. Membership Plan */}
+                    <td className="py-3.5 px-3.5">
+                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${planBadge}`}>
+                        {aspirant.membership.plan} Plan
                       </span>
-                      <div className="text-[10px] text-slate-400 mt-1">
-                        {aspirant.membership.billingCycle} · {aspirant.membership.status}
+                      <div className="text-[10px] text-slate-500 mt-1 font-medium">
+                        {aspirant.membership.billingCycle} · <span className="text-emerald-700 font-bold">{aspirant.membership.status}</span>
+                      </div>
+                      <div className="mt-1.5" onClick={(e) => e.stopPropagation()}>
+                        <select
+                          value={aspirant.membership.plan}
+                          onChange={(e) =>
+                            handleUpdatePlan(aspirant.id, e.target.value as AdminAspirantUser['membership']['plan'])
+                          }
+                          className="text-[10px] font-bold py-1 px-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 cursor-pointer outline-none focus:border-[#0052CC] shadow-2xs"
+                          title="Instant membership plan override"
+                        >
+                          <option value="Free">Free</option>
+                          <option value="Basic">Basic (₹99)</option>
+                          <option value="Pro">Pro (₹249)</option>
+                          <option value="Premium">Premium (₹499)</option>
+                        </select>
                       </div>
                     </td>
 
-                    {/* Auto-Subscription Toggle */}
-                    <td className="py-3 px-3 text-center">
+                    {/* 5. Auto Subscription Toggle */}
+                    <td className="py-3.5 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => handleToggleAutoSub(aspirant.id, aspirant.membership.autoSubscription)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleAutoSub(aspirant.id, aspirant.membership.autoSubscription);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black border transition-all cursor-pointer shadow-2xs ${
                           aspirant.membership.autoSubscription
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
                             : 'bg-slate-100 text-slate-500 border-slate-300 hover:bg-slate-200'
                         }`}
-                        title="Click to toggle Auto-Subscription"
+                        title="Click to toggle Auto-Subscription ON / OFF"
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${aspirant.membership.autoSubscription ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                        <span>{aspirant.membership.autoSubscription ? 'ON' : 'OFF'}</span>
+                        <span className={`w-2 h-2 rounded-full ${aspirant.membership.autoSubscription ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+                        <span>{aspirant.membership.autoSubscription ? 'AUTO-RENEW ON' : 'DISABLED'}</span>
                       </button>
                     </td>
 
-                    {/* Mentorship Status */}
-                    <td className="py-3 px-3">
-                      {aspirant.personalMentorship.hasJoined ? (
-                        <div>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                            <Check className="w-3 h-3" /> Joined
-                          </span>
-                          <div className="text-[10px] text-slate-500 truncate max-w-[130px] mt-0.5" title={aspirant.personalMentorship.assignedMentorName}>
-                            {aspirant.personalMentorship.assignedMentorName?.split(',')[0]}
+                    {/* 6. Mentorship */}
+                    <td className="py-3.5 px-3.5">
+                      {aspirant.personalMentorship?.hasJoined ? (
+                        <div className="space-y-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleMentorship(aspirant.id, true);
+                            }}
+                            className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300 transition-colors cursor-pointer"
+                            title="Click to toggle mentorship status"
+                          >
+                            <Check className="w-3 h-3 text-emerald-600" />
+                            <span>Joined Mentorship</span>
+                          </button>
+                          <div className="text-[11px] font-semibold text-slate-800 truncate max-w-[170px]" title={aspirant.personalMentorship.assignedMentorName}>
+                            {aspirant.personalMentorship.assignedMentorName?.split(',')[0] || 'Dr. Vikas Divyakirti'}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {aspirant.personalMentorship.mentorshipBatch || 'Officer Guidance Batch'}
                           </div>
                         </div>
                       ) : (
-                        <span className="text-[10px] font-medium text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
-                          Not Joined
-                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleMentorship(aspirant.id, false);
+                          }}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full border border-slate-300 transition-colors cursor-pointer"
+                          title="Click to enroll candidate in Personal Mentorship"
+                        >
+                          <span>Not Joined</span>
+                          <span className="text-[9px] text-slate-400">(Self Study)</span>
+                        </button>
                       )}
                     </td>
 
-                    {/* Actions */}
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    {/* 7. Avatar Details (Officers Space) */}
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 via-amber-400/10 to-amber-600/30 border border-amber-300 text-amber-800 font-black text-sm flex items-center justify-center shrink-0 shadow-2xs overflow-hidden relative">
+                          {aspirant.officersSpaceAvatar?.avatarPic && aspirant.officersSpaceAvatar.avatarPic.startsWith('http') ? (
+                            <img
+                              src={aspirant.officersSpaceAvatar.avatarPic}
+                              alt={aspirant.officersSpaceAvatar.handle}
+                              className="w-full h-full object-cover absolute inset-0"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
+                          ) : null}
+                          <span className="text-amber-700 font-black text-base select-none">
+                            ★
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-mono font-bold text-slate-900 text-xs flex items-center gap-1.5 flex-wrap">
+                            <span className="truncate">{aspirant.officersSpaceAvatar?.handle || `@officer_${aspirant.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}`}</span>
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300 shrink-0">
+                              {aspirant.officersSpaceAvatar?.cadre || 'UPSC 2027'}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5 font-semibold">
+                            <span className="text-amber-700 font-bold">★ {aspirant.officersSpaceAvatar?.reputationPoints ?? 100} pts</span>
+                            <span>·</span>
+                            <span>{aspirant.officersSpaceAvatar?.totalDebates ?? 0} Debates</span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* 8. Actions */}
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        {/* View Details Popup Button */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedAspirant(aspirant);
+                            setDossierTab('profile');
+                          }}
+                          className="px-2.5 py-1 bg-[#0052CC] hover:bg-[#0040A8] text-white text-[11px] font-bold rounded-lg shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Open complete candidate dossier in popup window"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Details</span>
+                        </button>
+
                         {/* Send Notification Button */}
                         <button
                           type="button"
@@ -802,7 +984,7 @@ export const AspirantsAdminPage: React.FC = () => {
                             setNotifTitle(`Message from Academy Director`);
                             setNotifMessage('');
                           }}
-                          className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer border border-slate-200"
                           title="Send targeted custom notification (text + image)"
                         >
                           <Send className="w-3.5 h-3.5" />
@@ -810,7 +992,7 @@ export const AspirantsAdminPage: React.FC = () => {
 
                         {/* Active Candidate Session Switcher */}
                         {activeCandidateName === aspirant.name ? (
-                          <span className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
+                          <span className="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
                             Active
                           </span>
                         ) : (
@@ -823,34 +1005,6 @@ export const AspirantsAdminPage: React.FC = () => {
                             Login
                           </button>
                         )}
-
-                        {/* View Dossier Button */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedAspirant(aspirant);
-                            setDossierTab('profile');
-                          }}
-                          className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold rounded-lg transition-colors cursor-pointer"
-                          title="Open complete candidate dossier"
-                        >
-                          View Dossier
-                        </button>
-
-                        {/* Fast Plan Change */}
-                        <select
-                          value={aspirant.membership.plan}
-                          onChange={(e) =>
-                            handleUpdatePlan(aspirant.id, e.target.value as AdminAspirantUser['membership']['plan'])
-                          }
-                          className="text-[11px] font-bold py-1 px-1.5 rounded-lg border border-slate-200 bg-white cursor-pointer outline-none focus:border-[#0052CC]"
-                          title="Instant membership plan override"
-                        >
-                          <option value="Free">Free</option>
-                          <option value="Basic">Basic (₹99)</option>
-                          <option value="Pro">Pro (₹249)</option>
-                          <option value="Premium">Premium (₹499)</option>
-                        </select>
 
                         {/* Delete User Button */}
                         <button
@@ -884,20 +1038,39 @@ export const AspirantsAdminPage: React.FC = () => {
                 <img
                   src={selectedAspirant.avatarUrl}
                   alt={selectedAspirant.name}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
+                  className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-md ring-2 ring-blue-500/30"
                 />
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-slate-900">{selectedAspirant.name}</h2>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xl font-bold text-slate-900">{selectedAspirant.name}</h2>
                     <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-200/80 text-slate-700 font-bold">
                       {selectedAspirant.id}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800">
+                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-extrabold border ${
+                      selectedAspirant.membership.plan === 'Premium' ? 'bg-amber-100 text-amber-800 border-amber-300' :
+                      selectedAspirant.membership.plan === 'Pro' ? 'bg-purple-100 text-purple-800 border-purple-300' :
+                      selectedAspirant.membership.plan === 'Basic' ? 'bg-blue-100 text-blue-800 border-blue-300' :
+                      'bg-slate-100 text-slate-700 border-slate-300'
+                    }`}>
                       {selectedAspirant.membership.plan} Tier
                     </span>
+                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${
+                      selectedAspirant.membership.autoSubscription ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                    }`}>
+                      Auto-Sub: {selectedAspirant.membership.autoSubscription ? 'ON' : 'OFF'}
+                    </span>
+                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold ${
+                      selectedAspirant.personalMentorship?.hasJoined ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      Mentorship: {selectedAspirant.personalMentorship?.hasJoined ? 'Joined' : 'Self-Study'}
+                    </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {selectedAspirant.phone} · {selectedAspirant.email} · {selectedAspirant.address.city}, {selectedAspirant.address.state}
+                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-slate-700">{selectedAspirant.phone}</span>
+                    <span>·</span>
+                    <span className="text-slate-600">{selectedAspirant.email}</span>
+                    <span>·</span>
+                    <span>{selectedAspirant.address.city}, {selectedAspirant.address.state}</span>
                   </p>
                 </div>
               </div>
@@ -1002,11 +1175,15 @@ export const AspirantsAdminPage: React.FC = () => {
                       </div>
                       <div>
                         <span className="text-slate-400 block text-[11px]">College / University:</span>
-                        <span className="font-semibold text-slate-800">{selectedAspirant.education.institution}</span>
+                        <span className="font-semibold text-slate-800">
+                          {selectedAspirant.education.institution || (selectedAspirant.education as any).college || 'Central University'}
+                        </span>
                       </div>
                       <div>
                         <span className="text-slate-400 block text-[11px]">Graduation Year:</span>
-                        <span className="font-semibold text-slate-800">{selectedAspirant.education.graduationYear}</span>
+                        <span className="font-semibold text-slate-800">
+                          {selectedAspirant.education.graduationYear || (selectedAspirant.education as any).passingYear || 2024}
+                        </span>
                       </div>
                       <div>
                         <span className="text-slate-400 block text-[11px]">Score / CGPA:</span>
@@ -1034,136 +1211,143 @@ export const AspirantsAdminPage: React.FC = () => {
               )}
 
               {/* TAB 2: UPSC CSE & MARKS */}
-              {dossierTab === 'upsc' && (
-                <div className="space-y-6">
-                  {/* Preparation Track Record */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-center">
-                      <span className="text-[11px] text-slate-500 block">Total Attempts</span>
-                      <span className="text-xl font-bold text-slate-900">{selectedAspirant.upscCseDetails.totalAttempts}</span>
-                    </div>
-                    <div className="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
-                      <span className="text-[11px] text-emerald-700 block">Prelims Cleared</span>
-                      <span className="text-xl font-bold text-emerald-800">{selectedAspirant.upscCseDetails.prelimsQualifiedCount}</span>
-                    </div>
-                    <div className="p-3.5 bg-blue-50 rounded-xl border border-blue-200 text-center">
-                      <span className="text-[11px] text-blue-700 block">Mains Cleared</span>
-                      <span className="text-xl font-bold text-blue-800">{selectedAspirant.upscCseDetails.mainsQualifiedCount}</span>
-                    </div>
-                    <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-center">
-                      <span className="text-[11px] text-amber-700 block">Personality Test</span>
-                      <span className="text-xl font-bold text-amber-800">{selectedAspirant.upscCseDetails.interviewAttendedCount}</span>
-                    </div>
-                  </div>
-
-                  {/* Optional & Post Preferences */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        Optional Subject
-                      </span>
-                      <div className="text-base font-bold text-indigo-700">
-                        {selectedAspirant.upscCseDetails.optionalSubject}
+              {dossierTab === 'upsc' && (() => {
+                const upsc = selectedAspirant.upscCseDetails;
+                const prelimsMarks = upsc.prelimsMarks || (upsc as any).paperWiseMarks?.prelims || { gs1Score: 0, csatScore: 0 };
+                const mainsMarks = upsc.mainsMarks || (upsc as any).paperWiseMarks?.mains || {
+                  essay: 0, gs1: 0, gs2: 0, gs3: 0, gs4Ethics: 0, optional1: 0, optional2: 0, interview: 0, totalMainsScore: 0, finalRank: 'Awaiting 2027'
+                };
+                return (
+                  <div className="space-y-6">
+                    {/* Preparation Track Record */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                        <span className="text-[11px] text-slate-500 block">Total Attempts</span>
+                        <span className="text-xl font-bold text-slate-900">{upsc.totalAttempts}</span>
                       </div>
-                      <p className="text-xs text-slate-500">
-                        Enrolled in faculty answer writing review cycle.
-                      </p>
+                      <div className="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
+                        <span className="text-[11px] text-emerald-700 block">Prelims Cleared</span>
+                        <span className="text-xl font-bold text-emerald-800">{upsc.prelimsQualifiedCount ?? (upsc as any).pastPrelimsQualified ?? 0}</span>
+                      </div>
+                      <div className="p-3.5 bg-blue-50 rounded-xl border border-blue-200 text-center">
+                        <span className="text-[11px] text-blue-700 block">Mains Cleared</span>
+                        <span className="text-xl font-bold text-blue-800">{upsc.mainsQualifiedCount ?? (upsc as any).pastMainsQualified ?? 0}</span>
+                      </div>
+                      <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-center">
+                        <span className="text-[11px] text-amber-700 block">Personality Test</span>
+                        <span className="text-xl font-bold text-amber-800">{upsc.interviewAttendedCount ?? (upsc as any).pastInterviewAttended ?? 0}</span>
+                      </div>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        Post Preferences Hierarchy
-                      </span>
-                      <ol className="text-xs space-y-1 text-slate-700 font-medium">
-                        {selectedAspirant.upscCseDetails.postPreferences.map((pref, idx) => (
-                          <li key={idx}>{pref}</li>
-                        ))}
-                      </ol>
-                    </div>
-                  </div>
+                    {/* Optional & Post Preferences */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          Optional Subject
+                        </span>
+                        <div className="text-base font-bold text-indigo-700">
+                          {upsc.optionalSubject}
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          Enrolled in faculty answer writing review cycle.
+                        </p>
+                      </div>
 
-                  {/* Paper-Wise Marks Breakdown Table */}
-                  <div className="border border-slate-200 rounded-xl overflow-hidden">
-                    <div className="bg-slate-50 p-3 border-b border-slate-200 font-bold text-xs text-slate-800">
-                      Paper-Wise Marks Breakdown (Last Examination Track Record)
+                      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          Post Preferences Hierarchy
+                        </span>
+                        <ol className="text-xs space-y-1 text-slate-700 font-medium">
+                          {(upsc.postPreferences || []).map((pref, idx) => (
+                            <li key={idx}>{idx + 1}. {pref}</li>
+                          ))}
+                        </ol>
+                      </div>
                     </div>
-                    <table className="w-full text-xs">
-                      <thead className="bg-slate-100 text-[11px] text-slate-600 uppercase">
-                        <tr>
-                          <th className="py-2 px-3 text-left">Exam / Paper</th>
-                          <th className="py-2 px-3 text-right">Marks Obtained</th>
-                          <th className="py-2 px-3 text-right">Qualifying / Max</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Prelims GS Paper-1</td>
-                          <td className="py-2 px-3 text-right font-bold text-blue-700">
-                            {selectedAspirant.upscCseDetails.prelimsMarks.gs1Score}
-                          </td>
-                          <td className="py-2 px-3 text-right text-slate-400">200</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Prelims CSAT Paper-2</td>
-                          <td className="py-2 px-3 text-right font-bold text-emerald-700">
-                            {selectedAspirant.upscCseDetails.prelimsMarks.csatScore}
-                          </td>
-                          <td className="py-2 px-3 text-right text-slate-400">200 (Qualifying &gt; 66.7)</td>
-                        </tr>
-                        <tr className="bg-slate-50/50">
-                          <td className="py-2 px-3 font-semibold">Mains Essay (Paper-I)</td>
-                          <td className="py-2 px-3 text-right font-bold">{selectedAspirant.upscCseDetails.mainsMarks.essay}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Mains GS-1 (Paper-II)</td>
-                          <td className="py-2 px-3 text-right font-bold">{selectedAspirant.upscCseDetails.mainsMarks.gs1}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Mains GS-2 (Paper-III)</td>
-                          <td className="py-2 px-3 text-right font-bold">{selectedAspirant.upscCseDetails.mainsMarks.gs2}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Mains GS-3 (Paper-IV)</td>
-                          <td className="py-2 px-3 text-right font-bold">{selectedAspirant.upscCseDetails.mainsMarks.gs3}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Mains GS-4 Ethics (Paper-V)</td>
-                          <td className="py-2 px-3 text-right font-bold">{selectedAspirant.upscCseDetails.mainsMarks.gs4Ethics}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Optional Paper 1</td>
-                          <td className="py-2 px-3 text-right font-bold text-indigo-700">{selectedAspirant.upscCseDetails.mainsMarks.optional1}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 px-3 font-semibold">Optional Paper 2</td>
-                          <td className="py-2 px-3 text-right font-bold text-indigo-700">{selectedAspirant.upscCseDetails.mainsMarks.optional2}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">250</td>
-                        </tr>
-                        <tr className="bg-amber-50/50">
-                          <td className="py-2 px-3 font-semibold">Personality Test / Interview</td>
-                          <td className="py-2 px-3 text-right font-bold text-amber-800">{selectedAspirant.upscCseDetails.mainsMarks.interview}</td>
-                          <td className="py-2 px-3 text-right text-slate-400">275</td>
-                        </tr>
-                        <tr className="bg-slate-100 font-bold">
-                          <td className="py-2 px-3">Total Aggregate Score & Standing</td>
-                          <td className="py-2 px-3 text-right text-sm text-[#0052CC]">
-                            {selectedAspirant.upscCseDetails.mainsMarks.totalMainsScore}
-                          </td>
-                          <td className="py-2 px-3 text-right font-mono text-[11px] text-slate-600">
-                            {selectedAspirant.upscCseDetails.mainsMarks.finalRank || 'Awaiting 2027'}
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+
+                    {/* Paper-Wise Marks Breakdown Table */}
+                    <div className="border border-slate-200 rounded-xl overflow-hidden">
+                      <div className="bg-slate-50 p-3 border-b border-slate-200 font-bold text-xs text-slate-800">
+                        Paper-Wise Marks Breakdown (Last Examination Track Record)
+                      </div>
+                      <table className="w-full text-xs">
+                        <thead className="bg-slate-100 text-[11px] text-slate-600 uppercase">
+                          <tr>
+                            <th className="py-2 px-3 text-left">Exam / Paper</th>
+                            <th className="py-2 px-3 text-right">Marks Obtained</th>
+                            <th className="py-2 px-3 text-right">Qualifying / Max</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Prelims GS Paper-1</td>
+                            <td className="py-2 px-3 text-right font-bold text-blue-700">
+                              {prelimsMarks.gs1Score ?? (prelimsMarks as any).gsPaper1 ?? 0}
+                            </td>
+                            <td className="py-2 px-3 text-right text-slate-400">200</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Prelims CSAT Paper-2</td>
+                            <td className="py-2 px-3 text-right font-bold text-emerald-700">
+                              {prelimsMarks.csatScore ?? (prelimsMarks as any).csatPaper2 ?? 0}
+                            </td>
+                            <td className="py-2 px-3 text-right text-slate-400">200 (Qualifying &gt; 66.7)</td>
+                          </tr>
+                          <tr className="bg-slate-50/50">
+                            <td className="py-2 px-3 font-semibold">Mains Essay (Paper-I)</td>
+                            <td className="py-2 px-3 text-right font-bold">{mainsMarks.essay ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Mains GS-1 (Paper-II)</td>
+                            <td className="py-2 px-3 text-right font-bold">{mainsMarks.gs1 ?? (mainsMarks as any).gsPaper1 ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Mains GS-2 (Paper-III)</td>
+                            <td className="py-2 px-3 text-right font-bold">{mainsMarks.gs2 ?? (mainsMarks as any).gsPaper2 ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Mains GS-3 (Paper-IV)</td>
+                            <td className="py-2 px-3 text-right font-bold">{mainsMarks.gs3 ?? (mainsMarks as any).gsPaper3 ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Mains GS-4 Ethics (Paper-V)</td>
+                            <td className="py-2 px-3 text-right font-bold">{mainsMarks.gs4Ethics ?? (mainsMarks as any).gsPaper4Ethics ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Optional Paper 1</td>
+                            <td className="py-2 px-3 text-right font-bold text-indigo-700">{mainsMarks.optional1 ?? (mainsMarks as any).optionalPaper1 ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2 px-3 font-semibold">Optional Paper 2</td>
+                            <td className="py-2 px-3 text-right font-bold text-indigo-700">{mainsMarks.optional2 ?? (mainsMarks as any).optionalPaper2 ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">250</td>
+                          </tr>
+                          <tr className="bg-amber-50/50">
+                            <td className="py-2 px-3 font-semibold">Personality Test / Interview</td>
+                            <td className="py-2 px-3 text-right font-bold text-amber-800">{mainsMarks.interview ?? (mainsMarks as any).personalityTestInterview ?? 0}</td>
+                            <td className="py-2 px-3 text-right text-slate-400">275</td>
+                          </tr>
+                          <tr className="bg-slate-100 font-bold">
+                            <td className="py-2 px-3">Total Aggregate Score & Standing</td>
+                            <td className="py-2 px-3 text-right text-sm text-[#0052CC]">
+                              {mainsMarks.totalMainsScore ?? (mainsMarks as any).totalMarks ?? 0}
+                            </td>
+                            <td className="py-2 px-3 text-right font-mono text-[11px] text-slate-600">
+                              {mainsMarks.finalRank || 'Awaiting 2027'}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* TAB 3: OFFICERS SPACE AVATAR */}
               {dossierTab === 'officersSpace' && (
@@ -1323,18 +1507,27 @@ export const AspirantsAdminPage: React.FC = () => {
               {dossierTab === 'mentorship' && (
                 <div className="space-y-5">
                   <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                       <div>
                         <h4 className="text-sm font-bold text-slate-800">1-on-1 Faculty Mentorship</h4>
                         <p className="text-xs text-slate-400">Personalized guidance and answer evaluation</p>
                       </div>
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                        selectedAspirant.personalMentorship.hasJoined
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}>
-                        {selectedAspirant.personalMentorship.hasJoined ? 'Mentorship Active' : 'Not Enrolled'}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold text-slate-700">Mentorship Status:</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleToggleMentorship(selectedAspirant.id, selectedAspirant.personalMentorship?.hasJoined);
+                          }}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            selectedAspirant.personalMentorship?.hasJoined
+                              ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                              : 'bg-slate-200 text-slate-700 border-slate-300'
+                          }`}
+                        >
+                          Mentorship: {selectedAspirant.personalMentorship?.hasJoined ? 'ACTIVE (ENROLLED)' : 'NOT ENROLLED (OFF)'}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
