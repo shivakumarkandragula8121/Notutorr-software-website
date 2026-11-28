@@ -363,11 +363,11 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = ({
 
   // Default: Learning Space Landing Page with all 19 subjects
   return (
-    <div className="w-full h-full flex flex-col items-center overflow-hidden select-none animate-in fade-in duration-200">
+    <div className="w-full h-full flex flex-col items-center overflow-hidden select-none animate-in fade-in duration-200 bg-[#080C13]">
       {/* 1. COMPACT TOP ATTACHED HERO BANNER (MATCHING STUDY PLAN BANNER HEIGHT) */}
       <section
         aria-label="Learning Space Header Banner"
-        className="w-full shrink-0 relative h-[120px] sm:h-[135px] lg:h-[145px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
+        className="w-full shrink-0 relative h-[120px] sm:h-[135px] lg:h-[145px] overflow-hidden border-b border-[#293A52] bg-[#141B26]"
       >
         <img
           src={bannerUrl}
@@ -375,25 +375,25 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = ({
             (e.currentTarget as HTMLImageElement).src = LEARNING_SPACE_BANNER_PUBLIC;
           }}
           alt="Learning Space Foundation Banner"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-center opacity-85"
           width={1920}
           height={800}
           loading="eager"
         />
 
         {/* Soft Ambient Scrim & Integrated Playfair Heading */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-black/20 flex flex-col items-center justify-center text-center p-3 sm:p-5 select-none">
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-2xs text-amber-800 text-[11px] font-bold mb-1.5 border border-white/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <CalendarCheck2 className="w-3 h-3 text-amber-600" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080C13] via-[#101319]/60 to-transparent flex flex-col items-center justify-center text-center p-3 sm:p-5 select-none">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#141B26]/90 backdrop-blur-md shadow-sm text-[#3294FF] text-[11px] font-bold mb-1.5 border border-[#293A52]">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <CalendarCheck2 className="w-3 h-3 text-[#3294FF]" />
             <span>UPSC CSE 2027 · General Studies & CSAT</span>
           </div>
 
-          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] tracking-tight">
+          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-[#F4F7FC] drop-shadow-md tracking-tight">
             Learning Space
           </h1>
 
-          <p className="text-[11px] sm:text-xs text-white/90 font-medium max-w-md mt-0.5 drop-shadow-xs leading-normal">
+          <p className="text-[11px] sm:text-xs text-[#A6B1C2] font-medium max-w-md mt-0.5 leading-normal">
             Master foundational concepts, faculty lecture archives, and core syllabus subjects.
           </p>
         </div>
@@ -413,14 +413,14 @@ export const NotutorrCoursesView: React.FC<NotutorrCoursesViewProps> = ({
                 type="button"
                 onClick={() => setActiveSubject(item)}
                 title={item.name}
-                className="group flex items-center gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(0,0,0,0.06)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-pointer text-left min-w-0"
+                className="group flex items-center gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl sm:rounded-[14px] bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#3294FF]/60 hover:bg-[#1B293D] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 cursor-pointer text-left min-w-0"
               >
                 <div
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-200`}
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-[#141B26] border border-[#293A52] text-[#3294FF] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 group-hover:border-[#1677F8] transition-all duration-200"
                 >
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
-                <span className="text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-slate-950 transition-colors tracking-tight truncate">
+                <span className="text-[11px] sm:text-xs font-bold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors tracking-tight truncate">
                   {item.name}
                 </span>
               </button>

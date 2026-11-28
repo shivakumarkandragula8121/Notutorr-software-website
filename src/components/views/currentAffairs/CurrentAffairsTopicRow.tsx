@@ -19,10 +19,10 @@ export const CurrentAffairsTopicRow: React.FC<CurrentAffairsTopicRowProps> = ({
       {/* 1. TOPIC ROW CARD */}
       <div
         onClick={onToggle}
-        className={`group w-full p-4 sm:p-5 rounded-2xl bg-white border transition-all duration-200 cursor-pointer ${
+        className={`group w-full p-4 sm:p-5 rounded-[14px] bg-[#172235] border transition-all duration-200 cursor-pointer text-[#F4F7FC] ${
           isExpanded
-            ? 'border-rose-400 shadow-[0_6px_20px_rgba(225,29,72,0.08)] bg-gradient-to-r from-rose-50/20 via-white to-white'
-            : 'border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-slate-300 hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)]'
+            ? 'border-[#1677F8] shadow-lg shadow-blue-500/10 bg-[#1B293D]'
+            : 'border-[#293A52] hover:border-[#3294FF] hover:bg-[#1B293D]'
         }`}
       >
         <div className="flex items-center justify-between gap-4">
@@ -30,10 +30,10 @@ export const CurrentAffairsTopicRow: React.FC<CurrentAffairsTopicRowProps> = ({
           <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
             {/* Serial Number Badge */}
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs sm:text-sm shadow-2xs transition-colors duration-200 ${
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 font-bold text-xs sm:text-sm transition-colors duration-200 ${
                 isExpanded
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-rose-50 border border-rose-200/80 text-rose-700 group-hover:bg-rose-100'
+                  ? 'bg-[#1677F8] text-white shadow-xs'
+                  : 'bg-[#141B26] border border-[#293A52] text-[#3294FF] group-hover:border-[#3294FF]'
               }`}
             >
               {topic.serialNo}
@@ -42,27 +42,27 @@ export const CurrentAffairsTopicRow: React.FC<CurrentAffairsTopicRowProps> = ({
             <div className="min-w-0 flex-1">
               {/* Badges strip: Paper name, Subject name, Source */}
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#141B26] text-[#3294FF] text-[10px] font-bold border border-[#293A52]">
                   {topic.paperName}
                 </span>
 
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-semibold border border-amber-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#141B26] text-amber-300 text-[10px] font-semibold border border-[#293A52]">
                   {topic.subjectName}
                 </span>
 
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-medium border border-slate-200">
-                  <Newspaper className="w-2.5 h-2.5 text-slate-500" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#141B26] text-[#A6B1C2] text-[10px] font-medium border border-[#293A52]">
+                  <Newspaper className="w-2.5 h-2.5 text-[#778397]" />
                   {topic.source}
                 </span>
               </div>
 
               {/* Topic Name */}
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-rose-700 transition-colors leading-snug">
+              <h3 className="text-xs sm:text-sm font-bold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors leading-snug">
                 {topic.topicName}
               </h3>
 
               {/* Context Summary Preview */}
-              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5 font-normal">
+              <p className="text-[11px] sm:text-xs text-[#A6B1C2] line-clamp-1 mt-0.5 font-normal">
                 {topic.summary}
               </p>
             </div>
@@ -76,10 +76,10 @@ export const CurrentAffairsTopicRow: React.FC<CurrentAffairsTopicRowProps> = ({
                 e.stopPropagation();
                 onToggle();
               }}
-              className={`group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all duration-200 cursor-pointer ${
+              className={`group/btn flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] border text-xs font-bold transition-all duration-200 cursor-pointer ${
                 isExpanded
-                  ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-2xs'
+                  ? 'bg-[#1677F8] border-[#1677F8] text-white shadow-xs'
+                  : 'bg-[#141B26] border-[#293A52] text-[#A6B1C2] hover:text-[#F4F7FC] hover:border-[#3294FF] hover:bg-[#1B293D]'
               }`}
               title={isExpanded ? 'Collapse Analysis' : 'Expand Editorial Document'}
             >

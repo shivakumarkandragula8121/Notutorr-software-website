@@ -281,15 +281,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         {/* Main Heading in Font Playfair Display */}
         <section aria-label="Welcome Greeting" className="text-center mb-3 sm:mb-4">
           {announcement?.isActive && announcement.text && (
-            <div className="mb-2 sm:mb-2.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50/95 border border-blue-200/80 text-[#0052CC] text-xs font-semibold shadow-2xs animate-in fade-in">
-              <span className="px-1.5 py-0.5 rounded-full bg-[#0052CC] text-white text-[9px] font-black uppercase tracking-wider">
+            <div className="mb-2 sm:mb-2.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#172235] border border-[#293A52] text-[#3294FF] text-xs font-semibold shadow-xs animate-in fade-in">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#1677F8] text-white text-[9px] font-bold uppercase tracking-wider">
                 {announcement.badge}
               </span>
-              <span className="truncate max-w-sm sm:max-w-md">{announcement.text}</span>
+              <span className="truncate max-w-sm sm:max-w-md text-[#F4F7FC]">{announcement.text}</span>
             </div>
           )}
 
-          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-800">
+          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F4F7FC]">
             {formatGreeting(headlineTemplate, currentUsername)}
           </h1>
         </section>
@@ -299,7 +299,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           aria-label="Daily Advertising Banner"
           className="w-full"
         >
-          <div className="w-full max-h-[220px] sm:max-h-[250px] lg:max-h-[275px] aspect-[21/9] sm:aspect-[2.4/1] rounded-3xl overflow-hidden border-2 border-white shadow-[0_10px_25px_-5px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] bg-[#F8FAFC] transition-all duration-300">
+          <div className="w-full max-h-[220px] sm:max-h-[250px] lg:max-h-[275px] aspect-[21/9] sm:aspect-[2.4/1] rounded-[16px] overflow-hidden border border-[#293A52] shadow-2xl bg-[#141B26] transition-all duration-300">
             <img
               src={imageSrc}
               onError={() => setImageSrc(HOME_BANNER_1920X800_PUBLIC)}
@@ -319,13 +319,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveModal('habits')}
-              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-emerald-300 hover:shadow-[0_8px_20px_rgba(16,185,129,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#008C95] hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               title="1. Track daily UPSC habits"
             >
-              <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <div className="w-7 h-7 rounded-full bg-[#12282B] text-[#00C4D0] border border-[#008C95]/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
                 <Repeat className="w-4 h-4" />
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-[#00C4D0] transition-colors">
                 Habits
               </span>
             </button>
@@ -334,13 +334,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveModal('skills')}
-              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-amber-300 hover:shadow-[0_8px_20px_rgba(245,158,11,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-amber-400 hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               title="2. Manage UPSC skills & answer writing"
             >
-              <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <div className="w-7 h-7 rounded-full bg-[#282116] text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
                 <Lightbulb className="w-4 h-4" />
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-amber-700 transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-amber-400 transition-colors">
                 Skills
               </span>
             </button>
@@ -349,13 +349,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveModal('plan')}
-              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-blue-300 hover:shadow-[0_8px_20px_rgba(59,130,246,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#3294FF] hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               title="3. View and organize today's study plan"
             >
-              <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <div className="w-7 h-7 rounded-full bg-[#141B26] text-[#3294FF] border border-[#1677F8]/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
                 <CalendarCheck2 className="w-4 h-4" />
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors">
                 Today plan
               </span>
             </button>
@@ -364,13 +364,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveModal('journal')}
-              className="group flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-full bg-white border border-[#E8E5DF] shadow-[0_4px_14px_rgba(0,0,0,0.04),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-indigo-300 hover:shadow-[0_8px_20px_rgba(99,102,241,0.15)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-indigo-400 hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
               title="4. Private encrypted student reflection journal"
             >
-              <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:rotate-12 transition-transform">
+              <div className="w-7 h-7 rounded-full bg-[#162438] text-indigo-300 border border-indigo-500/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
                 <BookMarked className="w-4 h-4" />
               </div>
-              <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-indigo-700 transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-indigo-300 transition-colors">
                 Journal
               </span>
             </button>
@@ -378,16 +378,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </section>
       </div>
 
-      {/* 3. BALANCED MIDDLE SPACE: Eliminates excessive whitespace below 4 shortcut buttons */}
+      {/* 3. BALANCED MIDDLE SPACE */}
       <div
         style={{ flex: '1.7 1 0px', minHeight: '2rem' }}
         className="w-full shrink-0 pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* 4. MOTIVATIONAL QUOTE: More readable and visually prominent, centered and responsive */}
+      {/* 4. MOTIVATIONAL QUOTE */}
       <section aria-label="Motivational Quote" className="w-full shrink-0 text-center px-4">
-        <p className="text-base sm:text-lg md:text-xl font-bold text-slate-800 tracking-tight max-w-3xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg md:text-xl font-bold text-[#F4F7FC] tracking-tight max-w-3xl mx-auto leading-relaxed">
           &ldquo;{quotation.quote}&rdquo;
         </p>
       </section>

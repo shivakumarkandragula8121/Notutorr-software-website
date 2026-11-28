@@ -192,51 +192,51 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
   return (
     <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200 select-none pb-12">
       {/* 1. TOP ASPIRANT MASTER CARD */}
-      <div className="p-6 bg-gradient-to-r from-slate-100/90 via-white to-blue-50/50 rounded-3xl border-2 border-white shadow-[0_10px_25px_-4px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="p-6 bg-[#141B26] rounded-[16px] border border-[#293A52] shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Left: Avatar + Identity */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
           <div className="relative group">
             <img
               src={profile.avatarUrl}
               alt={profile.name}
-              className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl object-cover ring-4 ring-white shadow-md border border-slate-200"
+              className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl object-cover ring-4 ring-[#293A52] shadow-md border border-[#293A52]"
             />
-            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-2 ring-white shadow-xs" title="Verified Candidate">
+            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-2 ring-[#141B26] shadow-xs" title="Verified Candidate">
               <ShieldCheck className="w-3.5 h-3.5" />
             </span>
           </div>
 
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-[#F4F7FC] tracking-tight">
                 {profile.name}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1 shadow-2xs">
-                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 flex items-center gap-1 shadow-xs">
+                <ShieldCheck className="w-3 h-3 text-emerald-400" />
                 Verified Candidate #{profile.aspirantId}
               </span>
             </div>
 
-            <p className="text-xs text-slate-500 font-medium flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <p className="text-xs text-[#A6B1C2] font-medium flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <span className="flex items-center gap-1">
-                <Mail className="w-3.5 h-3.5 text-slate-400" />
+                <Mail className="w-3.5 h-3.5 text-[#778397]" />
                 {profile.email}
               </span>
               <span>·</span>
               <span className="flex items-center gap-1">
-                <Phone className="w-3.5 h-3.5 text-slate-400" />
+                <Phone className="w-3.5 h-3.5 text-[#778397]" />
                 {profile.phone || '+91 98765 43210'}
               </span>
             </p>
 
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172235] text-[#3294FF] border border-[#293A52]">
                 {profile.examTarget}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172235] text-purple-400 border border-[#293A52]">
                 {profile.optionalSubject}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172235] text-[#A6B1C2] border border-[#293A52]">
                 {profile.attemptTarget}
               </span>
             </div>
@@ -244,13 +244,13 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
         </div>
 
         {/* Right: Active Subscription Card & Instant Switcher */}
-        <div className="w-full md:w-auto p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col items-center md:items-end gap-3 min-w-[260px]">
+        <div className="w-full md:w-auto p-4 rounded-[14px] bg-[#172235] border border-[#293A52] shadow-sm flex flex-col items-center md:items-end gap-3 min-w-[260px]">
           <div className="flex items-center justify-between w-full md:w-auto gap-4">
             <div className="text-left md:text-right">
-              <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+              <span className="text-[10px] uppercase font-bold text-[#778397] tracking-wider block">
                 Current Plan Tier
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[#A6B1C2]">
                 {currentPlan === 'Free' ? 'Free Starter Tier' : `${currentPlan} Membership`}
               </span>
             </div>
@@ -269,7 +269,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
             <button
               type="button"
               onClick={onOpenUpgradePlan}
-              className="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
+              className="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-[#1677F8] to-[#3294FF] hover:from-[#1677F8]/90 hover:to-[#3294FF]/90 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Upgrade / Change Plan</span>
@@ -277,8 +277,8 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
           </div>
 
           {/* Quick Demo Switcher Buttons */}
-          <div className="flex items-center justify-between w-full pt-2 border-t border-slate-100 text-[10px]">
-            <span className="text-slate-400 font-semibold">Test Tier:</span>
+          <div className="flex items-center justify-between w-full pt-2 border-t border-[#293A52] text-[10px]">
+            <span className="text-[#778397] font-semibold">Test Tier:</span>
             <div className="flex items-center gap-1">
               {(['Free', 'Basic', 'Pro', 'Premium'] as const).map((t) => (
                 <button
@@ -287,8 +287,8 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
                   onClick={() => handleQuickSwitchPlan(t)}
                   className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
                     currentPlan === t
-                      ? 'bg-blue-600 text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-[#1677F8] text-white shadow-xs'
+                      : 'bg-[#101319] text-[#A6B1C2] hover:bg-[#1B293D] border border-[#293A52]'
                   }`}
                   title={`Switch active plan to ${t}`}
                 >
@@ -302,21 +302,21 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
 
       {/* Toast Notification */}
       {savedToast && (
-        <div className="p-3 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-2xl flex items-center gap-2 border border-emerald-200 animate-in fade-in duration-150 shadow-xs">
-          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="p-3 bg-emerald-950/40 text-emerald-300 text-xs font-bold rounded-[12px] flex items-center gap-2 border border-emerald-800/40 animate-in fade-in duration-150 shadow-xs">
+          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>Profile & plan settings updated successfully! Header and sidebar badges are synced.</span>
         </div>
       )}
 
       {/* 2. TAB NAVIGATION */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-1 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[#293A52] pb-1 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('credentials')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-[10px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'credentials'
-              ? 'bg-white text-blue-600 shadow-sm border border-slate-200/80 -mb-1 border-b-white z-10'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+              ? 'bg-[#1677F8] text-white shadow-sm'
+              : 'text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235]'
           }`}
         >
           <User className="w-4 h-4" />
@@ -326,13 +326,13 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('plan')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-[10px] text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             activeTab === 'plan'
-              ? 'bg-white text-blue-600 shadow-sm border border-slate-200/80 -mb-1 border-b-white z-10'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
+              ? 'bg-[#1677F8] text-white shadow-sm'
+              : 'text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235]'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-amber-500" />
+          <Sparkles className="w-4 h-4 text-amber-400" />
           <span>My Plan & Subscription</span>
           <span className={`px-1.5 py-0.2 rounded-full text-[9px] uppercase font-black ${getPlanBadgeClass(currentPlan)}`}>
             {currentPlan}

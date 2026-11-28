@@ -65,40 +65,40 @@ export const RightContextualPanel: React.FC<RightContextualPanelProps> = ({
 
   return (
     <aside
-      className="w-[300px] xl:w-[320px] h-[calc(100vh-3.5rem)] border-l border-[#E8EAF0] bg-[#FFFFFF] flex flex-col shrink-0 select-none sticky top-14 z-10 animate-in slide-in-from-right-4 duration-200"
+      className="w-[300px] xl:w-[320px] h-full bg-[#141B26] text-[#F4F7FC] flex flex-col shrink-0 select-none z-10 animate-in slide-in-from-right-4 duration-200"
       aria-label="Contextual Assistant Panel"
     >
       {/* Header */}
-      <div className="p-3 border-b border-[#E8EAF0] flex items-center justify-between">
-        <div className="flex items-center gap-1 p-0.5 bg-[#F7F8FA] rounded-md border border-[#E8EAF0] text-xs">
+      <div className="p-3 flex items-center justify-between bg-[#141B26]">
+        <div className="flex items-center gap-1 p-0.5 bg-[#172235] rounded-[8px] border border-[#293A52] text-xs">
           <button
             onClick={() => setActiveTab('tasks')}
-            className={`px-2 py-1 rounded font-medium transition-colors ${
-              activeTab === 'tasks' ? 'bg-white text-[#202124] shadow-xs' : 'text-[#747B86] hover:text-[#202124]'
+            className={`px-2 py-1 rounded-[6px] font-medium transition-colors ${
+              activeTab === 'tasks' ? 'bg-[#1677F8] text-white shadow-xs' : 'text-[#A6B1C2] hover:text-[#F4F7FC]'
             }`}
           >
             Tasks
           </button>
           <button
             onClick={() => setActiveTab('scratchpad')}
-            className={`px-2 py-1 rounded font-medium transition-colors ${
-              activeTab === 'scratchpad' ? 'bg-white text-[#202124] shadow-xs' : 'text-[#747B86] hover:text-[#202124]'
+            className={`px-2 py-1 rounded-[6px] font-medium transition-colors ${
+              activeTab === 'scratchpad' ? 'bg-[#1677F8] text-white shadow-xs' : 'text-[#A6B1C2] hover:text-[#F4F7FC]'
             }`}
           >
             Notes
           </button>
           <button
             onClick={() => setActiveTab('events')}
-            className={`px-2 py-1 rounded font-medium transition-colors ${
-              activeTab === 'events' ? 'bg-white text-[#202124] shadow-xs' : 'text-[#747B86] hover:text-[#202124]'
+            className={`px-2 py-1 rounded-[6px] font-medium transition-colors ${
+              activeTab === 'events' ? 'bg-[#1677F8] text-white shadow-xs' : 'text-[#A6B1C2] hover:text-[#F4F7FC]'
             }`}
           >
             Events
           </button>
           <button
             onClick={() => setActiveTab('ai')}
-            className={`px-2 py-1 rounded font-medium transition-colors ${
-              activeTab === 'ai' ? 'bg-white text-[#2563EB] shadow-xs' : 'text-[#747B86] hover:text-[#202124]'
+            className={`px-2 py-1 rounded-[6px] font-medium transition-colors ${
+              activeTab === 'ai' ? 'bg-[#1677F8] text-white shadow-xs' : 'text-[#A6B1C2] hover:text-[#F4F7FC]'
             }`}
           >
             AI Ask
@@ -107,7 +107,7 @@ export const RightContextualPanel: React.FC<RightContextualPanelProps> = ({
 
         <button
           onClick={onClose}
-          className="p-1 rounded text-[#747B86] hover:text-[#202124] hover:bg-[#F7F8FA] transition-colors"
+          className="p-1 rounded text-[#778397] hover:text-[#F4F7FC] hover:bg-[#172235] transition-colors"
           title="Close panel"
         >
           <X className="w-4 h-4" />
@@ -115,21 +115,21 @@ export const RightContextualPanel: React.FC<RightContextualPanelProps> = ({
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-y-auto p-3 text-sm">
+      <div className="flex-1 overflow-y-auto p-3 text-sm bg-[#141B26]">
         {/* TAB: TASKS */}
         {activeTab === 'tasks' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-[#747B86]">
+            <div className="flex items-center justify-between text-xs text-[#A6B1C2]">
               <span>Today&apos;s Targets</span>
-              <span className="font-semibold text-[#202124] tabular-nums">
+              <span className="font-semibold text-[#F4F7FC] tabular-nums">
                 {completedCount} / {tasks.length} Completed
               </span>
             </div>
 
             {/* Progress bar */}
-            <div className="w-full h-1.5 bg-[#F7F8FA] rounded-full overflow-hidden border border-[#E8EAF0]">
+            <div className="w-full h-1.5 bg-[#172235] rounded-full overflow-hidden border border-[#293A52]">
               <div
-                className="h-full bg-[#2563EB] transition-all duration-300"
+                className="h-full bg-[#1677F8] transition-all duration-300"
                 style={{ width: `${(completedCount / tasks.length) * 100}%` }}
               />
             </div>
@@ -139,15 +139,15 @@ export const RightContextualPanel: React.FC<RightContextualPanelProps> = ({
                 <div
                   key={task.id}
                   onClick={() => onToggleTask(task.id)}
-                  className={`p-2.5 rounded-lg border transition-all cursor-pointer ${
+                  className={`p-2.5 rounded-[10px] border transition-all cursor-pointer ${
                     task.completed
-                      ? 'bg-[#F7F8FA] border-[#E8EAF0] opacity-75'
-                      : 'bg-white border-[#E8EAF0] hover:border-blue-300 shadow-2xs'
+                      ? 'bg-[#172235]/50 border-[#293A52] opacity-60'
+                      : 'bg-[#172235] border-[#293A52] hover:border-[#3294FF] shadow-xs'
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     <button
-                      className="mt-0.5 text-blue-600 shrink-0"
+                      className="mt-0.5 text-[#1677F8] shrink-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleTask(task.id);

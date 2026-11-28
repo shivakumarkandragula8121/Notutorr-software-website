@@ -196,29 +196,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       )}
 
       {/* 1. MINIMAL NOTION/LINEAR HEADER */}
-      <header className="border-b border-slate-200/80 pb-5">
+      <header className="border-b border-[#293A52] pb-5">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl font-black text-[#F4F7FC] tracking-tight">
               Settings
             </h1>
-            <p className="text-xs text-slate-500 font-medium mt-1">
+            <p className="text-xs text-[#A6B1C2] font-medium mt-1">
               Manage your preferences and personalise your learning experience.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-slate-400 hidden sm:inline">
+            <span className="text-[11px] font-semibold text-[#778397] hidden sm:inline">
               Auto-saved locally
             </span>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-200 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-emerald-950 animate-pulse" />
           </div>
         </div>
 
         {/* 4 SECTION TABS (NOTION / LINEAR STYLE) */}
         <nav
           aria-label="Settings Sections"
-          className="flex items-center gap-1.5 mt-5 border-t border-slate-100 pt-3 overflow-x-auto"
+          className="flex items-center gap-1.5 mt-5 border-t border-[#293A52] pt-3 overflow-x-auto"
         >
           {[
             { id: 'preferences' as const, label: 'Preferences', icon: Sliders },
@@ -234,13 +234,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveSection(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-[10px] text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    ? 'bg-[#1677F8] text-[#F4F7FC] shadow-sm'
+                    : 'text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#778397]'}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -251,7 +251,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* 2. SECTION ONE – PREFERENCES */}
       {activeSection === 'preferences' && (
         <section aria-label="Preferences" className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200/90 divide-y divide-slate-100 shadow-xs">
+          <div className="bg-[#172235] rounded-[16px] border border-[#293A52] divide-y divide-[#293A52] shadow-sm">
             {/* Appearance */}
             <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>

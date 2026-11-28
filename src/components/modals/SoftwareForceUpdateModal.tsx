@@ -134,34 +134,34 @@ export const SoftwareForceUpdateModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-300 w-full max-w-xl overflow-hidden text-left flex flex-col">
+      <div className="bg-[#172235] rounded-[16px] shadow-2xl border border-[#293A52] w-full max-w-xl overflow-hidden text-left flex flex-col text-[#F4F7FC]">
         {/* Urgent Header Banner */}
-        <div className="bg-linear-to-r from-amber-600 via-rose-600 to-rose-700 text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-[#141B26] border-b border-[#293A52] text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
-              <ShieldAlert className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-[12px] bg-[#251820] border border-rose-500/40 flex items-center justify-center">
+              <ShieldAlert className="w-6 h-6 text-rose-400" />
             </div>
             <div>
-              <span className="text-[10px] font-bold tracking-widest uppercase bg-black/20 px-2 py-0.5 rounded text-amber-200">
+              <span className="text-[10px] font-bold tracking-widest uppercase bg-[#172235] border border-[#293A52] px-2 py-0.5 rounded text-[#3294FF]">
                 MANDATORY PLATFORM UPDATE
               </span>
-              <h2 className="text-lg font-bold leading-tight mt-0.5">Critical Software Update Required</h2>
+              <h2 className="text-lg font-bold leading-tight mt-0.5 text-[#F4F7FC]">Critical Software Update Required</h2>
             </div>
           </div>
 
-          <span className="text-xs font-mono bg-white/20 px-2 py-1 rounded font-bold">
+          <span className="text-xs font-mono bg-[#172235] border border-[#293A52] px-2.5 py-1 rounded-[8px] font-bold text-[#3294FF]">
             Required: {updateConfig.minRequiredVersion}
           </span>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-5 bg-[#172235]">
           {/* Warning Message */}
-          <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
-            <div className="text-[13px] text-amber-900 leading-relaxed">
+          <div className="p-3.5 bg-[#282116] border border-amber-500/40 rounded-[12px] flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+            <div className="text-[13px] text-amber-200 leading-relaxed">
               <p className="font-semibold">{updateConfig.forceUpdateMessage}</p>
-              <p className="text-[12px] text-amber-700 mt-1">
+              <p className="text-[12px] text-amber-300 mt-1">
                 Your current installed version is <strong className="font-mono">{clientVersion}</strong>. You must install{' '}
                 <strong className="font-mono">{updateConfig.minRequiredVersion}</strong> to access your tests, study plan, and synced materials.
               </p>
@@ -170,20 +170,20 @@ export const SoftwareForceUpdateModal: React.FC = () => {
 
           {/* Version Highlights */}
           {latestRelease && (
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+            <div className="bg-[#141B26] border border-[#293A52] rounded-[12px] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold text-slate-700 uppercase tracking-wide">
+                <span className="text-[12px] font-bold text-[#A6B1C2] uppercase tracking-wide">
                   What&apos;s New in {latestRelease.version} ({latestRelease.buildNumber})
                 </span>
-                <span className="text-[11px] font-medium text-slate-500">{latestRelease.packageFileSize}</span>
+                <span className="text-[11px] font-medium text-[#778397]">{latestRelease.packageFileSize}</span>
               </div>
 
-              <div className="text-[13px] font-semibold text-[#0A2540]">{latestRelease.title}</div>
+              <div className="text-[13px] font-semibold text-[#F4F7FC]">{latestRelease.title}</div>
 
-              <ul className="space-y-1.5 text-[12px] text-slate-600 pl-1">
+              <ul className="space-y-1.5 text-[12px] text-[#A6B1C2] pl-1">
                 {latestRelease.changelog.slice(0, 4).map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-[#0052CC] font-bold">•</span>
+                    <span className="text-[#3294FF] font-bold">•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -193,17 +193,17 @@ export const SoftwareForceUpdateModal: React.FC = () => {
 
           {/* Update Progress Meter */}
           {isUpdating && (
-            <div className="space-y-2 p-4 bg-blue-50 border border-blue-200 rounded-xl">
-              <div className="flex items-center justify-between text-[12px] font-semibold text-blue-900">
+            <div className="space-y-2 p-4 bg-[#141B26] border border-[#1677F8]/40 rounded-[12px]">
+              <div className="flex items-center justify-between text-[12px] font-semibold text-[#3294FF]">
                 <span className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1677F8] animate-ping" />
                   <span>{updateStep}</span>
                 </span>
                 <span className="font-mono">{updateProgress}%</span>
               </div>
-              <div className="w-full bg-blue-200 h-2.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[#172235] h-2.5 rounded-full overflow-hidden border border-[#293A52]">
                 <div
-                  className="bg-[#0052CC] h-full transition-all duration-300 ease-out"
+                  className="bg-[#1677F8] h-full transition-all duration-300 ease-out"
                   style={{ width: `${updateProgress}%` }}
                 />
               </div>
@@ -212,11 +212,11 @@ export const SoftwareForceUpdateModal: React.FC = () => {
 
           {/* Complete Success Notice */}
           {isUpdateComplete && (
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3 text-emerald-900">
-              <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0" />
+            <div className="p-4 bg-[#12282B] border border-[#008C95]/40 rounded-[12px] flex items-center gap-3 text-teal-200">
+              <CheckCircle2 className="w-6 h-6 text-[#00C4D0] flex-shrink-0" />
               <div>
-                <div className="font-bold text-[14px]">Update Complete!</div>
-                <div className="text-[12px] text-emerald-700">
+                <div className="font-bold text-[14px] text-[#F4F7FC]">Update Complete!</div>
+                <div className="text-[12px] text-teal-300">
                   Notutorr IAS is now running {updateConfig.minRequiredVersion}. You may now continue your study sessions.
                 </div>
               </div>
@@ -227,7 +227,7 @@ export const SoftwareForceUpdateModal: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
             <button
               onClick={() => setShowIssueModal(true)}
-              className="text-[12px] text-slate-500 hover:text-slate-700 underline flex items-center gap-1"
+              className="text-[12px] text-[#778397] hover:text-[#3294FF] underline flex items-center gap-1 cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>Experiencing problems updating? Report issue</span>
@@ -237,7 +237,7 @@ export const SoftwareForceUpdateModal: React.FC = () => {
               <button
                 disabled={isUpdating}
                 onClick={handleStartUpdate}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0052CC] hover:bg-[#0047B3] disabled:opacity-50 text-white text-[14px] font-bold rounded-xl shadow-lg hover:shadow-xl transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#1677F8] hover:bg-[#3294FF] disabled:opacity-50 text-white text-[14px] font-bold rounded-[10px] shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
               >
                 <DownloadCloud className="w-4 h-4" />
                 <span>{isUpdating ? 'Installing Update...' : `Download & Update to ${updateConfig.minRequiredVersion}`}</span>
@@ -245,7 +245,7 @@ export const SoftwareForceUpdateModal: React.FC = () => {
             ) : (
               <button
                 onClick={() => setIsUpdateComplete(false)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-[14px] font-bold rounded-xl shadow-lg transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-[14px] font-bold rounded-[10px] shadow-lg transition-all cursor-pointer"
               >
                 <span>Launch Updated Software</span>
                 <ArrowRight className="w-4 h-4" />

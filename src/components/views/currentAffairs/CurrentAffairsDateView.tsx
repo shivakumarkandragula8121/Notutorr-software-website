@@ -186,11 +186,11 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
   };
 
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13] text-[#F4F7FC]">
       {/* 1. TOP ATTACHED HERO BANNER (MATCHING ESTABLISHED 175px STANDARD) */}
       <section
         aria-label="Current Affairs Date Header Banner"
-        className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
+        className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b border-[#293A52] bg-[#141B26]"
       >
         <img
           src={bannerUrl}
@@ -198,39 +198,39 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
             (e.currentTarget as HTMLImageElement).src = HOME_BANNER_1920X800_PUBLIC;
           }}
           alt="Current Affairs Banner"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-center opacity-85"
           width={1920}
           height={800}
           loading="eager"
         />
 
         {/* Ambient Scrim & Integrated Navigation */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-black/30 flex flex-col items-center justify-center text-center p-4 sm:p-6 select-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080C13] via-[#080C13]/60 to-black/30 flex flex-col items-center justify-center text-center p-4 sm:p-6 select-none">
           {/* Back Button to Current Affairs Landing */}
           <div className="absolute top-4 left-4 sm:top-5 sm:left-6">
             <button
               type="button"
               onClick={onBack}
-              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer backdrop-blur-md active:scale-95"
+              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#172235]/90 hover:bg-[#1B293D] border border-[#293A52] text-[#F4F7FC] text-xs font-semibold shadow-sm transition-all duration-200 cursor-pointer backdrop-blur-md active:scale-95"
             >
-              <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-slate-600" />
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-[#3294FF]" />
               <span>Back to Current Affairs</span>
             </button>
           </div>
 
           {/* Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-2xs text-rose-800 text-[11px] font-bold mb-2 border border-white/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-            <Newspaper className="w-3 h-3 text-rose-600" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#172235]/90 border border-[#293A52] backdrop-blur-md shadow-xs text-[#3294FF] text-[11px] font-bold mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#3294FF] animate-pulse" />
+            <Newspaper className="w-3 h-3 text-[#3294FF]" />
             <span>Daily Editorial Analysis · {collection.formattedDate}</span>
           </div>
 
           {/* Page Heading: Date */}
-          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] tracking-tight">
+          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-[#F4F7FC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] tracking-tight">
             {collection.displayDate}
           </h1>
 
-          <p className="text-[11px] sm:text-xs text-white/90 font-medium max-w-xl mt-1 drop-shadow-xs leading-normal">
+          <p className="text-[11px] sm:text-xs text-[#A6B1C2] font-medium max-w-xl mt-1 drop-shadow-xs leading-normal">
             Verified Prelims & Mains topics curated from The Hindu, The Indian Express, and PIB.
           </p>
         </div>
@@ -238,13 +238,13 @@ export const CurrentAffairsDateView: React.FC<CurrentAffairsDateViewProps> = ({
 
       {/* 2. DATE SWITCHER STRIP & METADATA BAR */}
       <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-3">
-        <div className="w-full p-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_2px_8px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full p-2.5 sm:px-4 sm:py-3 rounded-[14px] bg-[#172235] border border-[#293A52] shadow-sm flex flex-wrap items-center justify-between gap-3 text-[#F4F7FC]">
           {/* Quick Date Switcher Controls */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => handleShiftDate(-1)}
-              className="p-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 hover:text-slate-900 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-[#293A52] bg-[#141B26] hover:bg-[#1B293D] text-[#A6B1C2] hover:text-[#F4F7FC] transition-colors cursor-pointer"
               title="Previous Day"
             >
               <ChevronLeft className="w-4 h-4" />

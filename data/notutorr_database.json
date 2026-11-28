@@ -1269,5 +1269,17 @@
       "adminResponse": "Tech team verified timer backgrounding throttling. WebWorker clock tick fix scheduled for next release.",
       "submittedAt": "2026-11-25T08:15:00Z"
     }
+  ],
+  "websiteInquiries": [
+    {
+      "id": "inq-1795872702251",
+      "name": "Pooja Verma",
+      "email": "pooja.verma@upscaspirants.org",
+      "phone": "+91 98450 12345",
+      "purpose": "General Inquiry",
+      "message": "Testing contact submission from website integration verification.",
+      "submittedAt": "2026-11-28T13:31:42.252Z",
+      "status": "pending"
+    }
   ]
 }

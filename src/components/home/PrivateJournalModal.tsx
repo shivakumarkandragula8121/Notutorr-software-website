@@ -80,25 +80,25 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-xl border border-[#E8EAF0] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-[#141B26] rounded-[16px] border border-[#293A52] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 border-b border-[#E8EAF0] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
+        <div className="p-4 border-b border-[#293A52] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-emerald-950/40 border border-emerald-800/40 text-emerald-400">
               <Lock className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[#202124]">
+                <h3 className="text-sm font-bold text-[#F4F7FC]">
                   Private Daily Journal
                 </h3>
-                <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-medium">
+                <span className="text-[10px] text-emerald-400 bg-emerald-950/50 border border-emerald-800/40 px-2 py-0.5 rounded font-medium">
                   Confidential & Encrypted
                 </span>
               </div>
-              <p className="text-[11px] text-[#747B86]">
+              <p className="text-[11px] text-[#A6B1C2]">
                 One private reflection entry per calendar date
               </p>
             </div>
@@ -107,8 +107,8 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowHistory(!showHistory)}
-              className={`p-1.5 rounded-md border text-xs flex items-center gap-1.5 transition-colors ${
-                showHistory ? 'bg-blue-50 text-[#2563EB] border-blue-200' : 'text-[#747B86] border-[#E8EAF0] hover:bg-[#F7F8FA]'
+              className={`p-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors ${
+                showHistory ? 'bg-[#1677F8]/20 text-[#3294FF] border-[#1677F8]/40' : 'text-[#A6B1C2] border-[#293A52] hover:bg-[#172235]'
               }`}
               title="Historical entries"
             >
@@ -118,7 +118,7 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
 
             <button
               onClick={onClose}
-              className="p-1 rounded text-[#747B86] hover:text-[#202124] hover:bg-[#F7F8FA]"
+              className="p-1.5 rounded-lg text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -126,11 +126,11 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
         </div>
 
         {/* Date Navigator Strip */}
-        <div className="px-4 py-2.5 bg-[#F7F8FA] border-b border-[#E8EAF0] flex items-center justify-between text-xs">
+        <div className="px-4 py-2.5 bg-[#101319] border-b border-[#293A52] flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrevDay}
-              className="p-1 rounded hover:bg-white text-[#747B86] hover:text-[#202124]"
+              className="p-1.5 rounded-lg hover:bg-[#172235] text-[#A6B1C2] hover:text-[#F4F7FC] transition-colors"
               title="Previous Day"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -140,19 +140,19 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
               type="date"
               value={currentDate}
               onChange={(e) => setCurrentDate(e.target.value)}
-              className="px-2 py-1 bg-white border border-[#E8EAF0] rounded font-medium text-[#202124] text-xs focus:outline-none"
+              className="px-2.5 py-1 bg-[#172235] border border-[#293A52] rounded-lg font-medium text-[#F4F7FC] text-xs focus:outline-none focus:border-[#1677F8]"
             />
 
             <button
               onClick={handleNextDay}
-              className="p-1 rounded hover:bg-white text-[#747B86] hover:text-[#202124]"
+              className="p-1.5 rounded-lg hover:bg-[#172235] text-[#A6B1C2] hover:text-[#F4F7FC] transition-colors"
               title="Next Day"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
 
             {currentDate === getTodayStr() && (
-              <span className="text-[10px] text-[#2563EB] font-semibold bg-blue-50 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] text-[#3294FF] font-semibold bg-[#1677F8]/20 border border-[#1677F8]/30 px-2 py-0.5 rounded">
                 Today
               </span>
             )}
@@ -160,7 +160,7 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
 
           <div className="flex items-center gap-3">
             {savedBanner && (
-              <span className="text-xs text-emerald-700 flex items-center gap-1 font-medium animate-in fade-in">
+              <span className="text-xs text-emerald-400 flex items-center gap-1 font-medium animate-in fade-in">
                 <Check className="w-3.5 h-3.5" />
                 Autosaved
               </span>
@@ -168,9 +168,9 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
 
             <button
               onClick={handleSave}
-              className="px-3 py-1 rounded text-xs font-semibold text-white bg-[#2563EB] hover:bg-blue-700 flex items-center gap-1 shadow-2xs"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#1677F8] hover:bg-[#3294FF] flex items-center gap-1.5 shadow-sm transition-colors"
             >
-              <Save className="w-3 h-3" />
+              <Save className="w-3.5 h-3.5" />
               Save Entry
             </button>
           </div>
@@ -180,12 +180,12 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
         <div className="flex-1 flex overflow-hidden">
           {/* History Sidebar Drawer if open */}
           {showHistory && (
-            <div className="w-56 border-r border-[#E8EAF0] bg-[#FAFBFC] p-3 overflow-y-auto shrink-0 space-y-1.5 animate-in slide-in-from-left-2">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#747B86] px-1 mb-2">
+            <div className="w-56 border-r border-[#293A52] bg-[#101319] p-3 overflow-y-auto shrink-0 space-y-1.5 custom-scrollbar">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#778397] px-1 mb-2">
                 Saved Journal Dates
               </div>
               {historyDates.length === 0 ? (
-                <div className="text-xs text-[#747B86] p-2">No past entries yet.</div>
+                <div className="text-xs text-[#778397] p-2">No past entries yet.</div>
               ) : (
                 historyDates.map((date) => (
                   <button
@@ -196,15 +196,15 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
                     }}
                     className={`w-full text-left p-2 rounded-lg text-xs transition-colors ${
                       currentDate === date
-                        ? 'bg-white border border-blue-200 text-[#2563EB] font-bold shadow-2xs'
-                        : 'text-[#202124] hover:bg-white border border-transparent'
+                        ? 'bg-[#172235] border border-[#1677F8] text-[#3294FF] font-bold shadow-sm'
+                        : 'text-[#A6B1C2] hover:bg-[#172235] border border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 shrink-0 text-[#747B86]" />
+                      <FileText className="w-3.5 h-3.5 shrink-0 text-[#778397]" />
                       <span className="font-mono text-[11px] truncate">{date}</span>
                     </div>
-                    <div className="text-[10px] text-[#747B86] truncate mt-0.5">
+                    <div className="text-[10px] text-[#778397] truncate mt-0.5">
                       {entries[date]?.title || 'Journal Entry'}
                     </div>
                   </button>
@@ -214,29 +214,29 @@ export const PrivateJournalModal: React.FC<PrivateJournalModalProps> = ({
           )}
 
           {/* Editor Area */}
-          <div className="flex-1 p-6 overflow-y-auto flex flex-col space-y-3">
+          <div className="flex-1 p-6 overflow-y-auto flex flex-col space-y-3 custom-scrollbar">
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Entry headline (e.g. Daily Reflection & Strategy Shift)..."
-              className="w-full text-lg font-bold text-[#202124] focus:outline-none border-b border-[#E8EAF0] pb-2 placeholder:text-[#A0A6B2]"
+              className="w-full text-lg font-bold text-[#F4F7FC] bg-transparent focus:outline-none border-b border-[#293A52] pb-2 placeholder:text-[#778397]"
             />
 
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="What went well today? What concepts were challenging? How did you manage focus and distractions?..."
-              className="flex-1 w-full min-h-[300px] text-xs sm:text-sm text-[#202124] focus:outline-none resize-none leading-relaxed font-sans placeholder:text-[#A0A6B2]"
+              className="flex-1 w-full min-h-[300px] text-xs sm:text-sm text-[#F4F7FC] bg-transparent focus:outline-none resize-none leading-relaxed font-sans placeholder:text-[#778397]"
             />
           </div>
         </div>
 
         {/* Status Ribbon */}
-        <div className="px-4 py-2 bg-[#F7F8FA] border-t border-[#E8EAF0] flex items-center justify-between text-xs text-[#747B86]">
-          <span>Words: <strong className="font-mono text-[#202124]">{wordCount}</strong></span>
-          <span>Date: <strong className="font-mono text-[#202124]">{currentDate}</strong></span>
-          <span>Last Saved: <strong className="text-[#202124]">{entries[currentDate]?.lastSavedAt || 'Not saved yet'}</strong></span>
+        <div className="px-4 py-2.5 bg-[#101319] border-t border-[#293A52] flex items-center justify-between text-xs text-[#A6B1C2]">
+          <span>Words: <strong className="font-mono text-[#F4F7FC]">{wordCount}</strong></span>
+          <span>Date: <strong className="font-mono text-[#F4F7FC]">{currentDate}</strong></span>
+          <span>Last Saved: <strong className="text-[#F4F7FC]">{entries[currentDate]?.lastSavedAt || 'Not saved yet'}</strong></span>
         </div>
       </div>
     </div>

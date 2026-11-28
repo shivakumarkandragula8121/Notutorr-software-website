@@ -152,11 +152,11 @@ export const OfficersSpaceGateView: React.FC<OfficersSpaceGateViewProps> = ({
   ) || AVATAR_PRESETS[0];
 
   return (
-    <div className="w-full h-full flex flex-col justify-between items-center select-none overflow-hidden animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full h-full flex flex-col justify-between items-center select-none overflow-hidden animate-in fade-in duration-200 bg-[#080C13]">
       {/* 1. TOP ATTACHED HERO BANNER (COMPACT FIXED PROPORTIONS) */}
       <section
         aria-label="Officers Space Banner"
-        className="w-full shrink-0 relative h-[105px] sm:h-[120px] lg:h-[130px] overflow-hidden border-b-2 border-white shadow-[0_4px_16px_-4px_rgba(100,116,139,0.08)] bg-[#0f172a]"
+        className="w-full shrink-0 relative h-[105px] sm:h-[120px] lg:h-[130px] overflow-hidden border-b border-[#293A52] bg-[#141B26]"
       >
         <img
           src={bannerUrl}
@@ -170,19 +170,19 @@ export const OfficersSpaceGateView: React.FC<OfficersSpaceGateViewProps> = ({
           loading="eager"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/60 to-slate-950/40 flex flex-col items-center justify-center text-center p-3 sm:p-4 select-none">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 backdrop-blur-md border border-amber-400/30 shadow-2xs mb-1.5">
-            <Shield className="w-3 h-3 text-amber-400" />
-            <span className="text-[10px] font-bold tracking-wide uppercase text-amber-300">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080C13] via-[#101319]/70 to-[#080C13]/40 flex flex-col items-center justify-center text-center p-3 sm:p-4 select-none">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#141B26]/90 backdrop-blur-md border border-[#293A52] shadow-sm mb-1.5">
+            <Shield className="w-3 h-3 text-[#3294FF]" />
+            <span className="text-[10px] font-bold tracking-wide uppercase text-[#3294FF]">
               India's Premier Civil Service Aspirant Forum
             </span>
           </div>
 
-          <h1 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight drop-shadow-sm">
+          <h1 className="text-lg sm:text-2xl font-extrabold text-[#F4F7FC] tracking-tight drop-shadow-sm">
             Officers Space
           </h1>
 
-          <p className="text-[11px] sm:text-xs text-slate-300 font-medium max-w-xl mt-0.5 line-clamp-1 drop-shadow">
+          <p className="text-[11px] sm:text-xs text-[#A6B1C2] font-medium max-w-xl mt-0.5 line-clamp-1 drop-shadow">
             An official, equal, and dignified community for India's top future civil servants. No masters, no juniors, everyone equal.
           </p>
         </div>
@@ -192,18 +192,18 @@ export const OfficersSpaceGateView: React.FC<OfficersSpaceGateViewProps> = ({
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-2 sm:py-3 flex-1 flex flex-col items-center justify-center overflow-hidden">
         {/* MAIN PAGE HEADING */}
         <div className="text-center max-w-2xl mb-2 sm:mb-3 shrink-0">
-          <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 tracking-tight leading-snug">
+          <h2 className="text-base sm:text-lg lg:text-xl font-black text-[#F4F7FC] tracking-tight leading-snug">
             Connect with lakhs of UPSC aspirants and grow with the right community
           </h2>
-          <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+          <p className="text-[11px] sm:text-xs text-[#A6B1C2] font-medium mt-0.5">
             Strictly text-only academic discourse · Absolute equality · Zero-tolerance integrity standard
           </p>
         </div>
 
         {/* THE ROUNDED RECTANGULAR BOX */}
-        <div className="w-full max-w-xl rounded-3xl p-4 sm:p-5 bg-white border border-[#E8E5DF] shadow-[0_8px_24px_-4px_rgba(15,23,42,0.06),inset_0_2px_4px_rgba(255,255,255,0.95)] relative overflow-hidden">
+        <div className="w-full max-w-xl rounded-[16px] p-4 sm:p-5 bg-[#172235] border border-[#293A52] shadow-2xl relative overflow-hidden">
           {/* Subtle Top Accent Bar */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-indigo-600 to-amber-500" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1677F8] via-[#008C95] to-[#3294FF]" />
 
           {/* CASE A: ALREADY REGISTERED AVATAR ACCOUNT */}
           {avatarAccount && avatarAccount.isRegistered ? (

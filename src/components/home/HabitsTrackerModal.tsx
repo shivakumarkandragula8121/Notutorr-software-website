@@ -57,26 +57,26 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white rounded-xl border border-[#E8EAF0] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-xl bg-[#141B26] rounded-[16px] border border-[#293A52] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 border-b border-[#E8EAF0] flex items-center justify-between">
+        <div className="p-4 border-b border-[#293A52] flex items-center justify-between">
           <div>
-            <div className="text-[10px] uppercase font-bold tracking-wider text-[#2563EB]">
+            <div className="text-[10px] uppercase font-bold tracking-wider text-[#3294FF]">
               Personal Preparation Routine
             </div>
-            <h3 className="text-base font-bold text-[#202124]">
+            <h3 className="text-base font-bold text-[#F4F7FC]">
               Habits Tracker
             </h3>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-[#747B86] font-medium">
+            <span className="text-xs text-[#A6B1C2] font-medium font-mono tabular-nums">
               {completedCount} / {habits.length} Completed Today
             </span>
             <button
               onClick={onClose}
-              className="p-1 rounded text-[#747B86] hover:text-[#202124] hover:bg-[#F7F8FA]"
+              className="p-1.5 rounded-lg text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -84,52 +84,52 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-4 overflow-y-auto space-y-3 flex-1">
+        <div className="p-4 overflow-y-auto space-y-3 flex-1 custom-scrollbar">
           {/* Add Habit Form */}
           {isAdding ? (
-            <form onSubmit={handleCreate} className="p-3 rounded-lg border border-blue-200 bg-blue-50/30 space-y-2.5">
-              <div className="text-xs font-semibold text-[#202124]">Add New Daily Habit</div>
+            <form onSubmit={handleCreate} className="p-3.5 rounded-[12px] border border-[#293A52] bg-[#172235] space-y-2.5">
+              <div className="text-xs font-semibold text-[#F4F7FC]">Add New Daily Habit</div>
               <input
                 type="text"
                 autoFocus
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. 45-min Geography Optional Map Practice..."
-                className="w-full p-2 text-xs bg-white border border-[#E8EAF0] rounded-md focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 text-xs bg-[#101319] border border-[#293A52] text-[#F4F7FC] placeholder-[#778397] rounded-lg focus:outline-none focus:border-[#1677F8]"
               />
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
-                  className="p-1.5 bg-white border border-[#E8EAF0] rounded-md"
+                  className="p-2 bg-[#101319] border border-[#293A52] text-[#F4F7FC] rounded-lg focus:outline-none focus:border-[#1677F8]"
                 >
-                  <option>Current Affairs</option>
-                  <option>Mains Practice</option>
-                  <option>Revision</option>
-                  <option>CSAT</option>
-                  <option>Physical & Focus</option>
+                  <option className="bg-[#141B26]">Current Affairs</option>
+                  <option className="bg-[#141B26]">Mains Practice</option>
+                  <option className="bg-[#141B26]">Revision</option>
+                  <option className="bg-[#141B26]">CSAT</option>
+                  <option className="bg-[#141B26]">Physical & Focus</option>
                 </select>
                 <select
                   value={newFrequency}
                   onChange={(e) => setNewFrequency(e.target.value as any)}
-                  className="p-1.5 bg-white border border-[#E8EAF0] rounded-md"
+                  className="p-2 bg-[#101319] border border-[#293A52] text-[#F4F7FC] rounded-lg focus:outline-none focus:border-[#1677F8]"
                 >
-                  <option value="Daily">Daily</option>
-                  <option value="Weekdays">Weekdays</option>
-                  <option value="Weekly">Weekly</option>
+                  <option className="bg-[#141B26]" value="Daily">Daily</option>
+                  <option className="bg-[#141B26]" value="Weekdays">Weekdays</option>
+                  <option className="bg-[#141B26]" value="Weekly">Weekly</option>
                 </select>
               </div>
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="px-3 py-1 text-xs text-[#747B86] hover:bg-white rounded"
+                  className="px-3 py-1.5 text-xs text-[#A6B1C2] hover:bg-[#1B293D] rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3.5 py-1 text-xs font-semibold text-white bg-[#2563EB] hover:bg-blue-700 rounded shadow-xs"
+                  className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#1677F8] hover:bg-[#3294FF] rounded-lg shadow-sm transition-colors"
                 >
                   Save Habit
                 </button>
@@ -138,7 +138,7 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
           ) : (
             <button
               onClick={() => setIsAdding(true)}
-              className="w-full py-2 border border-dashed border-[#D8DCE3] hover:border-[#2563EB] hover:bg-[#F7F8FA] rounded-lg text-xs font-medium text-[#2563EB] flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full py-2.5 border border-dashed border-[#293A52] hover:border-[#1677F8] hover:bg-[#172235] rounded-xl text-xs font-medium text-[#3294FF] flex items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Habit
@@ -150,22 +150,22 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
             {habits.map((habit) => (
               <div
                 key={habit.id}
-                className={`p-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${
+                className={`p-3 rounded-[12px] border transition-all flex items-center justify-between gap-3 ${
                   habit.completedToday
-                    ? 'bg-[#FAFBFC] border-[#E8EAF0]'
-                    : 'bg-white border-[#E8EAF0] hover:border-slate-300'
+                    ? 'bg-[#101319]/80 border-[#293A52]/70 opacity-70'
+                    : 'bg-[#172235] border-[#293A52] hover:border-[#3294FF]/60'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <button
                     onClick={() => onToggleHabit(habit.id)}
-                    className="shrink-0 text-blue-600 focus:outline-none"
+                    className="shrink-0 text-[#1677F8] focus:outline-none"
                     title={habit.completedToday ? 'Mark as incomplete' : 'Mark as completed'}
                   >
                     {habit.completedToday ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                     ) : (
-                      <Circle className="w-5 h-5 text-[#A0A6B2] hover:text-[#2563EB]" />
+                      <Circle className="w-5 h-5 text-[#778397] hover:text-[#3294FF]" />
                     )}
                   </button>
 
@@ -176,11 +176,11 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
                           type="text"
                           value={editingName}
                           onChange={(e) => setEditingName(e.target.value)}
-                          className="flex-1 p-1 text-xs border border-[#2563EB] rounded focus:outline-none"
+                          className="flex-1 p-1.5 text-xs bg-[#101319] border border-[#1677F8] text-[#F4F7FC] rounded-lg focus:outline-none"
                         />
                         <button
                           onClick={() => handleSaveEdit(habit.id)}
-                          className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                          className="p-1 text-emerald-400 hover:bg-[#101319] rounded"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
@@ -189,12 +189,12 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
                       <>
                         <div
                           className={`text-xs font-medium truncate ${
-                            habit.completedToday ? 'line-through text-[#747B86]' : 'text-[#202124]'
+                            habit.completedToday ? 'line-through text-[#778397]' : 'text-[#F4F7FC]'
                           }`}
                         >
                           {habit.name}
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] text-[#747B86] mt-0.5">
+                        <div className="flex items-center gap-2 text-[10px] text-[#A6B1C2] mt-0.5">
                           <span>{habit.category}</span>
                           <span>·</span>
                           <span>{habit.frequency}</span>
@@ -205,8 +205,8 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="flex items-center gap-1 text-[11px] font-mono text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
-                    <Flame className="w-3 h-3 fill-amber-500 text-amber-500" />
+                  <span className="flex items-center gap-1 text-[11px] font-mono text-amber-400 bg-amber-950/40 border border-amber-800/40 px-2 py-0.5 rounded-lg">
+                    <Flame className="w-3 h-3 fill-amber-400 text-amber-400" />
                     {habit.streak}d
                   </span>
 
@@ -215,7 +215,7 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
                       setEditingId(habit.id);
                       setEditingName(habit.name);
                     }}
-                    className="p-1 text-[#747B86] hover:text-[#202124] rounded"
+                    className="p-1.5 text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#1B293D] rounded-lg transition-colors"
                     title="Edit habit"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ export const HabitsTrackerModal: React.FC<HabitsTrackerModalProps> = ({
 
                   <button
                     onClick={() => onDeleteHabit(habit.id)}
-                    className="p-1 text-[#747B86] hover:text-red-600 rounded"
+                    className="p-1.5 text-[#A6B1C2] hover:text-red-400 hover:bg-[#1B293D] rounded-lg transition-colors"
                     title="Delete habit"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

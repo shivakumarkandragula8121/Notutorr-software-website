@@ -1,3 +1,4 @@
+import http from 'http';
 import express, { Request, Response, NextFunction } from 'express';
 import { homeRouter } from './routes/homeRouter';
 import { aspirantsRouter } from './routes/aspirantsRouter';
@@ -6,6 +7,7 @@ import { pyqsRouter } from './routes/pyqsRouter';
 import { testSeriesRouter } from './routes/testSeriesRouter';
 import { softwareUpdatesRouter } from './routes/softwareUpdatesRouter';
 import { notificationsRouter } from './routes/notificationsRouter';
+import { websiteRouter } from './routes/websiteRouter';
 
 export const app = express();
 const PORT = process.env.PORT || 3031;
@@ -44,6 +46,7 @@ app.use('/api/pyqs', pyqsRouter);
 app.use('/api/test-series', testSeriesRouter);
 app.use('/api/software-updates', softwareUpdatesRouter);
 app.use('/api/notifications', notificationsRouter);
+app.use('/api', websiteRouter);
 
 // 404 handler for API routes
 app.use('/api/*', (req: Request, res: Response) => {
@@ -55,11 +58,29 @@ app.use('/api/*', (req: Request, res: Response) => {
 
 // Start Server if run directly
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`\n==================================================`);
-    console.log(`🚀 Notutorr Backend API Server Live!`);
-    console.log(`📡 URL: http://localhost:${PORT}/api/health`);
-    console.log(`📁 Database: data/notutorr_database.json`);
-    console.log(`==================================================\n`);
+  const httpServer = http.createServer(app);
+
+  httpServer.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[Notutorr Server] Port ${PORT} is already in use by an active backend instance. Reusing existing running server.`);
+    } else {
+      console.error('[Notutorr Server] Server error:', err);
+    }
   });
+
+  try {
+    httpServer.listen(PORT, () => {
+      console.log(`\n==================================================`);
+      console.log(`🚀 Notutorr Backend API Server Live!`);
+      console.log(`📡 URL: http://localhost:${PORT}/api/health`);
+      console.log(`📁 Database: data/notutorr_database.json`);
+      console.log(`==================================================\n`);
+    });
+  } catch (err: any) {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[Notutorr Server] Port ${PORT} already active.`);
+    } else {
+      console.error('[Notutorr Server] Failed to listen:', err);
+    }
+  }
 }

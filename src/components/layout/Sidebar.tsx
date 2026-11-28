@@ -206,18 +206,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         key={item.id}
         onClick={() => onSelectModule(item.id)}
         title={collapsed ? `${item.label} (${item.shortcut})` : undefined}
-        className={`w-full group relative flex items-center gap-3 px-3 py-2 rounded-2xl text-xs font-semibold transition-all duration-200 cursor-pointer select-none active:scale-[0.98] ${
+        className={`w-full group relative flex items-center gap-3 px-3 py-2 rounded-[10px] text-xs font-medium transition-all duration-150 cursor-pointer select-none active:scale-[0.98] ${
           isActive
-            ? `${item.activeBg} font-bold`
-            : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-xs'
+            ? 'bg-[#1677F8] text-[#F4F7FC] font-semibold shadow-[0_2px_12px_rgba(22,119,248,0.35)]'
+            : 'text-[#A6B1C2] hover:bg-[#172235] hover:text-[#F4F7FC]'
         } ${collapsed ? 'justify-center px-0' : 'justify-start'}`}
       >
-        {/* Soft-Bubble 3D Icon Container */}
+        {/* Antigravity Nav Icon Container */}
         <div
-          className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 shadow-2xs ${
+          className={`w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0 transition-all duration-200 ${
             isActive
               ? 'bg-white/20 text-white'
-              : `${item.bubbleColor} group-hover:scale-105`
+              : 'bg-[#172235] text-[#3294FF] group-hover:bg-[#1B293D] group-hover:text-white'
           }`}
         >
           {getPixarNavIcon(item.iconName)}
@@ -231,10 +231,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {!collapsed && item.badge && (
           <span
-            className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 shadow-2xs ${
+            className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
               isActive
-                ? 'bg-white text-amber-600'
-                : 'bg-amber-100 text-amber-700 border border-amber-200'
+                ? 'bg-white text-[#1677F8]'
+                : 'bg-[#172235] text-[#3294FF] border border-[#293A52]'
             }`}
           >
             {item.badge}
@@ -246,14 +246,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative flex flex-col h-screen select-none shrink-0 border-r border-[#E2E8F0] bg-[#F8FAFC] shadow-[1px_0_4px_rgba(0,0,0,0.02)] overflow-hidden transition-all duration-300 ease-in-out ${
+      className={`relative flex flex-col h-screen select-none shrink-0 bg-[#141B26] overflow-hidden transition-all duration-300 ease-in-out ${
         collapsed ? 'w-[72px]' : 'w-[252px]'
       }`}
       aria-label="Application Navigation"
     >
-      {/* 1. PIXAR BRAND HEADER */}
+      {/* 1. ANTIGRAVITY BRAND HEADER */}
       <div
-        className={`flex items-center justify-between border-b border-[#E2E8F0] px-4 h-16 shrink-0 bg-[#F8FAFC] ${
+        className={`flex items-center justify-between px-4 h-16 shrink-0 bg-[#141B26] ${
           collapsed ? 'justify-center px-2' : ''
         }`}
       >
@@ -264,26 +264,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="flex items-center gap-3 overflow-hidden text-left focus:outline-none group cursor-pointer min-w-0 flex-1 mr-1"
               title="NOTUTORR - Return to Home"
             >
-              {/* 3D Soft-Bubble Logo Frame */}
-              <div className="w-10 h-10 rounded-2xl p-1.5 bg-gradient-to-br from-amber-100 via-orange-50 to-white border-2 border-white shadow-[0_4px_12px_rgba(255,158,27,0.2),inset_0_2px_4px_rgba(255,255,255,0.9)] flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:rotate-1 transition-all duration-300">
+              {/* Brand Logo Frame */}
+              <div className="w-10 h-10 rounded-[12px] p-1.5 bg-[#172235] flex items-center justify-center shrink-0 group-hover:scale-105 transition-all duration-200">
                 <img
                   src={NOTUTORR_LOGO}
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = NOTUTORR_LOGO_FALLBACK;
                   }}
                   alt="NOTUTORR Scholar Logo"
-                  className="w-full h-full object-contain filter drop-shadow-xs"
+                  className="w-full h-full object-contain filter drop-shadow-sm"
                 />
               </div>
 
               <div className="flex flex-col min-w-0 justify-center">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-black tracking-wide text-slate-800 leading-tight group-hover:text-blue-600 transition-colors">
+                  <span className="text-sm font-bold tracking-wide text-[#F4F7FC] leading-tight group-hover:text-[#3294FF] transition-colors">
                     NOTUTORR
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-200 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-[#008C95] ring-2 ring-[#008C95]/30 animate-pulse" />
                 </div>
-                <span className="text-[11px] font-semibold text-amber-700/80 leading-normal truncate">
+                <span className="text-[11px] font-medium text-[#3294FF] leading-normal truncate">
                   UPSC CSE 2027
                 </span>
               </div>
@@ -293,7 +293,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onToggleCollapse}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              className="flex items-center justify-center w-8 h-8 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-white hover:shadow-xs transition-all shrink-0 cursor-pointer"
+              className="flex items-center justify-center w-7 h-7 rounded-[8px] text-[#778397] hover:text-[#F4F7FC] hover:bg-[#172235] transition-all shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -302,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="relative group w-full flex items-center justify-center">
             <button
               onClick={() => onSelectModule('home')}
-              className="w-10 h-10 rounded-2xl p-1.5 bg-gradient-to-br from-amber-100 to-white border-2 border-white shadow-[0_4px_12px_rgba(255,158,27,0.2)] flex items-center justify-center shrink-0 hover:scale-105 transition-all cursor-pointer"
+              className="w-10 h-10 rounded-[12px] p-1.5 bg-[#172235] flex items-center justify-center shrink-0 hover:scale-105 transition-all cursor-pointer"
               title="NOTUTORR - Go to Home"
             >
               <img
@@ -318,7 +318,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onToggleCollapse}
               title="Expand sidebar"
               aria-label="Expand sidebar"
-              className="absolute -right-3 top-2 w-5 h-6 rounded-r-xl bg-white border border-l-0 border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 shadow-xs cursor-pointer"
+              className="absolute -right-3 top-2 w-5 h-6 rounded-r-[8px] bg-[#172235] flex items-center justify-center text-[#778397] hover:text-[#F4F7FC] cursor-pointer"
             >
               <ChevronRight className="w-3 h-3" />
             </button>
@@ -332,7 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* 3. FOOTER ACCOUNT PILL -> MY PROFILE */}
-      <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0 relative">
+      <div className="p-3 bg-[#141B26] shrink-0 relative">
         <SidebarAccountMenu
           isOpen={isAccountMenuOpen}
           onClose={() => setIsAccountMenuOpen(false)}
@@ -355,10 +355,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-            className={`w-full flex items-center gap-2.5 p-2 rounded-2xl border transition-all text-left cursor-pointer group select-none active:scale-[0.98] ${
+            className={`w-full flex items-center gap-2.5 p-2 rounded-[12px] transition-all text-left cursor-pointer group select-none active:scale-[0.98] ${
               isAccountMenuOpen
-                ? 'bg-blue-50/80 border-blue-300 ring-2 ring-blue-100 shadow-xs'
-                : 'bg-white border-[#E8E5DF] hover:bg-slate-50 hover:border-slate-300 shadow-2xs'
+                ? 'bg-[#1B293D] shadow-sm'
+                : 'bg-[#172235] hover:bg-[#1B293D]'
             }`}
             title="My Profile & Options"
             aria-expanded={isAccountMenuOpen}
@@ -366,30 +366,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <img
               src={profile.avatarUrl}
               alt={profile.name}
-              className="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow-xs shrink-0"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-[#293A52] shadow-xs shrink-0"
             />
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-xs font-black text-slate-800 truncate block leading-tight group-hover:text-blue-600 transition-colors">
+                <span className="text-xs font-bold text-[#F4F7FC] truncate block leading-tight group-hover:text-[#3294FF] transition-colors">
                   My Profile
                 </span>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${getPlanBadgeClass(
-                    displayPlan
-                  )}`}
+                  className="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider shrink-0 bg-[#1677F8] text-white"
                 >
                   {displayPlan}
                 </span>
               </div>
-              <span className="text-[10px] font-medium text-slate-500 truncate block mt-0.5">
+              <span className="text-[10px] font-medium text-[#778397] truncate block mt-0.5">
                 {profile.name}
               </span>
             </div>
 
             <ChevronUp
-              className={`w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform duration-200 shrink-0 ${
-                isAccountMenuOpen ? 'rotate-180 text-blue-600' : ''
+              className={`w-4 h-4 text-[#778397] group-hover:text-[#F4F7FC] transition-transform duration-200 shrink-0 ${
+                isAccountMenuOpen ? 'rotate-180 text-[#3294FF]' : ''
               }`}
             />
           </button>
@@ -398,7 +396,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-              className="w-9 h-9 rounded-full ring-2 ring-amber-400/80 hover:ring-amber-500 transition-all cursor-pointer overflow-hidden shadow-xs"
+              className="w-9 h-9 rounded-full ring-2 ring-[#3294FF]/80 hover:ring-[#3294FF] transition-all cursor-pointer overflow-hidden shadow-xs"
               title={`My Profile (${displayPlan}) · ${profile.name}`}
             >
               <img

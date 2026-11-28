@@ -81,40 +81,40 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     matchingTasks.length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4 animate-in fade-in duration-150">
       <div
-        className="w-full max-w-2xl bg-white rounded-xl border border-[#E8EAF0] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-2xl bg-[#172235] rounded-[16px] border border-[#293A52] shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-[#F4F7FC]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="p-3 border-b border-[#E8EAF0] flex items-center gap-3">
-          <Search className="w-5 h-5 text-[#747B86] shrink-0" />
+        <div className="p-3.5 border-b border-[#293A52] bg-[#141B26] flex items-center gap-3">
+          <Search className="w-5 h-5 text-[#3294FF] shrink-0" />
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search all notes, syllabus topics, courses, PYQs, tests..."
-            className="flex-1 text-sm bg-transparent border-none focus:outline-none text-[#202124] placeholder:text-[#A0A6B2]"
+            className="flex-1 text-sm bg-transparent border-none focus:outline-none text-[#F4F7FC] placeholder:text-[#778397]"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 rounded text-[#747B86] hover:text-[#202124]"
+              className="p-1 rounded text-[#778397] hover:text-[#F4F7FC]"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="px-2 py-0.5 text-[10px] font-mono text-[#747B86] bg-[#F7F8FA] border border-[#E8EAF0] rounded">
+          <kbd className="px-2 py-0.5 text-[10px] font-mono text-[#778397] bg-[#172235] border border-[#293A52] rounded-[6px]">
             ESC
           </kbd>
         </div>
 
         {/* Results Stream */}
-        <div className="flex-1 overflow-y-auto p-3 divide-y divide-[#E8EAF0]">
+        <div className="flex-1 overflow-y-auto p-3 divide-y divide-[#293A52] bg-[#172235]">
           {trimmed === '' ? (
             <div className="space-y-4 py-2">
-              <div className="text-xs font-semibold text-[#747B86] uppercase tracking-wider px-2">
+              <div className="text-xs font-semibold text-[#A6B1C2] uppercase tracking-wider px-2">
                 Quick Navigation
               </div>
               <div className="grid grid-cols-2 gap-2 px-1">
@@ -123,12 +123,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     onSelectResult('notebook');
                     onClose();
                   }}
-                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                  className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-[#293A52] hover:border-[#3294FF] hover:bg-[#1B293D] bg-[#141B26] text-left transition-colors"
                 >
-                  <BookOpen className="w-4 h-4 text-[#2563EB]" />
+                  <BookOpen className="w-4 h-4 text-[#3294FF]" />
                   <div>
-                    <div className="text-xs font-semibold text-[#202124]">Notebook Workspace</div>
-                    <div className="text-[11px] text-[#747B86]">Notion-style blocks & Word docs</div>
+                    <div className="text-xs font-semibold text-[#F4F7FC]">Notebook Workspace</div>
+                    <div className="text-[11px] text-[#A6B1C2]">Notion-style blocks & Word docs</div>
                   </div>
                 </button>
 
@@ -137,12 +137,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     onSelectResult('study-plan');
                     onClose();
                   }}
-                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                  className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-[#293A52] hover:border-[#3294FF] hover:bg-[#1B293D] bg-[#141B26] text-left transition-colors"
                 >
-                  <CalendarCheck2 className="w-4 h-4 text-[#2563EB]" />
+                  <CalendarCheck2 className="w-4 h-4 text-[#3294FF]" />
                   <div>
-                    <div className="text-xs font-semibold text-[#202124]">Study Timetable</div>
-                    <div className="text-[11px] text-[#747B86]">Daily targets & revision planner</div>
+                    <div className="text-xs font-semibold text-[#F4F7FC]">Study Timetable</div>
+                    <div className="text-[11px] text-[#A6B1C2]">Daily targets & revision planner</div>
                   </div>
                 </button>
 
@@ -151,12 +151,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     onSelectResult('pyqs');
                     onClose();
                   }}
-                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                  className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-[#293A52] hover:border-[#3294FF] hover:bg-[#1B293D] bg-[#141B26] text-left transition-colors"
                 >
-                  <FileQuestion className="w-4 h-4 text-[#2563EB]" />
+                  <FileQuestion className="w-4 h-4 text-[#3294FF]" />
                   <div>
-                    <div className="text-xs font-semibold text-[#202124]">PYQ Bank</div>
-                    <div className="text-[11px] text-[#747B86]">Filter by year & GS paper</div>
+                    <div className="text-xs font-semibold text-[#F4F7FC]">PYQ Bank</div>
+                    <div className="text-[11px] text-[#A6B1C2]">Filter by year & GS paper</div>
                   </div>
                 </button>
 
@@ -165,20 +165,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                     onSelectResult('ask-ai-tutor');
                     onClose();
                   }}
-                  className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[#E8EAF0] hover:border-blue-200 hover:bg-[#F7F8FA] text-left transition-colors"
+                  className="flex items-center gap-2.5 p-2.5 rounded-[10px] border border-[#293A52] hover:border-[#3294FF] hover:bg-[#1B293D] bg-[#141B26] text-left transition-colors"
                 >
-                  <Sparkles className="w-4 h-4 text-[#2563EB]" />
+                  <Sparkles className="w-4 h-4 text-[#3294FF]" />
                   <div>
-                    <div className="text-xs font-semibold text-[#202124]">Ask AI Tutor 24/7</div>
-                    <div className="text-[11px] text-[#747B86]">UPSC contextual mentor</div>
+                    <div className="text-xs font-semibold text-[#F4F7FC]">Ask AI Tutor 24/7</div>
+                    <div className="text-[11px] text-[#A6B1C2]">UPSC contextual mentor</div>
                   </div>
                 </button>
               </div>
             </div>
           ) : totalResults === 0 ? (
-            <div className="py-12 text-center text-sm text-[#747B86]">
-              No matches found for &quot;<span className="font-semibold text-[#202124]">{query}</span>&quot;.
-              <div className="text-xs mt-1 text-[#A0A6B2]">
+            <div className="py-12 text-center text-sm text-[#A6B1C2]">
+              No matches found for &quot;<span className="font-semibold text-[#F4F7FC]">{query}</span>&quot;.
+              <div className="text-xs mt-1 text-[#778397]">
                 Try searching for &quot;Polity&quot;, &quot;Article 21&quot;, &quot;Geography&quot;, or &quot;Ethics&quot;.
               </div>
             </div>
@@ -187,7 +187,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               {/* Notes Results */}
               {matchingNotes.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-[#747B86] uppercase tracking-wider px-2 py-1">
+                  <div className="text-[11px] font-semibold text-[#778397] uppercase tracking-wider px-2 py-1">
                     Notebook Documents ({matchingNotes.length})
                   </div>
                   {matchingNotes.map((note) => (
@@ -197,20 +197,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         onSelectResult('notebook', note.id);
                         onClose();
                       }}
-                      className="w-full text-left p-2 rounded-lg hover:bg-[#F7F8FA] flex items-center justify-between group transition-colors"
+                      className="w-full text-left p-2 rounded-[8px] hover:bg-[#1B293D] flex items-center justify-between group transition-colors"
                     >
                       <div className="flex items-start gap-2.5">
-                        <BookOpen className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
+                        <BookOpen className="w-4 h-4 text-[#3294FF] mt-0.5 shrink-0" />
                         <div>
-                          <div className="text-xs font-semibold text-[#202124] group-hover:text-[#2563EB]">
+                          <div className="text-xs font-semibold text-[#F4F7FC] group-hover:text-[#3294FF]">
                             {note.title}
                           </div>
-                          <div className="text-[11px] text-[#747B86] line-clamp-1">
+                          <div className="text-[11px] text-[#A6B1C2] line-clamp-1">
                             {note.folder} · {note.tags.join(', ')}
                           </div>
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#A0A6B2] group-hover:text-[#2563EB] shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#3294FF] shrink-0" />
                     </button>
                   ))}
                 </div>
@@ -219,7 +219,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               {/* Courses Results */}
               {matchingCourses.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-[#747B86] uppercase tracking-wider px-2 py-1">
+                  <div className="text-[11px] font-semibold text-[#778397] uppercase tracking-wider px-2 py-1">
                     Courses ({matchingCourses.length})
                   </div>
                   {matchingCourses.map((c) => (
@@ -229,20 +229,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                         onSelectResult('notutorr-courses', c.id);
                         onClose();
                       }}
-                      className="w-full text-left p-2 rounded-lg hover:bg-[#F7F8FA] flex items-center justify-between group transition-colors"
+                      className="w-full text-left p-2 rounded-[8px] hover:bg-[#1B293D] flex items-center justify-between group transition-colors"
                     >
                       <div className="flex items-start gap-2.5">
-                        <GraduationCap className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
+                        <GraduationCap className="w-4 h-4 text-[#3294FF] mt-0.5 shrink-0" />
                         <div>
-                          <div className="text-xs font-semibold text-[#202124] group-hover:text-[#2563EB]">
+                          <div className="text-xs font-semibold text-[#F4F7FC] group-hover:text-[#3294FF]">
                             {c.title}
                           </div>
-                          <div className="text-[11px] text-[#747B86]">
+                          <div className="text-[11px] text-[#A6B1C2]">
                             {c.category} · {c.instructor}
                           </div>
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#A0A6B2] group-hover:text-[#2563EB] shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#3294FF] shrink-0" />
                     </button>
                   ))}
                 </div>

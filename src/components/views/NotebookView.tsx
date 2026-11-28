@@ -12,7 +12,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
   selectedNoteId,
 }) => {
   return (
-    <div className="w-full h-full flex flex-col overflow-hidden bg-white select-text animate-in fade-in duration-150">
+    <div className="w-full h-full flex flex-col overflow-hidden bg-[#080C13] select-text animate-in fade-in duration-150">
       {/* Real Open Canvas Notebook Workspace */}
       <div className="flex-1 overflow-hidden min-h-0">
         <NotebookWorkspace initialSelectedNoteId={selectedNoteId} />

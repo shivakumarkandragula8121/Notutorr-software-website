@@ -34,23 +34,23 @@ export const PlatformBroadcastTicker: React.FC = () => {
     switch (activeBroadcast.type) {
       case 'urgent':
         return {
-          bg: 'bg-rose-600 text-white',
-          icon: <AlertCircle className="w-4 h-4 shrink-0 text-white" />,
+          bg: 'bg-[#251820] text-rose-200',
+          icon: <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />,
         };
       case 'warning':
         return {
-          bg: 'bg-amber-500 text-slate-950 font-medium',
-          icon: <AlertTriangle className="w-4 h-4 shrink-0 text-slate-950" />,
+          bg: 'bg-[#282116] text-amber-200',
+          icon: <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />,
         };
       case 'success':
         return {
-          bg: 'bg-emerald-600 text-white',
-          icon: <CheckCircle className="w-4 h-4 shrink-0 text-white" />,
+          bg: 'bg-[#12282B] text-teal-200',
+          icon: <CheckCircle className="w-4 h-4 shrink-0 text-[#00C4D0]" />,
         };
       default:
         return {
-          bg: 'bg-[#0052CC] text-white',
-          icon: <Info className="w-4 h-4 shrink-0 text-blue-200" />,
+          bg: 'bg-[#172235] text-[#F4F7FC]',
+          icon: <Info className="w-4 h-4 shrink-0 text-[#3294FF]" />,
         };
     }
   };
@@ -59,7 +59,7 @@ export const PlatformBroadcastTicker: React.FC = () => {
 
   return (
     <div
-      className={`w-full px-4 py-2 text-xs flex items-center justify-between gap-3 shadow-xs shrink-0 select-none transition-all ${style.bg}`}
+      className={`w-full px-4 py-2 text-xs flex items-center justify-between gap-3 shadow-sm shrink-0 select-none transition-all ${style.bg}`}
       role="alert"
     >
       <div className="flex items-center gap-2.5 min-w-0">
@@ -72,7 +72,7 @@ export const PlatformBroadcastTicker: React.FC = () => {
             href={activeBroadcast.linkUrl}
             target="_blank"
             rel="noreferrer"
-            className="underline font-bold hover:opacity-80 shrink-0 ml-1 inline-flex items-center gap-1"
+            className="underline font-bold text-[#3294FF] hover:opacity-80 shrink-0 ml-1 inline-flex items-center gap-1"
           >
             {activeBroadcast.linkLabel || 'View details'} →
           </a>
@@ -82,7 +82,7 @@ export const PlatformBroadcastTicker: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsDismissed(true)}
-        className="p-1 rounded hover:bg-black/10 transition-colors shrink-0"
+        className="p-1 rounded hover:bg-white/10 transition-colors shrink-0 text-[#A6B1C2] hover:text-[#F4F7FC]"
         title="Dismiss announcement"
       >
         <X className="w-3.5 h-3.5" />

@@ -19,6 +19,7 @@ export type AdminPageId =
   | 'legal-policies'
   | 'broadcasts'
   | 'media-banners'
+  | 'website-manager'
   | 'settings'
   | 'software-update';
 

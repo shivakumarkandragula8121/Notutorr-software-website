@@ -1,6 +1,22 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
+// Prevent uncaught exceptions from triggering modal error dialogs
+process.on('uncaughtException', (err) => {
+  console.error('[Electron] Caught unhandled exception:', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Electron] Caught unhandled rejection:', reason);
+});
+
+// Enforce single instance so port 3031 and files never collide
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  console.log('[Electron] Another instance is already running. Focusing existing window and exiting.');
+  app.quit();
+  process.exit(0);
+}
+
 let mainWindow = null;
 
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
@@ -142,6 +158,13 @@ function createMenu() {
   Menu.setApplicationMenu(menu);
 }
 
+app.on('second-instance', () => {
+  if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+});
+
 app.whenReady().then(() => {
   startBackend();
   createWindow();
@@ -155,15 +178,10 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    if (backendProcess) {
-      backendProcess.kill();
-    }
     app.quit();
   }
 });
 
 app.on('before-quit', () => {
-  if (backendProcess) {
-    backendProcess.kill();
-  }
+  // In-process Express server shuts down cleanly when Node/Electron process exits
 });

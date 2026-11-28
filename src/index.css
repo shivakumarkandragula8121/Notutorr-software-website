@@ -2,140 +2,204 @@
 
 @layer base {
   :root {
-    /* Disney Pixar Warm & Soothing Palette */
-    --pixar-bg: #F7F5F0;
-    --pixar-card-bg: #FFFFFF;
-    --pixar-blue: #3E8BFF;
-    --pixar-blue-soft: #EEF4FF;
-    --pixar-honey: #FF9E1B;
-    --pixar-honey-soft: #FFF4E3;
-    --pixar-coral: #FF5A6E;
-    --pixar-coral-soft: #FFEAEF;
-    --pixar-mint: #2EC486;
-    --pixar-mint-soft: #E6FAF1;
-    --pixar-lilac: #8E65F7;
-    --pixar-lilac-soft: #F1ECFE;
-    --pixar-amber: #F59E0B;
-    
-    /* Claymorphic 3D Soft-Bubble Inset Lighting & Shadows */
-    --bubble-bevel: inset 0 2.5px 5px rgba(255, 255, 255, 0.9), inset 0 -2.5px 5px rgba(0, 0, 0, 0.04);
-    --bubble-shadow: 0 10px 25px -4px rgba(100, 116, 139, 0.12), 0 4px 10px -2px rgba(100, 116, 139, 0.08);
-    --bubble-shadow-hover: 0 18px 35px -6px rgba(62, 139, 255, 0.22), 0 6px 14px -3px rgba(62, 139, 255, 0.12);
-    --bubble-shadow-gold: 0 14px 30px -4px rgba(255, 158, 27, 0.3), 0 6px 12px -2px rgba(255, 158, 27, 0.15);
+    /* Google Antigravity-Inspired Dark Desktop Theme Palette */
+    --ag-app-bg: #101319;
+    --ag-sidebar-bg: #141B26;
+    --ag-workspace-bg: #080C13;
+    --ag-panel-bg: #172235;
+    --ag-card-bg: #1B293D;
+    --ag-card-hover: #22344D;
+    --ag-primary-blue: #1677F8;
+    --ag-secondary-blue: #3294FF;
+    --ag-accent-teal: #008C95;
+    --ag-primary-text: #F4F7FC;
+    --ag-secondary-text: #A6B1C2;
+    --ag-muted-text: #778397;
+    --ag-border: #293A52;
+    --ag-border-subtle: #1E2D42;
 
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    /* Backward compatibility mappings */
+    --pixar-bg: #101319;
+    --pixar-card-bg: #1B293D;
+    --pixar-blue: #1677F8;
+    --pixar-blue-soft: #172235;
+    --pixar-honey: #008C95;
+    --pixar-honey-soft: #172235;
+    --pixar-coral: #E05260;
+    --pixar-coral-soft: #251820;
+    --pixar-mint: #008C95;
+    --pixar-mint-soft: #12282B;
+    --pixar-lilac: #3294FF;
+    --pixar-lilac-soft: #162438;
+    --pixar-amber: #F59E0B;
+
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   .font-playfair {
     font-family: 'Playfair Display', Georgia, serif;
   }
 
+  .font-figtree {
+    font-family: 'Figtree', sans-serif;
+  }
+
+  .font-inter {
+    font-family: 'Inter', sans-serif;
+  }
+
   body {
-    background-color: var(--pixar-bg);
-    color: #1E293B;
+    background-color: var(--ag-app-bg);
+    color: var(--ag-primary-text);
     overflow-x: hidden;
     letter-spacing: -0.015em;
-    background-image: 
-      radial-gradient(circle at 10% 15%, rgba(62, 139, 255, 0.04) 0%, transparent 40%),
-      radial-gradient(circle at 85% 80%, rgba(255, 158, 27, 0.04) 0%, transparent 40%),
-      radial-gradient(circle at 50% 50%, rgba(142, 101, 247, 0.03) 0%, transparent 60%);
+    background-image:
+      radial-gradient(circle at 10% 15%, rgba(22, 119, 248, 0.05) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(0, 140, 149, 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(50, 148, 255, 0.03) 0%, transparent 60%);
     background-attachment: fixed;
   }
 }
 
-/* Disney Pixar Soft-Bubble Card */
-.pixar-card {
-  background: linear-gradient(145deg, #FFFFFF, #FAFBFD);
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  border-radius: 24px;
-  box-shadow: 
-    inset 0 2px 4px rgba(255, 255, 255, 0.95),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.03),
-    0 12px 28px -6px rgba(100, 116, 139, 0.12),
-    0 4px 10px -2px rgba(100, 116, 139, 0.06);
-  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* Antigravity Workspace Container - Seamless Borderless Layout */
+.ag-workspace {
+  background-color: var(--ag-workspace-bg);
+  border: none;
+  box-shadow: none;
 }
 
-.pixar-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    inset 0 2px 5px rgba(255, 255, 255, 1),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.02),
-    0 18px 36px -6px rgba(62, 139, 255, 0.16),
-    0 6px 14px -2px rgba(62, 139, 255, 0.10);
+/* Antigravity Card Surfaces */
+.ag-card, .pixar-card {
+  background: var(--ag-card-bg);
+  border: 1px solid var(--ag-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--ag-primary-text);
 }
 
-/* Tactile Soft Bubble Pill */
-.pixar-pill {
+.ag-card:hover, .pixar-card:hover {
+  background: var(--ag-card-hover);
+  border-color: rgba(50, 148, 255, 0.4);
+  box-shadow: 0 8px 24px -4px rgba(22, 119, 248, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Antigravity Secondary Panels */
+.ag-panel {
+  background: var(--ag-panel-bg);
+  border: 1px solid var(--ag-border);
+  border-radius: 12px;
+  color: var(--ag-primary-text);
+}
+
+/* Antigravity Interactive Pills & Badges */
+.ag-pill, .pixar-pill {
   border-radius: 9999px;
-  box-shadow: 
-    inset 0 1.5px 3px rgba(255, 255, 255, 0.85),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.04),
-    0 4px 12px -2px rgba(100, 116, 139, 0.1);
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--ag-panel-bg);
+  border: 1px solid var(--ag-border);
+  color: var(--ag-primary-text);
+  transition: all 0.2s ease;
 }
 
-.pixar-pill:active {
-  transform: scale(0.96);
+.ag-pill:hover, .pixar-pill:hover {
+  border-color: var(--ag-secondary-blue);
+  background: var(--ag-card-bg);
 }
 
-/* Squishy Pixar Button Primary */
-.pixar-btn-primary {
-  background: linear-gradient(135deg, #4A95FF 0%, #2A79F6 100%);
+/* Antigravity Buttons */
+.ag-btn-primary, .pixar-btn-primary {
+  background: var(--ag-primary-blue);
   color: #FFFFFF;
-  border-radius: 9999px;
-  box-shadow: 
-    inset 0 2px 4px rgba(255, 255, 255, 0.45),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.15),
-    0 8px 20px -3px rgba(42, 121, 246, 0.35);
+  border-radius: 10px;
   font-weight: 600;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 14px rgba(22, 119, 248, 0.3);
+  transition: all 0.18s ease;
 }
 
-.pixar-btn-primary:hover {
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 
-    inset 0 2px 5px rgba(255, 255, 255, 0.6),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.12),
-    0 12px 26px -4px rgba(42, 121, 246, 0.45);
+.ag-btn-primary:hover, .pixar-btn-primary:hover {
+  background: var(--ag-secondary-blue);
+  box-shadow: 0 6px 20px rgba(50, 148, 255, 0.4);
+  transform: translateY(-1px);
 }
 
-.pixar-btn-primary:active {
-  transform: scale(0.95);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
+.ag-btn-primary:active, .pixar-btn-primary:active {
+  transform: scale(0.98);
 }
 
-/* Squishy Honey/Gold Button for Membership/Streaks */
-.pixar-btn-gold {
-  background: linear-gradient(135deg, #FFB836 0%, #F59300 100%);
+.ag-btn-secondary {
+  background: var(--ag-panel-bg);
+  border: 1px solid var(--ag-border);
+  color: var(--ag-primary-text);
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.ag-btn-secondary:hover {
+  background: var(--ag-card-bg);
+  border-color: var(--ag-secondary-blue);
+}
+
+.ag-btn-gold, .pixar-btn-gold {
+  background: linear-gradient(135deg, #1677F8 0%, #008C95 100%);
   color: #FFFFFF;
-  border-radius: 9999px;
-  box-shadow: 
-    inset 0 2px 4px rgba(255, 255, 255, 0.5),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.12),
-    0 8px 22px -3px rgba(245, 147, 0, 0.38);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 140, 149, 0.35);
   font-weight: 600;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.18s ease;
 }
 
-.pixar-btn-gold:hover {
-  transform: translateY(-1.5px) scale(1.02);
-  box-shadow: 
-    inset 0 2px 5px rgba(255, 255, 255, 0.65),
-    0 14px 28px -4px rgba(245, 147, 0, 0.48);
+.ag-btn-gold:hover, .pixar-btn-gold:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
 }
 
-.pixar-btn-gold:active {
-  transform: scale(0.95);
+/* Antigravity Inputs */
+.ag-input {
+  background: var(--ag-panel-bg);
+  border: 1px solid var(--ag-border);
+  border-radius: 12px;
+  color: var(--ag-primary-text);
+  transition: all 0.2s ease;
 }
 
-/* Gentle Floating Owl Animation */
+.ag-input:focus {
+  outline: none;
+  border-color: var(--ag-primary-blue);
+  box-shadow: 0 0 0 2px rgba(22, 119, 248, 0.25);
+}
+
+/* Custom Sleek Dark Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ag-workspace-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ag-border);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ag-secondary-blue);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Animations */
 @keyframes pixarFloat {
   0%, 100% {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-6px) rotate(0.8deg);
+    transform: translateY(-5px) rotate(0.6deg);
   }
 }
 
@@ -143,15 +207,14 @@
   animation: pixarFloat 4.5s ease-in-out infinite;
 }
 
-/* Gentle Eye Blink or Wing Twitch */
 @keyframes softPulseGlow {
   0%, 100% {
-    opacity: 0.95;
-    filter: drop-shadow(0 0 12px rgba(255, 184, 54, 0.35));
+    opacity: 0.9;
+    filter: drop-shadow(0 0 10px rgba(22, 119, 248, 0.4));
   }
   50% {
     opacity: 1;
-    filter: drop-shadow(0 0 20px rgba(255, 184, 54, 0.6));
+    filter: drop-shadow(0 0 18px rgba(50, 148, 255, 0.65));
   }
 }
 
@@ -159,30 +222,74 @@
   animation: softPulseGlow 3s ease-in-out infinite;
 }
 
-/* Custom Soft Scrollbars */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+/* Antigravity Global Deep Workspace Theme Overrides */
+.ag-workspace .bg-white,
+.ag-workspace .bg-\[\#F8FAFC\],
+.ag-workspace .bg-slate-50,
+.ag-workspace .bg-\[\#FAFBFC\] {
+  background-color: var(--ag-panel-bg) !important;
+  color: var(--ag-primary-text) !important;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+.ag-workspace .bg-slate-100 {
+  background-color: var(--ag-card-bg) !important;
+  color: var(--ag-primary-text) !important;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #E2E8F0;
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+.ag-workspace .border-slate-200,
+.ag-workspace .border-slate-300,
+.ag-workspace .border-\[\#EAEAEA\],
+.ag-workspace .border-\[\#E8EAF0\],
+.ag-workspace .border-\[\#E8E5DF\],
+.ag-workspace .divide-slate-200,
+.ag-workspace .divide-slate-100 {
+  border-color: var(--ag-border) !important;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #CBD5E1;
-  border: 2px solid transparent;
-  background-clip: content-box;
+.ag-workspace .text-\[\#0A2540\],
+.ag-workspace .text-\[\#202124\],
+.ag-workspace .text-slate-900,
+.ag-workspace .text-slate-800,
+.ag-workspace .text-slate-700 {
+  color: var(--ag-primary-text) !important;
 }
 
-/* Print & PDF Export Styles for Open Canvas */
+.ag-workspace .text-\[\#747B86\],
+.ag-workspace .text-\[\#6B7280\],
+.ag-workspace .text-slate-500,
+.ag-workspace .text-slate-600 {
+  color: var(--ag-secondary-text) !important;
+}
+
+.ag-workspace input,
+.ag-workspace select,
+.ag-workspace textarea {
+  background-color: var(--ag-app-bg) !important;
+  color: var(--ag-primary-text) !important;
+  border-color: var(--ag-border) !important;
+}
+
+.ag-workspace input:focus,
+.ag-workspace select:focus,
+.ag-workspace textarea:focus {
+  border-color: var(--ag-primary-blue) !important;
+}
+
+.ag-workspace table th {
+  background-color: var(--ag-sidebar-bg) !important;
+  color: var(--ag-secondary-text) !important;
+  border-color: var(--ag-border) !important;
+}
+
+.ag-workspace table tr {
+  border-color: var(--ag-border) !important;
+}
+
+.ag-workspace table tr:hover {
+  background-color: var(--ag-card-hover) !important;
+}
+
+/* Print & PDF Export Styles */
 @media print {
   body {
     background: white !important;

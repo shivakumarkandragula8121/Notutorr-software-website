@@ -66,7 +66,7 @@ import { PlanAccessGate } from './components/common/PlanAccessGate';
 import { courseService } from './services/courseService';
 import { hasPlanAccess, getRequiredPlanForModule, PlanTier } from './services/subscriptionService';
 
-export default function App() {
+export default function App({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } = {}) {
   // Navigation & Shell State
   const [activeModule, setActiveModule] = useState<NavigationModuleId>('home');
   const [selectedItemDetail, setSelectedItemDetail] = useState<string | undefined>(undefined);
@@ -485,9 +485,9 @@ export default function App() {
 
   if (isLoggedOut) {
     return (
-      <div className="min-h-screen w-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 antialiased select-none animate-in fade-in duration-200">
-        <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E8EAF0] shadow-xl p-6 sm:p-8 text-center animate-in zoom-in-95 duration-200">
-          <div className="w-14 h-14 rounded-2xl border border-[#E8EAF0] p-1.5 bg-white flex items-center justify-center mx-auto mb-4 shadow-2xs">
+      <div className="min-h-screen w-screen bg-[#101319] flex flex-col items-center justify-center p-4 antialiased select-none animate-in fade-in duration-200">
+        <div className="w-full max-w-sm bg-[#172235] rounded-2xl border border-[#293A52] shadow-2xl p-6 sm:p-8 text-center animate-in zoom-in-95 duration-200">
+          <div className="w-14 h-14 rounded-2xl border border-[#293A52] p-1.5 bg-[#141B26] flex items-center justify-center mx-auto mb-4 shadow-lg">
             <img
               src={NOTUTORR_LOGO}
               onError={(e) => {
@@ -497,24 +497,24 @@ export default function App() {
               className="w-full h-full object-contain"
             />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
+          <h1 className="text-xl font-bold tracking-tight text-[#F4F7FC]">
             NOTUTORR IAS
           </h1>
-          <p className="text-xs text-[#64748B] mt-1 mb-6">
+          <p className="text-xs text-[#A6B1C2] mt-1 mb-6">
             Aspirants Workspace · You have logged out safely
           </p>
 
-          <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E8EAF0] flex items-center gap-3 mb-6 text-left">
+          <div className="p-3 bg-[#141B26] rounded-xl border border-[#293A52] flex items-center gap-3 mb-6 text-left">
             <img
               src={profile.avatarUrl}
               alt={profile.name}
-              className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200 shrink-0"
+              className="w-10 h-10 rounded-full object-cover ring-1 ring-[#293A52] shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <span className="text-xs font-bold text-[#0F172A] truncate block">
+              <span className="text-xs font-bold text-[#F4F7FC] truncate block">
                 {profile.name}
               </span>
-              <span className="text-[11px] text-[#64748B] truncate block">
+              <span className="text-[11px] text-[#A6B1C2] truncate block">
                 {profile.email}
               </span>
             </div>
@@ -522,7 +522,7 @@ export default function App() {
 
           <button
             onClick={handleReLogin}
-            className="w-full py-2.5 px-4 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-98"
+            className="w-full py-2.5 px-4 bg-[#1677F8] hover:bg-[#3294FF] text-white rounded-xl text-xs font-semibold shadow-md transition-all cursor-pointer active:scale-98"
           >
             Sign in as {profile.name}
           </button>
@@ -532,7 +532,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#FAFCFF] text-[#191919] antialiased select-none font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#101319] text-[#F4F7FC] antialiased select-none font-sans">
       {/* A. LEFT SIDEBAR (Fixed width 250px / 64px collapsed, 12 modules in exact order) */}
       <Sidebar
         activeModule={activeModule}
@@ -559,7 +559,7 @@ export default function App() {
       />
 
       {/* CENTRAL AREA & RIGHT CONTEXTUAL PANEL */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-[#101319]">
         {/* Top Header Bar */}
         <TopHeader
           activeModule={activeModule}
@@ -576,26 +576,21 @@ export default function App() {
           sidebarCollapsed={sidebarCollapsed}
           onNavigateHome={() => handleSelectModule('home')}
           onOpenAdminDashboard={() => setIsAdminPortalOpen(true)}
+          onNavigateToWebsite={onNavigateToWebsite}
         />
 
         {/* Global Platform Broadcast Ticker (Live from Admin Panel) */}
         <PlatformBroadcastTicker />
 
-        {/* Central Content Area + Optional Right Panel */}
-        <div className="flex-1 flex overflow-hidden">
-          {/* Main Workspace Viewport */}
-          <main
-            className={
-              activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal' || activeModule === 'notebook'
-                ? 'flex-1 overflow-hidden p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
-                : 'flex-1 overflow-y-auto p-0 select-text bg-[#FAF8F5] flex flex-col h-full'
-            }
-          >
+        {/* Central Content Area + Optional Right Panel: Seamless Borderless Workspace */}
+        <div className="flex-1 flex overflow-hidden min-w-0">
+          {/* Main Workspace Viewport: seamless #080C13 canvas without harsh borders */}
+          <main className="flex-1 overflow-hidden select-text bg-[#080C13] flex flex-col h-full min-w-0">
             <div
               className={`w-full flex flex-col ${
                 activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal' || activeModule === 'notebook'
                   ? 'h-full overflow-hidden'
-                  : 'min-h-full'
+                  : 'h-full overflow-y-auto'
               }`}
             >
               {/* Dynamic Views for All 12 Sidebar Modules */}

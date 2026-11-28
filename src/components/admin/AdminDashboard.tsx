@@ -20,6 +20,7 @@ import { MediaBannersAdminPage } from './pages/MediaBannersAdminPage';
 import { NotificationsAdminPage } from './pages/NotificationsAdminPage';
 import { SettingsAdminPage } from './pages/SettingsAdminPage';
 import { SoftwareUpdateAdminPage } from './pages/SoftwareUpdateAdminPage';
+import { WebsiteAdminPage } from './pages/WebsiteAdminPage';
 
 interface AdminDashboardProps {
   onClose: () => void;
@@ -235,6 +236,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
       description: 'Academy branding, maintenance mode, backups & reset',
     },
     {
+      id: 'website-manager',
+      label: 'Website Manager',
+      badge: 'Live',
+      icon: (
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+        </svg>
+      ),
+      description: 'Control company website copy, prices, and review student inquiries',
+    },
+    {
       id: 'software-update',
       label: 'Software Update',
       badge: stats.currentAppVersion,
@@ -282,6 +294,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
         return <LegalAdminPage />;
       case 'settings':
         return <SettingsAdminPage onNavigateToPage={(id) => setActivePageId(id)} />;
+      case 'website-manager':
+        return <WebsiteAdminPage />;
       case 'software-update':
         return <SoftwareUpdateAdminPage />;
       // Backwards-compatible routes
@@ -299,41 +313,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
   const activeItem = navItems.find((i) => i.id === activePageId);
 
   return (
-    <div className="fixed inset-0 z-50 flex bg-[#F8FAFC] text-[#0A2540] overflow-hidden antialiased">
+    <div className="fixed inset-0 z-50 flex bg-[#101319] text-[#F4F7FC] overflow-hidden antialiased">
       {/* Sidebar Overlay for Mobile */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Left Navigation Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-72 bg-white border-r border-[#EAEAEA] flex flex-col transition-transform duration-200 ease-in-out ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#141B26] flex flex-col transition-transform duration-200 ease-in-out ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         {/* Brand Header */}
-        <div className="p-5 border-b border-[#EAEAEA] flex items-center justify-between">
+        <div className="p-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#0052CC] flex items-center justify-center text-white font-bold text-[15px] shadow-sm">
+            <div className="w-9 h-9 rounded-[10px] bg-[#1677F8] flex items-center justify-center text-white font-bold text-[15px] shadow-sm">
               N
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-[14px] text-[#0A2540] tracking-tight">NOTUTORR IAS</span>
-                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-amber-100 text-amber-900 rounded">
+                <span className="font-bold text-[14px] text-[#F4F7FC] tracking-tight">NOTUTORR IAS</span>
+                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#1677F8]/20 text-[#3294FF] rounded">
                   Admin
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B7280]">Central Operations Portal</p>
+              <p className="text-[11px] text-[#A6B1C2]">Central Operations Portal</p>
             </div>
           </div>
 
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 text-gray-400 hover:text-gray-600 rounded-md"
+            className="lg:hidden p-1.5 text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235] rounded-lg transition-colors"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -342,19 +356,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
         </div>
 
         {/* Live Sync Status indicator */}
-        <div className="px-5 py-2.5 bg-slate-50 border-b border-[#EAEAEA] flex items-center justify-between">
+        <div className="px-5 py-2.5 bg-[#101319] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] font-semibold text-slate-700">Live Sync Active</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[11px] font-semibold text-[#F4F7FC]">Live Sync Active</span>
           </div>
-          <span className="text-[10px] text-slate-500 font-mono">v2.5</span>
+          <span className="text-[10px] text-[#A6B1C2] font-mono">v2.5</span>
         </div>
 
         {/* Navigation Items (Strict 16-Module Ordered List) */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-1">
-          <div className="px-3 pb-2 pt-1 flex items-center justify-between text-[10px] font-bold text-[#89837D] uppercase tracking-wider">
+        <div className="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar">
+          <div className="px-3 pb-2 pt-1 flex items-center justify-between text-[10px] font-bold text-[#778397] uppercase tracking-wider">
             <span>Management Modules</span>
-            <span className="font-mono text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">
+            <span className="font-mono text-[9px] bg-[#172235] text-[#A6B1C2] border border-[#293A52] px-1.5 py-0.5 rounded font-bold">
               16 Modules
             </span>
           </div>
@@ -373,14 +387,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
                     setActivePageId(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-all text-[13px] group ${
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-[10px] text-left transition-all text-[13px] group ${
                     isActive
-                      ? 'bg-[#EBF3FF] text-[#0052CC] font-semibold shadow-xs'
-                      : 'text-[#475569] hover:bg-slate-50 hover:text-[#0A2540] font-normal'
+                      ? 'bg-[#1677F8] text-[#F4F7FC] font-semibold shadow-sm'
+                      : 'text-[#A6B1C2] hover:bg-[#172235] hover:text-[#F4F7FC] font-normal'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={isActive ? 'text-[#0052CC]' : 'text-slate-400 group-hover:text-slate-600'}>
+                    <span className={isActive ? 'text-white' : 'text-[#778397] group-hover:text-[#3294FF]'}>
                       {item.icon}
                     </span>
                     <span className="truncate">{item.label}</span>
@@ -390,10 +404,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                         item.badge.includes('open')
-                          ? 'bg-rose-100 text-rose-800 animate-pulse'
+                          ? 'bg-rose-950/60 text-rose-300 border border-rose-800/50 animate-pulse'
                           : isActive
-                          ? 'bg-blue-200 text-[#0052CC]'
-                          : 'bg-slate-100 text-slate-600'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-[#101319] text-[#A6B1C2] border border-[#293A52]'
                       }`}
                     >
                       {item.badge}
@@ -406,12 +420,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
         </div>
 
         {/* Footer: Quick Back To Student App Button */}
-        <div className="p-4 border-t border-[#EAEAEA] bg-slate-50/70">
+        <div className="p-4 bg-[#101319]">
           <button
             onClick={onClose}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-white hover:bg-slate-100 border border-[#D1D5DB] text-[#0A2540] text-[13px] font-medium rounded-lg shadow-2xs transition-all"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-[#172235] hover:bg-[#1B293D] text-[#F4F7FC] text-[13px] font-medium rounded-xl shadow-xs transition-all"
           >
-            <svg className="w-4 h-4 text-[#0052CC]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-4 h-4 text-[#3294FF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             Return to Student App
@@ -420,13 +434,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
       </aside>
 
       {/* Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#101319]">
         {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-[#EAEAEA] px-5 flex items-center justify-between flex-shrink-0">
+        <header className="h-16 bg-[#101319] px-5 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-slate-100"
+              className="lg:hidden p-2 text-[#A6B1C2] hover:text-[#F4F7FC] rounded-lg hover:bg-[#172235] transition-colors"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -435,9 +449,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
 
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-[13px]">
-              <span className="text-[#6B7280]">Admin Dashboard</span>
-              <span className="text-[#9CA3AF]">/</span>
-              <span className="font-semibold text-[#0A2540]">{activeItem?.label || 'Management'}</span>
+              <span className="text-[#778397]">Admin Dashboard</span>
+              <span className="text-[#778397] opacity-40">/</span>
+              <span className="font-semibold text-[#F4F7FC]">{activeItem?.label || 'Management'}</span>
             </div>
           </div>
 
@@ -445,7 +459,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
             {/* Direct Return Button in Header */}
             <button
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#EBF3FF] hover:bg-[#DEEBFF] text-[#0052CC] text-[12px] font-semibold rounded-lg transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#172235] hover:bg-[#1B293D] text-[#3294FF] text-[12px] font-semibold rounded-lg transition-all"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -454,22 +468,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
             </button>
 
             {/* Admin Profile */}
-            <div className="flex items-center gap-2 pl-2 border-l border-[#EAEAEA]">
-              <div className="w-8 h-8 rounded-full bg-[#0A2540] text-white flex items-center justify-center font-bold text-[12px]">
+            <div className="flex items-center gap-2 pl-2">
+              <div className="w-8 h-8 rounded-full bg-[#172235] text-[#3294FF] flex items-center justify-center font-bold text-[12px]">
                 AD
               </div>
               <div className="hidden sm:block text-left">
-                <div className="text-[12px] font-bold text-[#0A2540] leading-none">Academy Admin</div>
-                <div className="text-[10px] text-[#6B7280] leading-tight mt-0.5">Director of Academics</div>
+                <div className="text-[12px] font-bold text-[#F4F7FC] leading-none">Academy Admin</div>
+                <div className="text-[10px] text-[#778397] leading-tight mt-0.5">Director of Academics</div>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Scrollable Page Content */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8">
-          <div className="max-w-7xl mx-auto">{renderActivePage()}</div>
-        </main>
+        {/* Scrollable Page Content inside Seamless Borderless Workspace */}
+        <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 bg-[#080C13] custom-scrollbar ag-workspace">
+            <div className="max-w-7xl mx-auto">{renderActivePage()}</div>
+          </main>
+        </div>
       </div>
     </div>
   );

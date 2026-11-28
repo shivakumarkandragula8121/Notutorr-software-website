@@ -115,7 +115,7 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
   return (
     <div
       ref={menuRef}
-      className={`absolute z-50 bg-[#FFFFFF] rounded-[22px] border border-[#E8EBF0] shadow-[0_16px_40px_-6px_rgba(30,41,59,0.18)] p-2 transition-all animate-in fade-in zoom-in-95 duration-150 select-none ${
+      className={`absolute z-50 bg-[#172235] rounded-[16px] border border-[#293A52] shadow-[0_20px_50px_rgba(0,0,0,0.6)] p-2 transition-all animate-in fade-in zoom-in-95 duration-150 select-none ${
         collapsed
           ? 'bottom-2 left-[68px] w-68'
           : 'bottom-[calc(100%+10px)] left-2 right-2'
@@ -128,52 +128,46 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
       <button
         type="button"
         onClick={() => handleAction(onNavigateToProfile)}
-        className="w-full p-2.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-100 hover:border-blue-200 mb-2 flex items-center gap-2.5 transition-all text-left group cursor-pointer shadow-2xs"
+        className="w-full p-2.5 rounded-[12px] bg-[#141B26] hover:bg-[#1B293D] border border-[#293A52] hover:border-[#3294FF] mb-2 flex items-center gap-2.5 transition-all text-left group cursor-pointer shadow-sm"
         title="View Full Aspirant Profile"
       >
         <img
           src={profile.avatarUrl}
           alt={profile.name}
-          className="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0 shadow-xs"
+          className="w-10 h-10 rounded-full object-cover ring-2 ring-[#293A52] shrink-0 shadow-xs"
         />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-xs font-black text-slate-800 group-hover:text-blue-600 transition-colors truncate">
+            <span className="text-xs font-bold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors truncate">
               {profile.name}
             </span>
             <span
-              className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${getPlanBadgeClass(
-                displayPlan
-              )}`}
+              className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 bg-[#1677F8] text-white"
             >
               {displayPlan}
             </span>
           </div>
-          <span className="text-[10px] text-slate-500 truncate block mt-0.5">
+          <span className="text-[10px] text-[#778397] truncate block mt-0.5">
             {profile.email}
           </span>
-          <div className="flex items-center gap-1 mt-1 text-[10px] font-bold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+          <div className="flex items-center gap-1 mt-1 text-[10px] font-medium text-[#3294FF] group-hover:translate-x-0.5 transition-transform">
             <User className="w-3 h-3" />
             <span>View Aspirant Profile &rarr;</span>
           </div>
         </div>
       </button>
 
-      {/* 2. EXACT TOP-TO-DOWN ORDER:
-          1. Upgrade Plan
-          2. under: Get Help
-          3. under: Settings
-          4. under: Logout */}
+      {/* 2. EXACT TOP-TO-DOWN ORDER */}
       <div className="space-y-1 py-0.5">
         {/* 1. UPGRADE PLAN (Top) */}
         <button
           onClick={() => handleAction(onOpenUpgradePlan)}
-          className="w-full h-9 px-3 rounded-xl text-xs font-bold text-amber-800 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/80 flex items-center gap-2.5 transition-all cursor-pointer group shadow-2xs active:scale-[0.98]"
+          className="w-full h-9 px-3 rounded-[10px] text-xs font-semibold text-[#F4F7FC] bg-[#141B26] hover:bg-[#1B293D] border border-[#1677F8]/60 flex items-center gap-2.5 transition-all cursor-pointer group shadow-sm active:scale-[0.98]"
           role="menuitem"
         >
-          <Sparkles className="w-4 h-4 text-amber-600 shrink-0 group-hover:scale-110 transition-transform" />
+          <Sparkles className="w-4 h-4 text-[#3294FF] shrink-0 group-hover:scale-110 transition-transform" />
           <span className="flex-1 text-left truncate">Upgrade Plan</span>
-          <span className="text-[10px] font-black text-white bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 rounded-full shadow-2xs">
+          <span className="text-[10px] font-bold text-white bg-[#1677F8] px-2 py-0.5 rounded-full">
             {displayPlan === 'Free' ? 'Unlock Pro' : 'Change Plan'}
           </span>
         </button>
@@ -181,21 +175,21 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
         {/* 2. UNDER: GET HELP */}
         <button
           onClick={() => handleAction(onOpenHelpDesk)}
-          className="w-full h-9 px-3 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
+          className="w-full h-9 px-3 rounded-[10px] text-xs font-medium text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#F4F7FC] flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
           role="menuitem"
         >
-          <LifeBuoy className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors shrink-0" />
+          <LifeBuoy className="w-4 h-4 text-[#778397] group-hover:text-[#3294FF] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Get Help</span>
-          <span className="text-[10px] text-slate-400 font-medium">24/7 Desk</span>
+          <span className="text-[10px] text-[#778397]">24/7 Desk</span>
         </button>
 
         {/* 3. UNDER: SETTINGS */}
         <button
           onClick={() => handleAction(onOpenSettings)}
-          className="w-full h-9 px-3 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
+          className="w-full h-9 px-3 rounded-[10px] text-xs font-medium text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#F4F7FC] flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
           role="menuitem"
         >
-          <Settings className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors shrink-0" />
+          <Settings className="w-4 h-4 text-[#778397] group-hover:text-[#3294FF] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Settings</span>
         </button>
 
@@ -203,12 +197,12 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
         {onOpenAdminDashboard && (
           <button
             onClick={() => handleAction(onOpenAdminDashboard)}
-            className="w-full h-9 px-3 rounded-xl text-xs font-semibold text-[#0052CC] hover:bg-blue-50 flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
+            className="w-full h-9 px-3 rounded-[10px] text-xs font-semibold text-[#3294FF] hover:bg-[#1B293D] flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
             role="menuitem"
           >
-            <Shield className="w-4 h-4 text-[#0052CC] shrink-0" />
+            <Shield className="w-4 h-4 text-[#3294FF] shrink-0" />
             <span className="flex-1 text-left truncate">Admin Dashboard</span>
-            <span className="text-[10px] font-bold bg-[#EBF3FF] text-[#0052CC] px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-bold bg-[#141B26] border border-[#293A52] text-[#3294FF] px-1.5 py-0.5 rounded">
               Portal
             </span>
           </button>
@@ -217,71 +211,71 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
         {/* 4. UNDER: LOGOUT */}
         <button
           onClick={() => handleAction(onLogOut)}
-          className="w-full h-9 px-3 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
+          className="w-full h-9 px-3 rounded-[10px] text-xs font-semibold text-rose-400 hover:bg-rose-950/30 hover:text-rose-300 flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
           role="menuitem"
         >
-          <LogOut className="w-4 h-4 text-rose-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+          <LogOut className="w-4 h-4 text-rose-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
           <span className="flex-1 text-left truncate">Logout</span>
         </button>
       </div>
 
       {/* Separator */}
-      <div className="h-px bg-slate-100 my-1 mx-1" />
+      <div className="h-px bg-[#293A52] my-1 mx-1" />
 
       {/* 3. QUICK STUDY TOOLS */}
       <div className="py-1">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2.5 py-0.5 block">
+        <span className="text-[10px] font-bold text-[#778397] uppercase tracking-wider px-2.5 py-0.5 block">
           My Interests
         </span>
 
         <button
           onClick={() => handleAction(onOpenHabits)}
-          className="w-full h-8 px-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-[#EFF6E9] hover:text-[#79B44B] flex items-center gap-2.5 transition-all cursor-pointer group"
+          className="w-full h-8 px-2.5 rounded-[8px] text-xs font-medium text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#008C95] flex items-center gap-2.5 transition-all cursor-pointer group"
           role="menuitem"
         >
-          <Repeat className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#79B44B] transition-colors shrink-0" />
+          <Repeat className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#008C95] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Habits Tracker</span>
         </button>
 
         <button
           onClick={() => handleAction(onOpenSkills)}
-          className="w-full h-8 px-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-[#FFF3E3] hover:text-[#E18D30] flex items-center gap-2.5 transition-all cursor-pointer group"
+          className="w-full h-8 px-2.5 rounded-[8px] text-xs font-medium text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#3294FF] flex items-center gap-2.5 transition-all cursor-pointer group"
           role="menuitem"
         >
-          <Lightbulb className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#E18D30] transition-colors shrink-0" />
+          <Lightbulb className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#3294FF] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Skills Matrix</span>
         </button>
 
         <button
           onClick={() => handleAction(onOpenJournal)}
-          className="w-full h-8 px-2.5 rounded-xl text-xs font-medium text-slate-700 hover:bg-[#F0EBFC] hover:text-[#7046DC] flex items-center gap-2.5 transition-all cursor-pointer group"
+          className="w-full h-8 px-2.5 rounded-[8px] text-xs font-medium text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#3294FF] flex items-center gap-2.5 transition-all cursor-pointer group"
           role="menuitem"
         >
-          <BookOpen className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#7046DC] transition-colors shrink-0" />
+          <BookOpen className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#3294FF] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Private Journal</span>
         </button>
       </div>
 
       {/* Separator */}
-      <div className="h-px bg-slate-100 my-1 mx-1" />
+      <div className="h-px bg-[#293A52] my-1 mx-1" />
 
       {/* 4. LEGAL */}
       <div className="py-1">
         <button
           onClick={() => handleAction(onOpenTerms)}
-          className="w-full h-8 px-2.5 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 flex items-center gap-2.5 transition-all cursor-pointer group"
+          className="w-full h-8 px-2.5 rounded-[8px] text-xs font-medium text-[#778397] hover:bg-[#1B293D] hover:text-[#F4F7FC] flex items-center gap-2.5 transition-all cursor-pointer group"
           role="menuitem"
         >
-          <FileText className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors shrink-0" />
+          <FileText className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#F4F7FC] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Terms &amp; Conditions</span>
         </button>
 
         <button
           onClick={() => handleAction(onOpenPrivacy)}
-          className="w-full h-8 px-2.5 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 flex items-center gap-2.5 transition-all cursor-pointer group"
+          className="w-full h-8 px-2.5 rounded-[8px] text-xs font-medium text-[#778397] hover:bg-[#1B293D] hover:text-[#F4F7FC] flex items-center gap-2.5 transition-all cursor-pointer group"
           role="menuitem"
         >
-          <ShieldCheck className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-800 transition-colors shrink-0" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#F4F7FC] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Privacy Policy</span>
         </button>
       </div>

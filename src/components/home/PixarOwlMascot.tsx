@@ -62,29 +62,29 @@ export const PixarOwlMascot: React.FC<PixarOwlMascotProps> = ({
   };
 
   return (
-    <div className="relative group overflow-hidden rounded-3xl p-5 bg-gradient-to-br from-amber-50 via-white to-orange-50/60 border-2 border-white shadow-[0_12px_28px_-6px_rgba(245,158,11,0.15),inset_0_2px_4px_rgba(255,255,255,0.9)] flex flex-col justify-between transition-all duration-300">
+    <div className="relative group overflow-hidden rounded-[16px] p-5 bg-[#172235] border border-[#293A52] shadow-xl flex flex-col justify-between transition-all duration-300">
       {/* Decorative ambient bubble glows */}
-      <div className="absolute -right-4 -top-4 w-28 h-28 rounded-full bg-amber-200/30 blur-xl pointer-events-none" />
-      <div className="absolute -left-6 -bottom-6 w-24 h-24 rounded-full bg-orange-200/25 blur-lg pointer-events-none" />
+      <div className="absolute -right-4 -top-4 w-28 h-28 rounded-full bg-[#1677F8]/10 blur-xl pointer-events-none" />
+      <div className="absolute -left-6 -bottom-6 w-24 h-24 rounded-full bg-[#008C95]/10 blur-lg pointer-events-none" />
 
       {/* Top Bar: Mascot Name & Status Pill */}
       <div className="relative flex items-center justify-between mb-3 z-10">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200 animate-pulse" />
-          <span className="text-xs font-black text-amber-900 tracking-wide">
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-950 animate-pulse" />
+          <span className="text-xs font-black text-[#F4F7FC] tracking-wide">
             PROFESSOR HOOT
           </span>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shadow-2xs">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#141B26] text-[#3294FF] border border-[#293A52] shadow-xs">
             {mood === 'focused' ? '🤫 In Focus Mode' : '🦉 Your 24/7 AI Buddy'}
           </span>
         </div>
 
         <button
           onClick={handleNextTip}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-amber-200 text-amber-700 hover:bg-amber-50 text-[11px] font-bold shadow-2xs transition-all active:scale-95 cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#141B26] border border-[#293A52] text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#F4F7FC] text-[11px] font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
           title="Get a new tip"
         >
-          <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+          <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
           <span>New Tip</span>
         </button>
       </div>
@@ -99,7 +99,7 @@ export const PixarOwlMascot: React.FC<PixarOwlMascotProps> = ({
           }`}
           title="Click to interact with Professor Hoot!"
         >
-          <div className="w-20 h-20 rounded-3xl p-2 bg-gradient-to-br from-amber-200 via-orange-100 to-white border-2 border-white shadow-[0_8px_20px_rgba(245,158,11,0.25),inset_0_2px_5px_rgba(255,255,255,1)] flex items-center justify-center">
+          <div className="w-20 h-20 rounded-2xl p-2 bg-[#141B26] border border-[#293A52] shadow-sm flex items-center justify-center">
             <img
               src={NOTUTORR_LOGO}
               onError={(e) => {
@@ -111,38 +111,38 @@ export const PixarOwlMascot: React.FC<PixarOwlMascotProps> = ({
           </div>
 
           {/* Floating Mood Badge on Avatar */}
-          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-amber-200 shadow-xs flex items-center justify-center text-xs">
+          <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#172235] border border-[#293A52] shadow-xs flex items-center justify-center text-xs">
             {mood === 'focused' ? '👓' : mood === 'celebrating' ? '🎉' : '✨'}
           </div>
         </div>
 
         {/* Squishy Speech Bubble */}
-        <div className="flex-1 relative bg-white/95 backdrop-blur-xs p-3.5 rounded-2xl rounded-tl-sm border border-amber-200/70 shadow-[0_4px_16px_rgba(245,158,11,0.08),inset_0_1.5px_3px_rgba(255,255,255,0.9)] text-slate-800">
+        <div className="flex-1 relative bg-[#141B26] p-3.5 rounded-2xl rounded-tl-sm border border-[#293A52] shadow-sm text-[#F4F7FC]">
           <div className="flex items-center gap-1.5 mb-1">
-            <span className="text-[11px] font-bold text-slate-500">
+            <span className="text-[11px] font-bold text-[#A6B1C2]">
               {mood === 'focused'
                 ? `Shh! ${studentName} is in deep study!`
                 : `Hey ${studentName}!`}
             </span>
             {currentStreakDays > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-orange-600 bg-orange-50 px-1.5 py-0.2 rounded-full border border-orange-200">
-                <Flame className="w-3 h-3 fill-orange-500 text-orange-500" />
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-amber-400 bg-amber-950/40 px-1.5 py-0.2 rounded-full border border-amber-800/40">
+                <Flame className="w-3 h-3 fill-amber-400 text-amber-400" />
                 {currentStreakDays}-day streak!
               </span>
             )}
           </div>
 
-          <p className="text-xs font-medium text-slate-700 leading-relaxed italic">
+          <p className="text-xs font-medium text-[#A6B1C2] leading-relaxed italic">
             {mascotQuotes[quoteIndex]}
           </p>
         </div>
       </div>
 
       {/* Bottom Action Pills: One-Click Quick Triggers */}
-      <div className="relative flex items-center gap-2 mt-3 pt-3 border-t border-amber-100 z-10">
+      <div className="relative flex items-center gap-2 mt-3 pt-3 border-t border-[#293A52] z-10">
         <button
           onClick={onAskDoubt}
-          className="flex-1 h-9 px-3 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-xs font-bold shadow-[0_4px_12px_rgba(59,130,246,0.25),inset_0_1.5px_2px_rgba(255,255,255,0.4)] flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+          className="flex-1 h-9 px-3 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
         >
           <MessageCircleQuestion className="w-3.5 h-3.5" />
           <span>Ask Doubt to Hoot</span>
@@ -150,9 +150,9 @@ export const PixarOwlMascot: React.FC<PixarOwlMascotProps> = ({
 
         <button
           onClick={onOpenStudyPlan}
-          className="h-9 px-3 rounded-full bg-white hover:bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+          className="h-9 px-3 rounded-xl bg-[#141B26] hover:bg-[#1B293D] border border-[#293A52] text-[#F4F7FC] text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
           <span>My 10M Plan</span>
         </button>
       </div>

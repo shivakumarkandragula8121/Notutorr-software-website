@@ -39,39 +39,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white rounded-xl border border-[#E8EAF0] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-[#172235] rounded-[16px] border border-[#293A52] shadow-2xl overflow-hidden text-[#F4F7FC]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-4 border-b border-[#E8EAF0] flex items-center justify-between">
+        <div className="p-4 border-b border-[#293A52] bg-[#141B26] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[#2563EB]" />
-            <h3 className="text-sm font-bold text-[#202124]">
+            <Sliders className="w-4 h-4 text-[#3294FF]" />
+            <h3 className="text-sm font-bold text-[#F4F7FC]">
               Notutorr Workspace Settings
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded text-[#747B86] hover:text-[#202124] hover:bg-[#F7F8FA]"
+            className="p-1 rounded text-[#778397] hover:text-[#F4F7FC] hover:bg-[#1B293D]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {savedBanner && (
-          <div className="bg-emerald-50 text-emerald-800 text-xs px-4 py-2 border-b border-emerald-100 flex items-center gap-2">
+          <div className="bg-[#12282B] text-[#00C4D0] text-xs px-4 py-2 border-b border-[#008C95]/40 flex items-center gap-2">
             <Check className="w-4 h-4" />
             Workspace preferences saved successfully!
           </div>
         )}
 
-        <form onSubmit={handleSave} className="p-5 space-y-4 text-xs">
+        <form onSubmit={handleSave} className="p-5 space-y-4 text-xs bg-[#172235]">
           {/* Daily study target */}
           <div>
-            <label className="block font-semibold text-[#202124] mb-1">
+            <label className="block font-semibold text-[#F4F7FC] mb-1">
               Daily Target Study Hours
             </label>
             <input
@@ -81,9 +81,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               max="16"
               value={dailyTargetHours}
               onChange={(e) => setDailyTargetHours(e.target.value)}
-              className="w-full p-2 border border-[#E8EAF0] rounded-lg text-xs bg-[#F7F8FA] focus:bg-white focus:border-[#2563EB] focus:outline-none"
+              className="w-full p-2.5 border border-[#293A52] rounded-[10px] text-xs bg-[#141B26] text-[#F4F7FC] focus:border-[#1677F8] focus:outline-none"
             />
-            <p className="text-[11px] text-[#747B86] mt-1">
+            <p className="text-[11px] text-[#A6B1C2] mt-1">
               Used to calculate progress bars and daily study streak targets.
             </p>
           </div>
@@ -91,13 +91,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* UPSC Exam Year & Optional */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-[#202124] mb-1">
+              <label className="block font-semibold text-[#F4F7FC] mb-1">
                 Target Exam Year
               </label>
               <select
                 value={examYear}
                 onChange={(e) => setExamYear(e.target.value)}
-                className="w-full p-2 border border-[#E8EAF0] rounded-lg text-xs bg-[#F7F8FA] focus:bg-white focus:border-[#2563EB] focus:outline-none"
+                className="w-full p-2.5 border border-[#293A52] rounded-[10px] text-xs bg-[#141B26] text-[#F4F7FC] focus:border-[#1677F8] focus:outline-none"
               >
                 <option value="2026">UPSC CSE 2026</option>
                 <option value="2027">UPSC CSE 2027</option>
@@ -106,13 +106,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             <div>
-              <label className="block font-semibold text-[#202124] mb-1">
+              <label className="block font-semibold text-[#F4F7FC] mb-1">
                 Optional Subject
               </label>
               <select
                 value={optionalSubject}
                 onChange={(e) => setOptionalSubject(e.target.value)}
-                className="w-full p-2 border border-[#E8EAF0] rounded-lg text-xs bg-[#F7F8FA] focus:bg-white focus:border-[#2563EB] focus:outline-none"
+                className="w-full p-2.5 border border-[#293A52] rounded-[10px] text-xs bg-[#141B26] text-[#F4F7FC] focus:border-[#1677F8] focus:outline-none"
               >
                 <option value="Geography">Geography</option>
                 <option value="PSIR">PSIR</option>
@@ -126,51 +126,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Editor Preference */}
           <div>
-            <label className="block font-semibold text-[#202124] mb-1">
+            <label className="block font-semibold text-[#F4F7FC] mb-1">
               Default Notebook Editor Experience
             </label>
             <div className="grid grid-cols-2 gap-2 mt-1">
               <button
                 type="button"
                 onClick={() => setDefaultEditorMode('notion')}
-                className={`p-2.5 rounded-lg border text-left transition-colors flex items-center gap-2 ${
+                className={`p-2.5 rounded-[10px] border text-left transition-colors flex items-center gap-2 ${
                   defaultEditorMode === 'notion'
-                    ? 'border-[#2563EB] bg-blue-50/50 text-[#2563EB] font-semibold'
-                    : 'border-[#E8EAF0] bg-white text-[#202124]'
+                    ? 'border-[#1677F8] bg-[#141B26] text-[#3294FF] font-semibold'
+                    : 'border-[#293A52] bg-[#141B26] text-[#A6B1C2] hover:border-[#3294FF]'
                 }`}
               >
                 <BookOpen className="w-4 h-4" />
                 <div>
                   <div className="text-xs">Notion Block Mode</div>
-                  <div className="text-[10px] text-[#747B86]">Slash commands & cards</div>
+                  <div className="text-[10px] text-[#778397]">Slash commands & cards</div>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setDefaultEditorMode('word')}
-                className={`p-2.5 rounded-lg border text-left transition-colors flex items-center gap-2 ${
+                className={`p-2.5 rounded-[10px] border text-left transition-colors flex items-center gap-2 ${
                   defaultEditorMode === 'word'
-                    ? 'border-[#2563EB] bg-blue-50/50 text-[#2563EB] font-semibold'
-                    : 'border-[#E8EAF0] bg-white text-[#202124]'
+                    ? 'border-[#1677F8] bg-[#141B26] text-[#3294FF] font-semibold'
+                    : 'border-[#293A52] bg-[#141B26] text-[#A6B1C2] hover:border-[#3294FF]'
                 }`}
               >
                 <Monitor className="w-4 h-4" />
                 <div>
                   <div className="text-xs">Word Document Mode</div>
-                  <div className="text-[10px] text-[#747B86]">A4 pages & format ribbon</div>
+                  <div className="text-[10px] text-[#778397]">A4 pages & format ribbon</div>
                 </div>
               </button>
             </div>
           </div>
 
           {/* Notifications toggle */}
-          <div className="flex items-center justify-between p-3 rounded-lg border border-[#E8EAF0] bg-[#F7F8FA]">
+          <div className="flex items-center justify-between p-3 rounded-[10px] border border-[#293A52] bg-[#141B26]">
             <div className="flex items-center gap-2.5">
-              <Bell className="w-4 h-4 text-[#2563EB]" />
+              <Bell className="w-4 h-4 text-[#3294FF]" />
               <div>
-                <span className="font-semibold text-[#202124]">Desktop Study Notifications</span>
-                <p className="text-[11px] text-[#747B86]">
+                <span className="font-semibold text-[#F4F7FC]">Desktop Study Notifications</span>
+                <p className="text-[11px] text-[#A6B1C2]">
                   Receive alerts for test schedules, editorial drops, and Pomodoro breaks.
                 </p>
               </div>
@@ -179,21 +179,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="checkbox"
               checked={notificationsEnabled}
               onChange={(e) => setNotificationsEnabled(e.target.checked)}
-              className="w-4 h-4 text-[#2563EB] rounded cursor-pointer"
+              className="w-4 h-4 accent-[#1677F8] rounded cursor-pointer"
             />
           </div>
 
-          <div className="pt-3 border-t border-[#E8EAF0] flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-[#293A52] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-xs font-medium text-[#747B86] hover:bg-[#F7F8FA] border border-[#E8EAF0]"
+              className="px-4 py-2 rounded-[10px] text-xs font-medium text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#1B293D] border border-[#293A52]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-[#2563EB] hover:bg-blue-700 shadow-sm transition-colors"
+              className="px-4 py-2 rounded-[10px] text-xs font-semibold text-white bg-[#1677F8] hover:bg-[#3294FF] shadow-sm transition-colors cursor-pointer"
             >
               Save Preferences
             </button>

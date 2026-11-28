@@ -11,7 +11,7 @@ export const NotutorrWatermarkFooter: React.FC<NotutorrWatermarkFooterProps> = (
 }) => {
   return (
     <footer
-      className={`w-full shrink-0 py-3 text-center text-[11px] text-slate-400 font-medium border-t border-slate-100 select-none tracking-wide ${className}`}
+      className={`w-full shrink-0 py-3 text-center text-[11px] text-[#778397] font-medium select-none tracking-wide ${className}`}
     >
       {text}
     </footer>
