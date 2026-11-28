@@ -6,6 +6,9 @@
  * and structured 10-point Mains model answers.
  */
 
+import { adminService } from './adminService';
+import { AdminPYQItem } from '../types/admin';
+
 export type ExamStage = 'PRELIMS' | 'MAINS';
 export type PrelimsPaper = 'GS' | 'CSAT';
 export type QuestionDifficulty = 'Easy' | 'Medium' | 'Hard';
@@ -497,6 +500,49 @@ export const RAW_PRELIMS_GS_QUESTIONS: PrelimsQuestion[] = [
   },
 ];
 
+function convertAdminPYQToPrelims(item: AdminPYQItem): PrelimsQuestion {
+  const letters: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
+  const opts = (item.options || []).map((text, i) => ({
+    key: letters[i] || 'A',
+    text: String(text),
+  }));
+
+  const correctLetter = typeof item.correctOptionIndex === 'number'
+    ? letters[item.correctOptionIndex] || 'A'
+    : (item.correctOption as 'A' | 'B' | 'C' | 'D') || 'A';
+
+  return {
+    id: item.id,
+    year: Number(item.year) || 2026,
+    paper: item.prelimsType === 'CSAT' ? 'CSAT' : 'GS',
+    questionNumber: item.questionNumber || 1,
+    subject: item.subject || 'Indian Polity',
+    topic: item.topic || 'General Practice',
+    difficulty: (item.difficulty as QuestionDifficulty) || 'Medium',
+    questionFormat: item.questionFormat || 'Direct',
+    questionType: (item.questionType as QuestionType) || 'Conceptual',
+    questionText: item.questionText,
+    options: opts.length > 0 ? opts : [
+      { key: 'A', text: 'Option A is accurate' },
+      { key: 'B', text: 'Option B is accurate' },
+      { key: 'C', text: 'Option C is accurate' },
+      { key: 'D', text: 'Option D is accurate' },
+    ],
+    correctOption: correctLetter,
+    explanation: item.explanation || item.modelAnswerEnglish || 'Verified UPSC standard explanation.',
+    correctReasoning: item.modelAnswerEnglish || item.explanation || 'Verified correct reasoning.',
+    incorrectOptionExplanations: {
+      A: 'Option A analysis',
+      B: 'Option B analysis',
+      C: 'Option C analysis',
+      D: 'Option D analysis',
+    },
+    staticSyllabusConnection: `UPSC Syllabus: ${item.subject || 'GS'} · ${item.topic || 'General'}`,
+    currentAffairsConnection: item.currentAffairsConnection,
+    learningPoints: ['Critical concept takeaway for Prelims revision.'],
+  };
+}
+
 export class PYQService {
   /**
    * Get all Prelims GS questions, optionally filtered by year, subject, questionType
@@ -506,7 +552,13 @@ export class PYQService {
     subject?: string | 'all';
     questionType?: string | 'all';
   }): PrelimsQuestion[] {
-    let result = [...RAW_PRELIMS_GS_QUESTIONS];
+    const adminQuestions = adminService.getPYQs()
+      .filter((p) => (!p.category || p.category === 'Prelims') && p.prelimsType !== 'CSAT')
+      .map(convertAdminPYQToPrelims);
+
+    const existingIds = new Set(RAW_PRELIMS_GS_QUESTIONS.map((q) => q.id));
+    const mergedAdminQuestions = adminQuestions.filter((q) => !existingIds.has(q.id));
+    let result = [...mergedAdminQuestions, ...RAW_PRELIMS_GS_QUESTIONS];
 
     if (filters) {
       if (filters.year && filters.year !== 'all') {
@@ -695,7 +747,7 @@ export class PYQService {
    * Get Mains questions
    */
   static getMainsQuestions(filters?: { year?: number | 'all'; paper?: string | 'all' }): MainsQuestion[] {
-    return [
+    const baselineMains: MainsQuestion[] = [
       {
         id: 'mq-2026-gs2-01',
         year: 2026,
@@ -728,6 +780,43 @@ export class PYQService {
         wordCount: 248,
       },
     ];
+
+    const adminMains = adminService.getPYQs()
+      .filter((p) => p.category === 'Mains' || p.category === 'Optional' || p.category === 'Languages')
+      .map((p): MainsQuestion => ({
+        id: p.id,
+        year: Number(p.year) || 2026,
+        paper: (p.paper as any) || 'GS Paper II',
+        questionNumber: p.questionNumber || 2,
+        subject: p.subject || 'Indian Polity',
+        marks: (p.marks as 10 | 15) || 15,
+        wordLimit: (p.wordLimit as 150 | 250) || 250,
+        questionText: p.questionText,
+        demandAnalysis: p.demandAnalysis || 'Core demand of the question.',
+        introduction: p.introduction || 'Standard introductory framework.',
+        mainBody: p.mainBody || [{ heading: 'Key Analytical Arguments', points: [p.modelAnswerEnglish || 'Analytical discussion.'] }],
+        factsAndArticles: p.factsAndArticles || ['Relevant Articles and Supreme Court Precedents.'],
+        criticalAnalysis: p.criticalAnalysis || 'Critical evaluation and administrative insights.',
+        wayForward: p.wayForward || 'Way forward and policy measures.',
+        conclusion: p.conclusion || 'Balanced constitutional conclusion.',
+        strategyNotes: p.strategyNotes || 'Structured Mains answer allocation.',
+        wordCount: p.wordCount || 240,
+      }));
+
+    const existingIds = new Set(baselineMains.map((m) => m.id));
+    const mergedMains = adminMains.filter((m) => !existingIds.has(m.id));
+    let result = [...mergedMains, ...baselineMains];
+
+    if (filters) {
+      if (filters.year && filters.year !== 'all') {
+        result = result.filter((q) => q.year === Number(filters.year));
+      }
+      if (filters.paper && filters.paper !== 'all') {
+        result = result.filter((q) => q.paper.toLowerCase().includes(String(filters.paper).toLowerCase()));
+      }
+    }
+
+    return result;
   }
 
   /**

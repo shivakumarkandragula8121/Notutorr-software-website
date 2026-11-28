@@ -5,6 +5,9 @@
  * mapped to GS syllabus, key concepts, practice MCQs, monthly compendiums, and bookmark persistence.
  */
 
+import { adminService } from './adminService';
+import { AdminNewsCapsule } from '../types/admin';
+
 export type NewspaperSource = 'All' | 'The Hindu' | 'Indian Express' | 'PIB' | 'Others';
 
 export interface NewsMCQ {
@@ -418,18 +421,112 @@ export const MONTHLY_COMPENDIUMS: MonthlyCompendium[] = [
 
 const STORAGE_KEY_BOOKMARKS = 'notutorr_ca_bookmarks';
 
+function convertAdminCapsuleToNewsArticle(capsule: AdminNewsCapsule): NewsArticle {
+  const d = capsule.date || new Date().toISOString().slice(0, 10);
+  let displayDate = d;
+  try {
+    displayDate = new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    displayDate = d;
+  }
+
+  const mcqs: NewsMCQ[] = [];
+  if (capsule.prelimsMcq && (capsule.prelimsMcq.question || capsule.prelimsMcq.rawText)) {
+    const rawOptions = Array.isArray(capsule.prelimsMcq.options) && capsule.prelimsMcq.options.length > 0
+      ? capsule.prelimsMcq.options
+      : [
+          'Option A is correct according to the official report',
+          'Option B provides alternative perspective',
+          'Option C evaluates constitutional provision',
+          'Option D outlines statutory requirement',
+        ];
+
+    mcqs.push({
+      id: `mcq-${capsule.id}`,
+      question: capsule.prelimsMcq.question || capsule.prelimsMcq.rawText || '',
+      options: rawOptions.map((opt, i) => ({
+        key: (['A', 'B', 'C', 'D'][i] || 'A') as 'A' | 'B' | 'C' | 'D',
+        text: typeof opt === 'string' ? opt : String(opt),
+      })),
+      correctOption: ((capsule.prelimsMcq.correctAnswer as any) || 'A') as 'A' | 'B' | 'C' | 'D',
+      explanation: capsule.prelimsMcq.explanation || 'Detailed UPSC model explanation provided by Notutorr faculty.',
+    });
+  }
+
+  return {
+    id: capsule.id,
+    date: d,
+    displayDate,
+    headline: capsule.title,
+    source: (capsule.source as NewspaperSource) || 'The Hindu',
+    sourceCitation:
+      capsule.watermarkAttribution?.text ||
+      `${capsule.source || 'The Hindu'} · Daily UPSC Curated Article`,
+    thumbnailUrl:
+      capsule.imageUrl ||
+      'https://images.unsplash.com/photo-1527482797697-8795b05a13fe?q=80&w=600&auto=format&fit=crop',
+    gsTags: capsule.gsPaper ? [capsule.gsPaper] : ['GS 2'],
+    categoryTags:
+      capsule.tags && capsule.tags.length > 0
+        ? capsule.tags
+        : [capsule.subject || 'National Affairs'],
+    summary: capsule.summary || capsule.articleContent || 'Official UPSC Daily summary analysis.',
+    keyHighlights:
+      capsule.keyFacts && capsule.keyFacts.length > 0
+        ? capsule.keyFacts
+        : [capsule.editorialAnalysis || capsule.summary || 'Strategic analytical perspective.'],
+    keyConcepts: [
+      {
+        term: capsule.subject || 'National Events',
+        definition: capsule.editorialAnalysis || capsule.summary || 'Core conceptual focus.',
+      },
+    ],
+    gsMapping: [
+      {
+        paper: capsule.gsPaper || 'GS Paper II',
+        topic: capsule.subject || 'Important Current Affairs',
+      },
+    ],
+    mcqs,
+    attemptedCount: 150,
+    readTimeMinutes: 4,
+  };
+}
+
 export class CurrentAffairsService {
+  /**
+   * Returns merged articles from curated baseline + live admin updates
+   */
+  static getAllCuratedArticles(): NewsArticle[] {
+    const adminCapsules = adminService.getNewsCapsules();
+    const existingIds = new Set(INITIAL_ARTICLES.map((a) => a.id));
+    const convertedAdminArticles: NewsArticle[] = [];
+
+    for (const cap of adminCapsules) {
+      if (!existingIds.has(cap.id)) {
+        convertedAdminArticles.push(convertAdminCapsuleToNewsArticle(cap));
+      }
+    }
+
+    return [...convertedAdminArticles, ...INITIAL_ARTICLES];
+  }
+
   /**
    * Get all articles, optionally filtered by date and newspaper source
    */
   static getArticles(filterDate?: string, source?: NewspaperSource): NewsArticle[] {
-    let list = [...INITIAL_ARTICLES];
+    const all = this.getAllCuratedArticles();
+    let list = [...all];
 
     if (filterDate && filterDate !== 'all') {
       list = list.filter((a) => a.date === filterDate);
-      // Fallback: If no articles found for this exact day, return all articles sorted by date
       if (list.length === 0) {
-        list = [...INITIAL_ARTICLES];
+        list = [...all];
       }
     }
 
@@ -441,11 +538,13 @@ export class CurrentAffairsService {
   }
 
   static getArticleById(id: string): NewsArticle | undefined {
-    return INITIAL_ARTICLES.find((a) => a.id === id) || INITIAL_ARTICLES[0];
+    const all = this.getAllCuratedArticles();
+    return all.find((a) => a.id === id) || all[0];
   }
 
   static getAllDates(): string[] {
-    const dates = Array.from(new Set(INITIAL_ARTICLES.map((a) => a.date)));
+    const all = this.getAllCuratedArticles();
+    const dates = Array.from(new Set(all.map((a) => a.date)));
     return dates.sort((a, b) => b.localeCompare(a));
   }
 

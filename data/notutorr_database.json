@@ -1,0 +1,1273 @@
+{
+  "aspirants": [
+    {
+      "sNo": 1,
+      "id": "ASP-2027-10492",
+      "name": "Shivakumar Kandragula",
+      "phone": "+91 98480 22338",
+      "email": "shivakumar.k@gmail.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "Flat 402, Sri Sai Towers, Road No. 36, Jubilee Hills",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "pincode": "500033"
+      },
+      "education": {
+        "degree": "B.Tech in Computer Science & Engineering",
+        "institution": "JNTU College of Engineering, Hyderabad",
+        "graduationYear": 2022,
+        "scoreOrCgpa": "8.65 CGPA"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 2,
+        "prelimsQualifiedCount": 1,
+        "mainsQualifiedCount": 0,
+        "interviewAttendedCount": 0,
+        "optionalSubject": "Geography",
+        "postPreferences": [
+          "1. Indian Administrative Service (IAS)",
+          "2. Indian Foreign Service (IFS)",
+          "3. Indian Police Service (IPS)",
+          "4. Indian Revenue Service - Income Tax (IRS-IT)",
+          "5. Indian Audit and Accounts Service (IAAS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 98.5,
+          "csatScore": 84.2
+        },
+        "mainsMarks": {
+          "essay": 118,
+          "gs1": 94,
+          "gs2": 104,
+          "gs3": 90,
+          "gs4Ethics": 112,
+          "optional1": 126,
+          "optional2": 122,
+          "interview": 0,
+          "totalMainsScore": 766,
+          "finalRank": "Awaiting 2027 Mains"
+        }
+      },
+      "membership": {
+        "plan": "Premium",
+        "status": "Active",
+        "autoSubscription": true,
+        "billingCycle": "Monthly",
+        "joinedDate": "2026-08-14",
+        "nextBillingDate": "2026-12-14"
+      },
+      "references": {
+        "source": "Topper Recommendation (AIR 48 - 2024)",
+        "referralCodeUsed": "NOTUTORR_SHIV"
+      },
+      "subscriptionHistory": [
+        {
+          "id": "sub-inv-101",
+          "invoiceNo": "INV-2026-0814-01",
+          "plan": "Basic Plan (Monthly)",
+          "date": "2026-08-14",
+          "amount": 99,
+          "status": "Paid",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-102",
+          "invoiceNo": "INV-2026-0914-02",
+          "plan": "Basic Plan (Monthly)",
+          "date": "2026-09-14",
+          "amount": 99,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-103",
+          "invoiceNo": "INV-2026-1014-03",
+          "plan": "Basic Plan (Monthly)",
+          "date": "2026-10-14",
+          "amount": 99,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-104",
+          "invoiceNo": "INV-2026-1114-04",
+          "plan": "Basic Plan (Monthly)",
+          "date": "2026-11-14",
+          "amount": 99,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        }
+      ],
+      "officersSpaceAvatar": {
+        "handle": "@district_magistrate_shiv",
+        "avatarPic": "ashoka_gold",
+        "cadre": "IAS 2027",
+        "reputationPoints": 480,
+        "totalDebates": 42
+      },
+      "personalMentorship": {
+        "hasJoined": true,
+        "assignedMentorName": "Dr. M. S. Rao, Retd. IAS (Senior Academy Mentor)",
+        "mentorshipBatch": "Foundation 2027 Super-Batch A",
+        "nextOneOnOneSlot": "2026-12-04 at 05:30 PM IST",
+        "mentorNotes": "Consistent answer framework in Polity; needs more spatial diagram integration in Geography Optional Paper 1."
+      },
+      "customNotificationsSent": [
+        {
+          "id": "notif-p-1",
+          "title": "Weekly Geography Answer Evaluation Complete",
+          "message": "Your 15-marker answer copy on Geomorphology has been reviewed by Dr. Rao with annotated model feedback.",
+          "imageUrl": "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=600&q=80",
+          "linkUrl": "study-plan",
+          "sentAt": "2026-11-20T10:15:00.000Z",
+          "status": "Read"
+        }
+      ],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Highly active in daily study hours. Verified phone and academic credentials.",
+        "canAccessMockTests": true,
+        "canAccessAiProfessor": true,
+        "canPostInOfficersSpace": true
+      }
+    },
+    {
+      "sNo": 2,
+      "id": "ASP-2027-10493",
+      "name": "Pooja Sharma",
+      "phone": "+91 97110 44921",
+      "email": "pooja.sharma@outlook.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "C-4/12, Safdarjung Development Area",
+        "city": "New Delhi",
+        "state": "Delhi (NCT)",
+        "pincode": "110016"
+      },
+      "education": {
+        "degree": "M.A. in Sociology",
+        "institution": "Delhi School of Economics (DSE), University of Delhi",
+        "graduationYear": 2023,
+        "scoreOrCgpa": "74.2%"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 3,
+        "prelimsQualifiedCount": 2,
+        "mainsQualifiedCount": 1,
+        "interviewAttendedCount": 1,
+        "optionalSubject": "Sociology",
+        "postPreferences": [
+          "1. Indian Police Service (IPS)",
+          "2. Indian Administrative Service (IAS)",
+          "3. Indian Foreign Service (IFS)",
+          "4. Indian Revenue Service - Customs & Indirect Taxes",
+          "5. Delhi, Andaman & Nicobar Islands Police Service (DANIPS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 108.5,
+          "csatScore": 92
+        },
+        "mainsMarks": {
+          "essay": 134,
+          "gs1": 106,
+          "gs2": 114,
+          "gs3": 96,
+          "gs4Ethics": 128,
+          "optional1": 148,
+          "optional2": 142,
+          "interview": 172,
+          "totalMainsScore": 1040,
+          "finalRank": "CSE 2025 Reserve List (Rank 348)"
+        }
+      },
+      "membership": {
+        "plan": "Pro",
+        "status": "Active",
+        "autoSubscription": true,
+        "billingCycle": "Annual",
+        "joinedDate": "2026-09-02",
+        "nextBillingDate": "2027-09-02"
+      },
+      "references": {
+        "source": "Telegram Civil Service Discussion Hub",
+        "referralCodeUsed": "POOJA_IPS"
+      },
+      "subscriptionHistory": [
+        {
+          "id": "sub-inv-201",
+          "invoiceNo": "INV-2026-0902-14",
+          "plan": "Pro Plan (Annual ₹2,490)",
+          "date": "2026-09-02",
+          "amount": 2490,
+          "status": "Paid",
+          "paymentMethod": "Credit Card"
+        }
+      ],
+      "officersSpaceAvatar": {
+        "handle": "@sp_pooja_sharma",
+        "avatarPic": "lion_capital",
+        "cadre": "IPS 2027",
+        "reputationPoints": 740,
+        "totalDebates": 64
+      },
+      "personalMentorship": {
+        "hasJoined": true,
+        "assignedMentorName": "Prof. S. R. Deshpande, Senior UPSC Mentor",
+        "mentorshipBatch": "Mains 2027 Rank Improvement Group",
+        "nextOneOnOneSlot": "2026-12-06 at 06:00 PM IST",
+        "mentorNotes": "Exceptional answers in Sociology Thinkers and Ethics. Focus on GS-3 Science & Tech value additions."
+      },
+      "customNotificationsSent": [
+        {
+          "id": "notif-p-2",
+          "title": "Prelims Simulator All-India Mock 1 Result",
+          "message": "Your All-India Rank in Open Mock 1 is #42 out of 3,840 participants. Percentile: 98.9%.",
+          "sentAt": "2026-11-22T14:30:00.000Z",
+          "status": "Delivered"
+        }
+      ],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Interview stage veteran. High probability rank candidate for CSE 2027.",
+        "canAccessMockTests": true,
+        "canAccessAiProfessor": true,
+        "canPostInOfficersSpace": true
+      }
+    },
+    {
+      "sNo": 3,
+      "id": "ASP-2027-10494",
+      "name": "Ravi Teja",
+      "phone": "+91 99088 12345",
+      "email": "ravi.teja@gmail.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "H.No. 12-2-417, Mehdipatnam",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "pincode": "500028"
+      },
+      "education": {
+        "degree": "MBBS (Bachelor of Medicine & Surgery)",
+        "institution": "Osmania Medical College, Hyderabad",
+        "graduationYear": 2024,
+        "scoreOrCgpa": "First Class with Distinction"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 1,
+        "prelimsQualifiedCount": 1,
+        "mainsQualifiedCount": 1,
+        "interviewAttendedCount": 0,
+        "optionalSubject": "Anthropology",
+        "postPreferences": [
+          "1. Indian Administrative Service (IAS)",
+          "2. Indian Foreign Service (IFS)",
+          "3. Indian Police Service (IPS)",
+          "4. Indian Railway Management Service (IRMS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 112,
+          "csatScore": 98.4
+        },
+        "mainsMarks": {
+          "essay": 128,
+          "gs1": 110,
+          "gs2": 108,
+          "gs3": 102,
+          "gs4Ethics": 130,
+          "optional1": 152,
+          "optional2": 146,
+          "interview": 0,
+          "totalMainsScore": 876,
+          "finalRank": "Awaiting Interview Call"
+        }
+      },
+      "membership": {
+        "plan": "Premium",
+        "status": "Active",
+        "autoSubscription": true,
+        "billingCycle": "Monthly",
+        "joinedDate": "2026-07-20",
+        "nextBillingDate": "2026-12-20"
+      },
+      "references": {
+        "source": "Direct Academy Mentorship Walk-in",
+        "referralCodeUsed": "DIRECT_MEDICO"
+      },
+      "subscriptionHistory": [
+        {
+          "id": "sub-inv-301",
+          "invoiceNo": "INV-2026-0720-09",
+          "plan": "Premium Plan (Monthly ₹499)",
+          "date": "2026-07-20",
+          "amount": 499,
+          "status": "Paid",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-302",
+          "invoiceNo": "INV-2026-0820-22",
+          "plan": "Premium Plan (Monthly ₹499)",
+          "date": "2026-08-20",
+          "amount": 499,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-303",
+          "invoiceNo": "INV-2026-0920-33",
+          "plan": "Premium Plan (Monthly ₹499)",
+          "date": "2026-09-20",
+          "amount": 499,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-304",
+          "invoiceNo": "INV-2026-1020-41",
+          "plan": "Premium Plan (Monthly ₹499)",
+          "date": "2026-10-20",
+          "amount": 499,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-305",
+          "invoiceNo": "INV-2026-1120-58",
+          "plan": "Premium Plan (Monthly ₹499)",
+          "date": "2026-11-20",
+          "amount": 499,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        }
+      ],
+      "officersSpaceAvatar": {
+        "handle": "@dr_collector_ravi",
+        "avatarPic": "eagle_shield",
+        "cadre": "IAS 2027",
+        "reputationPoints": 920,
+        "totalDebates": 78
+      },
+      "personalMentorship": {
+        "hasJoined": true,
+        "assignedMentorName": "Dr. M. S. Rao, Retd. IAS (Senior Academy Mentor)",
+        "mentorshipBatch": "Super-30 Mains Mentorship Batch",
+        "nextOneOnOneSlot": "2026-12-07 at 04:00 PM IST",
+        "mentorNotes": "Outstanding biological anthropology insights. Time management during 3-hour Mains simulator needs fine-tuning."
+      },
+      "customNotificationsSent": [
+        {
+          "id": "notif-p-3",
+          "title": "Exclusive Video Mentorship Link for Officers Space",
+          "message": "Your reserved seat for Saturday round table discussion with Former Cabinet Secretary is confirmed.",
+          "imageUrl": "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=600&q=80",
+          "linkUrl": "group-discussions",
+          "sentAt": "2026-11-23T11:00:00.000Z",
+          "status": "Delivered"
+        }
+      ],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Premium VIP student. Eligible for direct Faculty WhatsApp channel.",
+        "canAccessMockTests": true,
+        "canAccessAiProfessor": true,
+        "canPostInOfficersSpace": true
+      }
+    },
+    {
+      "sNo": 4,
+      "id": "ASP-2027-10495",
+      "name": "Ananya Deshmukh",
+      "phone": "+91 94401 77889",
+      "email": "ananya.deshmukh@gmail.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "14, Prabhat Road, Lane No. 4, Deccan Gymkhana",
+        "city": "Pune",
+        "state": "Maharashtra",
+        "pincode": "411004"
+      },
+      "education": {
+        "degree": "B.A. in Political Science (Hons)",
+        "institution": "Fergusson College, Pune",
+        "graduationYear": 2025,
+        "scoreOrCgpa": "8.92 CGPA"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 0,
+        "prelimsQualifiedCount": 0,
+        "mainsQualifiedCount": 0,
+        "interviewAttendedCount": 0,
+        "optionalSubject": "Public Administration",
+        "postPreferences": [
+          "1. Indian Administrative Service (IAS)",
+          "2. Indian Foreign Service (IFS)",
+          "3. Indian Information Service (IIS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 0,
+          "csatScore": 0
+        },
+        "mainsMarks": {
+          "essay": 0,
+          "gs1": 0,
+          "gs2": 0,
+          "gs3": 0,
+          "gs4Ethics": 0,
+          "optional1": 0,
+          "optional2": 0,
+          "interview": 0,
+          "totalMainsScore": 0,
+          "finalRank": "First Attempt (Target 2027)"
+        }
+      },
+      "membership": {
+        "plan": "Free",
+        "status": "Active",
+        "autoSubscription": false,
+        "billingCycle": "Monthly",
+        "joinedDate": "2026-10-10",
+        "nextBillingDate": "N/A (Free Tier)"
+      },
+      "references": {
+        "source": "YouTube Daily Editorial Analysis",
+        "referralCodeUsed": "FREE_TRIAL"
+      },
+      "subscriptionHistory": [],
+      "officersSpaceAvatar": {
+        "handle": "@ananya_aspirant",
+        "avatarPic": "cedar_emblem",
+        "cadre": "IAS 2027",
+        "reputationPoints": 120,
+        "totalDebates": 10
+      },
+      "personalMentorship": {
+        "hasJoined": false,
+        "mentorNotes": "Prospect for Basic/Pro plan upgrade. Regular reader of daily Current Affairs."
+      },
+      "customNotificationsSent": [],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Enrolled via free registration portal. High engagement with daily Current Affairs capsules.",
+        "canAccessMockTests": false,
+        "canAccessAiProfessor": false,
+        "canPostInOfficersSpace": false
+      }
+    },
+    {
+      "sNo": 5,
+      "id": "ASP-2027-10496",
+      "name": "Vikramaditya Rathore",
+      "phone": "+91 98290 55432",
+      "email": "vikram.rathore@gmail.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "Plot 88, Civil Lines, Near Raj Bhavan",
+        "city": "Jaipur",
+        "state": "Rajasthan",
+        "pincode": "302006"
+      },
+      "education": {
+        "degree": "B.A. (Hons) History",
+        "institution": "St. Stephen’s College, Delhi",
+        "graduationYear": 2023,
+        "scoreOrCgpa": "76.8%"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 2,
+        "prelimsQualifiedCount": 2,
+        "mainsQualifiedCount": 1,
+        "interviewAttendedCount": 0,
+        "optionalSubject": "History",
+        "postPreferences": [
+          "1. Indian Foreign Service (IFS)",
+          "2. Indian Administrative Service (IAS)",
+          "3. Indian Police Service (IPS)",
+          "4. Indian Defense Accounts Service (IDAS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 104,
+          "csatScore": 78.5
+        },
+        "mainsMarks": {
+          "essay": 130,
+          "gs1": 114,
+          "gs2": 102,
+          "gs3": 92,
+          "gs4Ethics": 118,
+          "optional1": 140,
+          "optional2": 136,
+          "interview": 0,
+          "totalMainsScore": 832,
+          "finalRank": "Awaiting Mains 2026 result"
+        }
+      },
+      "membership": {
+        "plan": "Pro",
+        "status": "Active",
+        "autoSubscription": true,
+        "billingCycle": "Monthly",
+        "joinedDate": "2026-06-15",
+        "nextBillingDate": "2026-12-15"
+      },
+      "references": {
+        "source": "Senior Officer Recommendation",
+        "referralCodeUsed": "IFS_VIKRAM"
+      },
+      "subscriptionHistory": [
+        {
+          "id": "sub-inv-501",
+          "invoiceNo": "INV-2026-0615-11",
+          "plan": "Pro Plan (Monthly ₹249)",
+          "date": "2026-06-15",
+          "amount": 249,
+          "status": "Paid",
+          "paymentMethod": "NetBanking"
+        },
+        {
+          "id": "sub-inv-502",
+          "invoiceNo": "INV-2026-1015-88",
+          "plan": "Pro Plan (Monthly ₹249)",
+          "date": "2026-10-15",
+          "amount": 249,
+          "status": "Renewed",
+          "paymentMethod": "NetBanking"
+        }
+      ],
+      "officersSpaceAvatar": {
+        "handle": "@diplomat_vikram",
+        "avatarPic": "ashoka_gold",
+        "cadre": "IFS 2027",
+        "reputationPoints": 560,
+        "totalDebates": 54
+      },
+      "personalMentorship": {
+        "hasJoined": true,
+        "assignedMentorName": "Prof. S. R. Deshpande, Senior UPSC Mentor",
+        "mentorshipBatch": "Diplomatic & IR Mains Group",
+        "nextOneOnOneSlot": "2026-12-08 at 05:00 PM IST",
+        "mentorNotes": "Strong historical context in GS-1. Needs more contemporary case studies in Ethics Paper."
+      },
+      "customNotificationsSent": [],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Regular test-taker. Consistently scores >105 in simulated GS mock tests.",
+        "canAccessMockTests": true,
+        "canAccessAiProfessor": true,
+        "canPostInOfficersSpace": true
+      }
+    },
+    {
+      "sNo": 6,
+      "id": "ASP-2027-10497",
+      "name": "Meera Nambiar",
+      "phone": "+91 94470 66321",
+      "email": "meera.nambiar@gmail.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "TC 15/420, Jawahar Nagar, Kowdiar",
+        "city": "Thiruvananthapuram",
+        "state": "Kerala",
+        "pincode": "695003"
+      },
+      "education": {
+        "degree": "B.A. LL.B (Honours)",
+        "institution": "National University of Advanced Legal Studies (NUALS), Kochi",
+        "graduationYear": 2023,
+        "scoreOrCgpa": "8.44 CGPA"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 2,
+        "prelimsQualifiedCount": 2,
+        "mainsQualifiedCount": 2,
+        "interviewAttendedCount": 1,
+        "optionalSubject": "PSIR (Political Science & International Relations)",
+        "postPreferences": [
+          "1. Indian Administrative Service (IAS)",
+          "2. Indian Foreign Service (IFS)",
+          "3. Indian Police Service (IPS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 114.5,
+          "csatScore": 94
+        },
+        "mainsMarks": {
+          "essay": 138,
+          "gs1": 112,
+          "gs2": 124,
+          "gs3": 104,
+          "gs4Ethics": 134,
+          "optional1": 154,
+          "optional2": 148,
+          "interview": 182,
+          "totalMainsScore": 1096,
+          "finalRank": "Rank 198 (Recommended, awaiting cadre)"
+        }
+      },
+      "membership": {
+        "plan": "Premium",
+        "status": "Active",
+        "autoSubscription": true,
+        "billingCycle": "Annual",
+        "joinedDate": "2026-05-10",
+        "nextBillingDate": "2027-05-10"
+      },
+      "references": {
+        "source": "State Administrative Academy Referral",
+        "referralCodeUsed": "KERALA_TOPPER"
+      },
+      "subscriptionHistory": [
+        {
+          "id": "sub-inv-601",
+          "invoiceNo": "INV-2026-0510-01",
+          "plan": "Premium Plan (Annual ₹4,990)",
+          "date": "2026-05-10",
+          "amount": 4990,
+          "status": "Paid",
+          "paymentMethod": "NetBanking"
+        }
+      ],
+      "officersSpaceAvatar": {
+        "handle": "@magistrate_meera",
+        "avatarPic": "lion_capital",
+        "cadre": "IAS 2027",
+        "reputationPoints": 1150,
+        "totalDebates": 112
+      },
+      "personalMentorship": {
+        "hasJoined": true,
+        "assignedMentorName": "Dr. M. S. Rao, Retd. IAS (Senior Academy Mentor)",
+        "mentorshipBatch": "Elite Cadre Improvement Cohort",
+        "nextOneOnOneSlot": "2026-12-09 at 03:30 PM IST",
+        "mentorNotes": "Top rank contender. Masterful articulation in Constitutional Law and PSIR."
+      },
+      "customNotificationsSent": [
+        {
+          "id": "notif-p-6",
+          "title": "Personality Test Mock Interview Schedule Confirmed",
+          "message": "Your 5-member interview panel simulation is scheduled for Saturday 11 AM.",
+          "sentAt": "2026-11-21T09:00:00.000Z",
+          "status": "Read"
+        }
+      ],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Star student of the academy. Panel interview score consistently >180.",
+        "canAccessMockTests": true,
+        "canAccessAiProfessor": true,
+        "canPostInOfficersSpace": true
+      }
+    },
+    {
+      "sNo": 7,
+      "id": "ASP-2027-10498",
+      "name": "Karthik Sundaram",
+      "phone": "+91 98410 88234",
+      "email": "karthik.sundaram@gmail.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "42, 2nd Main Road, Gandhi Nagar, Adyar",
+        "city": "Chennai",
+        "state": "Tamil Nadu",
+        "pincode": "600020"
+      },
+      "education": {
+        "degree": "B.Com (Honours)",
+        "institution": "Loyola College, Chennai",
+        "graduationYear": 2024,
+        "scoreOrCgpa": "81.4%"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 1,
+        "prelimsQualifiedCount": 0,
+        "mainsQualifiedCount": 0,
+        "interviewAttendedCount": 0,
+        "optionalSubject": "Philosophy",
+        "postPreferences": [
+          "1. Indian Administrative Service (IAS)",
+          "2. Indian Revenue Service (IRS)",
+          "3. Indian Postal Service (IPoS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 82.5,
+          "csatScore": 71
+        },
+        "mainsMarks": {
+          "essay": 0,
+          "gs1": 0,
+          "gs2": 0,
+          "gs3": 0,
+          "gs4Ethics": 0,
+          "optional1": 0,
+          "optional2": 0,
+          "interview": 0,
+          "totalMainsScore": 0,
+          "finalRank": "Attempting 2027"
+        }
+      },
+      "membership": {
+        "plan": "Free",
+        "status": "Active",
+        "autoSubscription": false,
+        "billingCycle": "Monthly",
+        "joinedDate": "2026-10-24",
+        "nextBillingDate": "N/A (Free Tier)"
+      },
+      "references": {
+        "source": "College Seminar by Notutorr Faculty",
+        "referralCodeUsed": "LOYOLA_2026"
+      },
+      "subscriptionHistory": [],
+      "officersSpaceAvatar": {
+        "handle": "@karthik_upsc",
+        "avatarPic": "cedar_emblem",
+        "cadre": "IAS 2027",
+        "reputationPoints": 95,
+        "totalDebates": 8
+      },
+      "personalMentorship": {
+        "hasJoined": false,
+        "mentorNotes": "Attending free PYQ live sessions."
+      },
+      "customNotificationsSent": [],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Regular CSAT practice test taker on free tier.",
+        "canAccessMockTests": false,
+        "canAccessAiProfessor": false,
+        "canPostInOfficersSpace": false
+      }
+    },
+    {
+      "sNo": 8,
+      "id": "ASP-2027-10499",
+      "name": "Fatima Zahra",
+      "phone": "+91 98910 33412",
+      "email": "fatima.zahra@yahoo.com",
+      "avatarUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
+      "address": {
+        "street": "House No. 71, Sector 15, Gomti Nagar",
+        "city": "Lucknow",
+        "state": "Uttar Pradesh",
+        "pincode": "226010"
+      },
+      "education": {
+        "degree": "M.A. in English Literature",
+        "institution": "University of Lucknow",
+        "graduationYear": 2023,
+        "scoreOrCgpa": "72.6%"
+      },
+      "upscCseDetails": {
+        "targetYear": 2027,
+        "totalAttempts": 1,
+        "prelimsQualifiedCount": 1,
+        "mainsQualifiedCount": 0,
+        "interviewAttendedCount": 0,
+        "optionalSubject": "Urdu Literature",
+        "postPreferences": [
+          "1. Indian Administrative Service (IAS)",
+          "2. Indian Police Service (IPS)",
+          "3. Indian Revenue Service (IRS)",
+          "4. Indian Foreign Service (IFS)"
+        ],
+        "prelimsMarks": {
+          "gs1Score": 94,
+          "csatScore": 80.5
+        },
+        "mainsMarks": {
+          "essay": 115,
+          "gs1": 96,
+          "gs2": 100,
+          "gs3": 86,
+          "gs4Ethics": 114,
+          "optional1": 132,
+          "optional2": 128,
+          "interview": 0,
+          "totalMainsScore": 771,
+          "finalRank": "Target 2027 Mains"
+        }
+      },
+      "membership": {
+        "plan": "Basic",
+        "status": "Active",
+        "autoSubscription": true,
+        "billingCycle": "Monthly",
+        "joinedDate": "2026-09-18",
+        "nextBillingDate": "2026-12-18"
+      },
+      "references": {
+        "source": "Telegram IAS Study Circle",
+        "referralCodeUsed": "LUCKNOW_URDU"
+      },
+      "subscriptionHistory": [
+        {
+          "id": "sub-inv-801",
+          "invoiceNo": "INV-2026-0918-04",
+          "plan": "Basic Plan (Monthly ₹99)",
+          "date": "2026-09-18",
+          "amount": 99,
+          "status": "Paid",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-802",
+          "invoiceNo": "INV-2026-1018-19",
+          "plan": "Basic Plan (Monthly ₹99)",
+          "date": "2026-10-18",
+          "amount": 99,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        },
+        {
+          "id": "sub-inv-803",
+          "invoiceNo": "INV-2026-1118-35",
+          "plan": "Basic Plan (Monthly ₹99)",
+          "date": "2026-11-18",
+          "amount": 99,
+          "status": "Renewed",
+          "paymentMethod": "UPI"
+        }
+      ],
+      "officersSpaceAvatar": {
+        "handle": "@officer_fatima",
+        "avatarPic": "ashoka_gold",
+        "cadre": "IAS 2027",
+        "reputationPoints": 310,
+        "totalDebates": 26
+      },
+      "personalMentorship": {
+        "hasJoined": true,
+        "assignedMentorName": "Dr. M. S. Rao, Retd. IAS (Senior Academy Mentor)",
+        "mentorshipBatch": "Foundation 2027 Batch B",
+        "nextOneOnOneSlot": "2026-12-10 at 04:30 PM IST",
+        "mentorNotes": "Excellent language command in Essay paper. Work on GS-3 Economy diagrams."
+      },
+      "customNotificationsSent": [],
+      "adminControls": {
+        "accountStatus": "Active",
+        "adminNotes": "Active notebook user with 15+ subject binders created.",
+        "canAccessMockTests": false,
+        "canAccessAiProfessor": true,
+        "canPostInOfficersSpace": true
+      }
+    }
+  ],
+  "activeCandidateName": "Shivakumar Kandragula",
+  "homeConfig": {
+    "heroBannerUrl": "https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80",
+    "quoteOfTheDay": {
+      "quote": "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+      "author": "Winston Churchill",
+      "source": "Daily Inspiration for UPSC Aspirants"
+    },
+    "announcements": [
+      {
+        "id": "ann-1",
+        "title": "UPSC CSE 2027 Comprehensive Strategy Session this Sunday at 11:00 AM IST",
+        "date": "2026-11-29",
+        "isUrgent": true
+      },
+      {
+        "id": "ann-2",
+        "title": "Prelims 15-Year Question Bank updated with bilingual Hindi & Telugu model keys",
+        "date": "2026-11-25",
+        "isUrgent": false
+      }
+    ],
+    "pageBanners": {
+      "home": "https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80",
+      "pyqs": "https://images.unsplash.com/photo-1507842229452-7a7018c15668?auto=format&fit=crop&w=1920&q=80",
+      "testSeries": "https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80",
+      "currentAffairs": "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1920&q=80"
+    }
+  },
+  "currentAffairs": [
+    {
+      "source": "The Hindu",
+      "summary": "The Union Cabinet chaired by the Prime Minister has approved the ambitious National Critical Minerals Mission (NCMM) with an aggregate financial outlay of ?34,000 crore to secure domestic value chains for 24 critical and strategic minerals.",
+      "watermarkAttribution": {
+        "date": "2026-11-28",
+        "source": "The Hindu",
+        "text": "Source: The Hindu � National Edition � Official UPSC Attribution"
+      },
+      "prelimsMcq": {
+        "correctAnswer": "C",
+        "question": "Consider the following statements regarding the National Critical Minerals Mission (NCMM): 1. It identifies 24 critical minerals essential for clean energy transition. 2. India is 100% import dependent on lithium, cobalt, and nickel.",
+        "explanation": "Both statements are correct. India imports 100% of its lithium and cobalt requirements primarily from Australia, Chile, and China.",
+        "options": [
+          "1 only",
+          "2 only",
+          "Both 1 and 2",
+          "Neither 1 nor 2"
+        ]
+      },
+      "tags": [
+        "Critical Minerals",
+        "Energy Transition",
+        "Make in India",
+        "GS-3 Economy"
+      ],
+      "date": "2026-11-28",
+      "subject": "Indian Economy & Mineral Security",
+      "title": "Cabinet Approves National Critical Minerals Mission with ?34,000 Crore Outlay",
+      "gsPaper": "GS-3",
+      "id": "ca-1795826765194",
+      "serialNumber": 2,
+      "createdAt": "2026-11-28T00:46:05.194Z",
+      "isPublished": true
+    },
+    {
+      "id": "ca-2026-11-25-01",
+      "serialNumber": 1,
+      "date": "2026-11-25",
+      "title": "India-ASEAN Comprehensive Strategic Partnership & Indo-Pacific Maritime Security",
+      "gsPaper": "GS-2",
+      "subject": "International Relations",
+      "source": "The Hindu",
+      "tags": [
+        "GS-2",
+        "International Relations",
+        "ASEAN",
+        "Act East Policy"
+      ],
+      "summary": "High-level diplomatic deliberations on expanding maritime domain awareness, digital trade corridors, and supply chain resilience.",
+      "editorialAnalysis": "The engagement underscores India’s Act East Policy with maritime security as a pivotal pillar in counterbalancing regional aggression.",
+      "keyFacts": [
+        "India-ASEAN bilateral trade crossed $131 Billion in FY26.",
+        "Joint maritime surveillance exercises conducted off the Andaman Sea."
+      ],
+      "prelimsMcq": {
+        "question": "With reference to ASEAN-India maritime cooperation, consider the following statements:\n1. India is a founding member of ASEAN.\n2. The ASEAN-India Trade in Goods Agreement (AITIGA) entered into force in 2010.\nWhich of the statements given above is/are correct?",
+        "options": [
+          "1 only",
+          "2 only",
+          "Both 1 and 2",
+          "Neither 1 nor 2"
+        ],
+        "correctAnswer": "B",
+        "explanation": "Statement 1 is incorrect: India is not a member of ASEAN; it is a Dialogue Partner. Statement 2 is correct: AITIGA was signed in 2009 and came into effect on 1 January 2010."
+      },
+      "mainsPracticeQuestion": {
+        "question": "Critically analyze the strategic significance of the ASEAN-India Maritime Exercise in ensuring a rules-based order in the Indo-Pacific region.",
+        "marks": 15,
+        "wordLimit": 250,
+        "modelFramework": "1. Introduction: Context of India-ASEAN relations.\n2. Strategic Dimensions: Freedom of navigation, SLOC security.\n3. Challenges: South China Sea disputes, ASEAN centrality.\n4. Way Forward: SAGAR initiative alignment."
+      },
+      "sourceWatermark": {
+        "newspaperName": "The Hindu",
+        "attributionText": "Official Attribution · The Hindu National Bureau · 25 November 2026",
+        "sourceUrl": "https://www.thehindu.com"
+      },
+      "isPublished": true,
+      "createdAt": "2026-11-25T08:00:00Z"
+    }
+  ],
+  "pyqs": [
+    {
+      "id": "pyq-2024-pre-gs1-15",
+      "year": 2024,
+      "category": "Prelims",
+      "prelimsType": "GS",
+      "examType": "Prelims",
+      "paper": "General Studies Paper 1",
+      "subject": "Indian Polity & Governance",
+      "topic": "Constitutional Bodies & Election Commission",
+      "heading": "UPSC CSE 2024 Prelims GS-1 · Question #15",
+      "questionText": "Consider the following statements regarding the Election Commission of India:\n1. The Chief Election Commissioner and other Election Commissioners enjoy equal powers and receive equal salary.\n2. In case of difference of opinion amongst the Chief Election Commissioner and other Election Commissioners, the matter is decided by the Supreme Court of India.\nWhich of the statements given above is/are correct?",
+      "options": [
+        "1 only",
+        "2 only",
+        "Both 1 and 2",
+        "Neither 1 nor 2"
+      ],
+      "correctOptionIndex": 0,
+      "correctAnswer": "A",
+      "explanation": "Statement 1 is correct: As per the EC Act 1991, the CEC and other ECs have equal powers and equal emoluments. Statement 2 is incorrect: Matters of difference of opinion are decided according to the opinion of the majority among themselves, not by the Supreme Court.",
+      "modelAnswerEnglish": "Option A is the correct answer. The CEC and ECs have parity in powers and salaries.",
+      "createdAt": "2026-11-25T09:00:00Z"
+    }
+  ],
+  "pyqTaxonomy": {
+    "years": [
+      2026,
+      2025,
+      2024,
+      2023,
+      2022,
+      2021,
+      2020,
+      2019,
+      2018,
+      2017,
+      2016,
+      2015
+    ],
+    "prelimsGsPapers": [
+      "General Studies Paper 1 (Full Syllabus)",
+      "Polity & Governance Special Paper",
+      "Economy & Sustainable Growth Paper",
+      "History, Culture & Modern India",
+      "Geography & Disaster Management",
+      "Environment, Ecology & Biodiversity",
+      "Science & Technology Deep-Dive"
+    ],
+    "prelimsCsatPapers": [
+      "CSAT Paper 2 (Complete 80 Questions)",
+      "Reading Comprehension & Critical Reasoning",
+      "Quantitative Aptitude & Data Interpretation",
+      "Logical & Analytical Reasoning Sprint"
+    ],
+    "prelimsGsSubjects": [
+      "Indian Polity & Governance",
+      "Economic Development & Budgeting",
+      "Modern Indian History & Freedom Struggle",
+      "Indian & World Geography",
+      "Environment, Ecology & Climate Change",
+      "Science & Emerging Technology",
+      "Art, Culture & Ancient India",
+      "National & International Current Affairs"
+    ],
+    "prelimsCsatSubjects": [
+      "Reading Comprehension (English)",
+      "Quantitative Aptitude",
+      "Logical & Analytical Reasoning",
+      "Data Interpretation & Sufficiency",
+      "Decision Making & Problem Solving"
+    ],
+    "mainsPapers": [
+      "Essay Paper (Paper-I)",
+      "General Studies Paper 1 (Paper-II)",
+      "General Studies Paper 2 (Paper-III)",
+      "General Studies Paper 3 (Paper-IV)",
+      "General Studies Paper 4 Ethics (Paper-V)"
+    ],
+    "mainsSubjects": [
+      "Indian Heritage, Culture & History (GS-1)",
+      "Governance, Constitution & Polity (GS-2)",
+      "International Relations & Security (GS-2/3)",
+      "Economic Development & Agriculture (GS-3)",
+      "Environment, Disaster & Security (GS-3)",
+      "Ethics, Integrity & Aptitude (GS-4)",
+      "Essay Structure & Philosophical Writing"
+    ],
+    "optionalPapers": [
+      "Paper 1 (Theoretical Foundations)",
+      "Paper 2 (Indian Context & Applications)"
+    ],
+    "optionalSubjects": [
+      "Political Science & International Relations (PSIR)",
+      "Sociology Optional",
+      "Public Administration Optional",
+      "Geography Optional",
+      "History Optional",
+      "Anthropology Optional",
+      "Economics Optional",
+      "Philosophy Optional",
+      "Law Optional"
+    ],
+    "languagePapers": [
+      "Paper-A: Compulsory Indian Language",
+      "Paper-B: Compulsory English",
+      "Literature Optional Paper 1",
+      "Literature Optional Paper 2"
+    ],
+    "languageSubjects": [
+      "Compulsory English (Précis, Grammar, Essay)",
+      "Hindi Literature",
+      "Telugu Literature",
+      "Tamil Literature",
+      "Kannada Literature",
+      "Marathi Literature",
+      "Sanskrit Literature"
+    ],
+    "topicsBySubject": {
+      "Indian Polity & Governance": [
+        "Constitutional Framework & Preamble",
+        "Fundamental Rights, DPSPs & Duties",
+        "Parliament & Union Executive",
+        "Judiciary & Judicial Review",
+        "Constitutional Bodies & Election Commission",
+        "Federal Structure & Center-State Relations",
+        "Emergency Provisions"
+      ],
+      "Economic Development & Budgeting": [
+        "National Income & GDP Calculation",
+        "Fiscal Policy, Taxation & Union Budget",
+        "Monetary Policy & RBI Operations",
+        "Banking Sector & Non-Performing Assets",
+        "Inflation & Price Indices (CPI/WPI)",
+        "Balance of Payments & Forex Reserves",
+        "Agriculture Schemes & MSP Framework"
+      ]
+    }
+  },
+  "testSeries": [
+    {
+      "id": "mock-2027-prelims-gs-01",
+      "title": "All-India UPSC Prelims 2027 National Simulation Mock 1 (Full Syllabus GS-1)",
+      "category": "Prelims",
+      "prelimsType": "GS",
+      "paperType": "Prelims GS-1 Full Paper",
+      "subject": "Indian Polity & Governance",
+      "topic": "Full Syllabus Comprehensive Test",
+      "year": 2027,
+      "totalQuestions": 100,
+      "durationMinutes": 120,
+      "totalMarks": 200,
+      "negativeMarksPerWrong": 0.66,
+      "requiredPlan": "Pro",
+      "scheduledDate": "2026-11-29",
+      "isLive": true,
+      "questions": [],
+      "createdAt": "2026-11-25T09:00:00Z"
+    }
+  ],
+  "testTaxonomy": {
+    "years": [
+      2027,
+      2028,
+      2029
+    ],
+    "prelimsGsPapers": [
+      "Prelims GS Paper 1 Full Mock",
+      "Sectional Mock: Polity & Economy",
+      "Sectional Mock: History & Geography",
+      "Sectional Mock: Environment & Science"
+    ],
+    "prelimsCsatPapers": [
+      "CSAT Full Length Paper 2 Mock",
+      "CSAT Comprehension Focus Mock",
+      "CSAT Quant & Reasoning Sprint"
+    ],
+    "prelimsGsSubjects": [
+      "Indian Polity & Governance",
+      "Economy & Sustainable Development",
+      "History of India & Art/Culture",
+      "Physical & Human Geography",
+      "Environment & Biodiversity",
+      "Science & Technology Frontiers"
+    ],
+    "prelimsCsatSubjects": [
+      "Comprehension Passages",
+      "Basic Numeracy & Data Interpretation",
+      "Logical Reasoning & Analytical Ability"
+    ],
+    "mainsPapers": [
+      "Mains Essay Mock Paper",
+      "Mains GS-1 Full Paper",
+      "Mains GS-2 Full Paper",
+      "Mains GS-3 Full Paper",
+      "Mains GS-4 Ethics Paper"
+    ],
+    "mainsSubjects": [
+      "GS-1: Heritage, Society & Geography",
+      "GS-2: Governance, Constitution & IR",
+      "GS-3: Economy, Environment & Security",
+      "GS-4: Ethics & Case Studies"
+    ],
+    "optionalPapers": [
+      "Optional Paper 1 Mock",
+      "Optional Paper 2 Mock"
+    ],
+    "optionalSubjects": [
+      "PSIR Optional Mock",
+      "Sociology Optional Mock",
+      "Public Administration Mock",
+      "History Optional Mock",
+      "Anthropology Optional Mock"
+    ],
+    "languagePapers": [
+      "Compulsory English Paper",
+      "Indian Language Qualifying Paper"
+    ],
+    "languageSubjects": [
+      "Compulsory English (Précis & Composition)",
+      "Hindi Literature Mock",
+      "Telugu Literature Mock",
+      "Tamil Literature Mock"
+    ],
+    "topicsBySubject": {
+      "Indian Polity & Governance": [
+        "Full Syllabus Comprehensive Test",
+        "Constitutional Framework & Amendments",
+        "Federalism, Center-State Relations & Finance Commission"
+      ],
+      "Economy & Sustainable Development": [
+        "Full Syllabus Economy Test",
+        "Fiscal Policy, Taxation & Inflation",
+        "External Sector, Forex & WTO"
+      ]
+    }
+  },
+  "notifications": [
+    {
+      "id": "notif-upsc-01",
+      "title": "UPSC Civil Services (Preliminary) Examination 2027 Official Notification",
+      "circularNo": "Notice No. 05/2027-CSP",
+      "date": "2026-11-20",
+      "category": "Prelims",
+      "pdfUrl": "https://upsc.gov.in/sites/default/files/ExamNotification-CSP-2027-Engl.pdf",
+      "isActive": true,
+      "isImportant": true
+    }
+  ],
+  "softwareUpdateConfig": {
+    "currentVersion": "v2.5.0",
+    "currentBuildNumber": "Build 2510",
+    "currentReleaseDate": "2026-11-25T10:00:00Z",
+    "forceUpdateEnabled": true,
+    "forceUpdateMessage": "Mandatory security update",
+    "minRequiredVersion": "v2.4.0",
+    "releases": [
+      {
+        "id": "rel-v2-5-0",
+        "version": "v2.5.0",
+        "buildNumber": "Build 2510",
+        "releaseDate": "2026-11-25T10:00:00Z",
+        "releaseType": "Feature Release",
+        "title": "Unified Admin Panel, Aspirants Directory & 16-Module Management",
+        "changelog": [
+          "Unified Admin Dashboard with 16 dedicated management modules",
+          "Complete Aspirants Directory with paper-wise marks & avatar controls",
+          "Curved-box Current Affairs editor with official watermark attribution",
+          "15-Year PYQ and simulated Test Series engine with multilingual keys"
+        ],
+        "packageFileName": "Notutorr-Setup-v2.5.0.exe",
+        "packageFileSize": "138.4 MB",
+        "downloadUrl": "https://downloads.notutorr.in/releases/Notutorr-Setup-v2.5.0.exe",
+        "sha256Checksum": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+        "minOsVersion": "Windows 10/11, macOS 11+, Linux x64",
+        "isCurrentLive": true,
+        "downloadCount": 4820,
+        "installCount": 4510,
+        "activeUsersCount": 1240,
+        "adoptionPercentage": 93.5
+      }
+    ]
+  },
+  "softwareFeedback": [
+    {
+      "id": "fb-2026-001",
+      "candidateName": "Aditya Vardhan",
+      "candidateEmail": "aditya.vardhan@gmail.com",
+      "candidateId": "ASP-2027-10492",
+      "appVersion": "v2.5.0",
+      "osPlatform": "Windows 11 (64-bit)",
+      "category": "Bug / Crash Report",
+      "severity": "High",
+      "title": "Mock test timer freezes after minimizing window for 5 minutes",
+      "description": "During Prelims Mock Test 1, when I minimized the desktop app to review reference notes for 5 minutes, the countdown timer remained stuck at 42:15 until refreshed.",
+      "status": "Investigating",
+      "adminResponse": "Tech team verified timer backgrounding throttling. WebWorker clock tick fix scheduled for next release.",
+      "submittedAt": "2026-11-25T08:15:00Z"
+    }
+  ]
+}

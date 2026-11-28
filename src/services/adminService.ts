@@ -30,6 +30,7 @@ import {
   UPSC_LIBRARY_BANNER,
 } from '../assets';
 import { INITIAL_ADMIN_ASPIRANTS } from '../data/adminAspirantsData';
+import { apiClient } from './apiClient';
 
 const ADMIN_STORAGE_KEY = 'notutorr_admin_platform_config_v1';
 export const ADMIN_UPDATE_EVENT = 'notutorr:admin_updated';
@@ -628,6 +629,50 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
 };
 
 class AdminService {
+  constructor() {
+    this.syncFromBackend();
+  }
+
+  async syncFromBackend(): Promise<void> {
+    try {
+      const isOnline = await apiClient.checkHealth();
+      if (!isOnline) return;
+
+      const [aspirantsRes, homeRes, pyqsRes, caRes] = await Promise.all([
+        apiClient.get<{ data: AdminAspirantUser[] }>('/aspirants').catch(() => null),
+        apiClient.get<{ data: any }>('/home').catch(() => null),
+        apiClient.get<{ data: AdminPYQItem[] }>('/pyqs').catch(() => null),
+        apiClient.get<{ data: AdminNewsCapsule[] }>('/current-affairs').catch(() => null),
+      ]);
+
+      const config = this.getConfig();
+      let hasChanges = false;
+
+      if (aspirantsRes?.data && Array.isArray(aspirantsRes.data)) {
+        config.aspirants = aspirantsRes.data;
+        hasChanges = true;
+      }
+      if (homeRes?.data?.pageBanners) {
+        config.pageBanners = { ...config.pageBanners, ...homeRes.data.pageBanners };
+        hasChanges = true;
+      }
+      if (pyqsRes?.data && Array.isArray(pyqsRes.data)) {
+        config.pyqs = pyqsRes.data;
+        hasChanges = true;
+      }
+      if (caRes?.data && Array.isArray(caRes.data)) {
+        config.currentAffairs = caRes.data;
+        hasChanges = true;
+      }
+
+      if (hasChanges) {
+        this.saveConfig(config);
+      }
+    } catch (e) {
+      // Graceful offline fallback
+    }
+  }
+
   getConfig(): AdminPlatformConfig {
     try {
       const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
@@ -702,6 +747,7 @@ class AdminService {
       config.studyPlan.bannerUrl = url;
     }
     this.saveConfig(config);
+    apiClient.put('/home/banner', { moduleName: page, bannerUrl: url }).catch(() => {});
   }
 
   getPageBanner(page: keyof PageBannersConfig): string {
@@ -739,6 +785,7 @@ class AdminService {
     if (!config.studyPlan.notifications) return;
     config.studyPlan.notifications = config.studyPlan.notifications.filter((n) => n.id !== id);
     this.saveConfig(config);
+    apiClient.delete(`/notifications/${id}`).catch(() => {});
   }
 
   // --- Home Page ---
@@ -827,6 +874,7 @@ class AdminService {
     };
     config.currentAffairs.unshift(newCapsule);
     this.saveConfig(config);
+    apiClient.post('/current-affairs', newCapsule).catch(() => {});
     return newCapsule;
   }
 
@@ -837,6 +885,7 @@ class AdminService {
     if (idx === -1) return null;
     config.currentAffairs[idx] = { ...config.currentAffairs[idx], ...updated };
     this.saveConfig(config);
+    apiClient.put(`/current-affairs/${id}`, updated).catch(() => {});
     return config.currentAffairs[idx];
   }
 
@@ -845,6 +894,7 @@ class AdminService {
     if (!config.currentAffairs) return;
     config.currentAffairs = config.currentAffairs.filter((c) => c.id !== id);
     this.saveConfig(config);
+    apiClient.delete(`/current-affairs/${id}`).catch(() => {});
   }
 
   // --- Test Series ---
@@ -862,6 +912,7 @@ class AdminService {
     };
     config.testSeries.unshift(newTest);
     this.saveConfig(config);
+    apiClient.post('/test-series', newTest).catch(() => {});
     return newTest;
   }
 
@@ -872,6 +923,7 @@ class AdminService {
     if (idx === -1) return null;
     config.testSeries[idx] = { ...config.testSeries[idx], ...updated };
     this.saveConfig(config);
+    apiClient.put(`/test-series/${id}`, updated).catch(() => {});
     return config.testSeries[idx];
   }
 
@@ -879,6 +931,7 @@ class AdminService {
     const config = this.getConfig();
     config.testSeries = config.testSeries.filter((t) => t.id !== id);
     this.saveConfig(config);
+    apiClient.delete(`/test-series/${id}`).catch(() => {});
   }
 
   // --- PYQs ---
@@ -895,6 +948,7 @@ class AdminService {
     };
     config.pyqs.unshift(newPYQ);
     this.saveConfig(config);
+    apiClient.post('/pyqs', newPYQ).catch(() => {});
     return newPYQ;
   }
 
@@ -905,6 +959,7 @@ class AdminService {
     if (idx === -1) return null;
     config.pyqs[idx] = { ...config.pyqs[idx], ...updated };
     this.saveConfig(config);
+    apiClient.put(`/pyqs/${id}`, updated).catch(() => {});
     return config.pyqs[idx];
   }
 
@@ -912,6 +967,7 @@ class AdminService {
     const config = this.getConfig();
     config.pyqs = config.pyqs.filter((p) => p.id !== id);
     this.saveConfig(config);
+    apiClient.delete(`/pyqs/${id}`).catch(() => {});
   }
 
   // --- Subscription Plans ---
@@ -977,6 +1033,7 @@ class AdminService {
       },
     };
     this.saveConfig(config);
+    apiClient.patch(`/aspirants/${id}/plan`, { plan }).catch(() => {});
     return config.aspirants[idx];
   }
 
@@ -993,6 +1050,7 @@ class AdminService {
       },
     };
     this.saveConfig(config);
+    apiClient.patch(`/aspirants/${id}/auto-sub`, { autoSubscription }).catch(() => {});
     return config.aspirants[idx];
   }
 
@@ -1017,6 +1075,7 @@ class AdminService {
     }
     config.aspirants[idx].customNotificationsSent.unshift(newNotif);
     this.saveConfig(config);
+    apiClient.post(`/aspirants/${aspirantId}/notification`, notif).catch(() => {});
     return newNotif;
   }
 
@@ -1033,6 +1092,7 @@ class AdminService {
       },
     };
     this.saveConfig(config);
+    apiClient.patch(`/aspirants/${id}/mentorship`, updates).catch(() => {});
     return config.aspirants[idx];
   }
 
@@ -1049,6 +1109,7 @@ class AdminService {
       },
     };
     this.saveConfig(config);
+    apiClient.put(`/aspirants/${id}`, { adminControls: config.aspirants[idx].adminControls }).catch(() => {});
     return config.aspirants[idx];
   }
 
@@ -1062,6 +1123,7 @@ class AdminService {
       ...updates,
     };
     this.saveConfig(config);
+    apiClient.put(`/aspirants/${id}`, updates).catch(() => {});
     return config.aspirants[idx];
   }
 
@@ -1070,6 +1132,7 @@ class AdminService {
     if (!config.aspirants) config.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
     config.aspirants.unshift(newAspirant);
     this.saveConfig(config);
+    apiClient.post('/aspirants', newAspirant).catch(() => {});
     return newAspirant;
   }
 
@@ -1080,6 +1143,7 @@ class AdminService {
     config.aspirants = config.aspirants.filter((a) => a.id !== id);
     if (config.aspirants.length !== initialLen) {
       this.saveConfig(config);
+      apiClient.delete(`/aspirants/${id}`).catch(() => {});
       return true;
     }
     return false;
@@ -1241,6 +1305,7 @@ class AdminService {
       config.softwareUpdate.forceUpdateMessage = message;
     }
     this.saveConfig(config);
+    apiClient.patch('/software-updates/force', { forceUpdateEnabled: enabled, message }).catch(() => {});
     return config.softwareUpdate.forceUpdateEnabled;
   }
 
@@ -1290,6 +1355,7 @@ class AdminService {
     }
 
     this.saveConfig(config);
+    apiClient.post('/software-updates/release', newRelease).catch(() => {});
     return newRelease;
   }
 
@@ -1331,6 +1397,7 @@ class AdminService {
 
     config.softwareFeedback.unshift(newFeedback);
     this.saveConfig(config);
+    apiClient.post('/software-updates/feedback', newFeedback).catch(() => {});
     return newFeedback;
   }
 

@@ -1,13 +1,23 @@
 {
-  "name": "react-example",
+  "name": "notutorr-study-space",
+  "productName": "Notutorr Study Space",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.5.0",
+  "description": "Unified UPSC CSE Preparation Platform & Study Space Software",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3030 --host=0.0.0.0",
-    "build": "vite build",
+    "server": "tsx src/server/server.ts",
+    "build:client": "vite build",
+    "build:server": "esbuild src/server/server.ts --bundle --platform=node --format=cjs --outfile=dist-server/server.cjs",
+    "build": "vite build && npm run build:server",
     "preview": "vite preview --port=3030 --host=0.0.0.0",
-    "clean": "rm -rf dist server.js",
+    "electron": "electron electron/main.cjs",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:all": "npm run build && electron-builder -mw",
+    "clean": "rm -rf dist server.js release-builds",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
