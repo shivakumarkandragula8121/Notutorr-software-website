@@ -3,6 +3,8 @@ build/
 dist/
 dist-server/
 release-builds/
+Notutorr Software Version/*.exe
+Notutorr Software Version/*.zip
 coverage/
 .DS_Store
 *.log
