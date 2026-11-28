@@ -1,12 +1,14 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
-const { spawn } = require('child_process');
 
 let mainWindow = null;
-let backendProcess = null;
 
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 const BACKEND_PORT = 3031;
+
+const appIconPath = process.platform === 'win32'
+  ? path.join(__dirname, '../build/icon.ico')
+  : path.join(__dirname, '../build/icon.png');
 
 function startBackend() {
   if (isDev) {
@@ -16,21 +18,15 @@ function startBackend() {
 
   try {
     const userDataPath = app.getPath('userData');
-    const serverPath = path.join(__dirname, '..', 'dist-server', 'server.cjs');
-    backendProcess = spawn(process.execPath, [serverPath], {
-      env: {
-        ...process.env,
-        PORT: BACKEND_PORT.toString(),
-        NOTUTORR_DATA_DIR: path.join(userDataPath, 'notutorr-data'),
-      },
-      stdio: 'ignore',
-    });
+    process.env.NOTUTORR_DATA_DIR = path.join(userDataPath, 'notutorr-data');
+    process.env.PORT = BACKEND_PORT.toString();
 
-    backendProcess.on('error', (err) => {
-      console.error('Failed to spawn backend process:', err);
-    });
+    // In production, execute the bundled Express backend in-process
+    const serverPath = path.join(__dirname, '..', 'dist-server', 'server.cjs');
+    require(serverPath);
+    console.log('[Electron] In-process Express backend server loaded successfully.');
   } catch (err) {
-    console.error('Error starting backend:', err);
+    console.error('[Electron] Error starting backend:', err);
   }
 }
 
@@ -41,7 +37,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     title: 'Notutorr Study Space — UPSC Civil Services Preparation Platform',
-    icon: path.join(__dirname, '../Colorful Owl Scholar Logo.png'),
+    icon: appIconPath,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -49,6 +45,10 @@ function createWindow() {
     },
     backgroundColor: '#0F172A',
     show: false,
+  });
+
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+    console.error('[Electron] Failed to load:', errorCode, errorDescription);
   });
 
   // Open links in external default browser

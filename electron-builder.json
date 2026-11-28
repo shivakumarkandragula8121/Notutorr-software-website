@@ -11,6 +11,7 @@
     "dist-server/**/*",
     "electron/**/*",
     "data/**/*",
+    "build/**/*",
     "package.json"
   ],
   "win": {
@@ -20,7 +21,7 @@
         "arch": ["x64"]
       }
     ],
-    "icon": "Colorful Owl Scholar Logo.png",
+    "icon": "build/icon.ico",
     "artifactName": "Notutorr-Setup-${version}.${ext}"
   },
   "nsis": {
@@ -41,7 +42,7 @@
         "arch": ["x64", "arm64"]
       }
     ],
-    "icon": "Colorful Owl Scholar Logo.png",
+    "icon": "build/icon.png",
     "category": "public.app-category.education",
     "artifactName": "Notutorr-${version}-${arch}.${ext}",
     "hardenedRuntime": true,
