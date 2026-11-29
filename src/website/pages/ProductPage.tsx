@@ -43,12 +43,17 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       highlights: ['Detailed bilingual explanations', 'Negative marking scorecards', 'Mains question structural keys'],
     },
     {
-      title: '24/7 AI Professor',
-      tagline: 'Tuned strictly for the UPSC civil services standard.',
-      desc: 'Not a generic chatbot. Get instant evaluation on your Mains answer drafts, structural recommendations (Introduction-Body-Conclusion), and relevant Supreme Court precedents.',
+      title: 'Notutorr AI Professor',
+      tagline: 'Your Personal UPSC Professor. Available 24/7.',
+      desc: 'Built specifically for UPSC Civil Services preparation. Not just another AI chatbot. Get instant, clear and easy-to-understand explanations for every doubt that comes up during your preparation. Ask questions, explore complex topics, understand difficult concepts and learn at your own pace with an AI professor that understands the UPSC syllabus.',
       image: getAssetUrl('/assets/website/hero-app-mockup.png'),
       badge: 'Syllabus AI',
-      highlights: ['Mains answer critique & rubric grading', 'Supreme Court & Committee references', 'Zero halluncination guardrails'],
+      highlights: [
+        'Instant answers to your UPSC-related doubts',
+        'Simple explanations of complex concepts and topics',
+        'Clear, structured and exam-oriented understanding',
+      ],
+      motto: 'Ask. Understand. Learn. Repeat.',
     },
     {
       title: 'Officers Space Debate Chambers',
@@ -121,6 +126,11 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                     </div>
                   ))}
                 </div>
+                {(m as any).motto && (
+                  <p className="text-sm font-bold tracking-wide text-[#F4F7FC] mb-5">
+                    {(m as any).motto}
+                  </p>
+                )}
                 <button
                   onClick={() => onNavigate ? onNavigate('/download') : (window.location.href = '/download')}
                   className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-[#1677F8] hover:text-[#3294FF] cursor-pointer"
