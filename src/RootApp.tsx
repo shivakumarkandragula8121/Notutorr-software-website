@@ -5,20 +5,20 @@ import { WebsiteApp } from './website/WebsiteApp';
 export const RootApp: React.FC = () => {
   const isElectron = typeof window !== 'undefined' && !!(window as any).electronAPI;
 
+  const checkIsApp = (): boolean => {
+    if (isElectron) return true;
+    const p = window.location.pathname;
+    const hash = window.location.hash;
+    return p.includes('/app') || hash.includes('/app');
+  };
+
   const [mode, setMode] = useState<'website' | 'app'>(() => {
-    // If inside Electron desktop app, default to Study Space App
-    if (isElectron) return 'app';
-
-    // If browser pathname starts with /app, open Study Space App
-    if (window.location.pathname.startsWith('/app')) return 'app';
-
-    // Otherwise, open Company Website
-    return 'website';
+    return checkIsApp() ? 'app' : 'website';
   });
 
   useEffect(() => {
     const handlePopState = () => {
-      if (window.location.pathname.startsWith('/app')) {
+      if (checkIsApp()) {
         setMode('app');
       } else if (!isElectron) {
         setMode('website');
@@ -30,14 +30,20 @@ export const RootApp: React.FC = () => {
   }, [isElectron]);
 
   const launchApp = () => {
-    window.history.pushState({}, '', '/app');
+    const base = window.location.pathname.startsWith('/Notutorr-software-website')
+      ? '/Notutorr-software-website'
+      : '';
+    window.history.pushState({}, '', `${base}/app`.replace(/\/+/g, '/'));
     setMode('app');
     window.scrollTo(0, 0);
   };
 
   const launchWebsite = (pathArg?: any) => {
-    const path = typeof pathArg === 'string' && pathArg ? pathArg : '/';
-    window.history.pushState({}, '', path);
+    const target = typeof pathArg === 'string' && pathArg ? pathArg : '/';
+    const base = window.location.pathname.startsWith('/Notutorr-software-website')
+      ? '/Notutorr-software-website'
+      : '';
+    window.history.pushState({}, '', `${base}${target}`.replace(/\/+/g, '/'));
     setMode('website');
     window.scrollTo(0, 0);
   };
@@ -50,3 +56,4 @@ export const RootApp: React.FC = () => {
 };
 
 export default RootApp;
+

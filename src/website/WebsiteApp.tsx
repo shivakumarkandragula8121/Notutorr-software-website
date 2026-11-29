@@ -21,14 +21,27 @@ interface WebsiteAppProps {
   onLaunchApp?: () => void;
 }
 
+const normalizePath = (raw: string): string => {
+  if (window.location.hash) {
+    const hash = window.location.hash.replace(/^#\/?/, '/');
+    return hash || '/';
+  }
+  let p = raw || '/';
+  p = p.replace(/^\/Notutorr-software-website/, '') || '/';
+  if (p.length > 1 && p.endsWith('/')) {
+    p = p.slice(0, -1);
+  }
+  return p || '/';
+};
+
 export const WebsiteApp: React.FC<WebsiteAppProps> = ({ onLaunchApp }) => {
   const [currentPath, setCurrentPath] = useState<string>(() => {
-    return window.location.pathname || '/';
+    return normalizePath(window.location.pathname);
   });
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname || '/');
+      setCurrentPath(normalizePath(window.location.pathname));
       window.scrollTo(0, 0);
     };
 
@@ -42,13 +55,13 @@ export const WebsiteApp: React.FC<WebsiteAppProps> = ({ onLaunchApp }) => {
         onLaunchApp();
         return;
       }
-      window.history.pushState({}, '', '/app');
-      setCurrentPath('/app');
-      window.scrollTo(0, 0);
-      return;
     }
 
-    window.history.pushState({}, '', path);
+    const base = window.location.pathname.startsWith('/Notutorr-software-website')
+      ? '/Notutorr-software-website'
+      : '';
+    const full = `${base}${path}`.replace(/\/+/g, '/');
+    window.history.pushState({}, '', full);
     setCurrentPath(path);
     window.scrollTo(0, 0);
   };
