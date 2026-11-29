@@ -70,7 +70,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
         <div className="max-w-5xl mx-auto px-6 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1677F8]/10 border border-[#1677F8]/30 text-[#38BDF8] text-xs font-semibold tracking-wider uppercase mb-6">
             <Sparkles className="w-3.5 h-3.5" />
-            Software Architecture
+            Notutorr Architecture
           </div>
           <h1 className="text-4xl md:text-6xl font-extrabold font-figtree tracking-tight leading-tight mb-6">
             The complete operating system for civil services preparation.
@@ -80,12 +80,6 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <OsDownloadButton size="lg" />
-            <button
-              onClick={() => onNavigate ? onNavigate('/features') : (window.location.href = '/features')}
-              className="px-6 py-3.5 rounded-xl border border-[#1F2C3F] hover:border-[#38BDF8] text-[#F4F7FC] hover:text-[#38BDF8] text-sm font-semibold transition-all bg-[#141B26]"
-            >
-              Explore Feature Matrix
-            </button>
           </div>
         </div>
       </section>

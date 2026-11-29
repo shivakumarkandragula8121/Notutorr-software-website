@@ -130,16 +130,6 @@ export const OsDownloadButton: React.FC<OsDownloadButtonProps> = ({
             </div>
             <Download className="w-3.5 h-3.5 text-slate-400" />
           </button>
-
-          <div className="border-t border-slate-100 mt-1 pt-1">
-            <a
-              href="/download"
-              onClick={() => setIsDropdownOpen(false)}
-              className="block text-center text-[11px] font-semibold text-[#008C95] hover:underline p-1.5"
-            >
-              View System Specs & SHA-256 Hashes →
-            </a>
-          </div>
         </div>
       )}
     </div>
