@@ -44,7 +44,7 @@ export const ReleaseNotesPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       highlight: false,
       changes: [
         '19 Subject Classrooms: Complete coverage of all Prelims and Mains papers from Polity to Ethics.',
-        'Standard Textbook Reading Trackers: Laxmikanth, Spectrum, Ramesh Singh chapter checklists.',
+        'Standard Textbook Reading Trackers: Complete chapter checklists for standard reference books.',
         'Syllabus Heatmap: Visual completion tracking with target examination countdown.',
       ],
     },

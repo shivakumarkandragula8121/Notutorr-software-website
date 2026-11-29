@@ -32,7 +32,7 @@ export const FeaturesPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       items: [
         'Polity, Modern History, Geography, Economy, Environment, Ethics, Sci-Tech, and Optionals',
         'Visual chapter progress indicators and micro-topic revision badges',
-        'Integrated standard reading trackers (Laxmikanth, Spectrum, Ramesh Singh, Shankar IAS)',
+        'Integrated standard reference books and study materials trackers',
         'Classroom video lectures synchronized with chapter notes',
         'Syllabus coverage completion heatmap with target examination date countdown',
       ],

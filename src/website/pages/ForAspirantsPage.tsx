@@ -42,7 +42,7 @@ export const ForAspirantsPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       solution: 'Our 19 Subject Classrooms lay out an unmistakable visual roadmap from basic NCERT principles to advanced monographs. The 24/7 AI Professor explains complex constitutional doctrine in plain terms.',
       benefits: [
         'Visual syllabus completion heatmap with exam countdown',
-        'Standard textbook reading trackers (Laxmikanth, Spectrum, etc.)',
+        'Standard reference books and study material reading trackers',
         'Gentle diagnostic quizzes to build initial test-taking confidence',
       ],
     },
