@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { BookOpen, CheckCircle, FileText, Download, Sparkles, FolderTree } from 'lucide-react';
 
@@ -92,7 +93,7 @@ export const NotebookSection: React.FC<NotebookSectionProps> = ({
                 <span className="text-[10px] bg-[#172235] px-2 py-0.5 rounded text-slate-300">Autosaved to disk</span>
               </div>
               <img
-                src="/assets/website/notebook-showcase.png"
+                src={getAssetUrl('/assets/website/notebook-showcase.png')}
                 alt="Notutorr Smart Notebook Open Canvas"
                 className="w-full h-auto object-cover"
               />
@@ -102,7 +103,7 @@ export const NotebookSection: React.FC<NotebookSectionProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl overflow-hidden border border-slate-200 shadow-md bg-[#101319]">
                 <img
-                  src="/assets/website/notebook-blocks.png"
+                  src={getAssetUrl('/assets/website/notebook-blocks.png')}
                   alt="Multi-Block Document Structuring"
                   className="w-full h-auto object-cover"
                 />

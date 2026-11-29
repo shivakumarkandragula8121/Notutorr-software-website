@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { GraduationCap, BookMarked, Video, FileCheck, ArrowRight } from 'lucide-react';
 
@@ -44,7 +45,7 @@ export const LearningSection: React.FC<LearningSectionProps> = ({
                 <span className="text-[10px] bg-[#172235] px-2 py-0.5 rounded text-slate-300">Curated Syllabus</span>
               </div>
               <img
-                src="/assets/website/learning-workspace.png"
+                src={getAssetUrl('/assets/website/learning-workspace.png')}
                 alt="19 Subject Classrooms and Lecture Workspace"
                 className="w-full h-auto object-cover"
               />

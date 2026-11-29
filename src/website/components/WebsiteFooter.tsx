@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { ArrowUpRight, ShieldCheck, Heart } from 'lucide-react';
 
@@ -19,7 +20,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl p-1 bg-white border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
                 <img
-                  src="/assets/website/notutorr-logo.png"
+                  src={getAssetUrl('/assets/website/notutorr-logo.png')}
                   alt="Notutorr Owl"
                   className="w-full h-full object-contain"
                 />

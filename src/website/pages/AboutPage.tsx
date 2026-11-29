@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
@@ -33,7 +34,7 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
         <div className="flex flex-col md:flex-row items-center gap-12 p-8 md:p-12 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
           <div className="w-36 h-36 shrink-0 rounded-2xl bg-[#101319] border border-[#008C95]/40 p-3 shadow-2xl flex items-center justify-center">
             <img
-              src="/assets/website/notutorr-logo.png"
+              src={getAssetUrl('/assets/website/notutorr-logo.png')}
               alt="Notutorr Owl Scholar"
               className="w-full h-full object-contain"
             />

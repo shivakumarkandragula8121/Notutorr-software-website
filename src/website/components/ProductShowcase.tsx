@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React, { useState } from 'react';
 import { Layers, Maximize2, Shield, Sparkles, Check, ArrowRight } from 'lucide-react';
 
@@ -14,7 +15,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
 
   const screenshots = {
     desktop: {
-      image: '/assets/website/hero-app-mockup.png',
+      image: getAssetUrl('/assets/website/hero-app-mockup.png'),
       title: 'Student Study Space Workspace',
       subtitle: 'Antigravity dark layered interface with seamless borders and zero distractions.',
       features: [
@@ -25,7 +26,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
       ],
     },
     admin: {
-      image: '/assets/website/admin-dashboard.png',
+      image: getAssetUrl('/assets/website/admin-dashboard.png'),
       title: 'Academy Operations & Aspirants Directory',
       subtitle: 'Institutional control center for managing student cohorts, syllabus banners, and circulars.',
       features: [
@@ -36,7 +37,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
       ],
     },
     officers: {
-      image: '/assets/website/officers-space.png',
+      image: getAssetUrl('/assets/website/officers-space.png'),
       title: 'Officers Space Community & Debate Forum',
       subtitle: 'India’s most elite civil service aspirant discussion space operating under the Officer Charter.',
       features: [

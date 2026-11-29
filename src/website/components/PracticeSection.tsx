@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { CheckSquare, BarChart3, Database, Award, ArrowRight } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
             </div>
             <div className="relative overflow-hidden bg-[#101319]">
               <img
-                src="/assets/website/pyqs-practice.png"
+                src={getAssetUrl('/assets/website/pyqs-practice.png')}
                 alt="15-Year Searchable PYQ Bank"
                 className="w-full h-52 object-cover object-top hover:scale-105 transition-transform duration-300"
               />
@@ -61,7 +62,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
             </div>
             <div className="relative overflow-hidden bg-[#101319]">
               <img
-                src="/assets/website/test-series-scorecard.png"
+                src={getAssetUrl('/assets/website/test-series-scorecard.png')}
                 alt="Prelims Scorecard and Percentile Simulation"
                 className="w-full h-52 object-cover object-top hover:scale-105 transition-transform duration-300"
               />
@@ -87,7 +88,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
             </div>
             <div className="relative overflow-hidden bg-[#101319]">
               <img
-                src="/assets/website/test-series-mains.png"
+                src={getAssetUrl('/assets/website/test-series-mains.png')}
                 alt="Mains Report Card with Keyword Breakdown"
                 className="w-full h-52 object-cover object-top hover:scale-105 transition-transform duration-300"
               />

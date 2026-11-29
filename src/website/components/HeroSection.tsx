@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { ArrowRight, ShieldCheck, Sparkles, Monitor, Apple, CheckCircle2, ChevronRight } from 'lucide-react';
 import { OsDownloadButton } from './OsDownloadButton';
@@ -109,7 +110,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Real Genuine Application Screenshot */}
             <div className="relative group cursor-pointer" onClick={onLaunchApp}>
               <img
-                src="/assets/website/hero-app-mockup.png"
+                src={getAssetUrl('/assets/website/hero-app-mockup.png')}
                 alt="Notutorr Desktop Application Full Workspace"
                 className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.005]"
               />

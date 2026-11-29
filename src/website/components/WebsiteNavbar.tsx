@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React, { useState, useEffect } from 'react';
 import {
   ChevronDown,
@@ -128,7 +129,7 @@ export const WebsiteNavbar: React.FC<WebsiteNavbarProps> = ({
           >
             <div className="w-10 h-10 rounded-xl p-1 bg-white border border-slate-200 shadow-xs flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <img
-                src="/assets/website/notutorr-logo.png"
+                src={getAssetUrl('/assets/website/notutorr-logo.png')}
                 alt="Notutorr Scholar Owl"
                 className="w-full h-full object-contain"
               />

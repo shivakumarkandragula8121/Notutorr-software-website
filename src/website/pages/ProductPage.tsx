@@ -1,3 +1,4 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
@@ -14,7 +15,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: 'Notion-Style UPSC Binder',
       tagline: 'Structured knowledge capture with slash commands.',
       desc: 'Build deep, hyper-organized GS-1 through GS-4 revision binders. Author notes with markdown, callouts, constitutional article blocks, and quick-search tags.',
-      image: '/assets/website/notebook-showcase.png',
+      image: getAssetUrl('/assets/website/notebook-showcase.png'),
       badge: 'Core Workspace',
       highlights: ['Block-based canvas editor', 'Constitutional article callouts', '100% offline local storage'],
     },
@@ -22,7 +23,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: '19 Subject Classrooms',
       tagline: 'Complete syllabus coverage from Polity to Ethics.',
       desc: 'Every civil services discipline structured with syllabus trackers, standard reference reading lists (Laxmikanth, Spectrum, Ramesh Singh), and integrated video masterclasses.',
-      image: '/assets/website/learning-workspace.png',
+      image: getAssetUrl('/assets/website/learning-workspace.png'),
       badge: 'Curriculum Engine',
       highlights: ['NCERT to advanced syllabus map', 'Chapter progress indicators', 'High-yield topic badges'],
     },
@@ -30,7 +31,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: '15-Year Categorized PYQ Bank',
       tagline: 'Drill real UPSC Prelims & Mains questions.',
       desc: 'Over 4,500 past examination questions indexed by GS paper, subject, micro-topic, and cognitive demand. Practice with real exam timers and instant bilingual answer keys.',
-      image: '/assets/website/pyqs-practice.png',
+      image: getAssetUrl('/assets/website/pyqs-practice.png'),
       badge: 'Past Paper Intelligence',
       highlights: ['Detailed bilingual explanations', 'Negative marking scorecards', 'Mains question structural keys'],
     },
@@ -38,7 +39,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: '24/7 AI Professor',
       tagline: 'Tuned strictly for the UPSC civil services standard.',
       desc: 'Not a generic chatbot. Get instant evaluation on your Mains answer drafts, structural recommendations (Introduction-Body-Conclusion), and relevant Supreme Court precedents.',
-      image: '/assets/website/hero-app-mockup.png',
+      image: getAssetUrl('/assets/website/hero-app-mockup.png'),
       badge: 'Syllabus AI',
       highlights: ['Mains answer critique & rubric grading', 'Supreme Court & Committee references', 'Zero halluncination guardrails'],
     },
@@ -46,7 +47,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: 'Officers Space Debate Chambers',
       tagline: 'Elite peer discussion community for serious aspirants.',
       desc: 'Engage in moderated daily debate motions on national policy, foreign relations, and ethical dilemmas with fellow verified civil services aspirants across India.',
-      image: '/assets/website/officers-space.png',
+      image: getAssetUrl('/assets/website/officers-space.png'),
       badge: 'Peer Community',
       highlights: ['Civil debate etiquette standards', 'Peer star awards', 'Candidate dossier integration'],
     },
@@ -54,7 +55,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: 'Institutional Academy Operations',
       tagline: 'Full cohort management for UPSC institutes.',
       desc: 'Deploy Notutorr across your classroom labs. Track student batch progress, mock test percentiles, and syllabus completion from a centralized administrative console.',
-      image: '/assets/website/admin-dashboard.png',
+      image: getAssetUrl('/assets/website/admin-dashboard.png'),
       badge: 'Enterprise Suite',
       highlights: ['Batch analytics & leaderboards', 'Custom test deployment', 'Candidate dossier generation'],
     },
