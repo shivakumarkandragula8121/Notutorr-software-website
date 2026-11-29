@@ -1,4 +1,6 @@
 import http from 'http';
+import path from 'path';
+import fs from 'fs';
 import express, { Request, Response, NextFunction } from 'express';
 import { homeRouter } from './routes/homeRouter';
 import { aspirantsRouter } from './routes/aspirantsRouter';
@@ -10,7 +12,8 @@ import { notificationsRouter } from './routes/notificationsRouter';
 import { websiteRouter } from './routes/websiteRouter';
 
 export const app = express();
-const PORT = process.env.PORT || 3031;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3031;
+const HOST = '0.0.0.0';
 
 // Body parsing middleware
 app.use(express.json({ limit: '50mb' }));
@@ -48,7 +51,25 @@ app.use('/api/software-updates', softwareUpdatesRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api', websiteRouter);
 
-// 404 handler for API routes
+// Serve frontend static assets in production if dist directory exists
+const distDir = path.resolve(process.cwd(), 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+
+  // SPA fallback for non-API routes
+  app.get('*', (req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    const indexPath = path.join(distDir, 'index.html');
+    if (fs.existsSync(indexPath)) {
+      return res.sendFile(indexPath);
+    }
+    next();
+  });
+}
+
+// 404 handler for unmatched API routes
 app.use('/api/*', (req: Request, res: Response) => {
   res.status(404).json({
     success: false,
@@ -69,10 +90,11 @@ if (process.env.NODE_ENV !== 'test') {
   });
 
   try {
-    httpServer.listen(PORT, () => {
+    httpServer.listen(PORT, HOST, () => {
       console.log(`\n==================================================`);
-      console.log(`🚀 Notutorr Backend API Server Live!`);
-      console.log(`📡 URL: http://localhost:${PORT}/api/health`);
+      console.log(`🚀 Notutorr Backend & Web Server Live!`);
+      console.log(`📡 URL: http://${HOST}:${PORT}`);
+      console.log(`🩺 Health: http://${HOST}:${PORT}/api/health`);
       console.log(`📁 Database: data/notutorr_database.json`);
       console.log(`==================================================\n`);
     });
