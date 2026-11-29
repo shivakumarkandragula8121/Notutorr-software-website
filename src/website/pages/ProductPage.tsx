@@ -39,7 +39,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       tagline: 'Drill real UPSC Prelims & Mains questions.',
       desc: 'Over 4,500 past examination questions indexed by GS paper, subject, micro-topic, and cognitive demand. Practice with real exam timers and instant bilingual answer keys.',
       image: getAssetUrl('/assets/website/pyqs-practice.png'),
-      badge: 'Past Paper Intelligence',
+      badge: "PYQ's Database",
       highlights: ['Detailed bilingual explanations', 'Negative marking scorecards', 'Mains question structural keys'],
     },
     {
