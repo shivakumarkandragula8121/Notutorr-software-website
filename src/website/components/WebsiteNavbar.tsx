@@ -326,16 +326,8 @@ export const WebsiteNavbar: React.FC<WebsiteNavbarProps> = ({
             </div>
           </nav>
 
-          {/* Right CTAs: Launch Web App & Download Button */}
+          {/* Right CTA: Download Button */}
           <div className="hidden sm:flex items-center gap-3">
-            <button
-              onClick={onLaunchApp}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#008C95] hover:bg-slate-100/80 transition-all cursor-pointer"
-              title="Open full interactive web app"
-            >
-              Launch Web App
-            </button>
-
             <OsDownloadButton size="md" variant="primary" />
           </div>
 
@@ -410,15 +402,6 @@ export const WebsiteNavbar: React.FC<WebsiteNavbarProps> = ({
             </div>
 
             <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
-              <button
-                onClick={() => {
-                  onLaunchApp();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="w-full py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors"
-              >
-                Launch Web App
-              </button>
               <OsDownloadButton size="md" variant="primary" className="w-full justify-center" />
             </div>
           </div>
