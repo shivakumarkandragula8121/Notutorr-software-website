@@ -29,9 +29,9 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
     {
       title: '19 Subject Classrooms',
       tagline: 'Complete syllabus coverage from Polity to Ethics.',
-      desc: 'Every civil services discipline structured with syllabus trackers, standard reference reading lists (Laxmikanth, Spectrum, Ramesh Singh), and integrated video masterclasses.',
+      desc: 'Every civil services discipline structured with syllabus trackers, standard reference books and study materials (Laxmikanth, Spectrum, Ramesh Singh), and integrated video masterclasses.',
       image: getAssetUrl('/assets/website/learning-workspace.png'),
-      badge: 'Curriculum Engine',
+      badge: 'Learning Space',
       highlights: ['NCERT to advanced syllabus map', 'Chapter progress indicators', 'High-yield topic badges'],
     },
     {
