@@ -107,8 +107,8 @@ export const WebsiteNavbar: React.FC<WebsiteNavbarProps> = ({
                 </span>
                 <span className="w-2 h-2 rounded-full bg-[#008C95]" />
               </div>
-              <span className="text-[10px] font-mono text-slate-500 tracking-wider uppercase mt-0.5">
-                UPSC Study Space
+              <span className="text-[10px] font-mono text-slate-500 tracking-wide mt-0.5 whitespace-nowrap">
+                The Intelligent Learning Ecosystem
               </span>
             </div>
           </button>
