@@ -12,12 +12,19 @@ interface SubpageProps {
 export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
   const modules = [
     {
-      title: 'Notion-Style UPSC Binder',
-      tagline: 'Structured knowledge capture with slash commands.',
-      desc: 'Build deep, hyper-organized GS-1 through GS-4 revision binders. Author notes with markdown, callouts, constitutional article blocks, and quick-search tags.',
+      title: 'Notutorr Notebook',
+      tagline: 'Your UPSC journey. Your Structure, Your Way.',
+      desc: 'One workspace to organize your entire UPSC preparation, exactly the way you want. Create your own study environment, organize subjects and topics, manage notes and resources, plan your preparation, track progress, and build a personalized knowledge library — all in one place.',
       image: getAssetUrl('/assets/website/notebook-showcase.png'),
-      badge: 'Core Workspace',
-      highlights: ['Block-based canvas editor', 'Constitutional article callouts', '100% offline local storage'],
+      badge: 'Notutorr Personal Study Workspace',
+      highlights: [
+        'Personalized workspace for your UPSC preparation',
+        'Custom folders to create subjects and topic folders',
+        'Create, organize and manage notes your way',
+        'Organize PDFs, documents and study resources',
+        'Quick access to your entire study library',
+      ],
+      ctaText: 'Explore Notutorr Notebook',
     },
     {
       title: '19 Subject Classrooms',
@@ -116,9 +123,9 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                 </div>
                 <button
                   onClick={() => onNavigate ? onNavigate('/download') : (window.location.href = '/download')}
-                  className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-[#1677F8] hover:text-[#3294FF]"
+                  className="inline-flex items-center gap-2 text-xs md:text-sm font-semibold text-[#1677F8] hover:text-[#3294FF] cursor-pointer"
                 >
-                  Download Notutorr to try this module
+                  {(m as any).ctaText || 'Download Notutorr to try this module'}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
