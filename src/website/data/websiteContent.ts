@@ -16,18 +16,18 @@ export const WEBSITE_NAV = {
     {
       title: 'Core Applications',
       items: [
-        { label: 'Notutorr Desktop Suite', href: '/product', description: 'Unified standalone desktop workspace for Windows & macOS.', badge: 'v2.5.0', iconName: 'Laptop' },
+        { label: 'Notutorr Dashboard', href: '/product', description: 'Unified standalone desktop workspace for Windows & macOS.', badge: 'v2.5.0', iconName: 'Laptop' },
         { label: 'Smart Notebook', href: '/features#notebook', description: 'Notion-style block editor and GS syllabus-mapped binders.', badge: 'Popular', iconName: 'BookOpen' },
         { label: '19 Subject Classrooms', href: '/features#learning', description: 'Curated curriculum, topic dossiers, and structured classes.', iconName: 'GraduationCap' },
-        { label: 'Daily Editorial Engine', href: '/features#current-affairs', description: 'Bilingual news capsules, GS tags, and watermark export.', badge: 'Daily', iconName: 'Newspaper' },
+        { label: 'Daily Current Affairs', href: '/features#current-affairs', description: 'Bilingual news capsules, GS tags, and watermark export.', badge: 'Daily', iconName: 'Newspaper' },
       ],
     },
     {
       title: 'Intelligence & Assessment',
       items: [
-        { label: '15-Year PYQ Intelligence', href: '/features#pyqs', description: 'Prelims & Mains past paper bank with multilingual model answers.', iconName: 'Database' },
-        { label: 'Simulated Test Series', href: '/features#test-series', description: 'Timed mock tests, real-time rank simulation, and diagnostic report cards.', iconName: 'CheckSquare' },
-        { label: '24/7 AI Professor', href: '/features#ai-tutor', description: 'Contextual mentor for doubt breakdown and model answer structuring.', badge: 'AI', iconName: 'Sparkles' },
+        { label: "15 Year PYQ's", href: '/features#pyqs', description: 'Prelims & Mains past paper bank with multilingual model answers.', iconName: 'Database' },
+        { label: 'Test Series', href: '/features#test-series', description: 'Timed mock tests, real-time rank simulation, and diagnostic report cards.', iconName: 'CheckSquare' },
+        { label: '24/7 Notutorr Professor', href: '/features#ai-tutor', description: 'Contextual mentor for doubt breakdown and model answer structuring.', badge: 'AI', iconName: 'Sparkles' },
         { label: 'Officers Space Community', href: '/features#officers-space', description: 'Exclusive peer debate chambers under the Officer Charter.', badge: 'Premium', iconName: 'Shield' },
       ],
     },
