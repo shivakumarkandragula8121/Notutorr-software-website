@@ -63,14 +63,6 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       badge: 'Peer Community',
       highlights: ['Civil debate etiquette standards', 'Peer star awards', 'Candidate dossier integration'],
     },
-    {
-      title: 'Institutional Academy Operations',
-      tagline: 'Full cohort management for UPSC institutes.',
-      desc: 'Deploy Notutorr across your classroom labs. Track student batch progress, mock test percentiles, and syllabus completion from a centralized administrative console.',
-      image: getAssetUrl('/assets/website/admin-dashboard.png'),
-      badge: 'Enterprise Suite',
-      highlights: ['Batch analytics & leaderboards', 'Custom test deployment', 'Candidate dossier generation'],
-    },
   ];
 
   return (
