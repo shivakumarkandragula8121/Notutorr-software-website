@@ -70,7 +70,7 @@ export const ForAspirantsPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             Aspirant Cohorts
           </div>
           <h1 className="text-4xl md:text-6xl font-extrabold font-figtree tracking-tight leading-tight mb-6">
-            Engineered for every stage of the civil services journey.
+            Developed for every stage of the civil services journey.
           </h1>
           <p className="text-lg md:text-xl text-[#A6B1C2] max-w-3xl mx-auto leading-relaxed mb-8">
             Whether you have 4 hours a day or 12, Notutorr adapts to your preparation rhythm and provides an oasis of quiet, structured discipline.

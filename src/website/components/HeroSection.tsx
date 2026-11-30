@@ -42,7 +42,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Subtitle with High Editorial Sophistication */}
           <p className="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto font-inter leading-relaxed">
-            A distraction-free desktop operating space engineered for civil services aspirants. Structured Notutorr binders, daily editorial analysis, 15-year past papers, and a 24/7 AI syllabus mentor.
+            A distraction-free desktop operating space developed for civil services aspirants. Structured Notutorr binders, daily editorial analysis, 15-year past papers, and a 24/7 AI syllabus mentor.
           </p>
 
           {/* Primary Download CTA */}

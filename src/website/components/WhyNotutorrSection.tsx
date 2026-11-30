@@ -46,7 +46,7 @@ export const WhyNotutorrSection: React.FC = () => {
             Built for scholars. Not for social media algorithms.
           </h2>
           <p className="text-base sm:text-lg text-slate-600 font-inter">
-            Most EdTech platforms are designed to maximize your screen time through notifications and algorithmic feeds. Notutorr is engineered to maximize your retention and give you your focus back.
+            Most EdTech platforms are designed to maximize your screen time through notifications and algorithmic feeds. Notutorr is developed to maximize your retention and give you your focus back.
           </p>
         </div>
 

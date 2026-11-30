@@ -80,7 +80,7 @@ export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             The complete operating system for civil services preparation.
           </h1>
           <p className="text-lg md:text-xl text-[#A6B1C2] max-w-3xl mx-auto leading-relaxed mb-10">
-            Engineered from the ground up to replace the chaotic clutter of browser tabs, disconnected PDF folders, and noisy messaging groups with a singular, quiet desktop workspace.
+            Developed from the ground up to replace the chaotic clutter of browser tabs, disconnected PDF folders, and noisy messaging groups with a singular, quiet desktop workspace.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <OsDownloadButton size="lg" />

@@ -33,7 +33,7 @@ export const CompanyStorySection: React.FC = () => {
                 <p className="text-xs text-[#778397] mt-1">Zero advertisements, zero distractions, zero algorithmic engagement loops.</p>
               </div>
               <div>
-                <div className="text-2xl font-bold font-figtree text-[#008C95]">Engineered in India</div>
+                <div className="text-2xl font-bold font-figtree text-[#008C95]">Developed in India</div>
                 <p className="text-xs text-[#778397] mt-1">Tailored expressly to the rigorous demands of civil services scholars.</p>
               </div>
             </div>

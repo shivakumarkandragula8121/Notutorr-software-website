@@ -35,7 +35,7 @@ export const PrivacyPage: React.FC<SubpageProps> = ({ onNavigate }) => {
               1. Fundamental Offline Architecture
             </h2>
             <p>
-              Notutorr Study Space is engineered as a standalone desktop software application. When you write revision notes, take mock exams, or author reflective journals, those records are stored locally on your personal computer’s hard drive in structured JSON and Markdown formats. They are not uploaded to remote cloud databases.
+              Notutorr Study Space is developed as a standalone desktop software application. When you write revision notes, take mock exams, or author reflective journals, those records are stored locally on your personal computer’s hard drive in structured JSON and Markdown formats. They are not uploaded to remote cloud databases.
             </p>
           </div>
 

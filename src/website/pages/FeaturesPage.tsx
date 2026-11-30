@@ -116,7 +116,7 @@ export const FeaturesPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             Everything serious aspirants need. Nothing they don't.
           </h1>
           <p className="text-lg md:text-xl text-[#A6B1C2] max-w-3xl mx-auto leading-relaxed mb-8">
-            Explore the comprehensive feature architecture engineered to give civil services scholars quiet, uninterrupted control over their syllabus.
+            Explore the comprehensive feature architecture developed to give civil services scholars quiet, uninterrupted control over their syllabus.
           </p>
           <OsDownloadButton size="lg" className="mx-auto" />
         </div>

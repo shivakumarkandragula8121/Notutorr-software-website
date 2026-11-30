@@ -21,7 +21,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
       features: [
         'Persistent Left Navigation: Fixed zero-scroll access to all 9 primary modules',
         'Top Operations Header: Focus timer bubble, global search (Ctrl+K), and live UPSC badges',
-        'Deep Canvas (#080C13): High contrast typography engineered for 8-hour daily reading stamina',
+        'Deep Canvas (#080C13): High contrast typography developed for 8-hour daily reading stamina',
         'Professor Hoot Mascot: Pixar-style academic mentor providing contextual encouragement',
       ],
     },
@@ -60,7 +60,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
             <span>REAL DESKTOP DEMONSTRATION</span>
           </div>
           <h2 className="font-figtree font-extrabold text-3xl sm:text-5xl tracking-tight">
-            Designed for deep work. Engineered for the civil services.
+            Designed for deep work. Developed for the civil services.
           </h2>
           <p className="text-base sm:text-lg text-slate-400 font-inter">
             A software experience that feels like a precision IDE for your intellect. No cluttered browser tabs, no social media recommendations. Just pure, uninterrupted study.
