@@ -77,23 +77,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="absolute -inset-1 bg-gradient-to-r from-[#008C95]/20 via-[#1677F8]/20 to-[#0B1728]/20 rounded-2xl blur-xl opacity-75" />
 
           {/* Window Shell Mockup Frame */}
-          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-300/80 bg-[#101319]">
-            {/* macOS / Windows Window Titlebar */}
-            <div className="h-10 bg-[#141B26] px-4 flex items-center justify-between border-b border-[#293A52]/80">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-500/80" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                <span className="text-[11px] font-mono text-slate-400 ml-3">
-                  Notutorr Study Space v2.5.0 — Antigravity Architecture
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-[10px] font-mono text-[#00C4D0] bg-[#172235] px-2 py-0.5 rounded">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>OFFLINE LOCAL DB CONNECTED</span>
-              </div>
-            </div>
-
+          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
             {/* Real Genuine Application Screenshot */}
             <div className="relative group">
               <img
