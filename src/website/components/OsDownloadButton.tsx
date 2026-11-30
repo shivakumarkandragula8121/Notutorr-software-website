@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Download, Monitor, Apple, ChevronDown, Sparkles } from 'lucide-react';
+import { useWebsiteConfig, getApiBaseUrl } from '../context/WebsiteConfigContext';
 
 interface OsDownloadButtonProps {
   className?: string;
@@ -14,6 +15,7 @@ export const OsDownloadButton: React.FC<OsDownloadButtonProps> = ({
   variant = 'primary',
   showDetails = false,
 }) => {
+  const { config } = useWebsiteConfig();
   const [detectedOs, setDetectedOs] = useState<'windows' | 'macos'>('windows');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -28,15 +30,23 @@ export const OsDownloadButton: React.FC<OsDownloadButtonProps> = ({
     }
   }, []);
 
+  const apiBase = getApiBaseUrl();
+  const winInfo = config.software?.windows;
+  const macInfo = config.software?.macos;
+  const versionLabel = config.software?.version ? `v${config.software.version.replace(/^v/i, '')}` : 'v2.5.0';
+
   const downloadUrls = {
-    windows: 'http://localhost:3031/api/download/windows',
-    macos: 'http://localhost:3031/api/download/macos',
+    windows: winInfo?.externalUrl || `${apiBase}/api/download/windows`,
+    macos: macInfo?.externalUrl || `${apiBase}/api/download/macos`,
   };
 
   const handleDownload = (os: 'windows' | 'macos') => {
     const link = document.createElement('a');
     link.href = downloadUrls[os];
-    link.download = os === 'windows' ? 'Notutorr-Setup-2.5.0.exe' : 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip';
+    link.download =
+      os === 'windows'
+        ? winInfo?.filename || 'Notutorr-Setup-2.5.0.exe'
+        : macInfo?.filename || 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -70,7 +80,7 @@ export const OsDownloadButton: React.FC<OsDownloadButtonProps> = ({
           )}
           <span>Download for {detectedOs === 'windows' ? 'Windows' : 'macOS'}</span>
           <span className="text-[10px] font-mono opacity-80 py-0.5 px-1.5 rounded bg-black/20">
-            v2.5.0
+            {versionLabel}
           </span>
         </button>
 
@@ -87,7 +97,9 @@ export const OsDownloadButton: React.FC<OsDownloadButtonProps> = ({
       {showDetails && (
         <span className="text-[11px] text-[#778397] mt-1.5 font-medium flex items-center gap-1.5">
           <Sparkles className="w-3 h-3 text-[#008C95]" />
-          {detectedOs === 'windows' ? 'Windows 10 & 11 · 150.6 MB · 100% Offline' : 'macOS 12+ · Apple Silicon & Intel · 12.8 MB'}
+          {detectedOs === 'windows'
+            ? `Windows 10 & 11 · ${winInfo?.size || '147.1 MB'} · 100% Offline`
+            : `macOS 12+ · Apple Silicon & Intel · ${macInfo?.size || '15.7 MB'}`}
         </span>
       )}
 

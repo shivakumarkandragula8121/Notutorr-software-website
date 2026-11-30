@@ -7,8 +7,14 @@ import { db } from '../database/db';
 export const websiteRouter = Router();
 
 const RELEASE_DIR = path.resolve(process.cwd(), 'Notutorr Software Version');
-const WIN_INSTALLER = path.join(RELEASE_DIR, 'Notutorr-Setup-2.5.0.exe');
-const MAC_BUNDLE = path.join(RELEASE_DIR, 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip');
+const DEFAULT_WIN_FILENAME = 'Notutorr-Setup-2.5.0.exe';
+const DEFAULT_MAC_FILENAME = 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip';
+
+function ensureReleaseDir() {
+  if (!fs.existsSync(RELEASE_DIR)) {
+    fs.mkdirSync(RELEASE_DIR, { recursive: true });
+  }
+}
 
 function getFileChecksum(filePath: string): string {
   try {
@@ -20,38 +26,130 @@ function getFileChecksum(filePath: string): string {
   }
 }
 
+function formatMB(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function getDefaultWebsiteConfig() {
+  const winPath = path.join(RELEASE_DIR, DEFAULT_WIN_FILENAME);
+  const macPath = path.join(RELEASE_DIR, DEFAULT_MAC_FILENAME);
+  const winExists = fs.existsSync(winPath);
+  const macExists = fs.existsSync(macPath);
+
+  return {
+    heroTagline: 'Version 2.5.0 Released · Standalone Desktop Software',
+    heroHeadline: 'UPSC preparation, reimagined.',
+    heroSubheadline:
+      'A distraction-free desktop operating space developed for civil services aspirants. Structured Notutorr binders, daily editorial analysis, 15-year past papers, and a 24/7 AI syllabus mentor.',
+    announcementTicker:
+      'UPSC CSE 2027 Master Strategy Session & 15-Year Question Bank updated with model answers.',
+    socialLinks: {
+      instagram: 'https://instagram.com/notutorr',
+      facebook: 'https://facebook.com/notutorr',
+      youtube: 'https://youtube.com/@notutorr',
+      whatsapp: 'https://whatsapp.com/channel/notutorr',
+      telegram: 'https://t.me/notutorr',
+      twitter: '',
+      linkedin: '',
+    },
+    pricing: {
+      annualDiscountPercent: 20,
+      free: { price: 0, annualPrice: 0, label: 'Free Tier' },
+      basic: { price: 149, annualPrice: 1428, label: 'Basic Tier' },
+      pro: { price: 499, annualPrice: 4788, label: 'Pro Tier' },
+      officer: { price: 999, annualPrice: 9588, label: 'Officer Tier' },
+    },
+    software: {
+      version: '2.5.0',
+      releaseDate: 'November 28, 2026',
+      channel: 'Stable Enterprise',
+      windows: {
+        filename: DEFAULT_WIN_FILENAME,
+        size: winExists ? formatMB(fs.statSync(winPath).size) : '147.1 MB',
+        sha256: winExists
+          ? getFileChecksum(winPath)
+          : 'AC00B5AC8270019CE5B4E939092B0EF6ECD4A8F8748A184AA8D03CFDB431ECB5',
+        externalUrl: '',
+        uploadedAt: winExists ? fs.statSync(winPath).mtime.toISOString() : '',
+      },
+      macos: {
+        filename: DEFAULT_MAC_FILENAME,
+        size: macExists ? formatMB(fs.statSync(macPath).size) : '15.7 MB',
+        sha256: macExists
+          ? getFileChecksum(macPath)
+          : '5737748BDCE86DAF6F423993CCAE1A22A8ADCD0B1DA9CE5A21DFE17836416B5D',
+        externalUrl: '',
+        uploadedAt: macExists ? fs.statSync(macPath).mtime.toISOString() : '',
+      },
+    },
+  };
+}
+
+function getMergedWebsiteConfig() {
+  const data = db.get() as any;
+  const defaults = getDefaultWebsiteConfig();
+  const saved = data.websiteConfig || {};
+
+  return {
+    ...defaults,
+    ...saved,
+    socialLinks: {
+      ...defaults.socialLinks,
+      ...(saved.socialLinks || {}),
+    },
+    pricing: {
+      ...defaults.pricing,
+      ...(saved.pricing || {}),
+      free: { ...defaults.pricing.free, ...(saved.pricing?.free || {}) },
+      basic: { ...defaults.pricing.basic, ...(saved.pricing?.basic || {}) },
+      pro: { ...defaults.pricing.pro, ...(saved.pricing?.pro || {}) },
+      officer: { ...defaults.pricing.officer, ...(saved.pricing?.officer || {}) },
+    },
+    software: {
+      ...defaults.software,
+      ...(saved.software || {}),
+      windows: { ...defaults.software.windows, ...(saved.software?.windows || {}) },
+      macos: { ...defaults.software.macos, ...(saved.software?.macos || {}) },
+    },
+  };
+}
+
 // GET /api/download/info - Live metadata for downloads
 websiteRouter.get('/download/info', (req: Request, res: Response) => {
-  const winExists = fs.existsSync(WIN_INSTALLER);
-  const macExists = fs.existsSync(MAC_BUNDLE);
-
-  const winSize = winExists ? `${(fs.statSync(WIN_INSTALLER).size / (1024 * 1024)).toFixed(1)} MB` : '147.1 MB';
-  const macSize = macExists ? `${(fs.statSync(MAC_BUNDLE).size / (1024 * 1024)).toFixed(1)} MB` : '15.7 MB';
-  const winSha256 = winExists ? getFileChecksum(WIN_INSTALLER) : 'AC00B5AC8270019CE5B4E939092B0EF6ECD4A8F8748A184AA8D03CFDB431ECB5';
-  const macSha256 = macExists ? getFileChecksum(MAC_BUNDLE) : '5737748BDCE86DAF6F423993CCAE1A22A8ADCD0B1DA9CE5A21DFE17836416B5D';
+  const cfg = getMergedWebsiteConfig();
+  const winFilename = cfg.software.windows.filename || DEFAULT_WIN_FILENAME;
+  const macFilename = cfg.software.macos.filename || DEFAULT_MAC_FILENAME;
+  const winPath = path.join(RELEASE_DIR, winFilename);
+  const macPath = path.join(RELEASE_DIR, macFilename);
+  const winExists = fs.existsSync(winPath);
+  const macExists = fs.existsSync(macPath);
 
   res.json({
     success: true,
-    version: '2.5.0',
-    releaseDate: 'November 28, 2026',
-    channel: 'Stable Enterprise',
+    version: cfg.software.version || '2.5.0',
+    releaseDate: cfg.software.releaseDate || 'November 28, 2026',
+    channel: cfg.software.channel || 'Stable Enterprise',
     windows: {
-      available: winExists,
-      filename: 'Notutorr-Setup-2.5.0.exe',
-      size: winSize,
-      sha256: winSha256,
+      available: winExists || Boolean(cfg.software.windows.externalUrl),
+      filename: winFilename,
+      size: winExists ? formatMB(fs.statSync(winPath).size) : cfg.software.windows.size,
+      sha256: cfg.software.windows.sha256 || (winExists ? getFileChecksum(winPath) : ''),
       architecture: 'x64 (64-bit)',
       minOS: 'Windows 10 / 11 (64-bit)',
-      downloadUrl: '/api/download/windows',
+      externalUrl: cfg.software.windows.externalUrl || '',
+      uploadedAt: cfg.software.windows.uploadedAt || '',
+      downloadUrl: cfg.software.windows.externalUrl || '/api/download/windows',
     },
     macos: {
-      available: macExists,
-      filename: 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip',
-      size: macSize,
-      sha256: macSha256,
+      available: macExists || Boolean(cfg.software.macos.externalUrl),
+      filename: macFilename,
+      size: macExists ? formatMB(fs.statSync(macPath).size) : cfg.software.macos.size,
+      sha256: cfg.software.macos.sha256 || (macExists ? getFileChecksum(macPath) : ''),
       architecture: 'Universal (Apple Silicon M1/M2/M3/M4 & Intel x64)',
       minOS: 'macOS 12 Monterey or later',
-      downloadUrl: '/api/download/macos',
+      externalUrl: cfg.software.macos.externalUrl || '',
+      uploadedAt: cfg.software.macos.uploadedAt || '',
+      downloadUrl: cfg.software.macos.externalUrl || '/api/download/macos',
     },
     systemRequirements: {
       ram: '4 GB minimum (8 GB recommended)',
@@ -64,50 +162,127 @@ websiteRouter.get('/download/info', (req: Request, res: Response) => {
 
 // GET /api/download/windows - Direct download Windows installer
 websiteRouter.get('/download/windows', (req: Request, res: Response) => {
-  if (fs.existsSync(WIN_INSTALLER)) {
-    res.download(WIN_INSTALLER, 'Notutorr-Setup-2.5.0.exe');
+  const cfg = getMergedWebsiteConfig();
+  if (cfg.software.windows.externalUrl) {
+    return res.redirect(cfg.software.windows.externalUrl);
+  }
+  const winFilename = cfg.software.windows.filename || DEFAULT_WIN_FILENAME;
+  const winPath = path.join(RELEASE_DIR, winFilename);
+  if (fs.existsSync(winPath)) {
+    res.download(winPath, winFilename);
   } else {
     res.status(404).json({
       success: false,
-      message: 'Windows setup package is currently compiling. Please check back in a moment.',
+      message: 'Windows setup package is not uploaded yet. Upload it from the Admin Panel.',
     });
   }
 });
 
 // GET /api/download/macos - Direct download macOS Universal package
 websiteRouter.get('/download/macos', (req: Request, res: Response) => {
-  if (fs.existsSync(MAC_BUNDLE)) {
-    res.download(MAC_BUNDLE, 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip');
+  const cfg = getMergedWebsiteConfig();
+  if (cfg.software.macos.externalUrl) {
+    return res.redirect(cfg.software.macos.externalUrl);
+  }
+  const macFilename = cfg.software.macos.filename || DEFAULT_MAC_FILENAME;
+  const macPath = path.join(RELEASE_DIR, macFilename);
+  if (fs.existsSync(macPath)) {
+    res.download(macPath, macFilename);
   } else {
     res.status(404).json({
       success: false,
-      message: 'macOS universal package is currently compiling. Please check back in a moment.',
+      message: 'macOS universal package is not uploaded yet. Upload it from the Admin Panel.',
     });
+  }
+});
+
+// POST /api/website/upload-software/:platform - Stream binary installer file upload from Admin Panel
+websiteRouter.post('/website/upload-software/:platform', (req: Request, res: Response) => {
+  const platform = req.params.platform as 'windows' | 'macos';
+  if (platform !== 'windows' && platform !== 'macos') {
+    return res.status(400).json({ success: false, message: 'Platform must be "windows" or "macos".' });
+  }
+
+  try {
+    ensureReleaseDir();
+    const rawName = (req.headers['x-file-name'] as string) || '';
+    const version = (req.headers['x-version'] as string) || '';
+    const fallbackName = platform === 'windows' ? DEFAULT_WIN_FILENAME : DEFAULT_MAC_FILENAME;
+    const safeFileName = path.basename(decodeURIComponent(rawName || fallbackName)).replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    if (!safeFileName) {
+      return res.status(400).json({ success: false, message: 'Invalid filename.' });
+    }
+
+    const targetPath = path.join(RELEASE_DIR, safeFileName);
+    const writeStream = fs.createWriteStream(targetPath);
+    const hash = crypto.createHash('sha256');
+    let totalBytes = 0;
+
+    req.on('data', (chunk: Buffer) => {
+      totalBytes += chunk.length;
+      hash.update(chunk);
+    });
+
+    req.pipe(writeStream);
+
+    writeStream.on('finish', () => {
+      const sha256 = hash.digest('hex').toUpperCase();
+      const sizeStr = formatMB(totalBytes);
+      const uploadedAt = new Date().toISOString();
+
+      db.update((draft: any) => {
+        const current = getMergedWebsiteConfig();
+        draft.websiteConfig = {
+          ...current,
+          software: {
+            ...current.software,
+            version: version || current.software.version,
+            releaseDate: new Date().toLocaleDateString('en-US', {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            }),
+            [platform]: {
+              ...current.software[platform],
+              filename: safeFileName,
+              size: sizeStr,
+              sha256,
+              externalUrl: '',
+              uploadedAt,
+            },
+          },
+          updatedAt: uploadedAt,
+        };
+      });
+
+      res.json({
+        success: true,
+        message: `${platform === 'windows' ? 'Windows' : 'macOS'} installer "${safeFileName}" (${sizeStr}) uploaded successfully!`,
+        data: {
+          platform,
+          filename: safeFileName,
+          size: sizeStr,
+          sha256,
+          uploadedAt,
+          version: version || getMergedWebsiteConfig().software.version,
+        },
+      });
+    });
+
+    writeStream.on('error', (err) => {
+      console.error('Software upload write error:', err);
+      res.status(500).json({ success: false, message: `Failed to save file: ${err.message}` });
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 
 // GET /api/website/config - Get current website configuration
 websiteRouter.get('/website/config', (req: Request, res: Response) => {
   try {
-    const data = db.get() as any;
-    const config = data.websiteConfig || {
-      heroTagline: 'Version 2.5.0 Released · Standalone Desktop Software',
-      heroHeadline: 'UPSC preparation, reimagined.',
-      heroSubheadline: 'A distraction-free desktop operating space for civil services aspirants. Structured Notion-style binders, daily editorial analysis, 15-year past papers, and an intelligent 24/7 syllabus mentor.',
-      announcementTicker: 'UPSC CSE 2027 Master Strategy Session & 15-Year Question Bank updated with model answers.',
-      stats: {
-        activeAspirants: '14,200+',
-        notesAuthored: '1.2M+',
-        practiceQuestions: '45,000+',
-        satisfactionRate: '99.4%',
-      },
-      pricing: {
-        essential: { price: 99, period: '/month', label: 'Essential Plan' },
-        pro: { price: 299, period: '/month', label: 'Pro Plan' },
-        premium: { price: 499, period: '/month', label: 'Premium Officer Plan' },
-      },
-    };
-    res.json({ success: true, data: config });
+    res.json({ success: true, data: getMergedWebsiteConfig() });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -117,34 +292,63 @@ websiteRouter.get('/website/config', (req: Request, res: Response) => {
 websiteRouter.put('/website/config', (req: Request, res: Response) => {
   try {
     const updated = db.update((draft: any) => {
+      const current = getMergedWebsiteConfig();
+      const body = req.body || {};
       draft.websiteConfig = {
-        ...(draft.websiteConfig || {}),
-        ...req.body,
+        ...current,
+        ...body,
+        socialLinks: {
+          ...current.socialLinks,
+          ...(body.socialLinks || {}),
+        },
+        pricing: {
+          ...current.pricing,
+          ...(body.pricing || {}),
+        },
+        software: {
+          ...current.software,
+          ...(body.software || {}),
+          windows: { ...current.software.windows, ...(body.software?.windows || {}) },
+          macos: { ...current.software.macos, ...(body.software?.macos || {}) },
+        },
         updatedAt: new Date().toISOString(),
       };
     }) as any;
-    res.json({ success: true, message: 'Website configuration updated successfully', data: updated.websiteConfig });
+    res.json({
+      success: true,
+      message: 'Website configuration updated successfully',
+      data: updated.websiteConfig,
+    });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// POST /api/website/contact - Contact / Demo request submission
+// POST /api/website/contact - Contact / Footer / Demo enquiry submission
 websiteRouter.post('/website/contact', (req: Request, res: Response) => {
   try {
-    const { name, email, phone, purpose, message } = req.body;
+    const { name, email, phone, role, purpose, inquiryType, subject, source, message } = req.body;
     if (!name || !email) {
       return res.status(400).json({ success: false, message: 'Name and email are required.' });
     }
 
+    const now = new Date().toISOString();
+    const resolvedType = inquiryType || purpose || subject || 'General Inquiry';
+    const resolvedSource =
+      source || (subject === 'Footer Quick Enquiry' ? 'Footer Quick Enquiry' : 'Contact Page');
+
     const newInquiry = {
       id: `inq-${Date.now()}`,
-      name,
-      email,
-      phone: phone || '',
-      purpose: purpose || 'General Inquiry',
-      message: message || '',
-      submittedAt: new Date().toISOString(),
+      name: String(name).trim(),
+      email: String(email).trim(),
+      phone: phone ? String(phone).trim() : '',
+      role: role || 'Aspirant',
+      inquiryType: resolvedType,
+      purpose: resolvedType,
+      source: resolvedSource,
+      message: message ? String(message).trim() : '',
+      submittedAt: now,
+      timestamp: now,
       status: 'pending',
     };
 
@@ -159,6 +363,7 @@ websiteRouter.post('/website/contact', (req: Request, res: Response) => {
       success: true,
       message: 'Thank you! Your inquiry has been received. Our academic team will reach out within 24 hours.',
       inquiryId: newInquiry.id,
+      data: newInquiry,
     });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
@@ -171,6 +376,61 @@ websiteRouter.get('/website/inquiries', (req: Request, res: Response) => {
     const data = db.get() as any;
     const inquiries = data.websiteInquiries || [];
     res.json({ success: true, data: inquiries });
+  } catch (err: any) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// PATCH /api/website/inquiries/:id - Update inquiry status (pending / contacted / resolved)
+websiteRouter.patch('/website/inquiries/:id', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    if (!['pending', 'contacted', 'resolved'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid status value.' });
+    }
+
+    let updatedItem: any = null;
+    db.update((draft: any) => {
+      if (!draft.websiteInquiries) return;
+      const idx = draft.websiteInquiries.findIndex((i: any) => i.id === id);
+      if (idx !== -1) {
+        draft.websiteInquiries[idx] = {
+          ...draft.websiteInquiries[idx],
+          status,
+          updatedAt: new Date().toISOString(),
+        };
+        updatedItem = draft.websiteInquiries[idx];
+      }
+    });
+
+    if (!updatedItem) {
+      return res.status(404).json({ success: false, message: 'Inquiry not found.' });
+    }
+
+    res.json({ success: true, data: updatedItem });
+  } catch (err: any) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE /api/website/inquiries/:id - Delete an inquiry
+websiteRouter.delete('/website/inquiries/:id', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    let removed = false;
+    db.update((draft: any) => {
+      if (!draft.websiteInquiries) return;
+      const before = draft.websiteInquiries.length;
+      draft.websiteInquiries = draft.websiteInquiries.filter((i: any) => i.id !== id);
+      removed = draft.websiteInquiries.length < before;
+    });
+
+    if (!removed) {
+      return res.status(404).json({ success: false, message: 'Inquiry not found.' });
+    }
+
+    res.json({ success: true, message: 'Inquiry deleted.' });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
   }

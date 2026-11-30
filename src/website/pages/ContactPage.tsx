@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
+import { getApiBaseUrl } from '../context/WebsiteConfigContext';
 import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle, Building2, User, MessageSquare } from 'lucide-react';
 
 interface SubpageProps {
@@ -27,10 +28,10 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
     setError(null);
 
     try {
-      const response = await fetch('/api/website/contact', {
+      const response = await fetch(`${getApiBaseUrl()}/api/website/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, source: 'Contact Page' }),
       });
 
       const resJson = await response.json();

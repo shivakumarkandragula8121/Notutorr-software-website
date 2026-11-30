@@ -15,6 +15,7 @@ import { InstallationGuidePage } from './pages/InstallationGuidePage';
 import { FaqPage } from './pages/FaqPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
+import { WebsiteConfigProvider } from './context/WebsiteConfigContext';
 
 interface WebsiteAppProps {
   onLaunchApp?: () => void;
@@ -104,5 +105,5 @@ export const WebsiteApp: React.FC<WebsiteAppProps> = ({ onLaunchApp }) => {
     }
   };
 
-  return <>{renderRoute()}</>;
+  return <WebsiteConfigProvider>{renderRoute()}</WebsiteConfigProvider>;
 };

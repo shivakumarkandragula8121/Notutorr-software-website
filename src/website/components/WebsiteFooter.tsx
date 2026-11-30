@@ -1,4 +1,5 @@
 import { getAssetUrl } from '../utils/assetUrl';
+import { useWebsiteConfig, getApiBaseUrl } from '../context/WebsiteConfigContext';
 import React, { useState } from 'react';
 import { Heart, Send, CheckCircle2 } from 'lucide-react';
 
@@ -11,6 +12,8 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
   onNavigate,
   onLaunchApp,
 }) => {
+  const { config } = useWebsiteConfig();
+  const social = config.socialLinks;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [description, setDescription] = useState('');
@@ -23,13 +26,14 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
 
     setIsSending(true);
     try {
-      await fetch('/api/website/contact', {
+      await fetch(`${getApiBaseUrl()}/api/website/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
           subject: 'Footer Quick Enquiry',
+          source: 'Footer Quick Enquiry',
           message: description.trim(),
         }),
       });
@@ -78,80 +82,125 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono">
                 Follow Us
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center flex-wrap gap-2.5">
                 {/* Instagram */}
-                <a
-                  href="https://instagram.com/notutorr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Follow Notutorr on Instagram"
-                  title="Instagram"
-                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#E4405F] text-slate-300 hover:text-[#E4405F] flex items-center justify-center transition-all"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                  </svg>
-                </a>
+                {social.instagram && (
+                  <a
+                    href={social.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Follow Notutorr on Instagram"
+                    title="Instagram"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#E4405F] text-slate-300 hover:text-[#E4405F] flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* Facebook */}
-                <a
-                  href="https://facebook.com/notutorr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Follow Notutorr on Facebook"
-                  title="Facebook"
-                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#1877F2] text-slate-300 hover:text-[#1877F2] flex items-center justify-center transition-all"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                  </svg>
-                </a>
+                {social.facebook && (
+                  <a
+                    href={social.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Follow Notutorr on Facebook"
+                    title="Facebook"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#1877F2] text-slate-300 hover:text-[#1877F2] flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* YouTube */}
-                <a
-                  href="https://youtube.com/@notutorr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Subscribe to Notutorr on YouTube"
-                  title="YouTube"
-                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#FF0000] text-slate-300 hover:text-[#FF0000] flex items-center justify-center transition-all"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-                    <path d="m10 15 5-3-5-3v6Z" />
-                  </svg>
-                </a>
+                {social.youtube && (
+                  <a
+                    href={social.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Subscribe to Notutorr on YouTube"
+                    title="YouTube"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#FF0000] text-slate-300 hover:text-[#FF0000] flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+                      <path d="m10 15 5-3-5-3v6Z" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* WhatsApp */}
-                <a
-                  href="https://whatsapp.com/channel/notutorr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Join Notutorr on WhatsApp"
-                  title="WhatsApp"
-                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#25D366] text-slate-300 hover:text-[#25D366] flex items-center justify-center transition-all"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                  </svg>
-                </a>
+                {social.whatsapp && (
+                  <a
+                    href={social.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Join Notutorr on WhatsApp"
+                    title="WhatsApp"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#25D366] text-slate-300 hover:text-[#25D366] flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                  </a>
+                )}
 
                 {/* Telegram */}
-                <a
-                  href="https://t.me/notutorr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Join Notutorr on Telegram"
-                  title="Telegram"
-                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#26A5E4] text-slate-300 hover:text-[#26A5E4] flex items-center justify-center transition-all"
-                >
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m22 2-7 20-4-9-9-4Z" />
-                    <path d="M22 2 11 13" />
-                  </svg>
-                </a>
+                {social.telegram && (
+                  <a
+                    href={social.telegram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Join Notutorr on Telegram"
+                    title="Telegram"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#26A5E4] text-slate-300 hover:text-[#26A5E4] flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m22 2-7 20-4-9-9-4Z" />
+                      <path d="M22 2 11 13" />
+                    </svg>
+                  </a>
+                )}
+
+                {/* X / Twitter */}
+                {social.twitter && (
+                  <a
+                    href={social.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Follow Notutorr on X"
+                    title="X / Twitter"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-white text-slate-300 hover:text-white flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 4l16 16" />
+                      <path d="M20 4L4 20" />
+                    </svg>
+                  </a>
+                )}
+
+                {/* LinkedIn */}
+                {social.linkedin && (
+                  <a
+                    href={social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Follow Notutorr on LinkedIn"
+                    title="LinkedIn"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#0A66C2] text-slate-300 hover:text-[#0A66C2] flex items-center justify-center transition-all"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                      <rect width="4" height="12" x="2" y="9" />
+                      <circle cx="4" cy="4" r="2" />
+                    </svg>
+                  </a>
+                )}
               </div>
             </div>
           </div>

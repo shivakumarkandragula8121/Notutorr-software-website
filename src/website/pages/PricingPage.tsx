@@ -2,6 +2,7 @@ import React from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
 import { PricingSection } from '../components/PricingSection';
+import { useWebsiteConfig } from '../context/WebsiteConfigContext';
 import { Check, Minus, HelpCircle, ShieldCheck } from 'lucide-react';
 
 interface SubpageProps {
@@ -9,6 +10,11 @@ interface SubpageProps {
 }
 
 export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+  const { config } = useWebsiteConfig();
+  const freePrice = config.pricing?.free?.price ?? 0;
+  const basicPrice = config.pricing?.basic?.price ?? 149;
+  const proPrice = config.pricing?.pro?.price ?? 499;
+  const officerPrice = config.pricing?.officer?.price ?? 999;
   const comparisonRows = [
     { feature: 'Distraction-Free Desktop Software (Win & Mac)', free: true, essential: true, pro: true, premium: true },
     { feature: 'Study Plan, Daily Planner, Habit Tracker & Skills', free: true, essential: true, pro: true, premium: true },
@@ -82,10 +88,10 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             <thead>
               <tr className="border-b border-[#1F2C3F] bg-[#0F172A]">
                 <th className="p-4 md:p-6 text-sm font-semibold text-[#F4F7FC]">Capabilities</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#CBD5E1] w-1/6">Free (₹0)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/6">Essential (₹149)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/6 bg-[#1677F8]/10">Pro Scholar (₹499)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/6">Premium Officer (₹999)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#CBD5E1] w-1/6">Free (₹{freePrice})</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/6">Essential (₹{basicPrice})</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/6 bg-[#1677F8]/10">Pro Scholar (₹{proPrice})</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/6">Premium Officer (₹{officerPrice})</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2C3F]/60">

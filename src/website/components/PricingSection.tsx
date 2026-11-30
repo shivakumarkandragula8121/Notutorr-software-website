@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PRICING_PLANS } from '../data/websiteContent';
+import { useWebsiteConfig } from '../context/WebsiteConfigContext';
 import { Check, Sparkles, Shield, ArrowRight } from 'lucide-react';
 
 interface PricingSectionProps {
@@ -8,6 +9,24 @@ interface PricingSectionProps {
 
 export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) => {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual');
+  const { config } = useWebsiteConfig();
+
+  const discountPct = config.pricing?.annualDiscountPercent ?? 20;
+
+  const getLivePlanPrices = (plan: (typeof PRICING_PLANS)[number]) => {
+    const map: Record<string, { price: number; annualPrice: number } | undefined> = {
+      free: config.pricing?.free,
+      essential: config.pricing?.basic,
+      pro: config.pricing?.pro,
+      premium: config.pricing?.officer,
+    };
+    const override = map[plan.id];
+    const monthlyPrice = override?.price ?? plan.price;
+    const annualPrice =
+      override?.annualPrice ??
+      (monthlyPrice === 0 ? 0 : Math.round(monthlyPrice * 12 * (1 - discountPct / 100)));
+    return { monthlyPrice, annualPrice };
+  };
 
   const handleCta = (path: string) => {
     if (onNavigate) {
@@ -54,7 +73,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
             >
               Annual Billing
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#008C95] text-white">
-                Save 20%
+                Save {discountPct}%
               </span>
             </button>
           </div>
@@ -63,12 +82,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {PRICING_PLANS.map((plan) => {
-            const isFree = plan.price === 0;
+            const { monthlyPrice, annualPrice } = getLivePlanPrices(plan);
+            const isFree = monthlyPrice === 0;
             const displayPrice = isFree
               ? 0
               : billingCycle === 'annual'
-              ? Math.round(plan.annualPrice / 12)
-              : plan.price;
+              ? Math.round(annualPrice / 12)
+              : monthlyPrice;
 
             return (
               <div
