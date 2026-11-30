@@ -10,19 +10,20 @@ interface SubpageProps {
 
 export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
   const comparisonRows = [
-    { feature: 'Distraction-Free Desktop Software (Win & Mac)', essential: true, pro: true, premium: true },
-    { feature: '100% Offline Local Database Architecture', essential: true, pro: true, premium: true },
-    { feature: 'Notutorr UPSC Binder & Slash Editor', essential: true, pro: true, premium: true },
-    { feature: '19 Subject Syllabus Classrooms & Trackers', essential: true, pro: true, premium: true },
-    { feature: 'Daily Editorial Engine (The Hindu, Indian Express)', essential: true, pro: true, premium: true },
-    { feature: '15-Year Categorized PYQ Bank (4,500+ Questions)', essential: 'Basic (5 Yrs)', pro: 'Full (15 Yrs)', premium: 'Full (15 Yrs)' },
-    { feature: '24/7 AI Professor Syllabus Mentor', essential: false, pro: 'Unlimited', premium: 'Unlimited VIP' },
-    { feature: 'Prelims Mock Test Series & Negative Marking OMR', essential: false, pro: true, premium: true },
-    { feature: 'Mains Answer Evaluation & Structural Rubric', essential: false, pro: true, premium: true },
-    { feature: 'Officers Space Peer Debate Chambers', essential: false, pro: 'Read-only', premium: 'Full Speaker Access' },
-    { feature: 'Full Video Lecture Masterclasses (19 Subjects)', essential: false, pro: false, premium: true },
-    { feature: 'Direct UPSC Mentor Review & Academic Audit', essential: false, pro: false, premium: true },
-    { feature: 'Academy Batch Sync & Candidate Dossier Export', essential: false, pro: false, premium: true },
+    { feature: 'Distraction-Free Desktop Software (Win & Mac)', free: true, essential: true, pro: true, premium: true },
+    { feature: 'Study Plan, Daily Planner, Habit Tracker & Skills', free: true, essential: true, pro: true, premium: true },
+    { feature: 'Private Reflective Journal', free: true, essential: true, pro: true, premium: true },
+    { feature: 'Daily Current Affairs', free: true, essential: true, pro: true, premium: true },
+    { feature: 'Previous Year Questions (PYQs)', free: true, essential: 'Basic (5 Yrs)', pro: 'Full (15 Yrs)', premium: 'Full (15 Yrs)' },
+    { feature: '100% Offline Local Database Architecture', free: true, essential: true, pro: true, premium: true },
+    { feature: 'Notutorr UPSC Binder & Slash Editor', free: false, essential: true, pro: true, premium: true },
+    { feature: '19 Subject Syllabus Classrooms & Trackers', free: false, essential: true, pro: true, premium: true },
+    { feature: '24/7 AI Professor Syllabus Mentor', free: false, essential: false, pro: 'Unlimited', premium: 'Unlimited VIP' },
+    { feature: 'Prelims Mock Test Series & Negative Marking OMR', free: false, essential: false, pro: true, premium: true },
+    { feature: 'Mains Answer Evaluation & Structural Rubric', free: false, essential: false, pro: true, premium: true },
+    { feature: 'Officers Space Peer Debate Chambers', free: false, essential: false, pro: 'Read-only', premium: 'Full Speaker Access' },
+    { feature: 'Full Video Lecture Masterclasses (19 Subjects)', free: false, essential: false, pro: false, premium: true },
+    { feature: 'Direct UPSC Mentor Review & Academic Audit', free: false, essential: false, pro: false, premium: true },
   ];
 
   const faqs = [
@@ -81,15 +82,29 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             <thead>
               <tr className="border-b border-[#1F2C3F] bg-[#0F172A]">
                 <th className="p-4 md:p-6 text-sm font-semibold text-[#F4F7FC]">Capabilities</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/5">Essential (₹149)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/5 bg-[#1677F8]/10">Pro Scholar (₹499)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/5">Premium Officer (₹999)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#CBD5E1] w-1/6">Free (₹0)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/6">Essential (₹149)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/6 bg-[#1677F8]/10">Pro Scholar (₹499)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/6">Premium Officer (₹999)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2C3F]/60">
               {comparisonRows.map((row, idx) => (
                 <tr key={idx} className="hover:bg-[#101319]/50 transition-colors">
                   <td className="p-4 md:p-5 font-medium text-[#CBD5E1]">{row.feature}</td>
+
+                  {/* Free */}
+                  <td className="p-4 md:p-5 text-center">
+                    {typeof row.free === 'boolean' ? (
+                      row.free ? (
+                        <Check className="w-4 h-4 text-[#008C95] mx-auto" />
+                      ) : (
+                        <Minus className="w-4 h-4 text-[#778397] mx-auto" />
+                      )
+                    ) : (
+                      <span className="text-xs text-[#A6B1C2]">{row.free}</span>
+                    )}
+                  </td>
 
                   {/* Essential */}
                   <td className="p-4 md:p-5 text-center">

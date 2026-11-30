@@ -61,9 +61,14 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
         </div>
 
         {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {PRICING_PLANS.map((plan) => {
-            const displayPrice = billingCycle === 'annual' ? Math.round(plan.annualPrice / 12) : plan.price;
+            const isFree = plan.price === 0;
+            const displayPrice = isFree
+              ? 0
+              : billingCycle === 'annual'
+              ? Math.round(plan.annualPrice / 12)
+              : plan.price;
 
             return (
               <div
@@ -99,10 +104,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
                   {/* Price */}
                   <div className="flex items-baseline gap-1 mb-6 pb-6 border-b border-[#1F2C3F]">
                     <span className="text-4xl md:text-5xl font-extrabold font-figtree text-[#F4F7FC]">
-                      ₹{displayPrice}
+                      {isFree ? 'Free' : `₹${displayPrice}`}
                     </span>
                     <span className="text-xs text-[#778397]">
-                      / month {billingCycle === 'annual' && '(billed annually)'}
+                      {isFree ? '/ forever' : `/ month ${billingCycle === 'annual' ? '(billed annually)' : ''}`}
                     </span>
                   </div>
 
@@ -133,7 +138,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
                   </button>
 
                   <p className="text-[11px] text-center text-[#778397] mt-3">
-                    Instant activation · 14-day refund guarantee
+                    {isFree ? 'No credit card required · Free forever' : 'Instant activation · 14-day refund guarantee'}
                   </p>
                 </div>
               </div>

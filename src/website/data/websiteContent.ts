@@ -53,6 +53,27 @@ export const WEBSITE_NAV = {
 
 export const PRICING_TIERS = [
   {
+    id: 'free',
+    name: 'Free Plan',
+    tier: 'Free Tier',
+    price: 0,
+    period: 'month',
+    annualPrice: 0,
+    tagline: 'Start your structured UPSC preparation with essential daily tools.',
+    highlight: false,
+    badge: 'Free Forever',
+    features: [
+      'Notutorr Desktop Software (Windows & macOS)',
+      'Study Plan & Daily Planner',
+      'Daily Current Affairs',
+      'Previous Year Questions (PYQs)',
+      'Habit Tracker & Skills Tracker',
+      'Private Reflective Journal',
+    ],
+    ctaText: 'Download Free',
+    ctaLink: '/download',
+  },
+  {
     id: 'essential',
     name: 'Essential Plan',
     tier: 'Basic Tier',
