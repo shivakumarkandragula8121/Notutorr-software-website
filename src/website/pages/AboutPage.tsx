@@ -89,11 +89,14 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       {/* CTA */}
       <section className="py-20 bg-[#080C13] border-t border-[#1F2C3F] text-center">
         <div className="max-w-4xl mx-auto px-6">
-          <h2 className="text-3xl font-bold font-figtree text-[#F4F7FC] mb-4">
-            Join the Notutorr journey.
+          <h2 className="text-3xl font-bold font-figtree text-[#F4F7FC] mb-2">
+            Join the Notutorr Journey.
           </h2>
-          <p className="text-sm text-[#A6B1C2] mb-8">
-            Experience the calm of a dedicated desktop preparation suite.
+          <p className="text-base md:text-lg font-medium text-[#38BDF8] mb-3">
+            Your UPSC preparation. One intelligent ecosystem.
+          </p>
+          <p className="text-sm text-[#A6B1C2] max-w-2xl mx-auto leading-relaxed mb-8">
+            Take your preparation beyond the classroom. Access structured learning, practice resources, mentorship and progress tracking through the Notutorr desktop experience.
           </p>
           <OsDownloadButton size="lg" className="mx-auto" />
         </div>
