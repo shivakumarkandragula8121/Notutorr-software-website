@@ -44,10 +44,10 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
               The Symbol of the Owl Scholar
             </div>
             <h2 className="text-2xl md:text-3xl font-bold font-figtree text-[#F4F7FC] mb-4">
-              Vigilance, Wisdom, and Enduring Focus.
+              Wisdom in Learning. Discipline in Preparation. Purpose in Leadership.
             </h2>
             <p className="text-sm md:text-base text-[#A6B1C2] leading-relaxed">
-              In Indian tradition and classical philosophy, the owl represents nocturnal vigilance — the silent, solitary scholar reading deeply while the world sleeps. Our brand identity reflects this quiet, disciplined dedication of civil services aspirants who study through long nights with unyielding purpose.
+              Inspired by the owl, a timeless symbol of wisdom, awareness and knowledge, Notutorr represents the spirit of thoughtful learning and intellectual curiosity. Just as the owl observes with patience and clarity, we encourage aspirants to learn deeply, think critically and prepare with purpose.
             </p>
           </div>
         </div>
