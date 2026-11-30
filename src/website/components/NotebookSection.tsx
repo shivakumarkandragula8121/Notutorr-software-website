@@ -70,10 +70,10 @@ export const NotebookSection: React.FC<NotebookSectionProps> = ({
 
             <div className="pt-4 flex items-center gap-4">
               <button
-                onClick={onLaunchApp}
+                onClick={() => onNavigate('/download')}
                 className="px-5 py-2.5 rounded-xl bg-[#0B1728] text-white hover:bg-[#172536] text-xs font-semibold transition-all cursor-pointer shadow-xs"
               >
-                Try Notebook in Web App →
+                Explore Notutorr Notebook →
               </button>
               <button
                 onClick={() => onNavigate('/features#notebook')}

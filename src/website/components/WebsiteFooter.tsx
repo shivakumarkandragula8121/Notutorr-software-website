@@ -199,14 +199,6 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
               </h4>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>
-                  <button
-                    onClick={() => (onLaunchApp ? onLaunchApp() : onNavigate('/app'))}
-                    className="hover:text-white transition-colors cursor-pointer text-left"
-                  >
-                    Web Application
-                  </button>
-                </li>
-                <li>
                   <button onClick={() => onNavigate('/download/windows')} className="hover:text-white transition-colors cursor-pointer text-left">
                     Windows Application
                   </button>

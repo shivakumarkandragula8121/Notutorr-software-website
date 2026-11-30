@@ -57,10 +57,10 @@ export const AiSection: React.FC<AiSectionProps> = ({
 
             <div className="pt-2 flex items-center gap-4">
               <button
-                onClick={onLaunchApp}
+                onClick={() => onNavigate('/download')}
                 className="px-5 py-2.5 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-md shadow-blue-500/20"
               >
-                <span>Chat with AI Professor in Web App</span>
+                <span>Download Notutorr Desktop</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -129,7 +129,7 @@ export const AiSection: React.FC<AiSectionProps> = ({
                   <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-slate-400 border-t border-[#293A52]">
                     <span>✓ Ready to save directly to GS-2 Binder</span>
                     <button
-                      onClick={onLaunchApp}
+                      onClick={() => onNavigate('/download')}
                       className="text-[#3294FF] hover:underline cursor-pointer font-bold"
                     >
                       Save to Notebook →

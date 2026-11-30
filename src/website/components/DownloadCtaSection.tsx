@@ -32,12 +32,6 @@ export const DownloadCtaSection: React.FC<DownloadCtaSectionProps> = ({ onNaviga
         {/* Big Download CTA */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
           <OsDownloadButton size="lg" className="w-full sm:w-auto" />
-          <button
-            onClick={() => onNavigate ? onNavigate('/app') : (window.location.href = '/app')}
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#1F2C3F] hover:border-[#38BDF8] text-[#F4F7FC] hover:text-[#38BDF8] text-sm font-semibold transition-all bg-[#141B26]"
-          >
-            Launch Web App Preview
-          </button>
         </div>
 
         {/* Feature Checkpoints */}

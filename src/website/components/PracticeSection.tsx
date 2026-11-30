@@ -111,10 +111,10 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         {/* Bottom CTA Bar */}
         <div className="mt-12 text-center">
           <button
-            onClick={onLaunchApp}
+            onClick={() => onNavigate('/download')}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0B1728] text-white hover:bg-[#172536] text-xs font-semibold transition-all cursor-pointer shadow-xs"
           >
-            <span>Take a Free 20-Question Diagnostic Test in Web App</span>
+            <span>Download Notutorr to Start Practicing</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#008C95]" />
           </button>
         </div>

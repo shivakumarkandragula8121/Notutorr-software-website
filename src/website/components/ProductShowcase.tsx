@@ -106,15 +106,6 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
               alt={current.title}
               className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.01]"
             />
-            <div className="absolute top-4 right-4">
-              <button
-                onClick={onLaunchApp}
-                className="px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-md text-white text-xs font-medium border border-white/20 flex items-center gap-1.5 hover:bg-black/80 transition-colors cursor-pointer"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>Try Live App</span>
-              </button>
-            </div>
           </div>
 
           {/* Feature Callouts (4 Cols) */}
@@ -144,10 +135,10 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
 
             <div className="pt-4 border-t border-[#172536] flex items-center gap-3">
               <button
-                onClick={onLaunchApp}
+                onClick={() => onNavigate('/download')}
                 className="px-4 py-2 rounded-xl bg-[#008C95] hover:bg-[#00747C] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm"
               >
-                <span>Launch Interactive Demo</span>
+                <span>Download Notutorr</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button

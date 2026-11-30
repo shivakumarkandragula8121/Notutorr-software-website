@@ -121,7 +121,7 @@ export const LearningSection: React.FC<LearningSectionProps> = ({
 
             <div className="pt-2 flex items-center gap-4">
               <button
-                onClick={onLaunchApp}
+                onClick={() => onNavigate('/features#learning')}
                 className="px-5 py-2.5 rounded-xl bg-[#008C95] hover:bg-[#00747C] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <span>Explore Subject Classrooms</span>

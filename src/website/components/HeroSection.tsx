@@ -45,22 +45,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             A distraction-free desktop operating space engineered for civil services aspirants. Structured Notion-style binders, daily editorial analysis, 15-year past papers, and a 24/7 AI syllabus mentor.
           </p>
 
-          {/* Dual CTAs: Primary Download & Secondary Live Web App */}
+          {/* Primary Download CTA */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
             <OsDownloadButton size="lg" variant="primary" showDetails={true} />
-
-            <div className="flex flex-col items-center">
-              <button
-                onClick={onLaunchApp}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-base text-[#0B1728] bg-white border border-slate-300 shadow-xs hover:bg-slate-50 hover:border-slate-400 transition-all cursor-pointer active:scale-[0.99]"
-              >
-                <span>Launch Interactive Web App</span>
-                <ArrowRight className="w-4 h-4 text-[#008C95]" />
-              </button>
-              <span className="text-[11px] text-[#778397] mt-1.5 font-medium">
-                No installation needed · Instant browser trial
-              </span>
-            </div>
           </div>
 
           {/* Trust Highlights Row */}
@@ -108,20 +95,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Real Genuine Application Screenshot */}
-            <div className="relative group cursor-pointer" onClick={onLaunchApp}>
+            <div className="relative group">
               <img
                 src={getAssetUrl('/assets/website/hero-app-mockup.png')}
                 alt="Notutorr Desktop Application Full Workspace"
-                className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.005]"
+                className="w-full h-auto object-cover"
               />
-
-              {/* Hover Overlay with Click Trigger */}
-              <div className="absolute inset-0 bg-[#0B1728]/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-xs">
-                <div className="px-5 py-2.5 rounded-xl bg-white text-[#0B1728] font-semibold text-sm shadow-2xl flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                  <span>Open Full Interactive Web Version</span>
-                  <ArrowRight className="w-4 h-4 text-[#008C95]" />
-                </div>
-              </div>
             </div>
           </div>
         </div>
