@@ -58,9 +58,9 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             <div className="w-10 h-10 rounded-xl bg-[#1677F8]/20 flex items-center justify-center text-[#38BDF8] mb-4">
               <BookOpen className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">Pedagogical Structure</h3>
+            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">01. Pedagogical Excellence</h3>
             <p className="text-xs text-[#A6B1C2] leading-relaxed">
-              Every feature is built around the actual UPSC syllabus matrix — from NCERT foundations to 15-year past papers and bilingual model answers.
+              Every learning experience is structured around the UPSC syllabus, NCERT foundations, previous years&apos; question papers and integrated Prelims–Mains preparation. Built to develop conceptual clarity, analytical thinking and answer-writing skills.
             </p>
           </div>
 
@@ -68,9 +68,9 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             <div className="w-10 h-10 rounded-xl bg-[#008C95]/20 flex items-center justify-center text-[#38BDF8] mb-4">
               <Code2 className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">Native Craftsmanship</h3>
+            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">02. Intelligent Learning Technology</h3>
             <p className="text-xs text-[#A6B1C2] leading-relaxed">
-              Engineered with modern web tech encapsulated in a native desktop shell. It opens instantly, uses minimal RAM, and runs seamlessly offline.
+              Powered by modern technology, Notutorr brings structured courses, personalised learning, practice modules and performance insights into one integrated digital learning ecosystem.
             </p>
           </div>
 
@@ -78,9 +78,9 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             <div className="w-10 h-10 rounded-xl bg-[#F59E0B]/20 flex items-center justify-center text-[#F59E0B] mb-4">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">Nationwide Community</h3>
+            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">03. Aspirant-Centred Community</h3>
             <p className="text-xs text-[#A6B1C2] leading-relaxed">
-              Connecting serious scholars across all states and union territories in dignified, structured peer debate chambers without social media noise.
+              Connect with serious aspirants through collaborative learning, expert mentorship, meaningful discussions and a shared commitment to intellectual growth.
             </p>
           </div>
         </div>
