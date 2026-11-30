@@ -1,4 +1,5 @@
 import React from 'react';
+import { getAssetUrl } from '../utils/assetUrl';
 import { STUDENT_TESTIMONIALS } from '../data/websiteContent';
 import { Star, ShieldCheck, MapPin, BookOpen, Quote } from 'lucide-react';
 
@@ -44,7 +45,7 @@ export const TestimonialsSection: React.FC = () => {
               <div className="pt-5 border-t border-[#1F2C3F]">
                 <div className="flex items-center gap-3.5">
                   <img
-                    src={t.avatar}
+                    src={getAssetUrl(t.avatar)}
                     alt={t.name}
                     className="w-11 h-11 rounded-full object-cover border border-[#008C95]/40"
                   />
