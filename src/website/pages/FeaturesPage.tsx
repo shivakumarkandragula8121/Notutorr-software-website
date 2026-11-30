@@ -13,7 +13,7 @@ export const FeaturesPage: React.FC<SubpageProps> = ({ onNavigate }) => {
     {
       id: 'notebook',
       icon: <BookOpen className="w-5 h-5 text-[#38BDF8]" />,
-      title: 'Notion-Style UPSC Binder & Block Editor',
+      title: 'Notutorr UPSC Binder & Block Editor',
       description: 'A purpose-built writing canvas optimized for civil services revision notes.',
       items: [
         'Slash command block insertion (/heading, /callout, /quote, /table, /code, /checklist)',

@@ -11,7 +11,7 @@ export const EcosystemSection: React.FC<EcosystemSectionProps> = ({ onNavigate }
       id: 'notebook',
       icon: <BookOpen className="w-5 h-5 text-[#008C95]" />,
       title: 'Smart Notebook',
-      tagline: 'Notion-style binders mapped to GS 1–4',
+      tagline: 'Notutorr binders mapped to GS 1–4',
       description: 'Capture revision dossiers, paste editorial extracts, and maintain structured syllabus binders without leaving the desktop software.',
       metric: '1.2M+ Notes Written',
     },

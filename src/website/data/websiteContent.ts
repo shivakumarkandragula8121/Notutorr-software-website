@@ -17,7 +17,7 @@ export const WEBSITE_NAV = {
       title: 'Core Applications',
       items: [
         { label: 'Notutorr Dashboard', href: '/product', description: 'Unified standalone desktop workspace for Windows & macOS.', badge: 'v2.5.0', iconName: 'Laptop' },
-        { label: 'Smart Notebook', href: '/features#notebook', description: 'Notion-style block editor and GS syllabus-mapped binders.', badge: 'Popular', iconName: 'BookOpen' },
+        { label: 'Smart Notebook', href: '/features#notebook', description: 'Notutorr block editor and GS syllabus-mapped binders.', badge: 'Popular', iconName: 'BookOpen' },
         { label: '19 Subject Classrooms', href: '/features#learning', description: 'Curated curriculum, topic dossiers, and structured classes.', iconName: 'GraduationCap' },
         { label: 'Daily Current Affairs', href: '/features#current-affairs', description: 'Bilingual news capsules, GS tags, and watermark export.', badge: 'Daily', iconName: 'Newspaper' },
       ],
@@ -63,7 +63,7 @@ export const PRICING_TIERS = [
     highlight: false,
     badge: 'Self-Study',
     features: [
-      'Notion-style Smart Notebook with GS-1 to GS-4 binders',
+      'Notutorr Smart Notebook with GS-1 to GS-4 binders',
       'Daily Current Affairs capsules with GS tags & editorial summaries',
       'Full 15-Year Prelims & Mains PYQ searchable database',
       'Today’s study plan scheduler and habit streak tracker',

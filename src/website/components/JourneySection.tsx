@@ -25,7 +25,7 @@ export const JourneySection: React.FC<JourneySectionProps> = ({
       duration: 'Months 5 – 8',
       icon: <BookOpen className="w-5 h-5 text-[#008C95]" />,
       description: 'Master the 19 core disciplines through curated reading dossiers. Consolidate daily editorial capsules with GS tags and build comprehensive Optional paper notes.',
-      features: ['19 Subject Classrooms', 'Daily editorial synthesis', 'Notion-style binders'],
+      features: ['19 Subject Classrooms', 'Daily editorial synthesis', 'Notutorr binders'],
     },
     {
       step: '03',

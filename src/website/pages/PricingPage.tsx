@@ -12,7 +12,7 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
   const comparisonRows = [
     { feature: 'Distraction-Free Desktop Software (Win & Mac)', essential: true, pro: true, premium: true },
     { feature: '100% Offline Local Database Architecture', essential: true, pro: true, premium: true },
-    { feature: 'Notion-Style UPSC Binder & Slash Editor', essential: true, pro: true, premium: true },
+    { feature: 'Notutorr UPSC Binder & Slash Editor', essential: true, pro: true, premium: true },
     { feature: '19 Subject Syllabus Classrooms & Trackers', essential: true, pro: true, premium: true },
     { feature: 'Daily Editorial Engine (The Hindu, Indian Express)', essential: true, pro: true, premium: true },
     { feature: '15-Year Categorized PYQ Bank (4,500+ Questions)', essential: 'Basic (5 Yrs)', pro: 'Full (15 Yrs)', premium: 'Full (15 Yrs)' },

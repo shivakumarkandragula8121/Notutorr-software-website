@@ -23,7 +23,7 @@ export const CompanyStorySection: React.FC = () => {
                 Every notification, recommended video, and open browser tab fractures an aspirant’s focus. We believed that India's future administrators deserve a sanctuary — a dedicated, beautiful, offline-capable desktop operating space built strictly for study.
               </p>
               <p>
-                Notutorr combines the structured discipline of Notion binders, the depth of 15 years of categorized past questions, the daily rigor of national newspaper editorials, and a 24/7 AI mentor tuned specifically to the UPSC syllabus.
+                Notutorr combines the structured discipline of Notutorr binders, the depth of 15 years of categorized past questions, the daily rigor of national newspaper editorials, and a 24/7 AI mentor tuned specifically to the UPSC syllabus.
               </p>
             </div>
 

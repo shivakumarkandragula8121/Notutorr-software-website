@@ -23,7 +23,7 @@ export const NotebookSection: React.FC<NotebookSectionProps> = ({
             </div>
 
             <h2 className="font-figtree font-extrabold text-3xl sm:text-5xl text-[#0B1728] tracking-tight leading-tight">
-              A Notion-style canvas mapped to the UPSC syllabus.
+              A Notutorr canvas mapped to the UPSC syllabus.
             </h2>
 
             <p className="text-base text-slate-600 leading-relaxed font-inter">

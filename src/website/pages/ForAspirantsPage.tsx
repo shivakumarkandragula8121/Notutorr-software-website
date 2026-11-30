@@ -27,7 +27,7 @@ export const ForAspirantsPage: React.FC<SubpageProps> = ({ onNavigate }) => {
       title: 'Full-Time Residential Scholars',
       subtitle: 'Intensive 10-12 hour daily preparation in coaching hubs.',
       painPoint: 'Overwhelmed by multiple institute booklets, contradictory answer keys, and the mental fatigue of keeping 4 General Studies papers in active memory.',
-      solution: 'Consolidate your entire civil services lifecycle into structured Notion-style binders. Cross-link PYQ trends with your lecture notes and test your analytical arguments in the Officers Space debate chambers.',
+      solution: 'Consolidate your entire civil services lifecycle into structured Notutorr binders. Cross-link PYQ trends with your lecture notes and test your analytical arguments in the Officers Space debate chambers.',
       benefits: [
         'Full 15-year past question bank with bilingual answer keys',
         'Mains answer blueprint generator with constitutional citations',

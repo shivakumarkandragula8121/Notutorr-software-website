@@ -16,7 +16,7 @@ export const WhyNotutorrSection: React.FC = () => {
     {
       feature: 'Note-Taking Philosophy',
       oldWay: 'Scattered physical paper notebooks, unstructured PDFs, and disorganized folder hierarchies.',
-      notutorrWay: 'Notion-style block editor organized specifically into GS-1, GS-2, GS-3, GS-4, Essay, and Optional binders.',
+      notutorrWay: 'Notutorr block editor organized specifically into GS-1, GS-2, GS-3, GS-4, Essay, and Optional binders.',
     },
     {
       feature: 'Current Affairs Consumption',
