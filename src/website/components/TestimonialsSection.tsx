@@ -70,30 +70,6 @@ export const TestimonialsSection: React.FC = () => {
             </div>
           ))}
         </div>
-
-        {/* Aggregate trust metric */}
-        <div className="mt-16 p-6 rounded-2xl bg-[#141B26] border border-[#1F2C3F] max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#008C95]/20 flex items-center justify-center text-[#38BDF8]">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#F4F7FC]">National Aspirant Directory Standing</p>
-              <p className="text-xs text-[#A6B1C2]">Over 14,200 verified candidates actively track syllabus completion daily on desktop.</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-6">
-            <div>
-              <div className="text-2xl font-bold font-figtree text-[#38BDF8]">99.4%</div>
-              <div className="text-[11px] text-[#778397]">Focus Retention</div>
-            </div>
-            <div className="h-8 w-px bg-[#1F2C3F]" />
-            <div>
-              <div className="text-2xl font-bold font-figtree text-[#1677F8]">1.2M+</div>
-              <div className="text-[11px] text-[#778397]">Notes Authored</div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
