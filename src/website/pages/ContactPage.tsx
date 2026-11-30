@@ -40,7 +40,7 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
         setError(resJson.message || 'Failed to submit inquiry. Please try again.');
       }
     } catch (err: any) {
-      setError('Unable to reach the server. Please check your connection or email support@notutorr.in directly.');
+      setError('Unable to reach the server. Please check your connection or email support@notutorr.com directly.');
     } finally {
       setLoading(false);
     }
@@ -86,8 +86,8 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                 </div>
                 <div>
                   <div className="text-xs text-[#778397] uppercase tracking-wider font-semibold">General & Support</div>
-                  <a href="mailto:support@notutorr.in" className="text-sm font-medium text-[#F4F7FC] hover:text-[#38BDF8]">
-                    support@notutorr.in
+                  <a href="mailto:support@notutorr.com" className="text-sm font-medium text-[#F4F7FC] hover:text-[#38BDF8]">
+                    support@notutorr.com
                   </a>
                   <p className="text-xs text-[#A6B1C2] mt-0.5">Average response: &lt; 4 hours</p>
                 </div>
@@ -99,8 +99,8 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                 </div>
                 <div>
                   <div className="text-xs text-[#778397] uppercase tracking-wider font-semibold">Academy & Institutional</div>
-                  <a href="mailto:institutional@notutorr.in" className="text-sm font-medium text-[#F4F7FC] hover:text-[#008C95]">
-                    institutional@notutorr.in
+                  <a href="mailto:institutional@notutorr.com" className="text-sm font-medium text-[#F4F7FC] hover:text-[#008C95]">
+                    institutional@notutorr.com
                   </a>
                   <p className="text-xs text-[#A6B1C2] mt-0.5">Campus deployment & batch pricing</p>
                 </div>

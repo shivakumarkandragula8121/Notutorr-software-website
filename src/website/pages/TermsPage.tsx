@@ -53,7 +53,7 @@ export const TermsPage: React.FC<SubpageProps> = ({ onNavigate }) => {
               3. Unconditional 14-Day Refund Guarantee
             </h2>
             <p>
-              If you purchase an Essential, Pro, or Premium subscription and determine within 14 calendar days that Notutorr does not support your preparation discipline, you are entitled to a full 100% refund without condition by contacting support@notutorr.in.
+              If you purchase an Essential, Pro, or Premium subscription and determine within 14 calendar days that Notutorr does not support your preparation discipline, you are entitled to a full 100% refund without condition by contacting support@notutorr.com.
             </p>
           </div>
 
@@ -78,8 +78,8 @@ export const TermsPage: React.FC<SubpageProps> = ({ onNavigate }) => {
           <div className="pt-6 border-t border-[#1F2C3F]">
             <p className="text-xs text-[#778397]">
               Legal inquiries regarding institutional agreements or intellectual property may be addressed to{' '}
-              <a href="mailto:legal@notutorr.in" className="text-[#38BDF8] underline">
-                legal@notutorr.in
+              <a href="mailto:legal@notutorr.com" className="text-[#38BDF8] underline">
+                legal@notutorr.com
               </a>
               .
             </p>

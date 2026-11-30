@@ -46,7 +46,7 @@ export const FaqPage: React.FC<SubpageProps> = ({ onNavigate }) => {
     {
       category: 'Pricing & Licensing',
       q: 'What is the refund policy?',
-      a: 'We offer an unconditional 14-day 100% money-back guarantee. If you are not completely satisfied with your study discipline improvement, simply email support@notutorr.in or open a ticket from your desktop help desk.',
+      a: 'We offer an unconditional 14-day 100% money-back guarantee. If you are not completely satisfied with your study discipline improvement, simply email support@notutorr.com or open a ticket from your desktop help desk.',
     },
     {
       category: 'Pricing & Licensing',
@@ -131,8 +131,8 @@ export const FaqPage: React.FC<SubpageProps> = ({ onNavigate }) => {
         {filtered.length === 0 && (
           <div className="text-center py-16 text-sm text-[#A6B1C2]">
             No matching questions found for "{searchTerm}". You can reach our support team directly at{' '}
-            <a href="mailto:support@notutorr.in" className="text-[#38BDF8] underline">
-              support@notutorr.in
+            <a href="mailto:support@notutorr.com" className="text-[#38BDF8] underline">
+              support@notutorr.com
             </a>
             .
           </div>

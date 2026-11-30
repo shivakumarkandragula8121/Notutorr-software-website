@@ -78,8 +78,8 @@ export const PrivacyPage: React.FC<SubpageProps> = ({ onNavigate }) => {
           <div className="pt-6 border-t border-[#1F2C3F]">
             <p className="text-xs text-[#778397]">
               If you have any questions regarding data sovereignty, please contact our Data Governance Officer at{' '}
-              <a href="mailto:privacy@notutorr.in" className="text-[#38BDF8] underline">
-                privacy@notutorr.in
+              <a href="mailto:privacy@notutorr.com" className="text-[#38BDF8] underline">
+                privacy@notutorr.com
               </a>
               .
             </p>

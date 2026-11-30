@@ -32,7 +32,7 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
     },
     {
       q: 'How does the 14-day refund guarantee work?',
-      a: 'If within 14 days of subscribing you feel Notutorr does not improve your daily study discipline, email support@notutorr.in or submit a ticket from your desktop help desk for an unconditional 100% refund.',
+      a: 'If within 14 days of subscribing you feel Notutorr does not improve your daily study discipline, email support@notutorr.com or submit a ticket from your desktop help desk for an unconditional 100% refund.',
     },
     {
       q: 'Can I install Notutorr on both my laptop and desktop?',
