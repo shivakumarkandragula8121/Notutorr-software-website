@@ -18,7 +18,7 @@ export const TestimonialsSection: React.FC = () => {
             Trusted by serious aspirants across India.
           </h2>
           <p className="text-lg text-[#A6B1C2] leading-relaxed">
-            From working professionals studying at dawn to full-time residential scholars in Delhi and Hyderabad, see how Notutorr restores quiet focus to civil services preparation.
+            Every aspirant has a different journey. Notutorr brings together intelligent learning, expert mentorship and personalised guidance to help serious civil services aspirants prepare with clarity, confidence and consistency.
           </p>
         </div>
 
