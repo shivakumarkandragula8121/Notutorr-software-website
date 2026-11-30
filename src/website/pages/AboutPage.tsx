@@ -21,10 +21,10 @@ export const AboutPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             About Notutorr
           </div>
           <h1 className="text-4xl md:text-6xl font-extrabold font-figtree tracking-tight leading-tight mb-6">
-            Reimagining how civil servants master knowledge.
+            A smarter way to prepare for the civil services.
           </h1>
           <p className="text-lg md:text-xl text-[#A6B1C2] leading-relaxed">
-            We are building software for those who aspire to lead. Combining calm, editorial desktop engineering with deep pedagogical rigor.
+            An intelligent learning ecosystem combining structured courses, expert mentorship, purposeful practice and personalised learning to help aspirants prepare with clarity and confidence.
           </p>
         </div>
       </section>
