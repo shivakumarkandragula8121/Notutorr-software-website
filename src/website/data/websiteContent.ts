@@ -48,7 +48,6 @@ export const WEBSITE_NAV = {
     { label: 'About Notutorr', href: '/about', description: 'Our founding manifesto, pedagogy, and engineering philosophy.', iconName: 'Info' },
     { label: 'Company & Leadership', href: '/company', description: 'The software team reimagining civil services education.', iconName: 'Users' },
     { label: 'Contact & Institutional Demos', href: '/contact', description: 'Get in touch for student inquiries or academy enterprise setups.', iconName: 'Mail' },
-    { label: 'Release Notes & Changelog', href: '/release-notes', description: 'Detailed telemetry across all releases up to v2.5.0.', badge: 'New', iconName: 'History' },
   ],
 };
 

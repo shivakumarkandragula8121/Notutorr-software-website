@@ -10,7 +10,6 @@ import { ContactPage } from './pages/ContactPage';
 import { DownloadHubPage } from './pages/DownloadHubPage';
 import { WindowsDownloadPage } from './pages/WindowsDownloadPage';
 import { MacDownloadPage } from './pages/MacDownloadPage';
-import { ReleaseNotesPage } from './pages/ReleaseNotesPage';
 import { HelpPage } from './pages/HelpPage';
 import { InstallationGuidePage } from './pages/InstallationGuidePage';
 import { FaqPage } from './pages/FaqPage';
@@ -89,8 +88,6 @@ export const WebsiteApp: React.FC<WebsiteAppProps> = ({ onLaunchApp }) => {
         return <WindowsDownloadPage onNavigate={navigateTo} />;
       case '/download/macos':
         return <MacDownloadPage onNavigate={navigateTo} />;
-      case '/release-notes':
-        return <ReleaseNotesPage onNavigate={navigateTo} />;
       case '/help':
         return <HelpPage onNavigate={navigateTo} />;
       case '/installation-guide':
