@@ -78,15 +78,14 @@ export const CompanyPage: React.FC<SubpageProps> = ({ onNavigate }) => {
         {/* Leadership & Engineering */}
         <div className="mt-24 p-8 md:p-12 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
           <h2 className="text-2xl font-bold font-figtree text-[#F4F7FC] mb-4">
-            Engineered with pride in Hyderabad & New Delhi
+            Developed with pride in Visakhapatnam, Andhra Pradesh.
           </h2>
           <p className="text-sm md:text-base text-[#A6B1C2] leading-relaxed mb-6">
-            Notutorr is built by a team of software engineers, senior former civil servants, and educational technologists passionate about empowering India’s next generation of public leaders with world-class desktop tooling.
+            Notutorr is built by a team of software engineers, former civil servants, Aspirants, and educational technology professionals passionate about empowering India&apos;s next generation of public leaders with world-class learning technology.
           </p>
           <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-[#1F2C3F] text-xs text-[#CBD5E1]">
-            <div><span className="font-bold text-[#F4F7FC]">Product Version:</span> v2.5.0 Stable</div>
-            <div><span className="font-bold text-[#F4F7FC]">Architecture:</span> Native Desktop (Electron 45 + SQLite/JSON)</div>
-            <div><span className="font-bold text-[#F4F7FC]">Headquarters:</span> Hyderabad, Telangana, India</div>
+            <div><span className="font-bold text-[#F4F7FC]">Product Version:</span> v2.5.0</div>
+            <div><span className="font-bold text-[#F4F7FC]">Headquarters:</span> Visakhapatnam, Andhra Pradesh, India</div>
           </div>
         </div>
       </section>
