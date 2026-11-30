@@ -81,9 +81,9 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
             <thead>
               <tr className="border-b border-[#1F2C3F] bg-[#0F172A]">
                 <th className="p-4 md:p-6 text-sm font-semibold text-[#F4F7FC]">Capabilities</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/5">Essential (₹99)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/5 bg-[#1677F8]/10">Pro Scholar (₹299)</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/5">Premium Officer (₹499)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/5">Essential (₹149)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/5 bg-[#1677F8]/10">Pro Scholar (₹499)</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/5">Premium Officer (₹999)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2C3F]/60">
