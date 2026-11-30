@@ -358,22 +358,14 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
           </div>
         </div>
 
-        {/* Bottom Metadata & Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <div className="flex items-center gap-2">
-            <span>© 2026 Notutorr Inc. All rights reserved.</span>
+        {/* Bottom Copyright */}
+        <div className="pt-8 flex items-center justify-center text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-center">
+            <span>© 2026 NOTUTORR. All Rights Reserved.</span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              Built with <Heart className="w-3 h-3 text-rose-500 fill-rose-500" /> for Civil Services Scholars
+              Built with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for Civil Services Aspirants.
             </span>
-          </div>
-
-          <div className="flex items-center gap-4 text-[11px] font-mono">
-            <span>SHA-256 Verified Build</span>
-            <span>•</span>
-            <span>ISO/IEC 27001 Architecture</span>
-            <span>•</span>
-            <span className="text-[#00C4D0]">India’s Elite Study Space</span>
           </div>
         </div>
       </div>
