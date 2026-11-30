@@ -116,39 +116,51 @@ export const WebsiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({
   const [config, setConfig] = useState<WebsiteConfig>(DEFAULT_WEBSITE_CONFIG);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const mergeConfig = (d: any): WebsiteConfig => ({
+    ...DEFAULT_WEBSITE_CONFIG,
+    ...d,
+    socialLinks: {
+      ...DEFAULT_WEBSITE_CONFIG.socialLinks,
+      ...(d.socialLinks || {}),
+    },
+    pricing: {
+      ...DEFAULT_WEBSITE_CONFIG.pricing,
+      ...(d.pricing || {}),
+      free: { ...DEFAULT_WEBSITE_CONFIG.pricing.free, ...(d.pricing?.free || {}) },
+      basic: { ...DEFAULT_WEBSITE_CONFIG.pricing.basic, ...(d.pricing?.basic || {}) },
+      pro: { ...DEFAULT_WEBSITE_CONFIG.pricing.pro, ...(d.pricing?.pro || {}) },
+      officer: { ...DEFAULT_WEBSITE_CONFIG.pricing.officer, ...(d.pricing?.officer || {}) },
+    },
+    software: {
+      ...DEFAULT_WEBSITE_CONFIG.software,
+      ...(d.software || {}),
+      windows: { ...DEFAULT_WEBSITE_CONFIG.software.windows, ...(d.software?.windows || {}) },
+      macos: { ...DEFAULT_WEBSITE_CONFIG.software.macos, ...(d.software?.macos || {}) },
+    },
+  });
+
   const fetchConfig = async () => {
     try {
       const base = getApiBaseUrl();
       const res = await fetch(`${base}/api/website/config`);
-      if (!res.ok) return;
-      const json = await res.json();
-      if (json.success && json.data) {
-        const d = json.data;
-        setConfig({
-          ...DEFAULT_WEBSITE_CONFIG,
-          ...d,
-          socialLinks: {
-            ...DEFAULT_WEBSITE_CONFIG.socialLinks,
-            ...(d.socialLinks || {}),
-          },
-          pricing: {
-            ...DEFAULT_WEBSITE_CONFIG.pricing,
-            ...(d.pricing || {}),
-            free: { ...DEFAULT_WEBSITE_CONFIG.pricing.free, ...(d.pricing?.free || {}) },
-            basic: { ...DEFAULT_WEBSITE_CONFIG.pricing.basic, ...(d.pricing?.basic || {}) },
-            pro: { ...DEFAULT_WEBSITE_CONFIG.pricing.pro, ...(d.pricing?.pro || {}) },
-            officer: { ...DEFAULT_WEBSITE_CONFIG.pricing.officer, ...(d.pricing?.officer || {}) },
-          },
-          software: {
-            ...DEFAULT_WEBSITE_CONFIG.software,
-            ...(d.software || {}),
-            windows: { ...DEFAULT_WEBSITE_CONFIG.software.windows, ...(d.software?.windows || {}) },
-            macos: { ...DEFAULT_WEBSITE_CONFIG.software.macos, ...(d.software?.macos || {}) },
-          },
-        });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.data) {
+          setConfig(mergeConfig(json.data));
+          return;
+        }
       }
+      throw new Error('Static fallback');
     } catch {
-      // Fall back silently to defaults when running without a live API backend (e.g., static GitHub Pages)
+      // Fall back to localStorage preview config when running on static GitHub Pages
+      try {
+        const localRaw = localStorage.getItem('notutorr_website_config');
+        if (localRaw) {
+          setConfig(mergeConfig(JSON.parse(localRaw)));
+        }
+      } catch {
+        // Keep defaults
+      }
     } finally {
       setLoading(false);
     }

@@ -107,6 +107,7 @@ export const WebsiteAdminPage: React.FC = () => {
         fetch('/api/website/inquiries'),
       ]);
 
+      if (!cfgRes.ok) throw new Error('Backend offline');
       const cfgData = await cfgRes.json();
       if (cfgData.success && cfgData.data) {
         setConfig({
@@ -130,12 +131,33 @@ export const WebsiteAdminPage: React.FC = () => {
         });
       }
 
-      const inqData = await inqRes.json();
-      if (inqData.success && Array.isArray(inqData.data)) {
-        setInquiries(inqData.data);
+      if (inqRes.ok) {
+        const inqData = await inqRes.json();
+        if (inqData.success && Array.isArray(inqData.data)) {
+          setInquiries(inqData.data);
+        }
       }
-    } catch (err: any) {
-      setError('Could not connect to backend API. Ensure the Notutorr server is running.');
+    } catch {
+      // Static GitHub Pages fallback using localStorage so Admin Panel still works in browser preview
+      try {
+        const savedCfg = localStorage.getItem('notutorr_website_config');
+        if (savedCfg) {
+          const parsed = JSON.parse(savedCfg);
+          setConfig({
+            ...DEFAULT_CONFIG,
+            ...parsed,
+            socialLinks: { ...DEFAULT_CONFIG.socialLinks, ...(parsed.socialLinks || {}) },
+            pricing: { ...DEFAULT_CONFIG.pricing, ...(parsed.pricing || {}) },
+            software: { ...DEFAULT_CONFIG.software, ...(parsed.software || {}) },
+          });
+        }
+        const savedInq = localStorage.getItem('notutorr_website_inquiries');
+        if (savedInq) {
+          setInquiries(JSON.parse(savedInq));
+        }
+      } catch {
+        // Ignore storage errors
+      }
     } finally {
       setLoading(false);
     }
@@ -162,14 +184,17 @@ export const WebsiteAdminPage: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config),
       });
+      if (!res.ok) throw new Error('Static fallback');
       const data = await res.json();
       if (data.success) {
+        localStorage.setItem('notutorr_website_config', JSON.stringify(config));
         showSuccess('Website changes published live!');
       } else {
         setError(data.message || 'Failed to update website configuration.');
       }
-    } catch (err: any) {
-      setError(err.message || 'Error updating website configuration.');
+    } catch {
+      localStorage.setItem('notutorr_website_config', JSON.stringify(config));
+      showSuccess('Changes saved in browser preview! (Connect a live Node backend to sync across all visitors.)');
     } finally {
       setLoading(false);
     }
@@ -318,7 +343,7 @@ export const WebsiteAdminPage: React.FC = () => {
 
         <div className="flex items-center gap-2.5">
           <a
-            href="/"
+            href={window.location.pathname.startsWith('/Notutorr-software-website') ? '/Notutorr-software-website/' : '/'}
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 rounded-xl bg-[#172235] hover:bg-[#1B293D] text-[#38BDF8] text-xs font-semibold flex items-center gap-1.5 border border-[#1F2C3F]"
