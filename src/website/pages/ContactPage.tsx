@@ -111,11 +111,11 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-[#778397] uppercase tracking-wider font-semibold">Engineering Office</div>
+                  <div className="text-xs text-[#778397] uppercase tracking-wider font-semibold">Head Office</div>
                   <div className="text-sm font-medium text-[#F4F7FC]">
-                    Madhapur IT Corridor, Hyderabad
+                    Visakhapatnam
                   </div>
-                  <p className="text-xs text-[#A6B1C2] mt-0.5">Telangana 500081, India</p>
+                  <p className="text-xs text-[#A6B1C2] mt-0.5">Andhra Pradesh 530026, India</p>
                 </div>
               </div>
             </div>
