@@ -29,22 +29,15 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                 <span className="font-figtree font-extrabold text-xl text-white tracking-tight">
                   NOTUTORR
                 </span>
-                <span className="block text-[11px] font-mono text-slate-400">
-                  UPSC CSE Preparation Operating Space
+                <span className="block text-[11px] font-sans font-medium text-slate-400 tracking-[0.02em]">
+                  The Learning Ecosystem
                 </span>
               </div>
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              Notutorr builds dedicated, distraction-free desktop software engineered for serious civil services aspirants. Structured binders, daily editorial analysis, 15-year past papers, and a 24/7 AI syllabus mentor.
+              Notutorr is an intelligent learning ecosystem designed for civil services aspirants, bringing together structured courses, expert mentorship, daily practice and personalised learning to make UPSC preparation more focused, accessible and effective.
             </p>
-
-            <div className="pt-2 flex items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#172536] border border-[#293A52] text-[11px] font-mono text-[#00C4D0]">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>All Systems Operational · v2.5.0</span>
-              </div>
-            </div>
           </div>
 
           {/* Column 1: Product */}
