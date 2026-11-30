@@ -317,7 +317,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Name"
+                placeholder="Name (e.g. Shiva Kumar)"
                 className="w-full px-4 py-2.5 rounded-xl bg-[#0B1728] border border-[#293A52] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#008C95] transition-colors"
               />
               <input
@@ -325,7 +325,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email ID"
+                placeholder="Email ID (e.g. shiva@example.com)"
                 className="w-full px-4 py-2.5 rounded-xl bg-[#0B1728] border border-[#293A52] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#008C95] transition-colors"
               />
               <div className="sm:col-span-2 flex flex-col sm:flex-row gap-3.5">

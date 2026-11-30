@@ -163,7 +163,7 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                         required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="e.g. Rahul Sharma"
+                        placeholder="e.g. Shiva Kumar"
                         className="w-full px-4 py-2.5 rounded-xl bg-[#101319] border border-[#1F2C3F] focus:border-[#1677F8] text-[#F4F7FC] text-sm outline-none transition-colors"
                       />
                     </div>
@@ -174,7 +174,7 @@ export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
                         required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="rahul@example.com"
+                        placeholder="shiva@example.com"
                         className="w-full px-4 py-2.5 rounded-xl bg-[#101319] border border-[#1F2C3F] focus:border-[#1677F8] text-[#F4F7FC] text-sm outline-none transition-colors"
                       />
                     </div>
