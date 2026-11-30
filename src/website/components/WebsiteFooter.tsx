@@ -72,6 +72,88 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               Notutorr is an intelligent learning ecosystem designed for civil services aspirants, bringing together structured courses, expert mentorship, daily practice and personalised learning to make UPSC preparation more focused, accessible and effective.
             </p>
+
+            {/* Follow Us Social Media Links */}
+            <div className="pt-2 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono">
+                Follow Us
+              </div>
+              <div className="flex items-center gap-2.5">
+                {/* Instagram */}
+                <a
+                  href="https://instagram.com/notutorr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Notutorr on Instagram"
+                  title="Instagram"
+                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#E4405F] text-slate-300 hover:text-[#E4405F] flex items-center justify-center transition-all"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                </a>
+
+                {/* Facebook */}
+                <a
+                  href="https://facebook.com/notutorr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Notutorr on Facebook"
+                  title="Facebook"
+                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#1877F2] text-slate-300 hover:text-[#1877F2] flex items-center justify-center transition-all"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                  </svg>
+                </a>
+
+                {/* YouTube */}
+                <a
+                  href="https://youtube.com/@notutorr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Subscribe to Notutorr on YouTube"
+                  title="YouTube"
+                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#FF0000] text-slate-300 hover:text-[#FF0000] flex items-center justify-center transition-all"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+                    <path d="m10 15 5-3-5-3v6Z" />
+                  </svg>
+                </a>
+
+                {/* WhatsApp */}
+                <a
+                  href="https://whatsapp.com/channel/notutorr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Join Notutorr on WhatsApp"
+                  title="WhatsApp"
+                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#25D366] text-slate-300 hover:text-[#25D366] flex items-center justify-center transition-all"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </a>
+
+                {/* Telegram */}
+                <a
+                  href="https://t.me/notutorr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Join Notutorr on Telegram"
+                  title="Telegram"
+                  className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#26A5E4] text-slate-300 hover:text-[#26A5E4] flex items-center justify-center transition-all"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* 4 Navigation Columns */}
@@ -79,7 +161,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             {/* 01. LEARN */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-                01. LEARN
+                LEARN
               </h4>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>
@@ -113,7 +195,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             {/* 02. PLATFORM */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-                02. PLATFORM
+                PLATFORM
               </h4>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>
@@ -150,7 +232,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             {/* 03. COMPANY */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-                03. COMPANY
+                COMPANY
               </h4>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>
@@ -184,7 +266,7 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             {/* 04. SUPPORT & LEGAL */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-                04. SUPPORT & LEGAL
+                SUPPORT & LEGAL
               </h4>
               <ul className="space-y-2 text-xs text-slate-400">
                 <li>
