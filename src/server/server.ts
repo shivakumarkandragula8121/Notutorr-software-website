@@ -208,15 +208,19 @@ if (process.env.NODE_ENV !== 'test') {
   });
 
   try {
-    db.init().finally(() => {
-      httpServer.listen(PORT, HOST, () => {
-        console.log(`\n==================================================`);
-        console.log(`🚀 Notutorr Backend & Web Server Live!`);
-        console.log(`📡 URL: http://${HOST}:${PORT}`);
-        console.log(`🩺 Health: http://${HOST}:${PORT}/api/health`);
-        console.log(`📁 Database: ${isPostgresEnabled() ? 'Supabase PostgreSQL' : 'data/notutorr_database.json'}`);
-        console.log(`==================================================\n`);
-      });
+    // Bind HTTP port immediately so Hostinger/Render/Railway health checks pass without delay
+    httpServer.listen(PORT, HOST, () => {
+      console.log(`\n==================================================`);
+      console.log(`🚀 Notutorr Backend & Web Server Live!`);
+      console.log(`📡 URL: http://${HOST}:${PORT}`);
+      console.log(`🩺 Health: http://${HOST}:${PORT}/api/health`);
+      console.log(`📁 Database: ${isPostgresEnabled() ? 'Supabase PostgreSQL' : 'data/notutorr_database.json'}`);
+      console.log(`==================================================\n`);
+    });
+
+    // Hydrate from Supabase PostgreSQL asynchronously in the background
+    db.init().catch((err) => {
+      console.error('[Notutorr Server] Background DB init error:', err);
     });
   } catch (err: any) {
     if (err.code === 'EADDRINUSE') {

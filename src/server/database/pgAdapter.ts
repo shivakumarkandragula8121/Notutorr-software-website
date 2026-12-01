@@ -25,55 +25,51 @@ export function getPool(): Pool {
 }
 
 export async function loadDatabaseFromPostgres(fallback: DatabaseSchema): Promise<DatabaseSchema> {
-  const client = await getPool().connect();
-  try {
-    const [
-      aspirantsRes,
-      caRes,
-      pyqsRes,
-      testsRes,
-      notifRes,
-      inquiriesRes,
-      configsRes,
-    ] = await Promise.all([
-      client.query('SELECT profile_json FROM aspirants ORDER BY s_no ASC'),
-      client.query('SELECT payload FROM current_affairs ORDER BY published_date DESC, serial_number DESC'),
-      client.query('SELECT payload FROM pyqs ORDER BY year DESC, created_at DESC'),
-      client.query('SELECT payload FROM test_series ORDER BY created_at DESC'),
-      client.query('SELECT payload FROM notifications ORDER BY created_at DESC'),
-      client.query('SELECT payload FROM website_inquiries ORDER BY created_at DESC'),
-      client.query('SELECT key, value FROM app_configs'),
-    ]);
+  const p = getPool();
+  const [
+    aspirantsRes,
+    caRes,
+    pyqsRes,
+    testsRes,
+    notifRes,
+    inquiriesRes,
+    configsRes,
+  ] = await Promise.all([
+    p.query('SELECT profile_json FROM aspirants ORDER BY s_no ASC'),
+    p.query('SELECT payload FROM current_affairs ORDER BY published_date DESC, serial_number DESC'),
+    p.query('SELECT payload FROM pyqs ORDER BY year DESC, created_at DESC'),
+    p.query('SELECT payload FROM test_series ORDER BY created_at DESC'),
+    p.query('SELECT payload FROM notifications ORDER BY created_at DESC'),
+    p.query('SELECT payload FROM website_inquiries ORDER BY created_at DESC'),
+    p.query('SELECT key, value FROM app_configs'),
+  ]);
 
-    const configMap: Record<string, any> = {};
-    for (const row of configsRes.rows) {
-      configMap[row.key] = row.value;
-    }
-
-    const hydrated: any = {
-      ...fallback,
-      aspirants: aspirantsRes.rows.length > 0 ? aspirantsRes.rows.map((r) => r.profile_json) : fallback.aspirants,
-      currentAffairs: caRes.rows.length > 0 ? caRes.rows.map((r) => r.payload) : fallback.currentAffairs,
-      pyqs: pyqsRes.rows.length > 0 ? pyqsRes.rows.map((r) => r.payload) : fallback.pyqs,
-      testSeries: testsRes.rows.length > 0 ? testsRes.rows.map((r) => r.payload) : fallback.testSeries,
-      notifications: notifRes.rows.length > 0 ? notifRes.rows.map((r) => r.payload) : fallback.notifications,
-      websiteInquiries: inquiriesRes.rows.map((r) => r.payload),
-      activeCandidateName: configMap.activeCandidateName || fallback.activeCandidateName,
-      homeConfig: configMap.homeConfig ? { ...fallback.homeConfig, ...configMap.homeConfig } : fallback.homeConfig,
-      pyqTaxonomy: configMap.pyqTaxonomy || fallback.pyqTaxonomy,
-      testTaxonomy: configMap.testTaxonomy || fallback.testTaxonomy,
-      softwareUpdateConfig: configMap.softwareUpdateConfig || fallback.softwareUpdateConfig,
-      softwareFeedback: configMap.softwareFeedback || fallback.softwareFeedback,
-    };
-
-    if (configMap.websiteConfig) {
-      hydrated.websiteConfig = configMap.websiteConfig;
-    }
-
-    return hydrated as DatabaseSchema;
-  } finally {
-    client.release();
+  const configMap: Record<string, any> = {};
+  for (const row of configsRes.rows) {
+    configMap[row.key] = row.value;
   }
+
+  const hydrated: any = {
+    ...fallback,
+    aspirants: aspirantsRes.rows.length > 0 ? aspirantsRes.rows.map((r) => r.profile_json) : fallback.aspirants,
+    currentAffairs: caRes.rows.length > 0 ? caRes.rows.map((r) => r.payload) : fallback.currentAffairs,
+    pyqs: pyqsRes.rows.length > 0 ? pyqsRes.rows.map((r) => r.payload) : fallback.pyqs,
+    testSeries: testsRes.rows.length > 0 ? testsRes.rows.map((r) => r.payload) : fallback.testSeries,
+    notifications: notifRes.rows.length > 0 ? notifRes.rows.map((r) => r.payload) : fallback.notifications,
+    websiteInquiries: inquiriesRes.rows.map((r) => r.payload),
+    activeCandidateName: configMap.activeCandidateName || fallback.activeCandidateName,
+    homeConfig: configMap.homeConfig ? { ...fallback.homeConfig, ...configMap.homeConfig } : fallback.homeConfig,
+    pyqTaxonomy: configMap.pyqTaxonomy || fallback.pyqTaxonomy,
+    testTaxonomy: configMap.testTaxonomy || fallback.testTaxonomy,
+    softwareUpdateConfig: configMap.softwareUpdateConfig || fallback.softwareUpdateConfig,
+    softwareFeedback: configMap.softwareFeedback || fallback.softwareFeedback,
+  };
+
+  if (configMap.websiteConfig) {
+    hydrated.websiteConfig = configMap.websiteConfig;
+  }
+
+  return hydrated as DatabaseSchema;
 }
 
 async function runSync(data: any): Promise<void> {
