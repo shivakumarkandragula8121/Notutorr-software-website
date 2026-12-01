@@ -48,7 +48,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
             Invest in quiet, disciplined preparation.
           </h2>
           <p className="text-lg text-[#A6B1C2] leading-relaxed">
-            High-caliber civil services software priced accessibly for every aspirant. Free desktop download with generous offline capabilities.
+            High-caliber civil services software priced accessibly for every aspirant. Free desktop download with generous online and offline capabilities.
           </p>
 
           {/* Billing Cycle Switcher */}
