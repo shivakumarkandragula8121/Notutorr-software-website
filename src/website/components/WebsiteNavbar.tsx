@@ -291,7 +291,7 @@ export const WebsiteNavbar: React.FC<WebsiteNavbarProps> = ({
               </button>
 
               {activeMegaMenu === 'company' && (
-                <div className="absolute top-full right-0 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 space-y-1 animate-in fade-in duration-150 z-50">
+                <div className="absolute top-full right-0 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-1 animate-in fade-in duration-150 z-50">
                   {WEBSITE_NAV.company.map((item, i) => (
                     <button
                       key={i}
@@ -299,26 +299,14 @@ export const WebsiteNavbar: React.FC<WebsiteNavbarProps> = ({
                         onNavigate(item.href);
                         setActiveMegaMenu(null);
                       }}
-                      className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 transition-colors flex items-start gap-3 group/item cursor-pointer"
+                      className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 transition-colors flex items-center gap-3 group/item cursor-pointer"
                     >
                       <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 group-hover/item:bg-[#008C95]/10 transition-colors">
                         {getIcon(item.iconName)}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-900 group-hover/item:text-[#008C95] transition-colors">
-                            {item.label}
-                          </span>
-                          {item.badge && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.2 bg-[#008C95]/15 text-[#008C95] rounded-full">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          {item.description}
-                        </p>
-                      </div>
+                      <span className="text-xs font-bold text-slate-900 group-hover/item:text-[#008C95] transition-colors">
+                        {item.label}
+                      </span>
                     </button>
                   ))}
                 </div>

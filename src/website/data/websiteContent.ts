@@ -45,9 +45,9 @@ export const WEBSITE_NAV = {
     { label: 'Optional Subject Specialists', href: '/for-aspirants#optionals', description: 'In-depth coverage for PSIR, Sociology, Geography, History & PubAd.', iconName: 'Bookmark' },
   ],
   company: [
-    { label: 'About Notutorr', href: '/about', description: 'Our founding manifesto, pedagogy, and engineering philosophy.', iconName: 'Info' },
-    { label: 'Company & Leadership', href: '/company', description: 'The software team reimagining civil services education.', iconName: 'Users' },
-    { label: 'Contact & Institutional Demos', href: '/contact', description: 'Get in touch for student inquiries or academy enterprise setups.', iconName: 'Mail' },
+    { label: 'About Notutorr', href: '/about', iconName: 'Info' },
+    { label: 'Notutorr Leadership', href: '/company', iconName: 'Users' },
+    { label: 'Contact & Enquiry', href: '/contact', iconName: 'Mail' },
   ],
 };
 
