@@ -132,15 +132,34 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onNavigate }) =>
                   </div>
 
                   {/* Feature Checklist */}
-                  <div className="space-y-3.5 mb-8">
-                    {plan.features.map((feature, fIdx) => (
-                      <div key={fIdx} className="flex items-start gap-3">
-                        <div className="w-4 h-4 rounded-full bg-[#008C95]/20 text-[#38BDF8] flex items-center justify-center shrink-0 mt-0.5">
-                          <Check className="w-3 h-3 stroke-[3]" />
+                  {plan.includesPrefix && (
+                    <p className="text-[11px] font-semibold text-[#38BDF8] mb-3">
+                      {plan.includesPrefix}
+                    </p>
+                  )}
+                  <div className="space-y-3 mb-8">
+                    {plan.features.map((feature, fIdx) => {
+                      const dashIdx = feature.indexOf(' – ');
+                      return (
+                        <div key={fIdx} className="flex items-start gap-2.5">
+                          <div className="w-4 h-4 rounded-full bg-[#008C95]/20 text-[#38BDF8] flex items-center justify-center shrink-0 mt-0.5">
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          </div>
+                          <span className="text-xs text-[#CBD5E1] leading-relaxed">
+                            {dashIdx > -1 ? (
+                              <>
+                                <strong className="text-[#F4F7FC] font-semibold">
+                                  {feature.slice(0, dashIdx)}
+                                </strong>
+                                {feature.slice(dashIdx)}
+                              </>
+                            ) : (
+                              feature
+                            )}
+                          </span>
                         </div>
-                        <span className="text-xs text-[#CBD5E1] leading-relaxed">{feature}</span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 

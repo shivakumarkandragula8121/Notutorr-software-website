@@ -15,21 +15,70 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
   const basicPrice = config.pricing?.basic?.price ?? 149;
   const proPrice = config.pricing?.pro?.price ?? 499;
   const officerPrice = config.pricing?.officer?.price ?? 999;
-  const comparisonRows = [
-    { feature: 'Distraction-Free Desktop Software (Win & Mac)', free: true, essential: true, pro: true, premium: true },
-    { feature: 'Study Plan, Daily Planner, Habit Tracker & Skills', free: true, essential: true, pro: true, premium: true },
-    { feature: 'Private Reflective Journal', free: true, essential: true, pro: true, premium: true },
-    { feature: 'Daily Current Affairs', free: true, essential: true, pro: true, premium: true },
-    { feature: 'Previous Year Questions (PYQs)', free: true, essential: 'Basic (5 Yrs)', pro: 'Full (15 Yrs)', premium: 'Full (15 Yrs)' },
-    { feature: '100% Offline Local Database Architecture', free: true, essential: true, pro: true, premium: true },
-    { feature: 'Notutorr UPSC Binder & Slash Editor', free: false, essential: true, pro: true, premium: true },
-    { feature: '19 Subject Syllabus Classrooms & Trackers', free: false, essential: true, pro: true, premium: true },
-    { feature: '24/7 AI Professor Syllabus Mentor', free: false, essential: false, pro: 'Unlimited', premium: 'Unlimited VIP' },
-    { feature: 'Prelims Mock Test Series & Negative Marking OMR', free: false, essential: false, pro: true, premium: true },
-    { feature: 'Mains Answer Evaluation & Structural Rubric', free: false, essential: false, pro: true, premium: true },
-    { feature: 'Officers Space Peer Debate Chambers', free: false, essential: false, pro: 'Read-only', premium: 'Full Speaker Access' },
-    { feature: 'Full Video Lecture Masterclasses (19 Subjects)', free: false, essential: false, pro: false, premium: true },
-    { feature: 'Direct UPSC Mentor Review & Academic Audit', free: false, essential: false, pro: false, premium: true },
+  const comparisonSections: {
+    category: string;
+    rows: { feature: string; free: boolean; essential: boolean; pro: boolean; premium: boolean }[];
+  }[] = [
+    {
+      category: 'FOUNDATION',
+      rows: [
+        { feature: 'Windows & macOS software', free: true, essential: true, pro: true, premium: true },
+        { feature: 'Personalised UPSC study plan', free: true, essential: true, pro: true, premium: true },
+        { feature: '15-year PYQs', free: true, essential: true, pro: true, premium: true },
+        { feature: 'Daily Current Affairs', free: true, essential: true, pro: true, premium: true },
+        { feature: 'UPSC strategy & roadmap', free: true, essential: true, pro: true, premium: true },
+        { feature: 'Customised study planner', free: true, essential: true, pro: true, premium: true },
+      ],
+    },
+    {
+      category: 'PRODUCTIVITY',
+      rows: [
+        { feature: 'Smart Notebook', free: false, essential: true, pro: true, premium: true },
+        { feature: 'Aspirant Performance', free: false, essential: true, pro: true, premium: true },
+        { feature: 'Habit Tracker', free: false, essential: true, pro: true, premium: true },
+        { feature: 'Skills Development', free: false, essential: true, pro: true, premium: true },
+        { feature: 'Daily Planner', free: false, essential: true, pro: true, premium: true },
+        { feature: 'Personal Journal', free: false, essential: true, pro: true, premium: true },
+      ],
+    },
+    {
+      category: 'ACADEMIC LEARNING',
+      rows: [
+        { feature: 'Learning Space', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Study Materials', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Revision Notes', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Topic-wise PYQs', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Topic-wise MCQs', free: false, essential: false, pro: true, premium: true },
+      ],
+    },
+    {
+      category: 'TESTING & ASSESSMENT',
+      rows: [
+        { feature: 'Subject-wise Test Series', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Topic-wise Test Series', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Full-paper Test Series', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Prelims Mock Tests', free: false, essential: false, pro: true, premium: true },
+        { feature: 'Weekly Live Prelims Mocks', free: false, essential: false, pro: true, premium: true },
+      ],
+    },
+    {
+      category: 'ADVANCED LEARNING',
+      rows: [
+        { feature: 'Topic-wise Video Lectures', free: false, essential: false, pro: false, premium: true },
+        { feature: 'Chapter-wise Video Lectures', free: false, essential: false, pro: false, premium: true },
+        { feature: '24/7 AI Professor', free: false, essential: false, pro: false, premium: true },
+        { feature: 'Answer Writing Practice', free: false, essential: false, pro: false, premium: true },
+        { feature: 'Weekly Essay Mock Tests', free: false, essential: false, pro: false, premium: true },
+      ],
+    },
+    {
+      category: 'COMMUNITY',
+      rows: [
+        { feature: 'Exclusive Officers Space', free: false, essential: false, pro: false, premium: true },
+        { feature: 'India-wide Aspirant Network', free: false, essential: false, pro: false, premium: true },
+        { feature: 'Focused Academic Discussions', free: false, essential: false, pro: false, premium: true },
+      ],
+    },
   ];
 
   const faqs = [
@@ -74,83 +123,95 @@ export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
 
       {/* Deep Comparison Table */}
       <section className="py-20 max-w-7xl mx-auto px-6">
-        <div className="text-center mb-12">
+        <div className="text-center mb-10">
           <h2 className="text-2xl md:text-4xl font-bold font-figtree text-[#F4F7FC] mb-3">
-            Detailed Plan Comparison
+            Complete Feature Comparison
           </h2>
           <p className="text-sm text-[#A6B1C2]">
             Review all included features and academic capabilities side-by-side.
           </p>
+
+          {/* 4-Stage Progression Pill Bar */}
+          <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+            <div className="px-4 py-2.5 rounded-xl bg-[#141B26] border border-[#1F2C3F] text-xs font-bold text-[#CBD5E1]">
+              FREE – Start
+            </div>
+            <div className="px-4 py-2.5 rounded-xl bg-[#141B26] border border-[#1F2C3F] text-xs font-bold text-[#F4F7FC]">
+              ESSENTIAL – Organise
+            </div>
+            <div className="px-4 py-2.5 rounded-xl bg-[#1677F8]/15 border border-[#1677F8]/40 text-xs font-bold text-[#38BDF8]">
+              PRO SCHOLAR – Learn & Practise
+            </div>
+            <div className="px-4 py-2.5 rounded-xl bg-[#008C95]/15 border border-[#008C95]/40 text-xs font-bold text-[#00C4D0]">
+              PREMIUM OFFICER – Master & Excel
+            </div>
+          </div>
         </div>
 
         <div className="rounded-2xl border border-[#1F2C3F] bg-[#141B26] overflow-x-auto shadow-2xl">
           <table className="w-full text-left border-collapse text-xs md:text-sm">
             <thead>
               <tr className="border-b border-[#1F2C3F] bg-[#0F172A]">
-                <th className="p-4 md:p-6 text-sm font-semibold text-[#F4F7FC]">Capabilities</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-[#F4F7FC]">Features</th>
                 <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#CBD5E1] w-1/6">Free (₹{freePrice})</th>
                 <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#F4F7FC] w-1/6">Essential (₹{basicPrice})</th>
                 <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#38BDF8] w-1/6 bg-[#1677F8]/10">Pro Scholar (₹{proPrice})</th>
-                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#008C95] w-1/6">Premium Officer (₹{officerPrice})</th>
+                <th className="p-4 md:p-6 text-sm font-semibold text-center text-[#00C4D0] w-1/6">Premium Officer (₹{officerPrice})</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2C3F]/60">
-              {comparisonRows.map((row, idx) => (
-                <tr key={idx} className="hover:bg-[#101319]/50 transition-colors">
-                  <td className="p-4 md:p-5 font-medium text-[#CBD5E1]">{row.feature}</td>
+              {comparisonSections.map((section) => (
+                <React.Fragment key={section.category}>
+                  <tr className="bg-[#0B111C]">
+                    <td
+                      colSpan={5}
+                      className="px-4 md:px-6 py-2.5 text-[11px] font-mono font-bold tracking-widest uppercase text-[#38BDF8]"
+                    >
+                      {section.category}
+                    </td>
+                  </tr>
+                  {section.rows.map((row, idx) => (
+                    <tr key={`${section.category}-${idx}`} className="hover:bg-[#101319]/50 transition-colors">
+                      <td className="p-4 md:px-6 md:py-4 font-medium text-[#CBD5E1]">{row.feature}</td>
 
-                  {/* Free */}
-                  <td className="p-4 md:p-5 text-center">
-                    {typeof row.free === 'boolean' ? (
-                      row.free ? (
-                        <Check className="w-4 h-4 text-[#008C95] mx-auto" />
-                      ) : (
-                        <Minus className="w-4 h-4 text-[#778397] mx-auto" />
-                      )
-                    ) : (
-                      <span className="text-xs text-[#A6B1C2]">{row.free}</span>
-                    )}
-                  </td>
+                      {/* Free */}
+                      <td className="p-4 text-center">
+                        {row.free ? (
+                          <Check className="w-4 h-4 text-[#008C95] mx-auto stroke-[2.5]" />
+                        ) : (
+                          <Minus className="w-4 h-4 text-[#475569] mx-auto" />
+                        )}
+                      </td>
 
-                  {/* Essential */}
-                  <td className="p-4 md:p-5 text-center">
-                    {typeof row.essential === 'boolean' ? (
-                      row.essential ? (
-                        <Check className="w-4 h-4 text-[#008C95] mx-auto" />
-                      ) : (
-                        <Minus className="w-4 h-4 text-[#778397] mx-auto" />
-                      )
-                    ) : (
-                      <span className="text-xs text-[#A6B1C2]">{row.essential}</span>
-                    )}
-                  </td>
+                      {/* Essential */}
+                      <td className="p-4 text-center">
+                        {row.essential ? (
+                          <Check className="w-4 h-4 text-[#008C95] mx-auto stroke-[2.5]" />
+                        ) : (
+                          <Minus className="w-4 h-4 text-[#475569] mx-auto" />
+                        )}
+                      </td>
 
-                  {/* Pro */}
-                  <td className="p-4 md:p-5 text-center bg-[#1677F8]/5">
-                    {typeof row.pro === 'boolean' ? (
-                      row.pro ? (
-                        <Check className="w-4 h-4 text-[#1677F8] mx-auto stroke-[2.5]" />
-                      ) : (
-                        <Minus className="w-4 h-4 text-[#778397] mx-auto" />
-                      )
-                    ) : (
-                      <span className="text-xs font-semibold text-[#38BDF8]">{row.pro}</span>
-                    )}
-                  </td>
+                      {/* Pro Scholar */}
+                      <td className="p-4 text-center bg-[#1677F8]/5">
+                        {row.pro ? (
+                          <Check className="w-4 h-4 text-[#1677F8] mx-auto stroke-[2.5]" />
+                        ) : (
+                          <Minus className="w-4 h-4 text-[#475569] mx-auto" />
+                        )}
+                      </td>
 
-                  {/* Premium */}
-                  <td className="p-4 md:p-5 text-center">
-                    {typeof row.premium === 'boolean' ? (
-                      row.premium ? (
-                        <Check className="w-4 h-4 text-[#008C95] mx-auto stroke-[2.5]" />
-                      ) : (
-                        <Minus className="w-4 h-4 text-[#778397] mx-auto" />
-                      )
-                    ) : (
-                      <span className="text-xs font-semibold text-[#008C95]">{row.premium}</span>
-                    )}
-                  </td>
-                </tr>
+                      {/* Premium Officer */}
+                      <td className="p-4 text-center">
+                        {row.premium ? (
+                          <Check className="w-4 h-4 text-[#00C4D0] mx-auto stroke-[2.5]" />
+                        ) : (
+                          <Minus className="w-4 h-4 text-[#475569] mx-auto" />
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
