@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../database/db';
 import { AdminPYQItem } from '../../types/admin';
+import { paginateList } from '../utils/pagination';
 
 export const pyqsRouter = Router();
 
@@ -27,8 +28,7 @@ pyqsRouter.get('/', (req: Request, res: Response) => {
 
   res.json({
     success: true,
-    total: list.length,
-    data: list,
+    ...paginateList(list, req.query),
   });
 });
 

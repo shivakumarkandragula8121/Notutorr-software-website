@@ -52,11 +52,16 @@ export const PrelimsTestLandingView: React.FC<PrelimsTestLandingViewProps> = ({
       .map((t) => ({
         id: t.id,
         name: t.title,
+        paperCategory: selectedCategory,
         badgeText: 'text-emerald-700',
         badgeBg: 'bg-emerald-50',
         questionCount: t.totalQuestions || 50,
         timeMinutes: t.durationMinutes || 60,
+        durationMinutes: t.durationMinutes || 60,
         maxMarks: t.totalMarks || 100,
+        correctMarks: 2,
+        negativeDeduction: t.negativeMarksPerWrong || 0.66,
+        color: 'emerald',
         description: `Official academy mock paper scheduled for ${t.scheduledDate}. Features negative marking of -${t.negativeMarksPerWrong || 0.66}.`,
         chapters: [
           {

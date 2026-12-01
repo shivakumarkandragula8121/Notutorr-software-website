@@ -31,7 +31,8 @@ export const NotutorrPlanView: React.FC<NotutorrPlanViewProps> = ({ onBack }) =>
         mainsTargetDate: '2027-09-17',
         dailyRecommendedHours: 7,
         bannerUrl: '',
-      };
+        notifications: [],
+      } as StudyPlanConfig;
     }
   });
 

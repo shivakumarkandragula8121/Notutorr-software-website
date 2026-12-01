@@ -54,7 +54,7 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({
 
     // Forward to central Academy Admin ticket inbox
     try {
-      const categoryMap: Record<HelpCategoryId, AdminSupportTicket['category']> = {
+      const categoryMap: Record<string, AdminSupportTicket['category']> = {
         'course-subscription': 'Course & Subscription',
         'payments-billing': 'Payments & Billing',
         'account-login': 'Account & Login',

@@ -28,6 +28,12 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initialPageId = 'home' }) => {
+  const [authStatus, setAuthStatus] = useState<'checking' | 'authenticated' | 'unauthenticated'>('checking');
+  const [loginUsername, setLoginUsername] = useState('admin');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+
   const [activePageId, setActivePageId] = useState<AdminPageId>(initialPageId);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stats, setStats] = useState({
@@ -38,6 +44,60 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
     totalNotifications: 0,
     currentAppVersion: 'v2.5.0',
   });
+
+  useEffect(() => {
+    const verifySession = async () => {
+      const token = window.localStorage.getItem('notutorr_admin_token');
+      if (!token) {
+        setAuthStatus('unauthenticated');
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/session', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          setAuthStatus('authenticated');
+        } else {
+          window.localStorage.removeItem('notutorr_admin_token');
+          setAuthStatus('unauthenticated');
+        }
+      } catch {
+        setAuthStatus('unauthenticated');
+      }
+    };
+    verifySession();
+  }, []);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: loginUsername, password: loginPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token) {
+        setLoginError(data.message || 'Invalid credentials');
+      } else {
+        window.localStorage.setItem('notutorr_admin_token', data.token);
+        setLoginPassword('');
+        setAuthStatus('authenticated');
+      }
+    } catch {
+      setLoginError('Unable to reach backend server.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleAdminLogout = () => {
+    window.localStorage.removeItem('notutorr_admin_token');
+    setAuthStatus('unauthenticated');
+  };
 
   useEffect(() => {
     const updateStats = () => {
@@ -312,6 +372,80 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
 
   const activeItem = navItems.find((i) => i.id === activePageId);
 
+  if (authStatus === 'checking') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#080C13] text-[#A6B1C2] text-sm">
+        Verifying admin session...
+      </div>
+    );
+  }
+
+  if (authStatus === 'unauthenticated') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#080C13] p-4 antialiased">
+        <div className="w-full max-w-md bg-[#101319] border border-[#1E293B] rounded-2xl p-7 shadow-2xl">
+          <div className="mb-6">
+            <div className="text-[11px] font-bold tracking-wider uppercase text-[#3294FF] mb-1">
+              Notutorr IAS Admin
+            </div>
+            <h1 className="text-xl font-bold text-[#F4F7FC]">Central Operations Sign In</h1>
+            <p className="text-xs text-[#778397] mt-1">
+              Enter your administrator credentials to manage courses, aspirants, and website settings.
+            </p>
+          </div>
+
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-[#A6B1C2] mb-1.5">Username</label>
+              <input
+                type="text"
+                value={loginUsername}
+                onChange={(e) => setLoginUsername(e.target.value)}
+                required
+                className="w-full px-3.5 py-2.5 bg-[#080C13] border border-[#1E293B] rounded-xl text-sm text-[#F4F7FC] focus:outline-none focus:border-[#3294FF]"
+                placeholder="admin"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#A6B1C2] mb-1.5">Password</label>
+              <input
+                type="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                required
+                className="w-full px-3.5 py-2.5 bg-[#080C13] border border-[#1E293B] rounded-xl text-sm text-[#F4F7FC] focus:outline-none focus:border-[#3294FF]"
+                placeholder="••••••••••••"
+              />
+            </div>
+
+            {loginError && (
+              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                {loginError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loginLoading}
+              className="w-full py-2.5 rounded-xl bg-[#3294FF] hover:bg-[#1E7CE8] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+            >
+              {loginLoading ? 'Signing in...' : 'Sign In to Admin Panel'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="mt-4 w-full py-2 text-xs text-[#778397] hover:text-[#F4F7FC] transition-colors"
+          >
+            ← Return to Website
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex bg-[#101319] text-[#F4F7FC] overflow-hidden antialiased">
       {/* Sidebar Overlay for Mobile */}
@@ -467,7 +601,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
               <span>Back to Student App</span>
             </button>
 
-            {/* Admin Profile */}
+            {/* Admin Profile & Sign Out */}
             <div className="flex items-center gap-2 pl-2">
               <div className="w-8 h-8 rounded-full bg-[#172235] text-[#3294FF] flex items-center justify-center font-bold text-[12px]">
                 AD
@@ -476,6 +610,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
                 <div className="text-[12px] font-bold text-[#F4F7FC] leading-none">Academy Admin</div>
                 <div className="text-[10px] text-[#778397] leading-tight mt-0.5">Director of Academics</div>
               </div>
+              <button
+                onClick={handleAdminLogout}
+                className="ml-2 px-2.5 py-1.5 bg-[#172235] hover:bg-rose-500/20 text-[#A6B1C2] hover:text-rose-300 text-[11px] font-semibold rounded-lg transition-colors"
+                title="Sign out of Admin Dashboard"
+              >
+                Sign Out
+              </button>
             </div>
           </div>
         </header>

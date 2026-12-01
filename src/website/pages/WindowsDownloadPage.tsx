@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const WindowsDownloadPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const WindowsDownloadPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const specs = SYSTEM_SPECS.windows;
 
   return (

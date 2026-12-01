@@ -9,7 +9,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const DownloadHubPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const DownloadHubPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const [downloadInfo, setDownloadInfo] = useState<any>(null);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
 

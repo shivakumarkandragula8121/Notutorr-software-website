@@ -9,7 +9,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const PricingPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const PricingPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const { config } = useWebsiteConfig();
   const freePrice = config.pricing?.free?.price ?? 0;
   const basicPrice = config.pricing?.basic?.price ?? 149;

@@ -248,11 +248,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           setHeadlineTemplate(adminCfg.homePage.headline);
         }
         if (adminCfg?.homePage?.quoteOfTheDay) {
-          setQuotation({
+          setQuotation((prev) => ({
+            ...prev,
             quote: adminCfg.homePage.quoteOfTheDay,
             author: adminCfg.homePage.quoteAuthor || '',
-            updatedAt: new Date().toISOString(),
-          });
+          }));
         }
         if (adminCfg?.homePage) {
           setAnnouncement({

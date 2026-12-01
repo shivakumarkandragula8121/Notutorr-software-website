@@ -1,6 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import {
+  isPostgresEnabled,
+  loadDatabaseFromPostgres,
+  schedulePostgresSync,
+} from './pgAdapter';
+import {
   AdminAspirantUser,
   AdminNewsCapsule,
   AdminMockTest,
@@ -465,13 +470,28 @@ class DatabaseManager {
     }
   }
 
+  public async init(): Promise<void> {
+    if (isPostgresEnabled()) {
+      try {
+        this.data = await loadDatabaseFromPostgres(this.data);
+        console.log('🐘 Connected & hydrated from Supabase PostgreSQL.');
+      } catch (err) {
+        console.error('⚠️ Failed to hydrate from Supabase PostgreSQL, using local fallback:', err);
+      }
+    }
+  }
+
   public get(): DatabaseSchema {
     return this.data;
   }
 
   public update(updater: (draft: DatabaseSchema) => void): DatabaseSchema {
     updater(this.data);
-    this.persist(this.data);
+    if (isPostgresEnabled()) {
+      schedulePostgresSync(this.data);
+    } else {
+      this.persist(this.data);
+    }
     return this.data;
   }
 }

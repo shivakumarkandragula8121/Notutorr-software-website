@@ -1462,10 +1462,10 @@ export const AspirantsAdminPage: React.FC = () => {
                     <div className="bg-slate-50 p-3 border-b border-slate-200 font-bold text-xs text-slate-800 flex items-center justify-between">
                       <span>Subscription Invoices & Payment History</span>
                       <span className="text-[11px] font-mono text-slate-500 font-normal">
-                        {selectedAspirant.subscriptionHistory.length} Transactions
+                        {(selectedAspirant.subscriptionHistory || []).length} Transactions
                       </span>
                     </div>
-                    {selectedAspirant.subscriptionHistory.length === 0 ? (
+                    {(selectedAspirant.subscriptionHistory || []).length === 0 ? (
                       <div className="p-6 text-center text-xs text-slate-400">
                         No billing transactions recorded (Free Tier Account).
                       </div>
@@ -1482,8 +1482,8 @@ export const AspirantsAdminPage: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {selectedAspirant.subscriptionHistory.map((inv) => (
-                            <tr key={inv.id}>
+                          {(selectedAspirant.subscriptionHistory || []).map((inv, idx) => (
+                            <tr key={inv.id || idx}>
                               <td className="py-2.5 px-3 font-mono font-semibold text-slate-700">{inv.invoiceNo}</td>
                               <td className="py-2.5 px-3">{inv.plan}</td>
                               <td className="py-2.5 px-3 text-slate-500">{inv.date}</td>

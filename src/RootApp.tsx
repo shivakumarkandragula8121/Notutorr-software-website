@@ -1,10 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import App from './App';
-import { WebsiteApp } from './website/WebsiteApp';
-import { AdminDashboard } from './components/admin/AdminDashboard';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { AdminPageId } from './types/admin';
 
+const App = lazy(() => import('./App'));
+const WebsiteApp = lazy(() =>
+  import('./website/WebsiteApp').then((m) => ({ default: m.WebsiteApp }))
+);
+const AdminDashboard = lazy(() =>
+  import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+
 type AppMode = 'website' | 'app' | 'admin';
+
+const RouteLoader: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600 text-sm font-medium">
+    Loading Notutorr...
+  </div>
+);
 
 export const RootApp: React.FC = () => {
   const isElectron = typeof window !== 'undefined' && !!(window as any).electronAPI;
@@ -24,7 +35,7 @@ export const RootApp: React.FC = () => {
 
   const detectInitialAdminPage = (): AdminPageId => {
     const combined = `${window.location.pathname} ${window.location.hash}`.toLowerCase();
-    if (combined.includes('/admin/website')) return 'website';
+    if (combined.includes('/admin/website')) return 'website-manager';
     return 'home';
   };
 
@@ -63,18 +74,28 @@ export const RootApp: React.FC = () => {
 
   if (mode === 'admin') {
     return (
-      <AdminDashboard
-        onClose={() => launchWebsite('/')}
-        initialPageId={detectInitialAdminPage()}
-      />
+      <Suspense fallback={<RouteLoader />}>
+        <AdminDashboard
+          onClose={() => launchWebsite('/')}
+          initialPageId={detectInitialAdminPage()}
+        />
+      </Suspense>
     );
   }
 
   if (mode === 'app') {
-    return <App onNavigateToWebsite={launchWebsite} />;
+    return (
+      <Suspense fallback={<RouteLoader />}>
+        <App onNavigateToWebsite={launchWebsite} />
+      </Suspense>
+    );
   }
 
-  return <WebsiteApp onLaunchApp={launchApp} />;
+  return (
+    <Suspense fallback={<RouteLoader />}>
+      <WebsiteApp onLaunchApp={launchApp} />
+    </Suspense>
+  );
 };
 
 export default RootApp;

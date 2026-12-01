@@ -211,9 +211,14 @@ export interface NotebookRevision {
 }
 
 export type NotebookViewSection =
+  | 'landing'
   | 'editor'
   | 'recent'
   | 'starred'
+  | 'favorites'
+  | 'pinned'
+  | 'shared'
+  | 'all_notes'
   | 'all_documents'
   | 'folders'
   | 'imported_files'

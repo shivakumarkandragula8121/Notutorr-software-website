@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const MacDownloadPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const MacDownloadPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const specs = SYSTEM_SPECS.macos;
 
   return (

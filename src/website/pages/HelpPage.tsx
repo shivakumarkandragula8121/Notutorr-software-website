@@ -7,7 +7,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const HelpPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const HelpPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const hotkeys = [
     { key: 'Ctrl + K  /  ⌘ + K', action: 'Global Quick Search (Notes, PYQs, Topics)' },
     { key: '/', action: 'Trigger Slash Command Menu in Notebook' },

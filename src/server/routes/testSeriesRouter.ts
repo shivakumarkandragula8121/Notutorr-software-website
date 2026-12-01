@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../database/db';
 import { AdminMockTest } from '../../types/admin';
+import { paginateList } from '../utils/pagination';
 
 export const testSeriesRouter = Router();
 
@@ -21,8 +22,7 @@ testSeriesRouter.get('/', (req: Request, res: Response) => {
 
   res.json({
     success: true,
-    total: list.length,
-    data: list,
+    ...paginateList(list, req.query),
   });
 });
 

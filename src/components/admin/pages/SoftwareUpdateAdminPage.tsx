@@ -701,7 +701,7 @@ export const SoftwareUpdateAdminPage: React.FC = () => {
                         <div className="font-semibold text-[#0A2540]">{f.title}</div>
                         <div className="text-[12px] text-slate-600 line-clamp-2 mt-0.5">{f.description}</div>
                         <div className="text-[10px] text-slate-400 mt-1">
-                          Reported on {new Date(f.createdAt).toLocaleDateString()}
+                          Reported on {new Date(f.createdAt || f.submittedAt || Date.now()).toLocaleDateString()}
                         </div>
                       </td>
                       <td className="py-3.5 px-4">

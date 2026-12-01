@@ -49,7 +49,11 @@ export const NotebookSearchModal: React.FC<NotebookSearchModalProps> = ({
       return;
     }
     const res = notebookStorage.searchAll(query);
-    setResults(res);
+    setResults({
+      folders: res.matchingFolders,
+      pages: res.matchingPages,
+      blocks: res.matchingBlocks,
+    });
   }, [query]);
 
   // Handle ESC

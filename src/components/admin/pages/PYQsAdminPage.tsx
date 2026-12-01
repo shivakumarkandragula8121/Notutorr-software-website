@@ -269,7 +269,7 @@ export const PYQsAdminPage: React.FC = () => {
   };
 
   const handleSelectPrelimsSubtype = (sub: PrelimsSubtype) => {
-    setPrelimsSubtype(sub);
+    setPrelimsType(sub);
     const nextPapers = sub === 'GS' ? taxonomy.prelimsGsPapers : taxonomy.prelimsCsatPapers;
     const nextSubjects = sub === 'GS' ? taxonomy.prelimsGsSubjects : taxonomy.prelimsCsatSubjects;
     setSelectedPaper(nextPapers[0] || 'Paper 1');

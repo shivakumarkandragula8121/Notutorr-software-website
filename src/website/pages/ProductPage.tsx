@@ -9,7 +9,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const ProductPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const ProductPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const modules = [
     {
       title: 'Notutorr Notebook',

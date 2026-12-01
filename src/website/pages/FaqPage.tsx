@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const FaqPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const FaqPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 

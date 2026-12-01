@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const ForAspirantsPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const ForAspirantsPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const cohorts = [
     {
       icon: <Briefcase className="w-6 h-6 text-[#38BDF8]" />,

@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const ContactPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const ContactPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',

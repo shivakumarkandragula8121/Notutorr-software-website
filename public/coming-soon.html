@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Notutorr — Coming Soon</title>
+    <meta
+      name="description"
+      content="Notutorr — UPSC Preparation, Reimagined. Our new intelligent study space & platform is launching soon."
+    />
+    <link rel="icon" type="image/png" href="/assets/website/notutorr-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #ffffff;
+        --surface: #f8fafc;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.06), transparent 40%),
+          radial-gradient(circle at 85% 85%, rgba(14, 165, 233, 0.06), transparent 40%),
+          var(--bg);
+        color: var(--text);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 620px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 48px 40px;
+        text-align: center;
+        box-shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.12);
+      }
+
+      .logo-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .logo-wrap img {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        object-fit: cover;
+      }
+
+      .brand {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.85);
+        }
+      }
+
+      h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(2rem, 4.5vw, 2.75rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin-bottom: 16px;
+      }
+
+      p {
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.65;
+        max-width: 480px;
+        margin: 0 auto 32px;
+      }
+
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 32px;
+      }
+
+      .pillar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text);
+      }
+
+      .footer {
+        font-size: 0.85rem;
+        color: #64748b;
+      }
+
+      @media (max-width: 560px) {
+        .card {
+          padding: 36px 24px;
+        }
+        .pillars {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="logo-wrap">
+        <img
+          src="/assets/website/notutorr-logo.png"
+          alt="Notutorr"
+          onerror="this.onerror=null; this.src='/icon.png';"
+        />
+        <span class="brand">Notutorr</span>
+      </div>
+
+      <div class="badge">
+        <span class="dot" aria-hidden="true"></span>
+        New Platform Launching Soon
+      </div>
+
+      <h1>UPSC Preparation, Reimagined.</h1>
+
+      <p>
+        We are crafting a faster, smarter Notutorr experience—bringing structured study binders,
+        editorial capsules, PYQs, and mock tests together in one unified workspace.
+      </p>
+
+      <div class="pillars">
+        <div class="pillar">Structured Binders</div>
+        <div class="pillar">Daily Capsules &amp; PYQs</div>
+        <div class="pillar">Unified Study Space</div>
+      </div>
+
+      <div class="footer">
+        &copy; <span id="year"></span> Notutorr &middot; www.notutorr.com
+      </div>
+    </main>
+
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>

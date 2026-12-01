@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../database/db';
 import { AdminAspirantUser, AspirantCustomNotification } from '../../types/admin';
+import { paginateList } from '../utils/pagination';
 
 export const aspirantsRouter = Router();
 
@@ -36,9 +37,8 @@ aspirantsRouter.get('/', (req: Request, res: Response) => {
 
   res.json({
     success: true,
-    total: list.length,
     activeCandidateName: db.get().activeCandidateName,
-    data: list,
+    ...paginateList(list, req.query),
   });
 });
 

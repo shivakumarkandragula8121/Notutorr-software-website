@@ -33,9 +33,13 @@ class ApiClient {
       }
     }
 
+    const adminToken =
+      typeof window !== 'undefined' ? window.localStorage.getItem('notutorr_admin_token') : null;
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
       ...(options?.headers || {}),
     };
 

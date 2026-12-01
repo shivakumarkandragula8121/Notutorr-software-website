@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const InstallationGuidePage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const InstallationGuidePage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   return (
     <div className="min-h-screen bg-[#101319] text-[#F4F7FC]">
       <WebsiteNavbar onNavigate={onNavigate} />

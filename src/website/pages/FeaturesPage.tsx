@@ -8,7 +8,7 @@ interface SubpageProps {
   onNavigate?: (path: string) => void;
 }
 
-export const FeaturesPage: React.FC<SubpageProps> = ({ onNavigate }) => {
+export const FeaturesPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const featureCategories = [
     {
       id: 'notebook',

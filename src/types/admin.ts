@@ -142,6 +142,7 @@ export interface AdminNewsCapsule {
     edition?: string;
   };
   sourceUrl?: string;
+  watermarkAttribution?: { text?: string; [key: string]: any };
   isPublished: boolean;
   createdAt: string;
 }
@@ -194,16 +195,31 @@ export interface AdminPYQItem {
   subject: string;
   topic: string;
   heading?: string;
+  questionNumber?: number;
   questionText: string;
+  questionFormat?: any;
+  questionType?: string;
+  difficulty?: string;
   marks?: number;
   wordLimit?: number;
+  wordCount?: number;
   modelAnswerEnglish: string;
   modelAnswerTelugu?: string;
   modelAnswerHindi?: string;
   options?: [string, string, string, string] | string[];
   correctOptionIndex?: number;
+  correctOption?: number | string;
   correctAnswer?: string;
   explanation?: string;
+  currentAffairsConnection?: string;
+  demandAnalysis?: string;
+  introduction?: string;
+  mainBody?: { heading: string; points: string[] }[];
+  factsAndArticles?: string[];
+  criticalAnalysis?: string;
+  wayForward?: string;
+  conclusion?: string;
+  strategyNotes?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -273,7 +289,9 @@ export interface AspirantAddress {
 export interface AspirantEducation {
   degree: string;
   institution: string;
+  college?: string;
   graduationYear: number;
+  passingYear?: number;
   scoreOrCgpa: string;
 }
 
@@ -297,14 +315,19 @@ export interface AspirantMainsMarks {
 
 export interface AspirantUpscDetails {
   targetYear: number;
+  yearOfAppearing?: number;
   totalAttempts: number;
   prelimsQualifiedCount: number;
   mainsQualifiedCount: number;
   interviewAttendedCount: number;
+  pastPrelimsQualified?: number;
+  pastMainsQualified?: number;
+  pastInterviewAttended?: number;
   optionalSubject: string;
   postPreferences: string[];
   prelimsMarks: AspirantPrelimsMarks;
   mainsMarks: AspirantMainsMarks;
+  paperWiseMarks?: Record<string, any>;
 }
 
 export interface AspirantMembership {
@@ -312,32 +335,38 @@ export interface AspirantMembership {
   status: 'Active' | 'Expired' | 'Suspended' | 'Trial';
   autoSubscription: boolean;
   billingCycle: 'Monthly' | 'Annual';
-  joinedDate: string;
-  nextBillingDate: string;
+  joinedDate?: string;
+  nextBillingDate?: string;
 }
 
 export interface AspirantSubscriptionInvoice {
-  id: string;
-  invoiceNo: string;
+  id?: string;
+  invoiceNo?: string;
+  invoiceNumber?: string;
   plan: string;
   date: string;
   amount: number;
   status: 'Paid' | 'Renewed' | 'Refunded';
-  paymentMethod: 'UPI' | 'Credit Card' | 'NetBanking';
+  paymentMethod: 'UPI' | 'Credit Card' | 'NetBanking' | 'Free Tier' | 'UPI / Razorpay';
 }
 
 export interface AspirantOfficersSpaceAvatar {
   handle: string;
-  avatarPic: string;
+  avatarPic?: string;
+  officerBadgeUrl?: string;
   cadre: string;
   reputationPoints: number;
   totalDebates: number;
+  conductStanding?: string;
 }
 
 export interface AspirantMentorship {
   hasJoined: boolean;
+  joined?: boolean;
   assignedMentorName?: string;
+  mentorName?: string;
   mentorshipBatch?: string;
+  cohortBatch?: string;
   nextOneOnOneSlot?: string;
   mentorNotes?: string;
 }
@@ -350,14 +379,19 @@ export interface AspirantCustomNotification {
   linkUrl?: string;
   sentAt: string;
   status: 'Delivered' | 'Read';
+  isUrgent?: boolean;
 }
 
 export interface AspirantAdminControls {
   accountStatus: 'Active' | 'Suspended' | 'Under Review';
-  adminNotes: string;
-  canAccessMockTests: boolean;
-  canAccessAiProfessor: boolean;
-  canPostInOfficersSpace: boolean;
+  adminNotes?: string;
+  internalNotes?: string;
+  canAccessMockTests?: boolean;
+  canAttemptMockTests?: boolean;
+  canAccessAiProfessor?: boolean;
+  canAskAiProfessor?: boolean;
+  canPostInOfficersSpace?: boolean;
+  canParticipateOfficersSpace?: boolean;
 }
 
 export interface AdminAspirantUser {
@@ -367,6 +401,7 @@ export interface AdminAspirantUser {
   phone: string;
   email: string;
   avatarUrl: string;
+  enrolledDate?: string;
   address: AspirantAddress;
   education: AspirantEducation;
   upscCseDetails: AspirantUpscDetails;
@@ -374,8 +409,10 @@ export interface AdminAspirantUser {
   references: {
     source: string;
     referralCodeUsed?: string;
+    referralCode?: string;
   };
-  subscriptionHistory: AspirantSubscriptionInvoice[];
+  subscriptionHistory?: AspirantSubscriptionInvoice[];
+  subscriptionInvoices?: AspirantSubscriptionInvoice[];
   officersSpaceAvatar: AspirantOfficersSpaceAvatar;
   personalMentorship: AspirantMentorship;
   customNotificationsSent: AspirantCustomNotification[];
@@ -412,7 +449,7 @@ export interface SoftwareVersionRelease {
   version: string;
   buildNumber: string | number;
   releaseDate: string;
-  releaseType: 'Major Release' | 'Minor Update' | 'Security Hotfix';
+  releaseType: 'Major Release' | 'Minor Update' | 'Security Hotfix' | 'Feature Release';
   title: string;
   changelog: string[];
   packageFileName: string;
@@ -427,9 +464,13 @@ export interface SoftwareVersionRelease {
   adoptionPercentage: number;
 }
 
+export type SoftwareReleaseItem = SoftwareVersionRelease;
+
 export interface SoftwareUpdateConfig {
   currentVersion: string;
-  currentBuild: string;
+  currentBuild?: string;
+  currentBuildNumber?: string | number;
+  currentReleaseDate?: string;
   forceUpdateEnabled: boolean;
   minRequiredVersion: string;
   forceUpdateMessage: string;
@@ -450,9 +491,12 @@ export interface SoftwareFeedbackReport {
   screenshotUrl?: string;
   status: 'New' | 'Investigating' | 'Resolved in Next Build' | 'Closed';
   adminResponse?: string;
-  createdAt: string;
+  createdAt?: string;
+  submittedAt?: string;
   resolvedInVersion?: string;
 }
+
+export type SoftwareFeedbackItem = SoftwareFeedbackReport;
 
 export interface AdminPlatformConfig {
   homePage: HomePageConfig;

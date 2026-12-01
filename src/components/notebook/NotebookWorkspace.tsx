@@ -282,11 +282,11 @@ export const NotebookWorkspace: React.FC<NotebookWorkspaceProps> = ({
               type: newType,
               properties:
                 newType === 'heading_1'
-                  ? { level: 1 }
+                  ? { level: 1 as const }
                   : newType === 'heading_2'
-                  ? { level: 2 }
+                  ? { level: 2 as const }
                   : newType === 'heading_3'
-                  ? { level: 3 }
+                  ? { level: 3 as const }
                   : b.properties,
               updatedAt: new Date().toISOString(),
             }

@@ -24,7 +24,7 @@ interface TopHeaderProps {
   sidebarCollapsed?: boolean;
   onNavigateHome?: () => void;
   onOpenAdminDashboard?: () => void;
-  onNavigateToWebsite?: () => void;
+  onNavigateToWebsite?: (path?: string) => void;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({

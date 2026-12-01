@@ -16,13 +16,40 @@ function ensureReleaseDir() {
   }
 }
 
-function getFileChecksum(filePath: string): string {
+interface CachedFileMeta {
+  mtimeMs: number;
+  size: number;
+  sizeStr: string;
+  sha256: string;
+  uploadedAt: string;
+}
+
+const fileMetaCache = new Map<string, CachedFileMeta>();
+
+function getFileMeta(filePath: string): CachedFileMeta | null {
   try {
-    if (!fs.existsSync(filePath)) return '';
+    if (!fs.existsSync(filePath)) {
+      fileMetaCache.delete(filePath);
+      return null;
+    }
+    const stat = fs.statSync(filePath);
+    const cached = fileMetaCache.get(filePath);
+    if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+      return cached;
+    }
     const fileBuffer = fs.readFileSync(filePath);
-    return crypto.createHash('sha256').update(fileBuffer).digest('hex').toUpperCase();
+    const sha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex').toUpperCase();
+    const meta: CachedFileMeta = {
+      mtimeMs: stat.mtimeMs,
+      size: stat.size,
+      sizeStr: formatMB(stat.size),
+      sha256,
+      uploadedAt: stat.mtime.toISOString(),
+    };
+    fileMetaCache.set(filePath, meta);
+    return meta;
   } catch {
-    return '';
+    return null;
   }
 }
 
@@ -33,8 +60,8 @@ function formatMB(bytes: number): string {
 export function getDefaultWebsiteConfig() {
   const winPath = path.join(RELEASE_DIR, DEFAULT_WIN_FILENAME);
   const macPath = path.join(RELEASE_DIR, DEFAULT_MAC_FILENAME);
-  const winExists = fs.existsSync(winPath);
-  const macExists = fs.existsSync(macPath);
+  const winMeta = getFileMeta(winPath);
+  const macMeta = getFileMeta(macPath);
 
   return {
     heroTagline: 'Version 2.5.0 Released · Standalone Desktop Software',
@@ -65,21 +92,21 @@ export function getDefaultWebsiteConfig() {
       channel: 'Stable Enterprise',
       windows: {
         filename: DEFAULT_WIN_FILENAME,
-        size: winExists ? formatMB(fs.statSync(winPath).size) : '147.1 MB',
-        sha256: winExists
-          ? getFileChecksum(winPath)
+        size: winMeta ? winMeta.sizeStr : '147.1 MB',
+        sha256: winMeta
+          ? winMeta.sha256
           : 'AC00B5AC8270019CE5B4E939092B0EF6ECD4A8F8748A184AA8D03CFDB431ECB5',
         externalUrl: '',
-        uploadedAt: winExists ? fs.statSync(winPath).mtime.toISOString() : '',
+        uploadedAt: winMeta ? winMeta.uploadedAt : '',
       },
       macos: {
         filename: DEFAULT_MAC_FILENAME,
-        size: macExists ? formatMB(fs.statSync(macPath).size) : '15.7 MB',
-        sha256: macExists
-          ? getFileChecksum(macPath)
+        size: macMeta ? macMeta.sizeStr : '15.7 MB',
+        sha256: macMeta
+          ? macMeta.sha256
           : '5737748BDCE86DAF6F423993CCAE1A22A8ADCD0B1DA9CE5A21DFE17836416B5D',
         externalUrl: '',
-        uploadedAt: macExists ? fs.statSync(macPath).mtime.toISOString() : '',
+        uploadedAt: macMeta ? macMeta.uploadedAt : '',
       },
     },
   };
@@ -121,19 +148,20 @@ websiteRouter.get('/download/info', (req: Request, res: Response) => {
   const macFilename = cfg.software.macos.filename || DEFAULT_MAC_FILENAME;
   const winPath = path.join(RELEASE_DIR, winFilename);
   const macPath = path.join(RELEASE_DIR, macFilename);
-  const winExists = fs.existsSync(winPath);
-  const macExists = fs.existsSync(macPath);
+  const winMeta = getFileMeta(winPath);
+  const macMeta = getFileMeta(macPath);
 
+  res.setHeader('Cache-Control', 'public, max-age=60');
   res.json({
     success: true,
     version: cfg.software.version || '2.5.0',
     releaseDate: cfg.software.releaseDate || 'November 28, 2026',
     channel: cfg.software.channel || 'Stable Enterprise',
     windows: {
-      available: winExists || Boolean(cfg.software.windows.externalUrl),
+      available: Boolean(winMeta) || Boolean(cfg.software.windows.externalUrl),
       filename: winFilename,
-      size: winExists ? formatMB(fs.statSync(winPath).size) : cfg.software.windows.size,
-      sha256: cfg.software.windows.sha256 || (winExists ? getFileChecksum(winPath) : ''),
+      size: winMeta ? winMeta.sizeStr : cfg.software.windows.size,
+      sha256: cfg.software.windows.sha256 || (winMeta ? winMeta.sha256 : ''),
       architecture: 'x64 (64-bit)',
       minOS: 'Windows 10 / 11 (64-bit)',
       externalUrl: cfg.software.windows.externalUrl || '',
@@ -141,10 +169,10 @@ websiteRouter.get('/download/info', (req: Request, res: Response) => {
       downloadUrl: cfg.software.windows.externalUrl || '/api/download/windows',
     },
     macos: {
-      available: macExists || Boolean(cfg.software.macos.externalUrl),
+      available: Boolean(macMeta) || Boolean(cfg.software.macos.externalUrl),
       filename: macFilename,
-      size: macExists ? formatMB(fs.statSync(macPath).size) : cfg.software.macos.size,
-      sha256: cfg.software.macos.sha256 || (macExists ? getFileChecksum(macPath) : ''),
+      size: macMeta ? macMeta.sizeStr : cfg.software.macos.size,
+      sha256: cfg.software.macos.sha256 || (macMeta ? macMeta.sha256 : ''),
       architecture: 'Universal (Apple Silicon M1/M2/M3/M4 & Intel x64)',
       minOS: 'macOS 12 Monterey or later',
       externalUrl: cfg.software.macos.externalUrl || '',
@@ -282,6 +310,7 @@ websiteRouter.post('/website/upload-software/:platform', (req: Request, res: Res
 // GET /api/website/config - Get current website configuration
 websiteRouter.get('/website/config', (req: Request, res: Response) => {
   try {
+    res.setHeader('Cache-Control', 'public, max-age=60');
     res.json({ success: true, data: getMergedWebsiteConfig() });
   } catch (err: any) {
     res.status(500).json({ success: false, message: err.message });
