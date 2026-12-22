@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import {
   HomePageConfig,
+  AdminBroadcast,
+  HomeQuickWidget,
 } from '../../../types/admin';
 import { adminService } from '../../../services/adminService';
 import {
@@ -24,6 +26,8 @@ import {
   AlertCircle,
   Trash2,
   User,
+  Plus,
+  LayoutGrid,
 } from 'lucide-react';
 import { AdminAspirantUser } from '../../../types/admin';
 import { AspirantProfile } from '../../../types';
@@ -31,6 +35,13 @@ import { AspirantProfile } from '../../../types';
 interface HomeAdminPageProps {
   onPreviewStudentPage?: () => void;
 }
+
+const DEFAULT_QUICK_WIDGETS: HomeQuickWidget[] = [
+  { id: 'w-habits', label: 'Habits', actionType: 'modal', target: 'habits', iconName: 'Repeat', accentColor: 'teal', isEnabled: true },
+  { id: 'w-skills', label: 'Skills', actionType: 'modal', target: 'skills', iconName: 'Lightbulb', accentColor: 'amber', isEnabled: true },
+  { id: 'w-plan', label: 'Today plan', actionType: 'modal', target: 'plan', iconName: 'CalendarCheck2', accentColor: 'blue', isEnabled: true },
+  { id: 'w-journal', label: 'Journal', actionType: 'modal', target: 'journal', iconName: 'BookMarked', accentColor: 'indigo', isEnabled: true },
+];
 
 export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
   onPreviewStudentPage,
@@ -40,7 +51,31 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
     return {
       ...raw,
       headline: raw.headline && raw.headline !== 'Welcome back, Shivakumar' ? raw.headline : 'Hi, {userName}',
+      quickWidgets: raw.quickWidgets && raw.quickWidgets.length > 0 ? raw.quickWidgets : DEFAULT_QUICK_WIDGETS,
     };
+  });
+  const [newWidgetLabel, setNewWidgetLabel] = useState('');
+  const [newWidgetActionType, setNewWidgetActionType] = useState<'modal' | 'module' | 'url'>('module');
+  const [newWidgetTarget, setNewWidgetTarget] = useState('pyqs');
+  const [newWidgetIcon, setNewWidgetIcon] = useState<HomeQuickWidget['iconName']>('BookOpen');
+  const [newWidgetColor, setNewWidgetColor] = useState<HomeQuickWidget['accentColor']>('blue');
+  const [activeHomeSection, setActiveHomeSection] = useState<'banner' | 'quote' | 'pushbar' | 'widgets'>('banner');
+  const [pushBar, setPushBar] = useState<AdminBroadcast>(() => {
+    const broadcasts = adminService.getConfig().broadcasts || [];
+    return (
+      broadcasts.find((b) => b.isActive) ||
+      broadcasts[0] || {
+        id: 'bcast-home-bar',
+        title: 'Prelims 2027 Sprint Mock Test 1 Live This Sunday',
+        message: 'All Pro and Premium enrolled aspirants can take the all-India simulated Prelims Mock 1.',
+        type: 'info',
+        linkUrl: '',
+        linkLabel: 'Go to Test Series',
+        targetPlan: 'all',
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      }
+    );
   });
   const [saveToast, setSaveToast] = useState(false);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
@@ -158,6 +193,10 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
   const handleSave = (e?: React.FormEvent) => {
     e?.preventDefault();
     adminService.updateHomePage(config);
+    const fullCfg = adminService.getConfig();
+    const others = (fullCfg.broadcasts || []).filter((b) => b.id !== pushBar.id);
+    fullCfg.broadcasts = [{ ...pushBar, createdAt: pushBar.createdAt || new Date().toISOString() }, ...others];
+    adminService.saveConfig(fullCfg);
     setSaveToast(true);
     setTimeout(() => setSaveToast(false), 2500);
   };
@@ -219,7 +258,33 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
+        {/* Section Selector Buttons */}
+        <div className="bg-[#141B26] border border-[#293A52] rounded-2xl p-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {(
+            [
+              { id: 'banner', label: 'Banner & Greeting' },
+              { id: 'quote', label: 'Quote & Announcement' },
+              { id: 'pushbar', label: 'Push Home Bar' },
+              { id: 'widgets', label: 'Home Buttons / Widgets' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveHomeSection(tab.id)}
+              className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                activeHomeSection === tab.id
+                  ? 'bg-[#1677F8] text-white border-[#1677F8] shadow-sm'
+                  : 'bg-[#101319] text-[#A6B1C2] border-[#293A52] hover:text-[#F4F7FC]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {/* SECTION 1: HERO BANNER MANAGER */}
+        {activeHomeSection === 'banner' && (
         <div className="bg-[#141B26] border border-[#293A52] rounded-[16px] p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-[#293A52]">
             <div className="flex items-center gap-2.5">
@@ -486,8 +551,11 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
             </div>
           </div>
         </div>
+        )}
 
         {/* SECTION 2: DAILY MOTIVATION & QUOTE OF THE DAY */}
+        {activeHomeSection === 'quote' && (
+        <>
         <div className="bg-[#141B26] border border-[#293A52] rounded-[16px] p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-[#293A52]">
             <div className="w-8 h-8 rounded-lg bg-[#172235] border border-[#293A52] text-amber-400 flex items-center justify-center font-bold">
@@ -579,6 +647,306 @@ export const HomeAdminPage: React.FC<HomeAdminPageProps> = ({
             </div>
           </div>
         </div>
+        </>
+        )}
+
+        {/* 5. Push Home Bar Notification (Top Bar Under Header) */}
+        {activeHomeSection === 'pushbar' && (
+        <div className="bg-[#172235] border border-[#293A52] rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-[#1677F8]/15 text-[#3294FF] flex items-center justify-center">
+                <Megaphone className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#F4F7FC]">Push Home Bar Notification</h2>
+                <p className="text-[11px] text-[#778397]">
+                  Manages the full-width notification bar displayed directly under the top header
+                </p>
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <span className="text-xs font-semibold text-[#A6B1C2]">Show Bar</span>
+              <input
+                type="checkbox"
+                checked={pushBar.isActive}
+                onChange={(e) => setPushBar({ ...pushBar, isActive: e.target.checked })}
+                className="w-4 h-4 accent-[#1677F8] cursor-pointer"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#A6B1C2] mb-1">
+                Bar Style
+              </label>
+              <select
+                value={pushBar.type}
+                onChange={(e) => setPushBar({ ...pushBar, type: e.target.value as AdminBroadcast['type'] })}
+                className="w-full text-xs px-3 py-2 border border-[#293A52] rounded-xl bg-[#101319] text-[#F4F7FC] focus:border-[#1677F8] outline-none"
+              >
+                <option value="info">Info (Blue)</option>
+                <option value="success">Success (Teal)</option>
+                <option value="warning">Warning (Amber)</option>
+                <option value="urgent">Urgent (Rose)</option>
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#A6B1C2] mb-1">
+                Notification Title
+              </label>
+              <input
+                type="text"
+                value={pushBar.title}
+                onChange={(e) => setPushBar({ ...pushBar, title: e.target.value })}
+                placeholder="e.g. Prelims 2027 Sprint Mock Test 1 Live This Sunday"
+                className="w-full text-xs px-3 py-2 border border-[#293A52] rounded-xl bg-[#101319] text-[#F4F7FC] focus:border-[#1677F8] outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#A6B1C2] mb-1">
+              Notification Message
+            </label>
+            <input
+              type="text"
+              value={pushBar.message}
+              onChange={(e) => setPushBar({ ...pushBar, message: e.target.value })}
+              placeholder="e.g. All Pro and Premium enrolled aspirants can take the all-India simulated Prelims Mock 1..."
+              className="w-full text-xs px-3 py-2 border border-[#293A52] rounded-xl bg-[#101319] text-[#F4F7FC] focus:border-[#1677F8] outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#A6B1C2] mb-1">
+                Link Label (Optional)
+              </label>
+              <input
+                type="text"
+                value={pushBar.linkLabel || ''}
+                onChange={(e) => setPushBar({ ...pushBar, linkLabel: e.target.value })}
+                placeholder="e.g. Go to Test Series"
+                className="w-full text-xs px-3 py-2 border border-[#293A52] rounded-xl bg-[#101319] text-[#3294FF] focus:border-[#1677F8] outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#A6B1C2] mb-1">
+                Link URL (Optional)
+              </label>
+              <input
+                type="text"
+                value={pushBar.linkUrl || ''}
+                onChange={(e) => setPushBar({ ...pushBar, linkUrl: e.target.value })}
+                placeholder="e.g. https://... or leave blank"
+                className="w-full text-xs px-3 py-2 border border-[#293A52] rounded-xl bg-[#101319] text-[#F4F7FC] focus:border-[#1677F8] outline-none"
+              />
+            </div>
+          </div>
+        </div>
+        )}
+
+        {/* 6. Home Buttons / Widgets Manager */}
+        {activeHomeSection === 'widgets' && (
+        <div className="bg-[#172235] border border-[#293A52] rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-[#12282B] text-[#00C4D0] flex items-center justify-center">
+                <LayoutGrid className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#F4F7FC]">Home Buttons / Widgets Manager</h2>
+                <p className="text-[11px] text-[#778397]">
+                  Add, remove, or toggle the quick-action buttons shown under the Home banner (Habits, Skills, Today plan, Journal, etc.)
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setConfig({ ...config, quickWidgets: DEFAULT_QUICK_WIDGETS })}
+              className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#101319] border border-[#293A52] text-[#A6B1C2] hover:text-[#F4F7FC] flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset Defaults</span>
+            </button>
+          </div>
+
+          {/* Existing Buttons List */}
+          <div className="space-y-2">
+            {(config.quickWidgets || []).map((w) => (
+              <div
+                key={w.id}
+                className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-[#101319] border border-[#293A52]"
+              >
+                <input
+                  type="checkbox"
+                  checked={w.isEnabled}
+                  onChange={(e) => {
+                    const updated = (config.quickWidgets || []).map((item) =>
+                      item.id === w.id ? { ...item, isEnabled: e.target.checked } : item
+                    );
+                    setConfig({ ...config, quickWidgets: updated });
+                  }}
+                  className="w-4 h-4 accent-[#1677F8] cursor-pointer shrink-0"
+                  title="Show / Hide this button"
+                />
+                <input
+                  type="text"
+                  value={w.label}
+                  onChange={(e) => {
+                    const updated = (config.quickWidgets || []).map((item) =>
+                      item.id === w.id ? { ...item, label: e.target.value } : item
+                    );
+                    setConfig({ ...config, quickWidgets: updated });
+                  }}
+                  className="flex-1 min-w-[120px] text-xs px-2.5 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#F4F7FC] outline-none focus:border-[#1677F8]"
+                />
+                <select
+                  value={w.actionType}
+                  onChange={(e) => {
+                    const updated = (config.quickWidgets || []).map((item) =>
+                      item.id === w.id ? { ...item, actionType: e.target.value as HomeQuickWidget['actionType'] } : item
+                    );
+                    setConfig({ ...config, quickWidgets: updated });
+                  }}
+                  className="text-xs px-2 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#A6B1C2] outline-none"
+                >
+                  <option value="modal">Modal</option>
+                  <option value="module">Module</option>
+                  <option value="url">URL</option>
+                </select>
+                <input
+                  type="text"
+                  value={w.target}
+                  onChange={(e) => {
+                    const updated = (config.quickWidgets || []).map((item) =>
+                      item.id === w.id ? { ...item, target: e.target.value } : item
+                    );
+                    setConfig({ ...config, quickWidgets: updated });
+                  }}
+                  placeholder="Target (e.g. habits, pyqs, https://...)"
+                  className="w-36 text-xs px-2.5 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#A6B1C2] outline-none focus:border-[#1677F8]"
+                />
+                <select
+                  value={w.accentColor}
+                  onChange={(e) => {
+                    const updated = (config.quickWidgets || []).map((item) =>
+                      item.id === w.id ? { ...item, accentColor: e.target.value as HomeQuickWidget['accentColor'] } : item
+                    );
+                    setConfig({ ...config, quickWidgets: updated });
+                  }}
+                  className="text-xs px-2 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#A6B1C2] outline-none"
+                >
+                  <option value="teal">Teal</option>
+                  <option value="amber">Amber</option>
+                  <option value="blue">Blue</option>
+                  <option value="indigo">Indigo</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="rose">Rose</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const updated = (config.quickWidgets || []).filter((item) => item.id !== w.id);
+                    setConfig({ ...config, quickWidgets: updated });
+                  }}
+                  className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer shrink-0"
+                  title="Remove button"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Add New Button Form */}
+          <div className="p-3 rounded-xl bg-[#101319]/70 border border-dashed border-[#293A52] space-y-2.5">
+            <div className="text-[11px] font-semibold text-[#A6B1C2]">Add New Home Button / Widget</div>
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <input
+                type="text"
+                value={newWidgetLabel}
+                onChange={(e) => setNewWidgetLabel(e.target.value)}
+                placeholder="Button Label (e.g. PYQs)"
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#F4F7FC] outline-none focus:border-[#1677F8]"
+              />
+              <select
+                value={newWidgetActionType}
+                onChange={(e) => setNewWidgetActionType(e.target.value as any)}
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#A6B1C2] outline-none"
+              >
+                <option value="module">Open Module</option>
+                <option value="modal">Open Modal</option>
+                <option value="url">Open URL</option>
+              </select>
+              <input
+                type="text"
+                value={newWidgetTarget}
+                onChange={(e) => setNewWidgetTarget(e.target.value)}
+                placeholder="Target (pyqs, test-series...)"
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#F4F7FC] outline-none focus:border-[#1677F8]"
+              />
+              <div className="flex gap-1.5">
+                <select
+                  value={newWidgetIcon}
+                  onChange={(e) => setNewWidgetIcon(e.target.value as any)}
+                  className="flex-1 text-xs px-2 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#A6B1C2] outline-none"
+                >
+                  <option value="BookOpen">Book</option>
+                  <option value="Sparkles">Sparkles</option>
+                  <option value="Target">Target</option>
+                  <option value="Newspaper">News</option>
+                  <option value="Globe">Globe</option>
+                  <option value="Repeat">Repeat</option>
+                  <option value="Lightbulb">Bulb</option>
+                  <option value="CalendarCheck2">Calendar</option>
+                  <option value="BookMarked">Journal</option>
+                </select>
+                <select
+                  value={newWidgetColor}
+                  onChange={(e) => setNewWidgetColor(e.target.value as any)}
+                  className="flex-1 text-xs px-2 py-1.5 rounded-lg bg-[#141B26] border border-[#293A52] text-[#A6B1C2] outline-none"
+                >
+                  <option value="blue">Blue</option>
+                  <option value="teal">Teal</option>
+                  <option value="amber">Amber</option>
+                  <option value="indigo">Indigo</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="rose">Rose</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newWidgetLabel.trim() || !newWidgetTarget.trim()) return;
+                  const created: HomeQuickWidget = {
+                    id: `w-${Date.now()}`,
+                    label: newWidgetLabel.trim(),
+                    actionType: newWidgetActionType,
+                    target: newWidgetTarget.trim(),
+                    iconName: newWidgetIcon,
+                    accentColor: newWidgetColor,
+                    isEnabled: true,
+                  };
+                  setConfig({
+                    ...config,
+                    quickWidgets: [...(config.quickWidgets || []), created],
+                  });
+                  setNewWidgetLabel('');
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Button</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        )}
 
         {/* Footer Save Action */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#293A52]">

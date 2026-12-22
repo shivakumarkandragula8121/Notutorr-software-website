@@ -1,13 +1,18 @@
+import type { ExamId } from './examination';
+
 export type NavigationModuleId =
   | 'home'
   | 'study-plan'
+  | 'upsc-downloads'
   | 'notebook'
   | 'notutorr-courses'
   | 'current-affairs'
   | 'pyqs'
   | 'test-series'
   | 'aspirants-performance'
+  | 'practice-assessment'
   | 'group-discussions'
+  | 'the-5am-club'
   | 'help-desk'
   | 'ask-ai-tutor'
   | 'my-profile'
@@ -29,8 +34,19 @@ export interface AspirantProfile {
   avatarUrl: string;
   email: string;
   examTarget: string;
+  targetExam?: string;
+  needsExamSelection?: boolean;
+  examPreferences?: {
+    activeExam: ExamId;
+    prepMode: 'single' | 'combined';
+    combinedPair?: 'UPSC_APPSC' | 'UPSC_TGPSC';
+    secondaryExam?: ExamId;
+    enrolledExams: ExamId[];
+  };
+  mustChangePassword?: boolean;
   optionalSubject: string;
   aspirantId: string;
+  registrationCode?: string;
   attemptTarget: string;
   mentorName: string;
   currentStreakDays: number;
@@ -132,6 +148,7 @@ export interface NotificationItem {
   timestamp: string;
   read: boolean;
   category: 'evaluation' | 'test' | 'mentor' | 'daily';
+  targetModule?: NavigationModuleId;
 }
 
 export interface AdminBannerConfig {

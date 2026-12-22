@@ -108,38 +108,39 @@ export function downloadTopicDocumentPDF(doc: TopicDocumentInfo, subjectName: st
     <body>
       <div class="header">
         <div class="badge">NOTUTORR IAS · UPSC CSE 2027 · ${docType}</div>
-        <h1>${doc.title}</h1>
-        <div class="meta">${doc.subtitle} · Read Time: ${doc.readTime} · Updated: ${doc.lastUpdated}</div>
+        <h1>${doc?.title || subjectName}</h1>
+        <div class="meta">${doc?.subtitle || ''} · Read Time: ${doc?.readTime || '—'} · Updated: ${doc?.lastUpdated || '—'}</div>
       </div>
 
-      ${doc.sections
-        .map(
-          (sec) => `
+      ${(doc as any)?.htmlContent
+        ? `<div class="section">${(doc as any).htmlContent}</div>`
+        : (Array.isArray(doc?.sections) ? doc.sections : [])
+            .map(
+              (sec) => `
         <div class="section">
-          <div class="section-title">${sec.heading}</div>
-          ${sec.subheading ? `<p style="font-style: italic; color: #475569; font-size: 12px;">${sec.subheading}</p>` : ''}
-          ${sec.content.map((p) => `<p>${p}</p>`).join('')}
+          <div class="section-title">${sec?.heading || ''}</div>
+          ${sec?.subheading ? `<p style="font-style: italic; color: #475569; font-size: 12px;">${sec.subheading}</p>` : ''}
+          ${(Array.isArray(sec?.content) ? sec.content : []).map((p) => `<p>${p}</p>`).join('')}
           ${
-            sec.keyTakeaway
+            sec?.keyTakeaway
               ? `<div class="callout"><strong>High-Yield Takeaway:</strong> ${sec.keyTakeaway}</div>`
               : ''
           }
           ${
-            sec.table
+            sec?.table
               ? `<table>
                   <thead>
-                    <tr>${sec.table.headers.map((h) => `<th>${h}</th>`).join('')}</tr>
+                    <tr>${(sec.table.headers || []).map((h) => `<th>${h}</th>`).join('')}</tr>
                   </thead>
                   <tbody>
-                    ${sec.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}
+                    ${(sec.table.rows || []).map((r) => `<tr>${(r || []).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}
                   </tbody>
                 </table>`
               : ''
           }
         </div>
       `
-        )
-        .join('')}
+        ).join('')}
 
       <div class="footer">
         © Notutorr IAS Academy · Confidential Educational Material for Enrolled Students Only · Strictly Not for Redistribution

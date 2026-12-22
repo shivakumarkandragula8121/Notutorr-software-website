@@ -42,24 +42,24 @@ export const JournalPinLockModal: React.FC<JournalPinLockModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-sm bg-[#FAF8F5] rounded-3xl shadow-2xl border border-[#EAE5E0] overflow-hidden transform transition-all animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm bg-[#101319] rounded-3xl shadow-2xl border border-[#293A52] overflow-hidden transform transition-all animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5E0] bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#293A52] bg-[#141B26]">
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#80563E]" />
-            <h3 className="font-serif text-base font-bold text-[#262321]">
+            <Lock className="w-4 h-4 text-[#3294FF]" />
+            <h3 className="font-serif text-base font-bold text-[#F4F7FC]">
               Journal Privacy &amp; Lock
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -67,18 +67,18 @@ export const JournalPinLockModal: React.FC<JournalPinLockModalProps> = ({
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
-          <p className="text-xs text-[#89837D] leading-relaxed">
+          <p className="text-xs text-[#A6B1C2] leading-relaxed">
             Set an optional 4-digit security PIN to lock your personal journal and thoughts.
           </p>
 
           {error && (
-            <div className="p-2.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
+            <div className="p-2.5 text-xs font-semibold text-rose-400 bg-rose-500/15 border border-rose-500/30 rounded-xl">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-[#262321] mb-1.5">
+            <label className="block text-xs font-bold text-[#F4F7FC] mb-1.5">
               Enter 4-Digit PIN
             </label>
             <input
@@ -90,13 +90,13 @@ export const JournalPinLockModal: React.FC<JournalPinLockModalProps> = ({
                 if (error) setError('');
               }}
               placeholder="••••"
-              className="w-full h-11 text-center text-xl tracking-widest font-mono rounded-xl border border-[#EAE5E0] bg-white text-[#262321] focus:outline-hidden focus:ring-2 focus:ring-[#80563E]/20 focus:border-[#80563E]"
+              className="w-full h-11 text-center text-xl tracking-widest font-mono rounded-xl border border-[#293A52] bg-[#141B26] text-[#F4F7FC] focus:outline-hidden focus:ring-2 focus:ring-[#1677F8]/30 focus:border-[#1677F8]"
               autoFocus
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#262321] mb-1.5">
+            <label className="block text-xs font-bold text-[#F4F7FC] mb-1.5">
               Confirm 4-Digit PIN
             </label>
             <input
@@ -108,7 +108,7 @@ export const JournalPinLockModal: React.FC<JournalPinLockModalProps> = ({
                 if (error) setError('');
               }}
               placeholder="••••"
-              className="w-full h-11 text-center text-xl tracking-widest font-mono rounded-xl border border-[#EAE5E0] bg-white text-[#262321] focus:outline-hidden focus:ring-2 focus:ring-[#80563E]/20 focus:border-[#80563E]"
+              className="w-full h-11 text-center text-xl tracking-widest font-mono rounded-xl border border-[#293A52] bg-[#141B26] text-[#F4F7FC] focus:outline-hidden focus:ring-2 focus:ring-[#1677F8]/30 focus:border-[#1677F8]"
             />
           </div>
 
@@ -117,7 +117,7 @@ export const JournalPinLockModal: React.FC<JournalPinLockModalProps> = ({
               <button
                 type="button"
                 onClick={handleRemovePin}
-                className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
+                className="text-xs font-bold text-rose-400 hover:underline cursor-pointer"
               >
                 Disable PIN Lock
               </button>
@@ -127,13 +127,13 @@ export const JournalPinLockModal: React.FC<JournalPinLockModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-2 text-xs font-semibold text-[#89837D] hover:bg-slate-200/50 rounded-xl transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold text-[#A6B1C2] hover:bg-[#172235] rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-bold text-white bg-[#80563E] hover:bg-[#6e4833] rounded-xl shadow-xs transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-white bg-[#1677F8] hover:bg-[#1365D6] rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 Set PIN
               </button>

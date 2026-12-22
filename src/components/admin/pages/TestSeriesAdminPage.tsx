@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AdminMockTest, AdminMockQuestion } from '../../../types/admin';
 import { adminService } from '../../../services/adminService';
+import { apiClient } from '../../../services/apiClient';
+import { fetchMergedMockTests } from '../../../utils/testSeriesHelpers';
 import {
   HOME_BANNER_1920X800,
   HOME_BANNER_1920X800_PUBLIC,
@@ -138,7 +140,25 @@ export const TestSeriesAdminPage: React.FC = () => {
   const saveTaxonomy = (next: TestTaxonomyState) => {
     setTaxonomy(next);
     localStorage.setItem('notutorr_test_taxonomy', JSON.stringify(next));
+    apiClient.put('/test-series/taxonomy', next).catch(() => {});
   };
+
+  useEffect(() => {
+    let active = true;
+    fetchMergedMockTests().then((merged) => {
+      if (active && merged.length > 0) setTests(merged);
+    });
+    apiClient.get<{ success: boolean; data?: Partial<TestTaxonomyState> }>('/test-series/taxonomy')
+      .then((res) => {
+        if (active && res?.success && res.data && Array.isArray(res.data.years)) {
+          setTaxonomy((prev) => ({ ...prev, ...res.data }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // 4. TOP 4 CATEGORY BUTTONS
   const [activeCategory, setActiveCategory] = useState<TestCategory>('Prelims');

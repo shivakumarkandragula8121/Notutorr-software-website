@@ -30,7 +30,7 @@ export const PYQsPerformanceView: React.FC<PYQsPerformanceViewProps> = ({ onBack
   };
 
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13]">
       {/* 1. TOP ATTACHED HERO BANNER */}
       <section
         aria-label="PYQs Performance Banner"

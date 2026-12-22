@@ -11,7 +11,7 @@ aspirantsRouter.get('/', (req: Request, res: Response) => {
   let list = db.get().aspirants;
 
   if (plan && plan !== 'all') {
-    list = list.filter((a) => a.membership.plan.toLowerCase() === String(plan).toLowerCase());
+    list = list.filter((a) => (a.membership?.plan || 'Free').toLowerCase() === String(plan).toLowerCase());
   }
 
   if (mentorship && mentorship !== 'all') {
@@ -20,18 +20,18 @@ aspirantsRouter.get('/', (req: Request, res: Response) => {
   }
 
   if (status && status !== 'all') {
-    list = list.filter((a) => a.adminControls?.accountStatus === status);
+    list = list.filter((a) => (a.adminControls?.accountStatus || 'Active') === status);
   }
 
   if (q) {
     const term = String(q).toLowerCase();
     list = list.filter(
       (a) =>
-        a.name.toLowerCase().includes(term) ||
-        a.email.toLowerCase().includes(term) ||
-        a.phone.includes(term) ||
-        a.id.toLowerCase().includes(term) ||
-        a.upscCseDetails.optionalSubject.toLowerCase().includes(term)
+        (a.name || '').toLowerCase().includes(term) ||
+        (a.email || '').toLowerCase().includes(term) ||
+        (a.phone || '').includes(term) ||
+        (a.id || '').toLowerCase().includes(term) ||
+        (a.upscCseDetails?.optionalSubject || '').toLowerCase().includes(term)
     );
   }
 
@@ -216,20 +216,21 @@ aspirantsRouter.delete('/:id', (req: Request, res: Response) => {
 });
 
 // GET export CSV
-aspirantsRouter.get('/export/csv', (req: Request, res: Response) => {
-  const list = db.get().aspirants;
+aspirantsRouter.get('/export/csv', (_req: Request, res: Response) => {
+  const list = db.get().aspirants || [];
+  const csvCell = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`;
   const headers = ['S.No', 'ID', 'Name', 'Email', 'Phone', 'City', 'State', 'Degree', 'Plan', 'AutoSub', 'Mentorship'];
-  const rows = list.map((a) => [
-    a.sNo,
-    `"${a.id}"`,
-    `"${a.name}"`,
-    `"${a.email}"`,
-    `"${a.phone}"`,
-    `"${a.address.city}"`,
-    `"${a.address.state}"`,
-    `"${a.education.degree}"`,
-    `"${a.membership.plan}"`,
-    a.membership.autoSubscription ? 'ON' : 'OFF',
+  const rows = list.map((a, idx) => [
+    a.sNo ?? idx + 1,
+    csvCell(a.id),
+    csvCell(a.name),
+    csvCell(a.email),
+    csvCell(a.phone),
+    csvCell(a.address?.city),
+    csvCell(a.address?.state),
+    csvCell(a.education?.degree),
+    csvCell(a.membership?.plan || 'Free'),
+    a.membership?.autoSubscription ? 'ON' : 'OFF',
     a.personalMentorship?.hasJoined ? 'Joined' : 'Not Joined',
   ]);
 

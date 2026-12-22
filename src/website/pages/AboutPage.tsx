@@ -3,7 +3,7 @@ import React from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
 import { OsDownloadButton } from '../components/OsDownloadButton';
-import { BookOpen, GraduationCap, Code2, Users, Sparkles, ArrowRight } from 'lucide-react';
+import { BookOpen, GraduationCap, Code2, Users, ArrowRight } from 'lucide-react';
 
 interface SubpageProps {
   onNavigate?: (path: string) => void;
@@ -11,94 +11,97 @@ interface SubpageProps {
 
 export const AboutPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   return (
-    <div className="min-h-screen bg-[#101319] text-[#F4F7FC]">
-      <WebsiteNavbar onNavigate={onNavigate} />
+    <div className="min-h-screen notutorr-site">
+      <WebsiteNavbar currentPath="/about" onNavigate={onNavigate} />
 
-      <section className="pt-36 pb-20 bg-gradient-to-b from-[#141B26] to-[#101319] border-b border-[#1F2C3F]">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1677F8]/10 border border-[#1677F8]/30 text-[#38BDF8] text-xs font-semibold tracking-wider uppercase mb-6">
+      <section className="pt-16 pb-20 bg-[#FCFBF8] border-b border-[#ECEAE3] aura-ivory-sky">
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E7E5DF] text-xs font-mono-code font-bold text-[#1677F8]">
             <GraduationCap className="w-3.5 h-3.5" />
-            About Notutorr
+            <span>ABOUT NOTUTORR</span>
           </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold font-figtree tracking-tight leading-tight mb-6">
-            A smarter way to prepare for the civil services.
+          <h1 className="font-editorial text-4xl sm:text-6xl font-semibold text-[#0B1728] tracking-tight leading-[1.08]">
+            A calmer, sharper way to prepare for the{' '}
+            <span className="text-grad-sovereign">civil services.</span>
           </h1>
-          <p className="text-lg md:text-xl text-[#A6B1C2] leading-relaxed">
-            An intelligent learning ecosystem combining structured courses, expert mentorship, purposeful practice and personalised learning to help aspirants prepare with clarity and confidence.
+          <p className="text-base sm:text-xl text-[#526072] leading-relaxed">
+            An intelligent learning ecosystem uniting structured classrooms, purposeful PYQ practice, AI mentorship, and offline-first note discipline.
           </p>
         </div>
       </section>
 
-      {/* Narrative & Owl Scholar Story */}
-      <section className="py-24 max-w-5xl mx-auto px-6 space-y-20">
-        <div className="flex flex-col md:flex-row items-center gap-12 p-8 md:p-12 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-          <div className="w-36 h-36 shrink-0 rounded-2xl bg-[#101319] border border-[#008C95]/40 p-3 shadow-2xl flex items-center justify-center">
+      <section className="py-20 max-w-5xl mx-auto px-6 space-y-16">
+        <div className="nt-card p-8 sm:p-12 flex flex-col md:flex-row items-center gap-10">
+          <div className="w-40 h-40 shrink-0 rounded-3xl bg-[#FCFBF8] border border-[#E7E5DF] p-3 flex items-center justify-center shadow-sm">
             <img
-              src={getAssetUrl('/assets/website/notutorr-logo.png')}
+              src={getAssetUrl('/assets/website/opt/professor-hoot-hero.webp')}
               alt="Notutorr Owl Scholar"
-              className="w-full h-full object-contain"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-contain rounded-2xl"
             />
           </div>
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#38BDF8] mb-2">
+          <div className="space-y-3">
+            <div className="text-xs font-mono-code font-bold uppercase tracking-wider text-[#007F88]">
               The Symbol of the Owl Scholar
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold font-figtree text-[#F4F7FC] mb-4">
-              Wisdom in Learning. Discipline in Preparation. Purpose in Leadership.
+            <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0B1728]">
+              Wisdom in learning. Discipline in preparation. Purpose in leadership.
             </h2>
-            <p className="text-sm md:text-base text-[#A6B1C2] leading-relaxed">
-              Inspired by the owl, a timeless symbol of wisdom, awareness and knowledge, Notutorr represents the spirit of thoughtful learning and intellectual curiosity. Just as the owl observes with patience and clarity, we encourage aspirants to learn deeply, think critically and prepare with purpose.
+            <p className="text-sm sm:text-base text-[#526072] leading-relaxed">
+              Inspired by the owl—a timeless emblem of clarity, patience, and deep observation—Notutorr encourages aspirants to study thoughtfully, synthesize critically, and build lasting administrative judgment.
             </p>
           </div>
         </div>
 
-        {/* The 3 Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-8 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-            <div className="w-10 h-10 rounded-xl bg-[#1677F8]/20 flex items-center justify-center text-[#38BDF8] mb-4">
-              <BookOpen className="w-5 h-5" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: <BookOpen className="w-5 h-5 text-[#1677F8]" />,
+              title: '01. Pedagogical Excellence',
+              desc: 'Every workspace is anchored to the UPSC syllabus, NCERT foundations, 15-year PYQs, and integrated Prelims–Mains mastery.',
+            },
+            {
+              icon: <Code2 className="w-5 h-5 text-[#007F88]" />,
+              title: '02. Local-First Technology',
+              desc: 'Engineered to run offline in under 1.2 seconds across Windows and macOS while syncing seamlessly with Web Study Space.',
+            },
+            {
+              icon: <Users className="w-5 h-5 text-[#E87722]" />,
+              title: '03. Aspirant-Centred Community',
+              desc: 'Connect with peers inside Officers Space for structured policy debates, editorial reviews, and constructive feedback.',
+            },
+          ].map((pillar, idx) => (
+            <div key={idx} className="nt-card p-7 space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-[#F5F3EE] border border-[#E7E5DF] flex items-center justify-center">
+                {pillar.icon}
+              </div>
+              <h3 className="font-display font-bold text-lg text-[#0B1728]">{pillar.title}</h3>
+              <p className="text-xs sm:text-sm text-[#526072] leading-relaxed">{pillar.desc}</p>
             </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">01. Pedagogical Excellence</h3>
-            <p className="text-xs text-[#A6B1C2] leading-relaxed">
-              Every learning experience is structured around the UPSC syllabus, NCERT foundations, previous years&apos; question papers and integrated Prelims–Mains preparation. Built to develop conceptual clarity, analytical thinking and answer-writing skills.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-            <div className="w-10 h-10 rounded-xl bg-[#008C95]/20 flex items-center justify-center text-[#38BDF8] mb-4">
-              <Code2 className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">02. Intelligent Learning Technology</h3>
-            <p className="text-xs text-[#A6B1C2] leading-relaxed">
-              Powered by modern technology, Notutorr brings structured courses, personalised learning, practice modules and performance insights into one integrated digital learning ecosystem.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-            <div className="w-10 h-10 rounded-xl bg-[#F59E0B]/20 flex items-center justify-center text-[#F59E0B] mb-4">
-              <Users className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">03. Aspirant-Centred Community</h3>
-            <p className="text-xs text-[#A6B1C2] leading-relaxed">
-              Connect with serious aspirants through collaborative learning, expert mentorship, meaningful discussions and a shared commitment to intellectual growth.
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-[#080C13] border-t border-[#1F2C3F] text-center">
-        <div className="max-w-4xl mx-auto px-6">
-          <h2 className="text-3xl font-bold font-figtree text-[#F4F7FC] mb-2">
+      <section className="py-20 bg-white border-t border-[#ECEAE3] text-center">
+        <div className="max-w-4xl mx-auto px-6 space-y-5">
+          <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#0B1728]">
             Join the Notutorr Journey.
           </h2>
-          <p className="text-base md:text-lg font-medium text-[#38BDF8] mb-3">
-            Your UPSC preparation. One intelligent ecosystem.
+          <p className="text-base text-[#526072] max-w-2xl mx-auto">
+            Your UPSC preparation—organized in one intelligent ecosystem across Web, Windows, and macOS.
           </p>
-          <p className="text-sm text-[#A6B1C2] max-w-2xl mx-auto leading-relaxed mb-8">
-            Take your preparation beyond the classroom. Access structured learning, practice resources, mentorship and progress tracking through the Notutorr desktop experience.
-          </p>
-          <OsDownloadButton size="lg" className="mx-auto" />
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => onNavigate('/app')}
+              className="nt-btn-teal px-7 py-3.5 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>Launch Study Space</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <OsDownloadButton size="lg" variant="outline" onNavigate={onNavigate} />
+          </div>
         </div>
       </section>
 

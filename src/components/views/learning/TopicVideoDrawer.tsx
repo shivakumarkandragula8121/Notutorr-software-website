@@ -1,21 +1,33 @@
 import React, { useState } from 'react';
-import { Play, Pause, Volume2, Maximize, Lock, CheckCircle2, AlertCircle, Clock, GraduationCap, Sparkles } from 'lucide-react';
+import { Play, Pause, Volume2, Maximize, Lock, CheckCircle2, AlertCircle, Clock, GraduationCap, Sparkles, Video } from 'lucide-react';
 import { TopicItem } from '../../../types/learningSpace';
+import { TopicResourceEmptyState } from './TopicResourceEmptyState';
 
 interface TopicVideoDrawerProps {
   topic: TopicItem;
   subjectName: string;
+  isWatched?: boolean;
+  onMarkWatched?: (progressPct?: number) => void;
 }
 
-export const TopicVideoDrawer: React.FC<TopicVideoDrawerProps> = ({ topic, subjectName }) => {
+export const TopicVideoDrawer: React.FC<TopicVideoDrawerProps> = ({
+  topic,
+  isWatched = false,
+  onMarkWatched,
+}) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [activeChapterIndex, setActiveChapterIndex] = useState<number>(0);
 
-  const video = topic.video;
+  const rawVideo = topic.video as any;
+  const hasVideoUrl = Boolean(rawVideo?.videoUrl && String(rawVideo.videoUrl).trim());
+  const hasLessons =
+    Array.isArray(rawVideo?.lessons) && rawVideo.lessons.some((l: any) => Boolean(l?.videoUrl));
+  const hasChapters = Array.isArray(rawVideo?.chapters) && rawVideo.chapters.length > 0;
+  const hasVideoContent = Boolean(rawVideo && (hasVideoUrl || hasLessons || hasChapters));
 
-  // Handle case: User does NOT have access to watch video
-  if (!video.hasAccess) {
+  // Explicit subscription block from backend/payload
+  if (rawVideo?.hasAccess === false) {
     return (
       <div className="w-full p-6 sm:p-8 rounded-2xl bg-amber-50/70 border border-amber-200/80 shadow-inner flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left animate-in fade-in duration-200">
         <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0 shadow-2xs">
@@ -45,6 +57,36 @@ export const TopicVideoDrawer: React.FC<TopicVideoDrawerProps> = ({ topic, subje
       </div>
     );
   }
+
+  if (!hasVideoContent) {
+    return (
+      <TopicResourceEmptyState
+        icon={Video}
+        title="No Result"
+        description="Video lecture has not been uploaded for this chapter yet."
+      />
+    );
+  }
+
+  const video = {
+    title: rawVideo?.title || topic.title,
+    faculty: rawVideo?.faculty || 'Notutorr IAS Faculty',
+    facultyDesignation: rawVideo?.facultyDesignation || 'UPSC CSE Mentor',
+    duration: rawVideo?.duration || `${topic.estimatedMinutes || 45} mins`,
+    hasAccess: true,
+    videoUrl: rawVideo?.videoUrl || rawVideo?.lessons?.find((l: any) => l?.videoUrl)?.videoUrl,
+    chapters: Array.isArray(rawVideo?.chapters) ? rawVideo.chapters : [],
+  };
+
+  const isEmbedUrl = (url?: string) =>
+    Boolean(url && (url.includes('youtube.com') || url.includes('youtu.be') || url.includes('vimeo.com') || url.includes('/embed/')));
+
+  const toEmbedUrl = (url: string) => {
+    if (url.includes('/embed/')) return url;
+    const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+    if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+    return url;
+  };
 
   return (
     <div className="w-full rounded-2xl bg-slate-950 text-white overflow-hidden shadow-2xl border border-slate-800 animate-in fade-in duration-200">
@@ -89,7 +131,27 @@ export const TopicVideoDrawer: React.FC<TopicVideoDrawerProps> = ({ topic, subje
       </div>
 
       {/* Main Video Screen Container */}
-      <div className="relative aspect-video sm:aspect-21/9 w-full bg-radial from-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden group">
+      {video.videoUrl ? (
+        <div className="relative aspect-video w-full bg-black">
+          {isEmbedUrl(video.videoUrl) ? (
+            <iframe
+              src={toEmbedUrl(video.videoUrl)}
+              title={video.title}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <video
+              src={video.videoUrl}
+              controls
+              className="w-full h-full"
+              onEnded={() => onMarkWatched?.(100)}
+            />
+          )}
+        </div>
+      ) : (
+        <div className="relative aspect-video sm:aspect-21/9 w-full bg-radial from-slate-900 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none overflow-hidden group">
         {/* Decorative Grid Lines */}
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
 
@@ -149,6 +211,38 @@ export const TopicVideoDrawer: React.FC<TopicVideoDrawerProps> = ({ topic, subje
           </div>
         </div>
       </div>
+      )}
+
+      {/* Watch Progress & Mark Watched Bar */}
+      <div className="px-4 sm:px-6 py-3 bg-slate-900/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-slate-300">
+          {isWatched ? (
+            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+              <CheckCircle2 className="w-4 h-4" />
+              Lesson watched & progress saved
+            </span>
+          ) : (
+            <span className="text-slate-400">
+              Complete watching this lecture to update your chapter progress.
+            </span>
+          )}
+        </div>
+        {onMarkWatched && (
+          <button
+            type="button"
+            onClick={() => onMarkWatched(100)}
+            disabled={isWatched}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              isWatched
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-default'
+                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{isWatched ? 'Watched' : 'Mark Lesson Watched'}</span>
+          </button>
+        )}
+      </div>
 
       {/* Lecture Chapters Index */}
       {video.chapters && video.chapters.length > 0 && (
@@ -157,7 +251,7 @@ export const TopicVideoDrawer: React.FC<TopicVideoDrawerProps> = ({ topic, subje
             Lecture Timestamps & Key Chapters:
           </div>
           <div className="flex flex-wrap gap-2">
-            {video.chapters.map((ch, idx) => (
+            {video.chapters.map((ch: { time: string; title: string }, idx: number) => (
               <button
                 key={ch.time}
                 type="button"

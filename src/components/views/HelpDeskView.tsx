@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   PlaySquare,
   CreditCard,
@@ -16,6 +16,7 @@ import {
   Check,
   LucideIcon,
   HelpCircle,
+  X,
 } from 'lucide-react';
 import { HELP_CATEGORIES } from '../../data/helpDeskData';
 import { HelpCategoryId, HelpCategoryItem, SubmittedTicket } from '../../types/helpDesk';
@@ -23,6 +24,7 @@ import { CustomerSupportIllustration } from './help/CustomerSupportIllustration'
 import { RaiseTicketModal } from './help/RaiseTicketModal';
 import { CategoryFaqModal } from './help/CategoryFaqModal';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
+import { apiClient } from '../../services/apiClient';
 
 export const HelpDeskView: React.FC = () => {
   // Search & Filter
@@ -37,6 +39,34 @@ export const HelpDeskView: React.FC = () => {
 
   // Success Toasts
   const [actionToast, setActionToast] = useState<string | null>(null);
+
+  // My Tickets state (persisted in backend + local)
+  const [myTickets, setMyTickets] = useState<SubmittedTicket[]>([]);
+  const [isMyTicketsOpen, setIsMyTicketsOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .get<{ success: boolean; tickets?: any[] }>('/help-desk/tickets')
+      .then((res) => {
+        if (!active || !res?.tickets) return;
+        const mapped: SubmittedTicket[] = res.tickets.map((t) => ({
+          ticketId: t.id,
+          category: t.category,
+          subject: t.subject,
+          description: t.description,
+          priority: t.priority || 'Normal',
+          createdAt: t.created_at ? new Date(t.created_at).toLocaleDateString() : 'Recent',
+          status: t.status || 'Open',
+          attachmentName: t.attachment_name || undefined,
+        }));
+        setMyTickets(mapped);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setActionToast(msg);
@@ -103,6 +133,7 @@ export const HelpDeskView: React.FC = () => {
   };
 
   const handleSubmittedTicket = (ticket: SubmittedTicket) => {
+    setMyTickets((prev) => [ticket, ...prev.filter((t) => t.ticketId !== ticket.ticketId)]);
     showToast(`Support Ticket ${ticket.ticketId} logged successfully!`);
   };
 
@@ -129,6 +160,15 @@ export const HelpDeskView: React.FC = () => {
             <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/80">
               UPSC Support Hub
             </span>
+            {myTickets.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsMyTicketsOpen(true)}
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition-colors cursor-pointer"
+              >
+                My Tickets ({myTickets.length})
+              </button>
+            )}
           </div>
 
           <p className="text-xs text-slate-500 font-medium mt-0.5 max-w-xl leading-relaxed">
@@ -356,6 +396,51 @@ export const HelpDeskView: React.FC = () => {
         initialCategory={ticketCategory}
         onSubmitTicket={handleSubmittedTicket}
       />
+
+      {/* 3. My Tickets Drawer */}
+      {isMyTicketsOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setIsMyTicketsOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Ticket className="w-4 h-4 text-orange-400" />
+                <h3 className="text-sm font-bold">My Support Tickets ({myTickets.length})</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMyTicketsOpen(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto space-y-3">
+              {myTickets.map((t) => (
+                <div key={t.ticketId} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-black text-blue-700">{t.ticketId}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      {t.status}
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900">{t.subject}</p>
+                  <p className="text-[11px] text-slate-600 line-clamp-2">{t.description}</p>
+                  <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                    <span>Priority: {t.priority}</span>
+                    <span>{t.createdAt}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

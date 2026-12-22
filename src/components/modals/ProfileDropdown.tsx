@@ -175,7 +175,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
                   className="w-full px-4 py-2 hover:bg-[#F7F8FA] flex items-center gap-2.5 text-left transition-colors"
                 >
                   <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>24/7 AI UPSC Tutor</span>
+                  <span>Notutorr Mentor (24/7 UPSC)</span>
                 </button>
 
                 <button

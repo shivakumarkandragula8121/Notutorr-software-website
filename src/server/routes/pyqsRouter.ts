@@ -7,9 +7,13 @@ export const pyqsRouter = Router();
 
 // GET all PYQ questions
 pyqsRouter.get('/', (req: Request, res: Response) => {
-  const { category, prelimsType, year, paper, subject } = req.query;
+  const { category, prelimsType, year, paper, subject, examId } = req.query;
   let list = db.get().pyqs;
 
+  if (examId && examId !== 'all') {
+    const target = String(examId).toUpperCase();
+    list = list.filter((p) => String(p.examId || 'UPSC_CSE').toUpperCase() === target);
+  }
   if (category) {
     list = list.filter((p) => (p.category || p.examType) === String(category));
   }
@@ -95,6 +99,14 @@ pyqsRouter.put('/:id', (req: Request, res: Response) => {
 
   if (!updated) return res.status(404).json({ success: false, message: 'Question not found' });
   res.json({ success: true, data: updated });
+});
+
+// DELETE all PYQ questions (clear archive)
+pyqsRouter.delete('/', (_req: Request, res: Response) => {
+  db.update((draft) => {
+    draft.pyqs = [];
+  });
+  res.json({ success: true, message: 'All PYQ questions cleared successfully' });
 });
 
 // DELETE PYQ question

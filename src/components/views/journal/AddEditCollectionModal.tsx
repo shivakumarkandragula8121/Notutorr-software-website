@@ -54,24 +54,24 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-sm bg-[#FAF8F5] rounded-3xl shadow-2xl border border-[#EAE5E0] overflow-hidden transform transition-all animate-in zoom-in-95 duration-150"
+        className="w-full max-w-sm bg-[#101319] rounded-3xl shadow-2xl border border-[#293A52] overflow-hidden transform transition-all animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5E0] bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#293A52] bg-[#141B26]">
           <div className="flex items-center gap-2">
-            <FolderPlus className="w-4 h-4 text-[#80563E]" />
-            <h3 className="font-serif text-base font-bold text-[#262321]">
+            <FolderPlus className="w-4 h-4 text-[#3294FF]" />
+            <h3 className="font-serif text-base font-bold text-[#F4F7FC]">
               {editingCollection ? 'Edit Collection' : 'New Collection'}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -80,13 +80,13 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-2.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
+            <div className="p-2.5 text-xs font-semibold text-rose-400 bg-rose-500/15 border border-rose-500/30 rounded-xl">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-[#262321] mb-1.5">
+            <label className="block text-xs font-bold text-[#F4F7FC] mb-1.5">
               Collection Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -98,13 +98,13 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
                 if (error) setError('');
               }}
               placeholder="e.g. Creative Projects, Gratitude Log"
-              className="w-full h-10 px-3 text-sm rounded-xl border border-[#EAE5E0] bg-white text-[#262321] focus:outline-hidden focus:ring-2 focus:ring-[#80563E]/20 focus:border-[#80563E]"
+              className="w-full h-10 px-3 text-sm rounded-xl border border-[#293A52] bg-[#141B26] text-[#F4F7FC] placeholder-[#778397] focus:outline-hidden focus:ring-2 focus:ring-[#1677F8]/30 focus:border-[#1677F8]"
               autoFocus
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#262321] mb-1.5">Choose Icon</label>
+            <label className="block text-xs font-bold text-[#F4F7FC] mb-1.5">Choose Icon</label>
             <div className="flex items-center gap-2 flex-wrap">
               {COMMON_EMOJIS.map((emoji) => (
                 <button
@@ -113,8 +113,8 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
                   onClick={() => setIcon(emoji)}
                   className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center transition-all cursor-pointer ${
                     icon === emoji
-                      ? 'bg-[#EDE0D4] border-2 border-[#80563E] shadow-2xs scale-105'
-                      : 'bg-white border border-[#EAE5E0] hover:bg-slate-50'
+                      ? 'bg-[#1677F8]/20 border-2 border-[#1677F8] shadow-2xs scale-105'
+                      : 'bg-[#141B26] border border-[#293A52] hover:bg-[#172235]'
                   }`}
                 >
                   {emoji}
@@ -124,7 +124,7 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#262321] mb-1.5">Accent Color</label>
+            <label className="block text-xs font-bold text-[#F4F7FC] mb-1.5">Accent Color</label>
             <div className="flex items-center gap-2">
               {COMMON_COLORS.map((c) => (
                 <button
@@ -132,7 +132,7 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
                   key={c}
                   onClick={() => setColor(c)}
                   className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
-                    color === c ? 'border-slate-800 scale-110 shadow-xs' : 'border-white'
+                    color === c ? 'border-white scale-110 shadow-xs' : 'border-[#293A52]'
                   }`}
                   style={{ backgroundColor: c }}
                 />
@@ -140,17 +140,17 @@ export const AddEditCollectionModal: React.FC<AddEditCollectionModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#EAE5E0]">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#293A52]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-[#89837D] hover:bg-slate-200/50 rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[#A6B1C2] hover:bg-[#172235] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-[#80563E] hover:bg-[#6e4833] rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="px-5 py-2 text-xs font-bold text-white bg-[#1677F8] hover:bg-[#1365D6] rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               {editingCollection ? 'Save' : 'Create'}
             </button>

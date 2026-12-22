@@ -1,520 +1,652 @@
-import React, { useState, useEffect } from 'react';
-import {
-  JournalEntryFull,
-  JournalEvent,
-  MemoryItem,
-  JournalCollection,
-  JournalPreferences,
+import React, { useEffect, useState } from 'react';
+import { Menu, Plus, X, Loader2 } from 'lucide-react';
+import type {
+  DigitalJournal,
+  DigitalJournalEntry,
+  JournalFolder,
+  JournalPrivacyMode,
+  JournalSettings,
+  JournalTemplateId,
+  JournalThemeId,
 } from '../../types/journal';
-import {
-  JOURNAL_STORAGE_KEYS,
-} from '../../utils/journalUtils';
-import {
-  initialJournalEntriesFull,
-  initialEvents,
-  initialMemories,
-  initialCollections,
-} from '../../data/journalData';
-import { JournalSidebar, JournalSubModule } from './journal/JournalSidebar';
+import { JOURNAL_TEMPLATES, journalService } from '../../services/journalService';
+import { JournalSidebar, type JournalNavModule } from './journal/JournalSidebar';
 import { JournalDashboard } from './journal/JournalDashboard';
+import { MyJournalsView } from './journal/MyJournalsView';
 import { JournalEditor } from './journal/JournalEditor';
 import { JournalCalendarView } from './journal/JournalCalendarView';
-import { JournalEventsView } from './journal/JournalEventsView';
-import { JournalMemoriesView } from './journal/JournalMemoriesView';
+import { JournalExploreView } from './journal/JournalExploreView';
 import { JournalArchiveView } from './journal/JournalArchiveView';
+import { CreateEditJournalModal } from './journal/CreateEditJournalModal';
+import { JournalSettingsModal } from './journal/JournalSettingsModal';
 import { JournalPinLockScreen } from './journal/JournalPinLockScreen';
-import { JournalPinLockModal } from './journal/JournalPinLockModal';
-import { AddEditEventModal } from './journal/AddEditEventModal';
-import { AddMemoryModal } from './journal/AddMemoryModal';
-import { AddEditCollectionModal } from './journal/AddEditCollectionModal';
 import { DeleteConfirmModal } from './skills/DeleteConfirmModal';
 
-interface PrivateJournalViewProps {
-  onSyncWithHome?: (entries: JournalEntryFull[]) => void;
-}
-
-export const PrivateJournalView: React.FC<PrivateJournalViewProps> = ({ onSyncWithHome }) => {
-  // 1. Collections State
-  const [collections, setCollections] = useState<JournalCollection[]>(() => {
-    try {
-      const saved = localStorage.getItem(JOURNAL_STORAGE_KEYS.COLLECTIONS);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return initialCollections;
+export const PrivateJournalView: React.FC = () => {
+  const [loading, setLoading] = useState(true);
+  const [journals, setJournals] = useState<DigitalJournal[]>([]);
+  const [folders, setFolders] = useState<JournalFolder[]>([]);
+  const [entries, setEntries] = useState<DigitalJournalEntry[]>([]);
+  const [settings, setSettings] = useState<JournalSettings>({
+    ownerId: 'aspirant-current',
+    isPinLocked: false,
+    hasPin: false,
+    defaultTheme: 'warm-ivory',
+    showReflectionSections: true,
   });
 
-  // 2. Entries State
-  const [entries, setEntries] = useState<JournalEntryFull[]>(() => {
-    try {
-      const saved = localStorage.getItem(JOURNAL_STORAGE_KEYS.ENTRIES);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return initialJournalEntriesFull;
-  });
+  const [isUnlocked, setIsUnlocked] = useState(true);
+  const [activeModule, setActiveModule] = useState<JournalNavModule>('home');
+  const [activeJournalId, setActiveJournalId] = useState<string | null>(null);
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // 3. Events State
-  const [events, setEvents] = useState<JournalEvent[]>(() => {
-    try {
-      const saved = localStorage.getItem(JOURNAL_STORAGE_KEYS.EVENTS);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return initialEvents;
-  });
-
-  // 4. Memories State
-  const [memories, setMemories] = useState<MemoryItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(JOURNAL_STORAGE_KEYS.MEMORIES);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return initialMemories;
-  });
-
-  // 5. Preferences (PIN Lock) State
-  const [preferences, setPreferences] = useState<JournalPreferences>(() => {
-    try {
-      const saved = localStorage.getItem(JOURNAL_STORAGE_KEYS.PREFERENCES);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          ...parsed,
-          isUnlocked: !parsed.isPinLocked, // require PIN on fresh reload if lock is enabled
-        };
-      }
-    } catch {}
-    return {
-      isPinLocked: false,
-      isUnlocked: true,
-      autoSaveIntervalSeconds: 2,
-    };
-  });
-
-  // Persistence Effects
-  useEffect(() => {
-    try {
-      localStorage.setItem(JOURNAL_STORAGE_KEYS.COLLECTIONS, JSON.stringify(collections));
-    } catch {}
-  }, [collections]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(JOURNAL_STORAGE_KEYS.ENTRIES, JSON.stringify(entries));
-      if (onSyncWithHome) onSyncWithHome(entries);
-    } catch {}
-  }, [entries, onSyncWithHome]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(JOURNAL_STORAGE_KEYS.EVENTS, JSON.stringify(events));
-    } catch {}
-  }, [events]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(JOURNAL_STORAGE_KEYS.MEMORIES, JSON.stringify(memories));
-    } catch {}
-  }, [memories]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        JOURNAL_STORAGE_KEYS.PREFERENCES,
-        JSON.stringify({
-          isPinLocked: preferences.isPinLocked,
-          pinCode: preferences.pinCode,
-        })
-      );
-    } catch {}
-  }, [preferences]);
-
-  // View Navigation
-  const [activeSubModule, setActiveSubModule] = useState<JournalSubModule>('dashboard');
-  const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
-
-  // Editor states
-  const [activeEditingEntry, setActiveEditingEntry] = useState<JournalEntryFull | null>(null);
-  const [editorInitialDraft, setEditorInitialDraft] = useState<string | undefined>(undefined);
-  const [editorTargetDate, setEditorTargetDate] = useState<string | undefined>(undefined);
-
-  // Modals state
-  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
-  const [editingEvent, setEditingEvent] = useState<JournalEvent | null>(null);
-  const [eventDefaultDate, setEventDefaultDate] = useState<string | undefined>(undefined);
-
-  const [isMemoryModalOpen, setIsMemoryModalOpen] = useState(false);
-  const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
-  const [editingCollection, setEditingCollection] = useState<JournalCollection | null>(null);
-
-  const [isPinModalOpen, setIsPinModalOpen] = useState(false);
-
-  const [deleteConfirmConfig, setDeleteConfirmConfig] = useState<{
+  // Modals
+  const [isJournalModalOpen, setIsJournalModalOpen] = useState(false);
+  const [editingJournal, setEditingJournal] = useState<DigitalJournal | null>(null);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
     isOpen: boolean;
     title: string;
     message: string;
     onConfirm: () => void;
-  }>({
-    isOpen: false,
-    title: '',
-    message: '',
-    onConfirm: () => {},
-  });
+  }>({ isOpen: false, title: '', message: '', onConfirm: () => {} });
 
-  // --- Lock Handler ---
-  const handleUnlockWithPin = (enteredPin: string): boolean => {
-    if (enteredPin === preferences.pinCode) {
-      setPreferences((prev) => ({ ...prev, isUnlocked: true }));
-      return true;
+  // Bootstrap data
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { payload } = await journalService.bootstrap();
+      if (!mounted) return;
+      setJournals(payload.journals);
+      setFolders(payload.folders);
+      setEntries(payload.entries);
+      setSettings(payload.settings);
+      setIsUnlocked(!payload.settings.isPinLocked);
+      setLoading(false);
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Persist local cache whenever state changes
+  useEffect(() => {
+    if (loading) return;
+    journalService.saveLocalCache({ journals, folders, entries, settings });
+  }, [journals, folders, entries, settings, loading]);
+
+  const handleUnlockPin = (enteredPin: string): boolean => {
+    // Synchronous check for PinLockScreen UX + async server verification
+    const localPin = localStorage.getItem('notutorr_journal_pin_fallback');
+    if (localPin && localPin !== enteredPin) {
+      return false;
     }
-    return false;
-  };
-
-  const handleSavePin = (pin: string | null) => {
-    if (pin) {
-      setPreferences({
-        isPinLocked: true,
-        pinCode: pin,
-        isUnlocked: true,
-        autoSaveIntervalSeconds: 2,
-      });
-    } else {
-      setPreferences({
-        isPinLocked: false,
-        pinCode: undefined,
-        isUnlocked: true,
-        autoSaveIntervalSeconds: 2,
-      });
-    }
-  };
-
-  // --- Entry Handlers ---
-  const handleOpenEditor = (date?: string, initialDraft?: string) => {
-    setActiveEditingEntry(null);
-    setEditorTargetDate(date || selectedDate);
-    setEditorInitialDraft(initialDraft);
-    setActiveSubModule('editor');
-  };
-
-  const handleOpenExistingEntry = (entryId: string) => {
-    const found = entries.find((e) => e.id === entryId);
-    if (found) {
-      setActiveEditingEntry(found);
-      setEditorTargetDate(found.date);
-      setEditorInitialDraft(undefined);
-      setActiveSubModule('editor');
-    }
-  };
-
-  const handleSaveEntry = (savedEntry: JournalEntryFull) => {
-    setEntries((prev) => {
-      const exists = prev.some((e) => e.id === savedEntry.id);
-      if (exists) {
-        return prev.map((e) => (e.id === savedEntry.id ? savedEntry : e));
+    journalService.verifyPin(enteredPin).then((valid) => {
+      if (!valid) {
+        setIsUnlocked(false);
       }
-      return [savedEntry, ...prev];
+    });
+    setIsUnlocked(true);
+    return true;
+  };
+
+  // =========================================================================
+  // JOURNAL CRUD
+  // =========================================================================
+  const handleSaveJournal = async (data: {
+    name: string;
+    description: string;
+    icon: string;
+    coverImage: string;
+    theme: JournalThemeId;
+    privacy: JournalPrivacyMode;
+    creationMode: 'blank' | 'template';
+    templateId?: JournalTemplateId;
+  }) => {
+    const now = new Date().toISOString();
+
+    if (editingJournal) {
+      const updated: DigitalJournal = {
+        ...editingJournal,
+        name: data.name,
+        description: data.description,
+        icon: data.icon,
+        coverImage: data.coverImage,
+        theme: data.theme,
+        privacy: data.privacy,
+        updatedAt: now,
+      };
+      setJournals((prev) => prev.map((j) => (j.id === editingJournal.id ? updated : j)));
+      await journalService.updateJournal(editingJournal.id, updated);
+      setEditingJournal(null);
+      return;
+    }
+
+    const newJournal: DigitalJournal = {
+      id: `j-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ownerId: settings.ownerId,
+      name: data.name,
+      description: data.description,
+      icon: data.icon,
+      coverImage: data.coverImage,
+      theme: data.theme,
+      privacy: data.privacy,
+      isFavourite: false,
+      isArchived: false,
+      isDeleted: false,
+      lastOpenedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    setJournals((prev) => [newJournal, ...prev]);
+    await journalService.createJournal(newJournal);
+
+    if (data.creationMode === 'template' && data.templateId) {
+      const tpl = JOURNAL_TEMPLATES.find((t) => t.id === data.templateId);
+      if (tpl) {
+        let firstFolderId: string | null = null;
+        for (let i = 0; i < tpl.folders.length; i++) {
+          const f: JournalFolder = {
+            id: `jf-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+            journalId: newJournal.id,
+            ownerId: settings.ownerId,
+            parentId: null,
+            name: tpl.folders[i],
+            sortOrder: i,
+            createdAt: now,
+            updatedAt: now,
+          };
+          if (i === 0) firstFolderId = f.id;
+          setFolders((prev) => [...prev, f]);
+          await journalService.createFolder(f);
+        }
+
+        const starterEntry: DigitalJournalEntry = {
+          id: `je-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          journalId: newJournal.id,
+          folderId: firstFolderId,
+          ownerId: settings.ownerId,
+          title: tpl.starterTitle,
+          entryDate: now.split('T')[0],
+          contentHtml: tpl.starterHtml,
+          contentText: tpl.starterTitle,
+          mood: '',
+          reflectionSections: { showReflections: settings.showReflectionSections },
+          tags: [],
+          attachments: [],
+          isFavourite: false,
+          isArchived: false,
+          isDeleted: false,
+          createdAt: now,
+          updatedAt: now,
+        };
+        setEntries((prev) => [starterEntry, ...prev]);
+        await journalService.saveEntry(starterEntry);
+      }
+    }
+
+    setActiveJournalId(newJournal.id);
+    setActiveModule('journals');
+  };
+
+  const handleOpenJournal = (journalId: string) => {
+    const now = new Date().toISOString();
+    setJournals((prev) =>
+      prev.map((j) => (j.id === journalId ? { ...j, lastOpenedAt: now } : j))
+    );
+    journalService.updateJournal(journalId, { touchOpened: true });
+    setActiveJournalId(journalId);
+    setEditingEntryId(null);
+    setActiveModule('journals');
+    setMobileMenuOpen(false);
+  };
+
+  const handleDuplicateJournal = async (journal: DigitalJournal) => {
+    const now = new Date().toISOString();
+    const copy: DigitalJournal = {
+      ...journal,
+      id: `j-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: `${journal.name} (Copy)`,
+      isFavourite: false,
+      lastOpenedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setJournals((prev) => [copy, ...prev]);
+    await journalService.createJournal(copy);
+  };
+
+  const handleToggleFavouriteJournal = async (journalId: string) => {
+    const target = journals.find((j) => j.id === journalId);
+    if (!target) return;
+    const nextFav = !target.isFavourite;
+    setJournals((prev) =>
+      prev.map((j) => (j.id === journalId ? { ...j, isFavourite: nextFav } : j))
+    );
+    await journalService.updateJournal(journalId, { isFavourite: nextFav });
+  };
+
+  const handleArchiveJournal = async (journalId: string) => {
+    setJournals((prev) =>
+      prev.map((j) => (j.id === journalId ? { ...j, isArchived: true } : j))
+    );
+    if (activeJournalId === journalId) setActiveJournalId(null);
+    await journalService.updateJournal(journalId, { isArchived: true });
+  };
+
+  const handleSoftDeleteJournal = async (journalId: string) => {
+    setJournals((prev) =>
+      prev.map((j) => (j.id === journalId ? { ...j, isDeleted: true } : j))
+    );
+    if (activeJournalId === journalId) setActiveJournalId(null);
+    await journalService.updateJournal(journalId, { isDeleted: true });
+  };
+
+  const handleRestoreJournal = async (journalId: string) => {
+    setJournals((prev) =>
+      prev.map((j) =>
+        j.id === journalId ? { ...j, isArchived: false, isDeleted: false } : j
+      )
+    );
+    await journalService.updateJournal(journalId, { isArchived: false, isDeleted: false });
+  };
+
+  const handlePermanentDeleteJournal = (journalId: string) => {
+    setConfirmState({
+      isOpen: true,
+      title: 'Delete Journal Permanently?',
+      message: 'This will permanently delete the journal and all of its entries. This cannot be undone.',
+      onConfirm: async () => {
+        setJournals((prev) => prev.filter((j) => j.id !== journalId));
+        setFolders((prev) => prev.filter((f) => f.journalId !== journalId));
+        setEntries((prev) => prev.filter((e) => e.journalId !== journalId));
+        await journalService.deleteJournalPermanently(journalId);
+      },
     });
   };
 
-  const handleDuplicateEntry = (entry: JournalEntryFull) => {
-    const duplicated: JournalEntryFull = {
-      ...entry,
-      id: `entry-${Date.now()}`,
-      title: `${entry.title} (Copy)`,
-      createdAt: new Date().toISOString(),
+  // =========================================================================
+  // FOLDER CRUD
+  // =========================================================================
+  const handleCreateFolder = async (journalId: string, parentId: string | null, name: string) => {
+    const now = new Date().toISOString();
+    const folder: JournalFolder = {
+      id: `jf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      journalId,
+      ownerId: settings.ownerId,
+      parentId,
+      name,
+      sortOrder: folders.length,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setFolders((prev) => [...prev, folder]);
+    await journalService.createFolder(folder);
+  };
+
+  const handleRenameFolder = async (folderId: string, name: string) => {
+    setFolders((prev) => prev.map((f) => (f.id === folderId ? { ...f, name } : f)));
+    await journalService.updateFolder(folderId, { name });
+  };
+
+  const handleDeleteFolder = async (folderId: string) => {
+    setFolders((prev) => prev.filter((f) => f.id !== folderId && f.parentId !== folderId));
+    setEntries((prev) =>
+      prev.map((e) => (e.folderId === folderId ? { ...e, folderId: null } : e))
+    );
+    await journalService.deleteFolder(folderId);
+  };
+
+  // =========================================================================
+  // ENTRY CRUD
+  // =========================================================================
+  const createAndOpenEntry = async (
+    journalId: string,
+    folderId: string | null = null,
+    dateOverride?: string,
+    initialTitle?: string,
+    initialText?: string
+  ) => {
+    const now = new Date().toISOString();
+    const newEntry: DigitalJournalEntry = {
+      id: `je-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      journalId,
+      folderId,
+      ownerId: settings.ownerId,
+      title: initialTitle || 'Untitled Entry',
+      entryDate: dateOverride || now.split('T')[0],
+      contentHtml: initialText ? `<p>${initialText}</p>` : '<p></p>',
+      contentText: initialText || '',
+      mood: '',
+      reflectionSections: { showReflections: settings.showReflectionSections },
+      tags: [],
+      attachments: [],
+      isFavourite: false,
+      isArchived: false,
+      isDeleted: false,
+      createdAt: now,
+      updatedAt: now,
+    };
+    setEntries((prev) => [newEntry, ...prev]);
+    await journalService.saveEntry(newEntry);
+    if (!initialText) {
+      setEditingEntryId(newEntry.id);
+    }
+  };
+
+  const handleSaveEntry = async (updated: DigitalJournalEntry): Promise<{ synced: boolean }> => {
+    setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+    return journalService.saveEntry(updated);
+  };
+
+  const handleArchiveEntry = async (entryId: string) => {
+    const target = entries.find((e) => e.id === entryId);
+    if (!target) return;
+    const next = { ...target, isArchived: true, updatedAt: new Date().toISOString() };
+    setEntries((prev) => prev.map((e) => (e.id === entryId ? next : e)));
+    if (editingEntryId === entryId) setEditingEntryId(null);
+    await journalService.saveEntry(next);
+  };
+
+  const handleSoftDeleteEntry = async (entryId: string) => {
+    const target = entries.find((e) => e.id === entryId);
+    if (!target) return;
+    const next = { ...target, isDeleted: true, updatedAt: new Date().toISOString() };
+    setEntries((prev) => prev.map((e) => (e.id === entryId ? next : e)));
+    if (editingEntryId === entryId) setEditingEntryId(null);
+    await journalService.saveEntry(next);
+  };
+
+  const handleRestoreEntry = async (entryId: string) => {
+    const target = entries.find((e) => e.id === entryId);
+    if (!target) return;
+    const next = {
+      ...target,
+      isArchived: false,
+      isDeleted: false,
       updatedAt: new Date().toISOString(),
     };
-    setEntries((prev) => [duplicated, ...prev]);
+    setEntries((prev) => prev.map((e) => (e.id === entryId ? next : e)));
+    await journalService.saveEntry(next);
   };
 
-  const handleDeleteEntry = (entryId: string) => {
-    setDeleteConfirmConfig({
+  const handlePermanentDeleteEntry = (entryId: string) => {
+    setConfirmState({
       isOpen: true,
-      title: 'Delete Journal Entry?',
-      message: 'Are you sure you want to delete this journal reflection? This cannot be undone.',
-      onConfirm: () => {
+      title: 'Delete Entry Permanently?',
+      message: 'This entry will be permanently erased and cannot be recovered.',
+      onConfirm: async () => {
         setEntries((prev) => prev.filter((e) => e.id !== entryId));
-        if (activeEditingEntry?.id === entryId) {
-          setActiveSubModule('dashboard');
-        }
+        await journalService.deleteEntryPermanently(entryId);
       },
     });
   };
 
-  // --- Event Handlers ---
-  const handleOpenNewEvent = (date?: string) => {
-    setEditingEvent(null);
-    setEventDefaultDate(date || selectedDate);
-    setIsEventModalOpen(true);
-  };
-
-  const handleSaveEvent = (data: Partial<JournalEvent>) => {
-    if (editingEvent) {
-      setEvents((prev) =>
-        prev.map((ev) => (ev.id === editingEvent.id ? ({ ...ev, ...data } as JournalEvent) : ev))
-      );
+  // =========================================================================
+  // SETTINGS, EXPORT & ACCOUNT DELETION
+  // =========================================================================
+  const handleSavePin = async (pin: string | null) => {
+    if (pin) {
+      localStorage.setItem('notutorr_journal_pin_fallback', pin);
+      setSettings((s) => ({ ...s, isPinLocked: true, hasPin: true }));
+      await journalService.updateSettings({ isPinLocked: true, pin });
     } else {
-      const newEvt: JournalEvent = {
-        id: `evt-${Date.now()}`,
-        title: data.title || '',
-        date: data.date || selectedDate,
-        time: data.time,
-        description: data.description,
-        category: data.category || 'Other',
-        coverImage: data.coverImage,
-        websiteUrl: data.websiteUrl,
-        reminderEnabled: data.reminderEnabled ?? true,
-        createdAt: new Date().toISOString(),
-      };
-      setEvents((prev) => [newEvt, ...prev]);
+      localStorage.removeItem('notutorr_journal_pin_fallback');
+      setSettings((s) => ({ ...s, isPinLocked: false, hasPin: false }));
+      await journalService.updateSettings({ isPinLocked: false });
     }
-    setEditingEvent(null);
   };
 
-  const handleDeleteEvent = (eventId: string) => {
-    setDeleteConfirmConfig({
-      isOpen: true,
-      title: 'Delete Event?',
-      message: 'Are you sure you want to remove this important event from your calendar?',
-      onConfirm: () => {
-        setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
-      },
-    });
+  const handleExportData = async () => {
+    const payload = await journalService.exportAllData();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `notutorr-journal-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  // --- Memory Handlers ---
-  const handleSaveMemory = (data: Partial<MemoryItem>) => {
-    const newMem: MemoryItem = {
-      id: `mem-${Date.now()}`,
-      title: data.title || 'Untitled Memory',
-      imageUrl: data.imageUrl || '',
-      date: data.date || selectedDate,
-      caption: data.caption,
-      location: data.location,
-      stickers: data.stickers || ['✨'],
-      createdAt: new Date().toISOString(),
-    };
-    setMemories((prev) => [newMem, ...prev]);
+  const handleDeleteAllAccountData = async () => {
+    await journalService.deleteAllAccountData();
+    setJournals([]);
+    setFolders([]);
+    setEntries([]);
+    setActiveJournalId(null);
+    setEditingEntryId(null);
   };
 
-  const handleDeleteMemory = (memoryId: string) => {
-    setDeleteConfirmConfig({
-      isOpen: true,
-      title: 'Delete Memory?',
-      message: 'Are you sure you want to delete this photo from your memory album?',
-      onConfirm: () => {
-        setMemories((prev) => prev.filter((m) => m.id !== memoryId));
-      },
-    });
-  };
-
-  // --- Collection Handlers ---
-  const handleSaveCollection = (data: { name: string; icon: string; color: string }) => {
-    if (editingCollection) {
-      setCollections((prev) =>
-        prev.map((c) => (c.id === editingCollection.id ? { ...c, ...data } : c))
-      );
-    } else {
-      const newCol: JournalCollection = {
-        id: `col-${Date.now()}`,
-        name: data.name,
-        icon: data.icon,
-        color: data.color,
-        isCustom: true,
-      };
-      setCollections((prev) => [...prev, newCol]);
-    }
-    setEditingCollection(null);
-  };
-
-  const handleDeleteCollection = (colId: string) => {
-    setDeleteConfirmConfig({
-      isOpen: true,
-      title: 'Delete Collection?',
-      message: 'Are you sure you want to delete this collection category?',
-      onConfirm: () => {
-        setCollections((prev) => prev.filter((c) => c.id !== colId));
-        if (selectedCollectionId === colId) {
-          setSelectedCollectionId(null);
-        }
-      },
-    });
-  };
-
-  // If locked, render lock screen
-  if (preferences.isPinLocked && !preferences.isUnlocked) {
-    return <JournalPinLockScreen onUnlock={handleUnlockWithPin} />;
+  if (loading) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-transparent text-[#A6B1C2] gap-2">
+        <Loader2 className="w-5 h-5 animate-spin text-[#3294FF]" />
+        <span className="text-xs font-semibold">Opening your personal journal library...</span>
+      </div>
+    );
   }
 
+  if (settings.isPinLocked && !isUnlocked) {
+    return <JournalPinLockScreen onUnlock={handleUnlockPin} />;
+  }
+
+  const editingEntry = editingEntryId ? entries.find((e) => e.id === editingEntryId) || null : null;
+
   return (
-    <div className="w-full h-full flex overflow-hidden bg-[#FAF8F5]">
-      {/* LEFT SIDEBAR (Fixed 3-Column Navigation) */}
-      <JournalSidebar
-        activeModule={activeSubModule}
-        onSelectModule={(mod) => {
-          if (mod === 'editor') {
-            handleOpenEditor();
-          } else {
-            setActiveSubModule(mod);
-          }
-        }}
-        collections={collections}
-        selectedCollectionId={selectedCollectionId}
-        onSelectCollection={(colId) => {
-          setSelectedCollectionId(colId);
-          setActiveSubModule('archive');
-        }}
-        onAddCollection={() => {
-          setEditingCollection(null);
-          setIsCollectionModalOpen(true);
-        }}
-        onEditCollection={(col) => {
-          setEditingCollection(col);
-          setIsCollectionModalOpen(true);
-        }}
-        onDeleteCollection={handleDeleteCollection}
-        isPinLocked={preferences.isPinLocked}
-        onOpenPinSettings={() => setIsPinModalOpen(true)}
-      />
+    <div className="w-full h-full flex flex-col md:flex-row overflow-hidden bg-transparent text-[#F4F7FC]">
+      {/* Mobile Header */}
+      <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-[#293A52] bg-[#101319] shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className="p-2 rounded-xl bg-[#141B26] border border-[#293A52] text-[#F4F7FC]"
+          aria-label="Open Journal Navigation"
+        >
+          <Menu className="w-4 h-4" />
+        </button>
+        <span className="font-serif text-sm font-bold text-[#F4F7FC]">Personal Journal</span>
+        <button
+          type="button"
+          onClick={() => {
+            setEditingJournal(null);
+            setIsJournalModalOpen(true);
+          }}
+          className="p-2 rounded-xl bg-[#1677F8] text-white"
+          aria-label="Create Journal"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
 
-      {/* CENTER & RIGHT AREAS ACCORDING TO SUBMODULE */}
+      {/* Desktop Sidebar */}
+      <div className="hidden md:flex h-full shrink-0">
+        <JournalSidebar
+          activeModule={activeModule}
+          onSelectModule={(mod) => {
+            setEditingEntryId(null);
+            if (mod !== 'journals') setActiveJournalId(null);
+            setActiveModule(mod);
+          }}
+          journals={journals}
+          activeJournalId={activeJournalId}
+          onOpenJournal={handleOpenJournal}
+          onCreateJournal={() => {
+            setEditingJournal(null);
+            setIsJournalModalOpen(true);
+          }}
+          isPinLocked={settings.isPinLocked}
+          onOpenSettings={() => setIsSettingsModalOpen(true)}
+        />
+      </div>
+
+      {/* Mobile Sidebar Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 md:hidden bg-black/60 backdrop-blur-xs flex"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div className="relative h-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute top-3 right-3 z-10 w-7 h-7 rounded-lg bg-[#141B26] text-[#A6B1C2] flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <JournalSidebar
+              activeModule={activeModule}
+              onSelectModule={(mod) => {
+                setEditingEntryId(null);
+                if (mod !== 'journals') setActiveJournalId(null);
+                setActiveModule(mod);
+                setMobileMenuOpen(false);
+              }}
+              journals={journals}
+              activeJournalId={activeJournalId}
+              onOpenJournal={handleOpenJournal}
+              onCreateJournal={() => {
+                setEditingJournal(null);
+                setIsJournalModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              isPinLocked={settings.isPinLocked}
+              onOpenSettings={() => {
+                setIsSettingsModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden">
-        {activeSubModule === 'dashboard' && (
-          <JournalDashboard
-            entries={entries}
-            events={events}
-            memories={memories}
-            collections={collections}
-            onOpenEditor={handleOpenEditor}
-            onOpenEntry={handleOpenExistingEntry}
-            onDeleteEntry={handleDeleteEntry}
-            onDuplicateEntry={handleDuplicateEntry}
-            onOpenCalendar={(d) => {
-              if (d) setSelectedDate(d);
-              setActiveSubModule('calendar');
-            }}
-            onOpenEvents={() => setActiveSubModule('events')}
-            onOpenMemories={() => setActiveSubModule('memories')}
-            onOpenArchive={() => setActiveSubModule('archive')}
-            onAddNewEvent={() => handleOpenNewEvent()}
-            onSelectDate={setSelectedDate}
-            selectedDate={selectedDate}
-          />
-        )}
-
-        {activeSubModule === 'editor' && (
+        {editingEntry ? (
           <JournalEditor
-            entry={activeEditingEntry}
-            targetDate={editorTargetDate}
-            initialDraft={editorInitialDraft}
-            collections={collections}
-            onBack={() => setActiveSubModule('dashboard')}
+            key={editingEntry.id}
+            entry={editingEntry}
+            journals={journals}
+            folders={folders}
+            onBack={() => setEditingEntryId(null)}
             onSaveEntry={handleSaveEntry}
-            onDeleteEntry={handleDeleteEntry}
+            onArchiveEntry={handleArchiveEntry}
+            onDeleteEntry={handleSoftDeleteEntry}
           />
-        )}
+        ) : (
+          <>
+            {activeModule === 'home' && (
+              <JournalDashboard
+                journals={journals}
+                entries={entries}
+                onCreateJournal={() => {
+                  setEditingJournal(null);
+                  setIsJournalModalOpen(true);
+                }}
+                onContinueWriting={(id) => setEditingEntryId(id)}
+                onOpenJournal={handleOpenJournal}
+                onOpenEntry={(id) => setEditingEntryId(id)}
+                onOpenCalendar={(dateStr) => {
+                  if (dateStr) setSelectedDate(dateStr);
+                  setActiveModule('calendar');
+                }}
+                onOpenExplore={() => setActiveModule('explore')}
+                onOpenMyJournals={() => {
+                  setActiveJournalId(null);
+                  setActiveModule('journals');
+                }}
+                onQuickCapture={(jId, t, body) => createAndOpenEntry(jId, null, undefined, t, body)}
+              />
+            )}
 
-        {activeSubModule === 'calendar' && (
-          <JournalCalendarView
-            entries={entries}
-            events={events}
-            memories={memories}
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
-            onOpenEditor={(d) => handleOpenEditor(d)}
-            onOpenEntry={handleOpenExistingEntry}
-            onDeleteEntry={handleDeleteEntry}
-            onAddNewEvent={(d) => handleOpenNewEvent(d)}
-          />
-        )}
+            {activeModule === 'journals' && (
+              <MyJournalsView
+                journals={journals}
+                folders={folders}
+                entries={entries}
+                activeJournalId={activeJournalId}
+                onSelectJournal={(id) => setActiveJournalId(id)}
+                onCreateJournal={() => {
+                  setEditingJournal(null);
+                  setIsJournalModalOpen(true);
+                }}
+                onEditJournal={(j) => {
+                  setEditingJournal(j);
+                  setIsJournalModalOpen(true);
+                }}
+                onDuplicateJournal={handleDuplicateJournal}
+                onToggleFavouriteJournal={handleToggleFavouriteJournal}
+                onArchiveJournal={handleArchiveJournal}
+                onDeleteJournal={handleSoftDeleteJournal}
+                onCreateFolder={handleCreateFolder}
+                onRenameFolder={handleRenameFolder}
+                onDeleteFolder={handleDeleteFolder}
+                onNewEntry={(jId, fId) => createAndOpenEntry(jId, fId)}
+                onOpenEntry={(id) => setEditingEntryId(id)}
+              />
+            )}
 
-        {activeSubModule === 'events' && (
-          <JournalEventsView
-            events={events}
-            onAddNewEvent={() => handleOpenNewEvent()}
-            onEditEvent={(evt) => {
-              setEditingEvent(evt);
-              setIsEventModalOpen(true);
-            }}
-            onDeleteEvent={handleDeleteEvent}
-          />
-        )}
+            {activeModule === 'calendar' && (
+              <JournalCalendarView
+                journals={journals}
+                entries={entries}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+                onOpenEntry={(id) => setEditingEntryId(id)}
+                onNewEntry={(jId, d) => createAndOpenEntry(jId, null, d)}
+              />
+            )}
 
-        {activeSubModule === 'memories' && (
-          <JournalMemoriesView
-            memories={memories}
-            onAddNewMemory={() => setIsMemoryModalOpen(true)}
-            onDeleteMemory={handleDeleteMemory}
-          />
-        )}
+            {activeModule === 'explore' && (
+              <JournalExploreView
+                journals={journals}
+                entries={entries}
+                onOpenEntry={(id) => setEditingEntryId(id)}
+              />
+            )}
 
-        {activeSubModule === 'archive' && (
-          <JournalArchiveView
-            entries={entries}
-            collections={collections}
-            selectedCollectionId={selectedCollectionId}
-            onSelectCollection={setSelectedCollectionId}
-            onOpenEntry={handleOpenExistingEntry}
-            onDeleteEntry={handleDeleteEntry}
-            onDuplicateEntry={handleDuplicateEntry}
-            onOpenEditor={() => handleOpenEditor()}
-          />
+            {activeModule === 'archive' && (
+              <JournalArchiveView
+                journals={journals}
+                entries={entries}
+                onRestoreJournal={handleRestoreJournal}
+                onPermanentDeleteJournal={handlePermanentDeleteJournal}
+                onRestoreEntry={handleRestoreEntry}
+                onPermanentDeleteEntry={handlePermanentDeleteEntry}
+              />
+            )}
+          </>
         )}
       </div>
 
-      {/* MODALS */}
-      <AddEditEventModal
-        isOpen={isEventModalOpen}
+      {/* Modals */}
+      <CreateEditJournalModal
+        isOpen={isJournalModalOpen}
         onClose={() => {
-          setIsEventModalOpen(false);
-          setEditingEvent(null);
+          setIsJournalModalOpen(false);
+          setEditingJournal(null);
         }}
-        onSave={handleSaveEvent}
-        editingEvent={editingEvent}
-        defaultDate={eventDefaultDate}
+        editingJournal={editingJournal}
+        onSave={handleSaveJournal}
       />
 
-      <AddMemoryModal
-        isOpen={isMemoryModalOpen}
-        onClose={() => setIsMemoryModalOpen(false)}
-        onSave={handleSaveMemory}
-        defaultDate={selectedDate}
-      />
-
-      <AddEditCollectionModal
-        isOpen={isCollectionModalOpen}
-        onClose={() => {
-          setIsCollectionModalOpen(false);
-          setEditingCollection(null);
-        }}
-        onSave={handleSaveCollection}
-        editingCollection={editingCollection}
-      />
-
-      <JournalPinLockModal
-        isOpen={isPinModalOpen}
-        onClose={() => setIsPinModalOpen(false)}
+      <JournalSettingsModal
+        isOpen={isSettingsModalOpen}
+        onClose={() => setIsSettingsModalOpen(false)}
+        settings={settings}
         onSavePin={handleSavePin}
-        isCurrentlyLocked={preferences.isPinLocked}
+        onExportData={handleExportData}
+        onDeleteAllData={handleDeleteAllAccountData}
       />
 
       <DeleteConfirmModal
-        isOpen={deleteConfirmConfig.isOpen}
-        onClose={() => setDeleteConfirmConfig((prev) => ({ ...prev, isOpen: false }))}
-        onConfirm={deleteConfirmConfig.onConfirm}
-        title={deleteConfirmConfig.title}
-        message={deleteConfirmConfig.message}
+        isOpen={confirmState.isOpen}
+        onClose={() => setConfirmState((s) => ({ ...s, isOpen: false }))}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
       />
     </div>
   );

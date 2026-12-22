@@ -2,19 +2,23 @@ import React from 'react';
 import {
   Home,
   CalendarCheck2,
+  Download,
   GraduationCap,
   BookOpen,
   Newspaper,
   FileQuestion,
   CheckSquare,
   LineChart,
+  ClipboardCheck,
   Users2,
+  Sun,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Sparkles,
 } from 'lucide-react';
 import { NavigationModuleId, NavItemConfig, AspirantProfile } from '../../types';
-import { NOTUTORR_LOGO, NOTUTORR_LOGO_FALLBACK } from '../../assets';
+import { NOTUTORR_LOGO, NOTUTORR_LOGO_FALLBACK, SIDEBAR_ADMIN_BUILDING } from '../../assets';
 import { SidebarAccountMenu } from './SidebarAccountMenu';
 
 interface SidebarProps {
@@ -29,6 +33,7 @@ interface SidebarProps {
   onOpenHabits: () => void;
   onOpenSkills: () => void;
   onOpenJournal: () => void;
+  onOpenPerformance: () => void;
   onOpenTerms: () => void;
   onOpenPrivacy: () => void;
   onOpenAdminDashboard?: () => void;
@@ -41,7 +46,7 @@ export interface PixarNavItemConfig extends NavItemConfig {
   activeColor: string;
 }
 
-// Exactly the 11 items requested by the student in precise order
+// Navigation items shown in the left sidebar (Notutorr AI is accessible via the floating launcher button)
 export const pixarNavigationItems: PixarNavItemConfig[] = [
   {
     id: 'home',
@@ -107,12 +112,12 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
     activeColor: 'text-white',
   },
   {
-    id: 'aspirants-performance',
-    label: 'Performance',
-    iconName: 'LineChart',
+    id: 'practice-assessment',
+    label: 'Practice & Assessment',
+    iconName: 'ClipboardCheck',
     shortcut: '8',
-    bubbleColor: 'bg-teal-100 text-teal-600',
-    activeBg: 'bg-gradient-to-r from-teal-500 to-emerald-600 text-white shadow-md shadow-teal-500/25',
+    bubbleColor: 'bg-sky-100 text-sky-600',
+    activeBg: 'bg-gradient-to-r from-[#1677F8] to-[#008C95] text-white shadow-md shadow-blue-500/25',
     activeColor: 'text-white',
   },
   {
@@ -120,8 +125,18 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
     label: 'Officers Space',
     iconName: 'Users2',
     shortcut: '9',
+    badge: 'Soon',
     bubbleColor: 'bg-violet-100 text-violet-600',
     activeBg: 'bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-md shadow-violet-500/25',
+    activeColor: 'text-white',
+  },
+  {
+    id: 'the-5am-club',
+    label: 'The 5 AM Club',
+    iconName: 'Sun',
+    badge: 'New',
+    bubbleColor: 'bg-amber-100 text-amber-600',
+    activeBg: 'bg-gradient-to-r from-[#5736D9] to-[#8B65F5] text-white shadow-md shadow-purple-500/25',
     activeColor: 'text-white',
   },
 ];
@@ -133,6 +148,8 @@ export const getPixarNavIcon = (iconName: string) => {
       return <Home {...iconProps} />;
     case 'CalendarCheck2':
       return <CalendarCheck2 {...iconProps} />;
+    case 'Download':
+      return <Download {...iconProps} />;
     case 'GraduationCap':
       return <GraduationCap {...iconProps} />;
     case 'BookOpen':
@@ -145,8 +162,14 @@ export const getPixarNavIcon = (iconName: string) => {
       return <CheckSquare {...iconProps} />;
     case 'LineChart':
       return <LineChart {...iconProps} />;
+    case 'ClipboardCheck':
+      return <ClipboardCheck {...iconProps} />;
+    case 'Sparkles':
+      return <Sparkles {...iconProps} />;
     case 'Users2':
       return <Users2 {...iconProps} />;
+    case 'Sun':
+      return <Sun {...iconProps} />;
     default:
       return <Home {...iconProps} />;
   }
@@ -164,6 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenHabits,
   onOpenSkills,
   onOpenJournal,
+  onOpenPerformance,
   onOpenTerms,
   onOpenPrivacy,
   onOpenAdminDashboard,
@@ -251,9 +275,48 @@ export const Sidebar: React.FC<SidebarProps> = ({
       }`}
       aria-label="Application Navigation"
     >
+      {/* Decorative Lower-Sidebar Administrative Building Backdrop (Expanded Only) */}
+      {!collapsed && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-[286px] z-0 overflow-hidden"
+        >
+          {/* Ambient radial indigo/cyan glow behind the dome and horizon */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-[240px]"
+            style={{
+              background:
+                'radial-gradient(ellipse 95% 70% at 50% 78%, rgba(22, 119, 248, 0.16) 0%, rgba(16, 48, 108, 0.10) 45%, rgba(20, 27, 38, 0) 80%)',
+            }}
+          />
+
+          {/* Monument artwork framed above and behind the floating My Profile pill */}
+          <img
+            src={SIDEBAR_ADMIN_BUILDING}
+            alt=""
+            className="absolute left-1/2 -translate-x-1/2 bottom-[24px] w-[262px] max-w-none h-[210px] object-cover object-center opacity-[0.88]"
+            style={{
+              maskImage:
+                'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 16%, rgba(0,0,0,0.98) 38%, rgba(0,0,0,0.95) 84%, rgba(0,0,0,0.35) 100%)',
+              WebkitMaskImage:
+                'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 16%, rgba(0,0,0,0.98) 38%, rgba(0,0,0,0.95) 84%, rgba(0,0,0,0.35) 100%)',
+            }}
+          />
+
+          {/* Soft top, bottom, and side vignette merge into #141B26 */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, #141B26 0%, rgba(20,27,38,0.82) 18%, rgba(20,27,38,0) 44%, rgba(20,27,38,0) 80%, rgba(20,27,38,0.72) 100%), linear-gradient(to right, rgba(20,27,38,0.65) 0%, transparent 14%, transparent 86%, rgba(20,27,38,0.65) 100%)',
+            }}
+          />
+        </div>
+      )}
+
       {/* 1. ANTIGRAVITY BRAND HEADER */}
       <div
-        className={`flex items-center justify-between px-4 h-16 shrink-0 bg-[#141B26] ${
+        className={`relative z-10 flex items-center justify-between px-4 h-16 shrink-0 bg-[#141B26] ${
           collapsed ? 'justify-center px-2' : ''
         }`}
       >
@@ -265,7 +328,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               title="NOTUTORR - Return to Home"
             >
               {/* Brand Logo Frame */}
-              <div className="w-10 h-10 rounded-[12px] p-1.5 bg-[#172235] flex items-center justify-center shrink-0 group-hover:scale-105 transition-all duration-200">
+              <div className="w-11 h-11 rounded-[12px] p-0.5 bg-[#172235] border border-[#293A52]/80 shadow-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-all duration-200 overflow-hidden">
                 <img
                   src={NOTUTORR_LOGO}
                   onError={(e) => {
@@ -284,7 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span className="w-2 h-2 rounded-full bg-[#008C95] ring-2 ring-[#008C95]/30 animate-pulse" />
                 </div>
                 <span className="text-[11px] font-medium text-[#3294FF] leading-normal truncate">
-                  UPSC CSE 2027
+                  The Learning Ecosystem
                 </span>
               </div>
             </button>
@@ -302,7 +365,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="relative group w-full flex items-center justify-center">
             <button
               onClick={() => onSelectModule('home')}
-              className="w-10 h-10 rounded-[12px] p-1.5 bg-[#172235] flex items-center justify-center shrink-0 hover:scale-105 transition-all cursor-pointer"
+              className="w-11 h-11 rounded-[12px] p-0.5 bg-[#172235] border border-[#293A52]/80 shadow-md flex items-center justify-center shrink-0 hover:scale-105 transition-all cursor-pointer overflow-hidden"
               title="NOTUTORR - Go to Home"
             >
               <img
@@ -326,13 +389,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* 2. THE 9 NAVIGATION ITEMS (Fixed Zero-Scroll) */}
-      <nav className="flex-1 overflow-hidden px-3 py-3 space-y-1">
+      {/* 2. NAVIGATION ITEMS */}
+      <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-3 space-y-1">
         {pixarNavigationItems.map(renderNavItem)}
       </nav>
 
       {/* 3. FOOTER ACCOUNT PILL -> MY PROFILE */}
-      <div className="p-3 bg-[#141B26] shrink-0 relative">
+      <div className={`relative z-20 p-3 shrink-0 ${collapsed ? 'bg-[#141B26]' : 'bg-transparent'}`}>
         <SidebarAccountMenu
           isOpen={isAccountMenuOpen}
           onClose={() => setIsAccountMenuOpen(false)}
@@ -345,6 +408,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onOpenHabits={onOpenHabits}
           onOpenSkills={onOpenSkills}
           onOpenJournal={onOpenJournal}
+          onOpenPerformance={onOpenPerformance}
           onOpenTerms={onOpenTerms}
           onOpenPrivacy={onOpenPrivacy}
           onOpenAdminDashboard={onOpenAdminDashboard}
@@ -355,10 +419,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-            className={`w-full flex items-center gap-2.5 p-2 rounded-[12px] transition-all text-left cursor-pointer group select-none active:scale-[0.98] ${
+            className={`w-full flex items-center gap-2.5 p-2 rounded-[12px] transition-all text-left cursor-pointer group select-none active:scale-[0.98] backdrop-blur-md border shadow-[0_8px_24px_rgba(6,12,24,0.55)] ${
               isAccountMenuOpen
-                ? 'bg-[#1B293D] shadow-sm'
-                : 'bg-[#172235] hover:bg-[#1B293D]'
+                ? 'bg-[#1B293D]/95 border-[#3294FF]/40'
+                : 'bg-[#172235]/88 border-[#293A52]/70 hover:bg-[#1B293D]/95'
             }`}
             title="My Profile & Options"
             aria-expanded={isAccountMenuOpen}

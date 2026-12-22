@@ -10,7 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { NavigationModuleId } from '../../types';
-import { mockNotebookEntries, mockCourses, mockPYQs, initialTasks } from '../../data/mockData';
+import { mockNotebookEntries, mockCourses, initialTasks } from '../../data/mockData';
+import { adminService } from '../../services/adminService';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -61,11 +62,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       c.instructor.toLowerCase().includes(trimmed)
   );
 
-  const matchingPYQs = mockPYQs.filter(
+  const matchingPYQs = adminService.getPYQs().filter(
     (p) =>
       p.subject.toLowerCase().includes(trimmed) ||
       p.topic.toLowerCase().includes(trimmed) ||
-      p.question.toLowerCase().includes(trimmed)
+      p.questionText.toLowerCase().includes(trimmed)
   );
 
   const matchingTasks = initialTasks.filter(
@@ -128,7 +129,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                   <BookOpen className="w-4 h-4 text-[#3294FF]" />
                   <div>
                     <div className="text-xs font-semibold text-[#F4F7FC]">Notebook Workspace</div>
-                    <div className="text-[11px] text-[#A6B1C2]">Notion-style blocks & Word docs</div>
+                    <div className="text-[11px] text-[#A6B1C2]">Notutorr blocks & Word docs</div>
                   </div>
                 </button>
 
@@ -169,8 +170,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 >
                   <Sparkles className="w-4 h-4 text-[#3294FF]" />
                   <div>
-                    <div className="text-xs font-semibold text-[#F4F7FC]">Ask AI Tutor 24/7</div>
-                    <div className="text-[11px] text-[#A6B1C2]">UPSC contextual mentor</div>
+                    <div className="text-xs font-semibold text-[#F4F7FC]">Notutorr Mentor 24/7</div>
+                    <div className="text-[11px] text-[#A6B1C2]">Your UPSC preparation assistant</div>
                   </div>
                 </button>
               </div>
@@ -266,11 +267,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                       <div className="flex items-start gap-2.5">
                         <FileQuestion className="w-4 h-4 text-[#2563EB] mt-0.5 shrink-0" />
                         <div>
-                          <div className="text-xs font-semibold text-[#202124] group-hover:text-[#2563EB]">
-                            {p.examStage} {p.year} · {p.subject}
+                          <div className="text-xs font-semibold text-[#F4F7FC] group-hover:text-[#3294FF]">
+                            {p.category || p.examType} {p.year} · {p.subject}
                           </div>
-                          <div className="text-[11px] text-[#747B86] line-clamp-1">
-                            {p.question}
+                          <div className="text-[11px] text-[#A6B1C2] line-clamp-1">
+                            {p.questionText}
                           </div>
                         </div>
                       </div>

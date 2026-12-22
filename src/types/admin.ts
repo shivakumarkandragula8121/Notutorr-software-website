@@ -1,27 +1,41 @@
+import type { CustomPlanDraft } from './myPlan';
+import type { ExamId, ExamScope } from './examination';
+
 export type AdminPageId =
+  | 'exam-management'
   | 'home'
   | 'study-plan'
+  | 'upsc-downloads'
+  | 'upsc-toppers'
   | 'notutorr-courses'
   | 'notebook'
   | 'current-affairs'
+  | 'current-affairs-synopsis'
   | 'pyqs'
   | 'test-series'
+  | 'all-india-live-tests'
+  | 'practice-assessment'
   | 'aspirants-performance'
   | 'group-discussions'
   | 'officers-space'
+  | 'the-5am-club'
   | 'help-desk'
   | 'ask-ai-tutor'
+  | 'notutorr-agents'
   | 'users-data'
   | 'aspirants-directory'
+  | 'user-management'
   | 'notifications'
   | 'subscription-plans'
   | 'subscriptions'
   | 'legal-policies'
   | 'broadcasts'
   | 'media-banners'
+  | 'event-celebrations'
   | 'website-manager'
   | 'settings'
-  | 'software-update';
+  | 'software-update'
+  | 'focus-timer';
 
 export interface AdminNavItem {
   id: AdminPageId;
@@ -43,6 +57,16 @@ export interface PageBannersConfig {
   officersSpace: string;
 }
 
+export interface HomeQuickWidget {
+  id: string;
+  label: string;
+  actionType: 'modal' | 'module' | 'url';
+  target: string;
+  iconName: 'Repeat' | 'Lightbulb' | 'CalendarCheck2' | 'BookMarked' | 'BookOpen' | 'Sparkles' | 'Target' | 'Newspaper' | 'Globe';
+  accentColor: 'teal' | 'amber' | 'blue' | 'indigo' | 'emerald' | 'rose';
+  isEnabled: boolean;
+}
+
 export interface HomePageConfig {
   heroBannerUrl: string;
   badgeText: string;
@@ -53,6 +77,7 @@ export interface HomePageConfig {
   announcementPillText: string;
   announcementBadge: string;
   isAnnouncementActive: boolean;
+  quickWidgets?: HomeQuickWidget[];
 }
 
 export interface AdminUPSCNotification {
@@ -66,6 +91,108 @@ export interface AdminUPSCNotification {
   isImportant?: boolean;
 }
 
+export interface OptionalSyllabusSubject {
+  id: string;
+  name: string;
+  syllabusText: string;
+  images?: string[];
+}
+
+export interface StudyPlanSyllabusConfig {
+  prelimsSyllabus: string;
+  mainsSyllabus: string;
+  prelimsImages?: string[];
+  mainsImages?: string[];
+  optionalSubjects: OptionalSyllabusSubject[];
+}
+
+export interface StudyPlanStrategySection {
+  text: string;
+  images?: string[];
+}
+
+export interface StudyPlanStrategyConfig {
+  overviewText: string;
+  notutorrStudent: StudyPlanStrategySection;
+  workingProfessional: StudyPlanStrategySection;
+  fullTimeAspirant: StudyPlanStrategySection;
+}
+
+export type StudyPlanPageKey =
+  | 'upsc-notifications'
+  | 'upsc-syllabus'
+  | 'upsc-strategy'
+  | 'notutorr-plan'
+  | 'my-plan'
+  | 'upsc-toppers'
+  | 'upsc-downloads';
+
+export interface AdminUPSCDownloadItem {
+  id: string;
+  title: string;
+  description: string;
+  category: 'Prelims' | 'Mains' | 'Syllabus' | 'NCERT' | 'PYQ' | 'General';
+  fileUrl: string;
+  fileSize?: string;
+  isActive: boolean;
+}
+
+export interface StudyPlanPageHeadingConfig {
+  title: string;
+  subtitle: string;
+  bgColor: string;
+  textColor: string;
+  bgImageUrl?: string;
+}
+
+export interface NotutorrDayReading {
+  dayNumber: number;
+  title: string;
+  readingTask: string;
+  hours?: number;
+  imageUrl?: string;
+}
+
+export interface NotutorrWeekPlanItem {
+  id: string;
+  weekNumber: number;
+  dayRange: string; // e.g., "Days 1 - 7"
+  phase: 'Phase 1 (Days 1-100)' | 'Phase 2 (Days 101-200)' | 'Phase 3 (Days 201-300)';
+  subjectsAndTopics: string;
+  weeklyTestTitle: string;
+  weeklyTestMarks: number; // 200
+  weeklyTestPattern: string; // e.g., "Prelims + Mains Combined (Real Exam Pattern)"
+  milestoneType: 'none' | 'monthly' | 'grand_1' | 'grand_2' | 'grand_3' | 'full_test_series';
+  milestoneLabel?: string;
+  imageUrl?: string;
+  dailyReadings?: NotutorrDayReading[];
+}
+
+export interface NotutorrMasterPlanConfig {
+  totalDays: number; // 300
+  fullTestSeriesUnlockDay: number; // 100
+  weeklyTestMarks: number; // 200
+  prelimsPatternSummary: string;
+  mainsPatternSummary: string;
+  weeklyTestRuleSummary: string;
+  weeks: NotutorrWeekPlanItem[];
+}
+
+export interface StudyPlanExamBlueprint {
+  examId: 'APPSC_GROUP_1' | 'TGPSC_GROUP_1';
+  prelimsSyllabusHtml?: string;
+  mainsSyllabusHtml?: string;
+  officialSyllabusDocUrl?: string;
+  officialSyllabusDocName?: string;
+  isOfficialSyllabusVerified?: boolean;
+  syllabusSubjects?: string[];
+  strategyOverviewHtml?: string;
+  notifications?: AdminUPSCNotification[];
+  notutorr10MonthDraft?: CustomPlanDraft;
+  notutorr10MonthDescription?: string;
+  planVersion?: string;
+}
+
 export interface StudyPlanConfig {
   planTitle: string;
   prelimsTargetDate: string;
@@ -73,6 +200,17 @@ export interface StudyPlanConfig {
   dailyRecommendedHours: number;
   bannerUrl: string;
   notifications: AdminUPSCNotification[];
+  syllabus?: StudyPlanSyllabusConfig;
+  strategy?: StudyPlanStrategyConfig;
+  pageHeadings?: Record<StudyPlanPageKey, StudyPlanPageHeadingConfig>;
+  masterPlan?: NotutorrMasterPlanConfig;
+  downloads?: AdminUPSCDownloadItem[];
+  notutorr10MonthDraft?: CustomPlanDraft;
+  notutorr10MonthDescription?: string;
+  notutorr10MonthPdfUrl?: string;
+  notutorr10MonthPdfName?: string;
+  dailyCardImages?: string[];
+  examBlueprints?: Partial<Record<'APPSC_GROUP_1' | 'TGPSC_GROUP_1', StudyPlanExamBlueprint>>;
 }
 
 export interface AdminCourseLecture {
@@ -108,6 +246,8 @@ export interface AdminCourse {
 
 export interface AdminNewsCapsule {
   id: string;
+  examScope?: ExamScope;
+  regionTag?: 'National' | 'International' | 'Andhra Pradesh' | 'Telangana' | 'Schemes & Budget';
   serialNumber?: number | string;
   date: string; // YYYY-MM-DD
   title: string;
@@ -167,6 +307,7 @@ export interface AdminMockQuestion {
 
 export interface AdminMockTest {
   id: string;
+  examId?: ExamScope;
   title: string;
   category?: 'Prelims' | 'Mains' | 'Optional' | 'Languages';
   prelimsType?: 'GS' | 'CSAT';
@@ -187,6 +328,7 @@ export interface AdminMockTest {
 
 export interface AdminPYQItem {
   id: string;
+  examId?: ExamId;
   year: number;
   category?: 'Prelims' | 'Mains' | 'Optional' | 'Languages';
   prelimsType?: 'GS' | 'CSAT';
@@ -231,9 +373,13 @@ export interface AdminPlanTier {
   annualPrice: number;
   tagline: string;
   badge?: string;
+  includesPrefix?: string;
   highlighted?: boolean;
   features: string[];
+  featuresHtml?: string;
+  isLocked?: boolean;
   restrictedMessage?: string;
+  allowedExams?: Array<'UPSC_CSE' | 'APPSC_GROUP_1' | 'TGPSC_GROUP_1' | 'COMBINED'>;
 }
 
 export interface AdminSupportTicket {
@@ -507,6 +653,7 @@ export interface AdminPlatformConfig {
   testSeries: AdminMockTest[];
   pyqs: AdminPYQItem[];
   plans: AdminPlanTier[];
+  annualDiscountPercent?: number;
   tickets: AdminSupportTicket[];
   discussionRooms: AdminDiscussionRoom[];
   broadcasts: AdminBroadcast[];

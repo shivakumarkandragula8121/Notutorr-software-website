@@ -8,7 +8,7 @@ import {
   FileText,
   Sparkles,
 } from 'lucide-react';
-import { OptionalPaperType, PYQOptionalQuestionItem } from '../../../types/pyqs';
+import { OptionalPaperType, PYQOptionalQuestionItem, OptionalSubjectMeta } from '../../../types/pyqs';
 import {
   OPTIONAL_SUBJECTS_METAS,
   PYQ_YEARS_10,
@@ -16,6 +16,7 @@ import {
 } from '../../../data/pyqQuestionsData';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface PYQOptionalViewProps {
   initialSubjectId?: string;
@@ -33,9 +34,47 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
   // Selected Year: defaults to 2026
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   // Expanded question IDs
-  const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>(['opt-soc-p1-2026-01']);
+  const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [adminTick, setAdminTick] = useState(0);
+
+  useEffect(() => {
+    const handleUpdate = () => setAdminTick((t) => t + 1);
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  const availableYears = useMemo(() => {
+    const tax = adminService.getPYQTaxonomy();
+    if (tax && Array.isArray(tax.years) && tax.years.length > 0) {
+      return [...tax.years].sort((a: number, b: number) => b - a);
+    }
+    return PYQ_YEARS_10;
+  }, [adminTick]);
+
+  const optionalSubjectsList: OptionalSubjectMeta[] = useMemo(() => {
+    const tax = adminService.getPYQTaxonomy();
+    const adminSubjects: string[] = tax?.Optional?.subjects || [];
+    const merged = [...OPTIONAL_SUBJECTS_METAS];
+    adminSubjects.forEach((name) => {
+      const norm = name.toLowerCase().trim();
+      const exists = merged.some(
+        (m) => m.name.toLowerCase() === norm || m.code.toLowerCase() === norm || m.id.toLowerCase() === norm
+      );
+      if (!exists && norm) {
+        const id = norm.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        merged.push({
+          id,
+          name,
+          code: name.slice(0, 6).toUpperCase(),
+          description: `${name} Paper 1 & Paper 2 archive managed via Admin Panel.`,
+        });
+      }
+    });
+    return merged;
+  }, [adminTick]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -52,11 +91,16 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
   }, [isDropdownOpen]);
 
   const currentSubject =
-    OPTIONAL_SUBJECTS_METAS.find((s) => s.id === selectedSubjectId) || OPTIONAL_SUBJECTS_METAS[0];
+    optionalSubjectsList.find((s) => s.id === selectedSubjectId) || optionalSubjectsList[0];
 
   const questions: PYQOptionalQuestionItem[] = useMemo(() => {
-    return getOptionalQuestionsBySubjectPaperYear(selectedSubjectId, selectedPaper, selectedYear);
-  }, [selectedSubjectId, selectedPaper, selectedYear]);
+    return getOptionalQuestionsBySubjectPaperYear(
+      selectedSubjectId,
+      selectedPaper,
+      selectedYear,
+      optionalSubjectsList
+    );
+  }, [selectedSubjectId, selectedPaper, selectedYear, optionalSubjectsList, adminTick]);
 
   const toggleQuestion = (id: string) => {
     setExpandedQuestionIds((prev) =>
@@ -160,7 +204,7 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
             {/* Dropdown Menu */}
             {isDropdownOpen && (
               <div className="absolute top-full left-0 right-0 mt-2 z-30 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
-                {OPTIONAL_SUBJECTS_METAS.map((subj) => (
+                {optionalSubjectsList.map((subj) => (
                   <button
                     key={subj.id}
                     type="button"
@@ -246,7 +290,7 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
           </div>
 
           <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-            {PYQ_YEARS_10.map((year) => {
+            {availableYears.map((year) => {
               const isSelected = selectedYear === year;
               return (
                 <button
@@ -275,7 +319,18 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
             </h3>
           </div>
 
-          {questions.map((q) => {
+          {questions.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-[#E8E5DF] p-8 sm:p-10 text-center shadow-xs">
+              <GraduationCap className="w-8 h-8 text-purple-500 mx-auto mb-3 opacity-80" />
+              <h4 className="text-sm font-bold text-slate-900">
+                No {currentSubject.name} {selectedPaper === 'paper-1' ? 'Paper 1' : 'Paper 2'} Questions Uploaded for {selectedYear}
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+                Questions uploaded under Optional ({currentSubject.name}) for {selectedYear} in the Admin Panel PYQ Manager will appear here immediately.
+              </p>
+            </div>
+          ) : (
+            questions.map((q) => {
             const isExpanded = expandedQuestionIds.includes(q.id);
 
             return (
@@ -369,30 +424,37 @@ export const PYQOptionalView: React.FC<PYQOptionalViewProps> = ({
                     </div>
 
                     <div className="text-xs font-sans space-y-2.5 text-slate-700">
-                      <div className="bg-purple-50/60 p-3 rounded-xl border border-purple-200/60">
-                        <strong className="text-purple-900 block mb-0.5">1. Theoretical Introduction:</strong>
-                        <p className="font-serif leading-relaxed text-slate-800">{q.framework.introduction}</p>
-                      </div>
+                      {q.framework.introduction && (
+                        <div className="bg-purple-50/60 p-3 rounded-xl border border-purple-200/60">
+                          <strong className="text-purple-900 block mb-0.5">1. Introduction:</strong>
+                          <p className="font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">{q.framework.introduction}</p>
+                        </div>
+                      )}
 
-                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                        <strong className="text-slate-900 block mb-1">2. Core Academic Dimensions:</strong>
-                        <ul className="list-disc pl-4 space-y-1.5 font-serif text-slate-800">
-                          {q.framework.bodyDimensions.map((dim, dIdx) => (
-                            <li key={dIdx}>{dim}</li>
-                          ))}
-                        </ul>
-                      </div>
+                      {q.framework.bodyDimensions.length > 0 && (
+                        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                          <strong className="text-slate-900 block mb-1">Model Answer & Core Dimensions:</strong>
+                          <ul className="list-disc pl-4 space-y-2 font-serif text-slate-800">
+                            {q.framework.bodyDimensions.map((dim, dIdx) => (
+                              <li key={dIdx} className="whitespace-pre-wrap leading-relaxed">{dim}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
-                      <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
-                        <strong className="text-emerald-900 block mb-0.5">3. Scholarly Synthesis & Conclusion:</strong>
-                        <p className="font-serif leading-relaxed text-slate-800">{q.framework.conclusion}</p>
-                      </div>
+                      {q.framework.conclusion && (
+                        <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
+                          <strong className="text-emerald-900 block mb-0.5">Synthesis & Conclusion:</strong>
+                          <p className="font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">{q.framework.conclusion}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </main>
 

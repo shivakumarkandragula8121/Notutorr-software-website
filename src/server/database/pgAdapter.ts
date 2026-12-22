@@ -4,9 +4,22 @@ import type { DatabaseSchema } from './db';
 let pool: Pool | null = null;
 let syncInFlight = false;
 let syncPending = false;
+let postgresReachable = false;
+
+export function isPostgresConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
+}
 
 export function isPostgresEnabled(): boolean {
-  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
+  return isPostgresConfigured() && postgresReachable;
+}
+
+export function isPostgresReachable(): boolean {
+  return isPostgresEnabled();
+}
+
+export function setPostgresReachable(val: boolean): void {
+  postgresReachable = val;
 }
 
 export function getPool(): Pool {
@@ -16,16 +29,78 @@ export function getPool(): Pool {
     pool = new Pool({
       connectionString: connStr,
       ssl: isLocal ? false : { rejectUnauthorized: false },
-      max: 20,
-      idleTimeoutMillis: 30000,
+      // Hostinger spawns multiple Node worker processes; keep per-worker pool compact
+      // so concurrent workers stay safely within Supabase pooler session/client limits.
+      max: 3,
+      idleTimeoutMillis: 15000,
       connectionTimeoutMillis: 10000,
     });
   }
   return pool;
 }
 
+async function switchToSupabaseIpv4PoolerIfApplicable(): Promise<boolean> {
+  const connStr = process.env.DATABASE_URL || '';
+  if (!connStr) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(connStr);
+  } catch {
+    return false;
+  }
+  const match = parsed.hostname.match(/^db\.([a-z0-9-]+)\.supabase\.co$/i);
+  if (!match) return false;
+  const projectRef = match[1];
+  const password = decodeURIComponent(parsed.password || '');
+  const database = parsed.pathname.replace(/^\//, '') || 'postgres';
+
+  const candidates = [
+    process.env.SUPABASE_POOLER_HOST,
+    'aws-1-ap-south-1.pooler.supabase.com',
+    'aws-0-ap-south-1.pooler.supabase.com',
+  ].filter((h): h is string => Boolean(h && h.trim()));
+
+  for (const host of candidates) {
+    // Prefer transaction pooler (6543) before session pooler (5432) so multi-worker
+    // deployments never hit Supabase's 15-client session-mode cap.
+    for (const port of [6543, 5432]) {
+      const candidatePool = new Pool({
+        host,
+        port,
+        user: `postgres.${projectRef}`,
+        password,
+        database,
+        ssl: { rejectUnauthorized: false },
+        max: 3,
+        idleTimeoutMillis: 15000,
+        connectionTimeoutMillis: 6000,
+      });
+      try {
+        await candidatePool.query('SELECT 1');
+        const oldPool = pool;
+        pool = candidatePool;
+        if (oldPool) oldPool.end().catch(() => {});
+        postgresReachable = true;
+        console.log(`🐘 Switched Supabase Postgres to IPv4 Pooler (${host}:${port})`);
+        return true;
+      } catch (poolErr: any) {
+        console.warn(`[pgAdapter] Pooler candidate ${host}:${port} failed: ${poolErr?.code || ''} ${poolErr?.message || poolErr}`);
+        await candidatePool.end().catch(() => {});
+      }
+    }
+  }
+  return false;
+}
+
 export async function loadDatabaseFromPostgres(fallback: DatabaseSchema): Promise<DatabaseSchema> {
-  const p = getPool();
+  let p = getPool();
+  try {
+    await p.query('SELECT 1');
+  } catch (err) {
+    const switched = await switchToSupabaseIpv4PoolerIfApplicable();
+    if (!switched) throw err;
+    p = getPool();
+  }
   const [
     aspirantsRes,
     caRes,
@@ -51,9 +126,9 @@ export async function loadDatabaseFromPostgres(fallback: DatabaseSchema): Promis
 
   const hydrated: any = {
     ...fallback,
-    aspirants: aspirantsRes.rows.length > 0 ? aspirantsRes.rows.map((r) => r.profile_json) : fallback.aspirants,
+    aspirants: aspirantsRes.rows.map((r) => r.profile_json),
     currentAffairs: caRes.rows.length > 0 ? caRes.rows.map((r) => r.payload) : fallback.currentAffairs,
-    pyqs: pyqsRes.rows.length > 0 ? pyqsRes.rows.map((r) => r.payload) : fallback.pyqs,
+    pyqs: pyqsRes.rows.map((r) => r.payload),
     testSeries: testsRes.rows.length > 0 ? testsRes.rows.map((r) => r.payload) : fallback.testSeries,
     notifications: notifRes.rows.length > 0 ? notifRes.rows.map((r) => r.payload) : fallback.notifications,
     websiteInquiries: inquiriesRes.rows.map((r) => r.payload),
@@ -68,7 +143,11 @@ export async function loadDatabaseFromPostgres(fallback: DatabaseSchema): Promis
   if (configMap.websiteConfig) {
     hydrated.websiteConfig = configMap.websiteConfig;
   }
+  if (configMap.adminPlatformConfig) {
+    hydrated.adminPlatformConfig = configMap.adminPlatformConfig;
+  }
 
+  postgresReachable = true;
   return hydrated as DatabaseSchema;
 }
 
@@ -113,13 +192,7 @@ async function runSync(data: any): Promise<void> {
       );
     }
 
-    // Sync current affairs
-    const caIds = (data.currentAffairs || []).map((c: any) => c.id);
-    if (caIds.length > 0) {
-      await client.query('DELETE FROM current_affairs WHERE NOT (id = ANY($1::text[]))', [caIds]);
-    } else {
-      await client.query('DELETE FROM current_affairs');
-    }
+    // Sync current affairs (upsert-only so directly-ingested Supabase CA rows are never wiped by stale worker memory)
     for (const c of data.currentAffairs || []) {
       await client.query(
         `INSERT INTO current_affairs (id, serial_number, published_date, title, gs_paper, subject, source, is_published, payload)
@@ -170,13 +243,7 @@ async function runSync(data: any): Promise<void> {
       );
     }
 
-    // Sync test_series
-    const testIds = (data.testSeries || []).map((t: any) => t.id);
-    if (testIds.length > 0) {
-      await client.query('DELETE FROM test_series WHERE NOT (id = ANY($1::text[]))', [testIds]);
-    } else {
-      await client.query('DELETE FROM test_series');
-    }
+    // Sync test_series (upsert only — do not delete rows added directly in Supabase or other workers)
     for (const t of data.testSeries || []) {
       await client.query(
         `INSERT INTO test_series (id, category, prelims_type, year, title, is_live, payload)
@@ -249,6 +316,7 @@ async function runSync(data: any): Promise<void> {
       softwareUpdateConfig: data.softwareUpdateConfig,
       softwareFeedback: data.softwareFeedback,
       websiteConfig: data.websiteConfig,
+      adminPlatformConfig: data.adminPlatformConfig,
     };
     for (const [k, v] of Object.entries(configs)) {
       if (v !== undefined) {
@@ -284,4 +352,54 @@ export function schedulePostgresSync(data: DatabaseSchema): void {
       schedulePostgresSync(data);
     }
   });
+}
+
+export async function fetchWebsiteInquiriesFromPostgres(): Promise<any[]> {
+  const res = await getPool().query('SELECT payload FROM website_inquiries ORDER BY created_at DESC');
+  return res.rows.map((r) => r.payload);
+}
+
+export async function insertWebsiteInquiryInPostgres(inq: any): Promise<void> {
+  await getPool().query(
+    `INSERT INTO website_inquiries (id, name, email, phone, inquiry_type, status, message, payload, created_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb, COALESCE($9::timestamptz, NOW()))
+     ON CONFLICT (id) DO UPDATE SET
+       name=EXCLUDED.name, email=EXCLUDED.email, phone=EXCLUDED.phone,
+       inquiry_type=EXCLUDED.inquiry_type, status=EXCLUDED.status, message=EXCLUDED.message, payload=EXCLUDED.payload`,
+    [
+      inq.id,
+      inq.name || '',
+      inq.email || '',
+      inq.phone || '',
+      inq.inquiryType || inq.purpose || 'General',
+      inq.status || 'pending',
+      inq.message || '',
+      JSON.stringify(inq),
+      inq.submittedAt || inq.timestamp || null,
+    ]
+  );
+}
+
+export async function updateWebsiteInquiryStatusInPostgres(
+  id: string,
+  status: string,
+  updatedAt: string
+): Promise<any | null> {
+  const existing = await getPool().query('SELECT payload FROM website_inquiries WHERE id = $1', [id]);
+  if (existing.rows.length === 0) return null;
+  const updatedPayload = {
+    ...(existing.rows[0].payload || {}),
+    status,
+    updatedAt,
+  };
+  await getPool().query(
+    `UPDATE website_inquiries SET status = $2, payload = $3::jsonb WHERE id = $1`,
+    [id, status, JSON.stringify(updatedPayload)]
+  );
+  return updatedPayload;
+}
+
+export async function deleteWebsiteInquiryInPostgres(id: string): Promise<boolean> {
+  const res = await getPool().query('DELETE FROM website_inquiries WHERE id = $1', [id]);
+  return (res.rowCount ?? 0) > 0;
 }

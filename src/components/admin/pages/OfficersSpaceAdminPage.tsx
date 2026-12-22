@@ -1,254 +1,327 @@
-import React, { useState } from 'react';
-import { AdminDiscussionRoom } from '../../../types/admin';
-import { adminService } from '../../../services/adminService';
+import React, { useState, useEffect } from 'react';
 import {
-  MessageSquare,
+  ShieldAlert,
+  RefreshCw,
+  CheckCircle2,
+  AlertTriangle,
+  Ban,
+  RotateCcw,
+  Trash2,
   Plus,
-  Pin,
-  Lock,
-  Unlock,
   Users,
-  Shield,
-  Check,
-  X,
+  MessageSquare,
+  Flag,
 } from 'lucide-react';
+import { officersSpaceService } from '../../../services/officersSpaceService';
+
+type AdminSubTab =
+  | 'overview'
+  | 'discussions'
+  | 'reported-content'
+  | 'reported-accounts'
+  | 'moderation-queue'
+  | 'restricted'
+  | 'blocked'
+  | 'appeals'
+  | 'history'
+  | 'categories'
+  | 'settings';
+
+const SUB_TABS: { id: AdminSubTab; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'discussions', label: 'All Discussions' },
+  { id: 'reported-content', label: 'Reported Content' },
+  { id: 'reported-accounts', label: 'Reported Accounts' },
+  { id: 'moderation-queue', label: 'Moderation Queue' },
+  { id: 'restricted', label: 'Restricted Accounts' },
+  { id: 'blocked', label: 'Blocked Accounts' },
+  { id: 'appeals', label: 'Appeals' },
+  { id: 'history', label: 'Moderation History' },
+  { id: 'categories', label: 'Category Management' },
+  { id: 'settings', label: 'Community Settings' },
+];
 
 export const OfficersSpaceAdminPage: React.FC = () => {
-  const [rooms, setRooms] = useState<AdminDiscussionRoom[]>(() => adminService.getConfig().discussionRooms);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [icon, setIcon] = useState('⚖️');
-  const [pinnedNotice, setPinnedNotice] = useState('');
-  const [requiredPlan, setRequiredPlan] = useState<'Free' | 'Basic' | 'Pro' | 'Premium'>('Premium');
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [tab, setTab] = useState<AdminSubTab>('overview');
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [catName, setCatName] = useState('');
+  const [catDesc, setCatDesc] = useState('');
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 2500);
+  const notify = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2800);
   };
 
-  const handleCreateRoom = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-
-    const newRoom: AdminDiscussionRoom = {
-      id: `room-${Date.now()}`,
-      name: name.trim(),
-      description: description.trim(),
-      icon: icon || '💬',
-      pinnedNotice: pinnedNotice.trim() || undefined,
-      requiredPlan,
-      totalPosts: 0,
-      isLocked: false,
-    };
-
-    const config = adminService.getConfig();
-    config.discussionRooms.push(newRoom);
-    adminService.saveConfig(config);
-
-    setRooms(config.discussionRooms);
-    setIsAddModalOpen(false);
-    showToast(`Discussion room "${newRoom.name}" created!`);
-
-    setName('');
-    setDescription('');
-    setPinnedNotice('');
-  };
-
-  const handleToggleLock = (roomId: string) => {
-    const config = adminService.getConfig();
-    const target = config.discussionRooms.find((r) => r.id === roomId);
-    if (target) {
-      target.isLocked = !target.isLocked;
-      adminService.saveConfig(config);
-      setRooms([...config.discussionRooms]);
-      showToast(`Room ${target.isLocked ? 'locked' : 'unlocked'}`);
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await officersSpaceService.adminGetOverview();
+      setData(res);
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
     }
   };
 
+  useEffect(() => {
+    load();
+  }, []);
+
+  const handleModerate = async (
+    targetProfileId: string,
+    action: 'warning' | 'restrict_90d' | 'permanent_block' | 'restore' | 'reject_reports' | 'close_case' | 'remove_post',
+    caseId?: string,
+    postId?: string
+  ) => {
+    const reason =
+      action === 'warning' || action === 'restrict_90d' || action === 'permanent_block'
+        ? window.prompt(`Enter reason for ${action}:`, 'Community guideline violation') || 'Policy violation'
+        : '';
+    await officersSpaceService.adminModerate({ targetProfileId, caseId, action, reason, postId });
+    notify(`Action "${action}" recorded & enforced.`);
+    load();
+  };
+
+  const stats = data?.stats || {};
+  const members = data?.members || [];
+  const discussions = data?.discussions || [];
+  const reports = data?.reports || [];
+  const cases = data?.cases || [];
+  const history = data?.history || [];
+  const categories = data?.categories || [];
+
   return (
-    <div className="space-y-6 max-w-5xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div className="space-y-5 max-w-7xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xl">💬</span>
-            <h1 className="text-xl font-bold text-[#0F172A] tracking-tight">Officers Space (Group Discussions)</h1>
-          </div>
+          <h1 className="text-xl font-bold text-[#0F172A] flex items-center gap-2">
+            <ShieldAlert className="w-5 h-5 text-[#008C95]" />
+            <span>Officers Space Management</span>
+          </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Manage India’s most elite peer discussion cadre, pin official mentor guidelines, and moderate discussion channels.
+            Moderation Queue (5-report threshold), 1st/2nd/3rd violation enforcement, categories & immutable audit logs.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setIsAddModalOpen(true)}
-          className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Create Discussion Room</span>
+        <button type="button" onClick={load} className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
       </div>
 
-      {/* Rooms Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {rooms.map((room) => (
-          <div
-            key={room.id}
-            className="p-5 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3 flex flex-col justify-between"
+      {toast && (
+        <div className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4" /> {toast}
+        </div>
+      )}
+
+      {/* 11 Subsection Tabs */}
+      <div className="flex flex-wrap gap-1.5">
+        {SUB_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+              tab === t.id ? 'bg-[#008C95] text-white border-[#008C95]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
           >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl p-1.5 bg-slate-100 rounded-xl">{room.icon}</span>
-                  <div>
-                    <h3 className="font-bold text-sm text-slate-900">{room.name}</h3>
-                    <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.2 rounded-full border border-amber-200">
-                      {room.requiredPlan} Plan Exclusive
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleToggleLock(room.id)}
-                  className={`p-1.5 rounded-lg border text-xs cursor-pointer ${
-                    room.isLocked
-                      ? 'border-red-200 bg-red-50 text-red-600'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
-                  }`}
-                  title={room.isLocked ? 'Unlock Room' : 'Lock Room'}
-                >
-                  {room.isLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
-                </button>
-              </div>
-
-              <p className="text-xs text-slate-600 leading-relaxed">{room.description}</p>
-
-              {room.pinnedNotice && (
-                <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-2 text-xs text-amber-900">
-                  <Pin className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-[11px] leading-snug">{room.pinnedNotice}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-              <span>{room.totalPosts} total active messages</span>
-              <span className={room.isLocked ? 'text-red-500 font-semibold' : 'text-emerald-600 font-semibold'}>
-                {room.isLocked ? 'Locked' : 'Open for Discussions'}
-              </span>
-            </div>
-          </div>
+            {t.label}
+          </button>
         ))}
       </div>
 
-      {/* Add Modal */}
-      {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-[#FAFBFD]">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center font-bold">
-                  <MessageSquare className="w-4 h-4" />
+      {/* 1. OVERVIEW */}
+      {tab === 'overview' && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {[
+            { label: 'Total Members', val: stats.totalMembers || 0, icon: Users },
+            { label: 'Active Members', val: stats.activeMembers || 0, icon: CheckCircle2 },
+            { label: 'Total Discussions', val: stats.totalDiscussions || 0, icon: MessageSquare },
+            { label: 'Published Today', val: stats.discussionsToday || 0, icon: MessageSquare },
+            { label: 'Total Comments', val: stats.totalComments || 0, icon: MessageSquare },
+            { label: 'Pending Reports', val: stats.pendingReports || 0, icon: Flag },
+            { label: 'Under Review', val: stats.underReviewAccounts || 0, icon: AlertTriangle },
+            { label: 'Restricted (90d)', val: stats.restrictedAccounts || 0, icon: AlertTriangle },
+            { label: 'Blocked Accounts', val: stats.blockedAccounts || 0, icon: Ban },
+          ].map((st) => {
+            const Icon = st.icon;
+            return (
+              <div key={st.label} className="bg-white border border-slate-200 rounded-2xl p-4">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase text-slate-400">
+                  <span>{st.label}</span>
+                  <Icon className="w-3.5 h-3.5 text-[#008C95]" />
                 </div>
-                <h3 className="font-bold text-sm text-slate-800">Create Discussion Channel</h3>
+                <div className="text-2xl font-black text-slate-900 mt-1">{st.val}</div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsAddModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
-              >
-                <X className="w-4 h-4" />
+            );
+          })}
+        </div>
+      )}
+
+      {/* 2. ALL DISCUSSIONS */}
+      {tab === 'discussions' && (
+        <div className="space-y-2.5 text-xs">
+          {discussions.map((d: any) => (
+            <div key={d.id} className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-bold text-slate-900">@{d.author_username} · {d.category_name} · <span className="uppercase text-[10px] text-slate-500">{d.status}</span></div>
+                <div className="font-semibold text-slate-800 mt-0.5">{d.title || d.content}</div>
+              </div>
+              <button type="button" onClick={() => handleModerate(d.author_id, 'remove_post', undefined, d.id)} className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold shrink-0 cursor-pointer">
+                Remove Post
               </button>
             </div>
+          ))}
+        </div>
+      )}
 
-            <form onSubmit={handleCreateRoom} className="p-5 space-y-4 text-xs">
+      {/* 3. REPORTED CONTENT */}
+      {tab === 'reported-content' && (
+        <div className="space-y-2.5 text-xs">
+          {reports.map((r: any) => (
+            <div key={r.id} className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Room Name *</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. GS-3 Agriculture & Economy Strategy"
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:border-[#2563EB]"
-                  required
-                />
+                <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold mr-2">{r.report_category}</span>
+                <span className="font-bold">Reported: @{r.reported_username}</span>
+                <span className="text-slate-400 mx-1.5">by</span>
+                <span>@{r.reporter_username}</span>
+                {r.explanation && <p className="text-slate-600 mt-1">{r.explanation}</p>}
               </div>
+              <div className="flex gap-1.5">
+                {r.post_id && (
+                  <button type="button" onClick={() => handleModerate(r.reported_user_id, 'remove_post', undefined, r.post_id)} className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">Remove Content</button>
+                )}
+                <button type="button" onClick={() => handleModerate(r.reported_user_id, 'reject_reports')} className="px-2.5 py-1 rounded-lg border border-slate-200 font-bold cursor-pointer">Reject</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Room Icon</label>
-                  <input
-                    type="text"
-                    value={icon}
-                    onChange={(e) => setIcon(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none text-center text-lg"
-                  />
+      {/* 4, 5, 8. REPORTED ACCOUNTS / MODERATION QUEUE / APPEALS */}
+      {(tab === 'reported-accounts' || tab === 'moderation-queue' || tab === 'appeals') && (
+        <div className="space-y-3 text-xs">
+          {cases
+            .filter((c: any) => (tab === 'appeals' ? c.case_status === 'appealed' || c.appeal_text : true))
+            .map((c: any) => (
+              <div key={c.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <img src={c.avatar_url} alt={c.username} className="w-10 h-10 rounded-full" />
+                    <div>
+                      <div className="font-bold text-sm text-slate-900">@{c.username}</div>
+                      <div className="text-[11px] text-slate-500">
+                        Internal Ref: {c.internal_user_ref} · Unique Reports: <strong>{c.unique_report_count}</strong> · Violations: <strong>{c.violation_count}</strong> · Status: <strong className="uppercase">{c.account_status}</strong>
+                      </div>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-bold uppercase text-[10px]">{c.case_status}</span>
                 </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Required Plan</label>
-                  <select
-                    value={requiredPlan}
-                    onChange={(e) => setRequiredPlan(e.target.value as AdminDiscussionRoom['requiredPlan'])}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none bg-white cursor-pointer"
-                  >
-                    <option value="Premium">Premium Plan Only</option>
-                    <option value="Pro">Pro & Above</option>
-                    <option value="Basic">Basic & Above</option>
-                    <option value="Free">Open to All</option>
-                  </select>
+
+                {c.appeal_text && (
+                  <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
+                    <strong>User Appeal / Explanation:</strong> {c.appeal_text}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => handleModerate(c.reported_user_id, 'warning', c.id)} className="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold cursor-pointer">1st Violation: Issue Warning</button>
+                  <button type="button" onClick={() => handleModerate(c.reported_user_id, 'restrict_90d', c.id)} className="px-3 py-1.5 rounded-xl bg-orange-600 text-white font-bold cursor-pointer">2nd Violation: Restrict 90 Days</button>
+                  <button type="button" onClick={() => handleModerate(c.reported_user_id, 'permanent_block', c.id)} className="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">3rd Violation: Permanent Block</button>
+                  <button type="button" onClick={() => handleModerate(c.reported_user_id, 'restore', c.id)} className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">Restore Access</button>
+                  <button type="button" onClick={() => handleModerate(c.reported_user_id, 'close_case', c.id)} className="px-3 py-1.5 rounded-xl border border-slate-200 font-bold cursor-pointer">Close Case</button>
                 </div>
               </div>
+            ))}
+          {cases.length === 0 && (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
+              No moderation cases in queue. Accounts reaching 5 unique reports appear here automatically.
+            </div>
+          )}
+        </div>
+      )}
 
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Room Description</label>
-                <textarea
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Topic themes, answer writing format..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:border-[#2563EB]"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Pinned Mentor Guidance / Rule</label>
-                <textarea
-                  rows={2}
-                  value={pinnedNotice}
-                  onChange={(e) => setPinnedNotice(e.target.value)}
-                  placeholder="e.g. Post questions with full analytical arguments..."
-                  className="w-full px-3 py-2 border border-slate-200 rounded-xl outline-none focus:border-[#2563EB]"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-semibold shadow-xs"
-                >
-                  Create Room
+      {/* 6 & 7. RESTRICTED & BLOCKED ACCOUNTS */}
+      {(tab === 'restricted' || tab === 'blocked') && (
+        <div className="space-y-2.5 text-xs">
+          {members
+            .filter((m: any) => m.account_status === (tab === 'restricted' ? 'restricted_90d' : 'blocked'))
+            .map((m: any) => (
+              <div key={m.id} className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-slate-900">@{m.username} (Ref: {m.user_id})</div>
+                  <div className="text-slate-500">Violations: {m.violation_count} {m.restricted_until ? `· Until ${new Date(m.restricted_until).toLocaleDateString()}` : ''}</div>
+                </div>
+                <button type="button" onClick={() => handleModerate(m.id, 'restore')} className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold flex items-center gap-1 cursor-pointer">
+                  <RotateCcw className="w-3.5 h-3.5" /> Restore Access
                 </button>
               </div>
-            </form>
+            ))}
+        </div>
+      )}
+
+      {/* 9. MODERATION HISTORY */}
+      {tab === 'history' && (
+        <div className="space-y-2 text-xs">
+          {history.map((h: any) => (
+            <div key={h.id} className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between">
+              <div>
+                <span className="font-bold text-slate-900 uppercase mr-2">{h.action}</span>
+                <span>@{h.username}</span>
+                {h.reason && <span className="text-slate-500 ml-2">· {h.reason}</span>}
+              </div>
+              <span className="text-slate-400">{h.moderator_id} · {new Date(h.created_at).toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 10. CATEGORY MANAGEMENT */}
+      {tab === 'categories' && (
+        <div className="space-y-4 text-xs">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!catName.trim()) return;
+              await officersSpaceService.adminSaveCategory({ name: catName.trim(), description: catDesc.trim(), displayOrder: categories.length + 1 });
+              setCatName('');
+              setCatDesc('');
+              notify('Category saved!');
+              load();
+            }}
+            className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap gap-2"
+          >
+            <input type="text" required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="New Category Name" className="px-3 py-2 rounded-xl border border-slate-200 flex-1" />
+            <input type="text" value={catDesc} onChange={(e) => setCatDesc(e.target.value)} placeholder="Description" className="px-3 py-2 rounded-xl border border-slate-200 flex-1" />
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[#008C95] text-white font-bold flex items-center gap-1 cursor-pointer"><Plus className="w-3.5 h-3.5" /> Add Category</button>
+          </form>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {categories.map((c: any) => (
+              <div key={c.id} className="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-slate-900">{c.name}</div>
+                  <div className="text-[11px] text-slate-500">{c.description}</div>
+                </div>
+                <button type="button" onClick={async () => { await officersSpaceService.adminDeleteCategory(c.id); load(); }} className="p-1.5 text-rose-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 z-50 animate-in fade-in slide-in-from-bottom-2">
-          <Check className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
+      {/* 11. COMMUNITY SETTINGS */}
+      {tab === 'settings' && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 text-xs">
+          <h3 className="text-sm font-bold text-slate-900">Officers Space Policy & Enforcement Rules</h3>
+          <ul className="list-disc pl-5 text-slate-600 space-y-1">
+            <li>One Notutorr Account = One Officers Space Avatar Identity (enforced via DB uniqueness constraint).</li>
+            <li>Video uploads and live streaming are strictly disabled across all endpoints.</li>
+            <li>5 unique user reports automatically flag the account for Admin review.</li>
+            <li>1st Violation: Official Warning · 2nd Violation: 90-day Officers Space restriction · 3rd Violation: Permanent Officers Space block (Notutorr learning access preserved).</li>
+          </ul>
         </div>
       )}
     </div>

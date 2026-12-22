@@ -9,6 +9,7 @@ import {
   BlockType,
   PageLayoutSettings,
 } from '../types/notebook';
+import { apiClient } from './apiClient';
 
 const FOLDERS_STORAGE_KEY = 'notutorr_notebook_folders_v4';
 const PAGES_STORAGE_KEY = 'notutorr_notebook_pages_v4';
@@ -26,6 +27,56 @@ export const DEFAULT_LAYOUT_SETTINGS: PageLayoutSettings = {
 };
 
 class NotebookStorageService {
+  private syncTimer: ReturnType<typeof setTimeout> | null = null;
+
+  async hydrateFromBackend(): Promise<void> {
+    try {
+      const res = await apiClient.get<{ success: boolean; data: any }>('/notebooks/bundle');
+      const data = res?.data;
+      if (!data) return;
+      if (Array.isArray(data.folders) && data.folders.length > 0) {
+        localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(data.folders));
+      }
+      if (Array.isArray(data.pages) && data.pages.length > 0) {
+        localStorage.setItem(PAGES_STORAGE_KEY, JSON.stringify(data.pages));
+      }
+      if (Array.isArray(data.blocks) && data.blocks.length > 0) {
+        const blocksMap: Record<string, NotebookBlock[]> = {};
+        for (const blk of data.blocks) {
+          if (!blocksMap[blk.pageId]) blocksMap[blk.pageId] = [];
+          blocksMap[blk.pageId].push(blk);
+        }
+        localStorage.setItem(BLOCKS_STORAGE_KEY, JSON.stringify(blocksMap));
+      }
+      if (Array.isArray(data.resources) && data.resources.length > 0) {
+        localStorage.setItem(RESOURCES_STORAGE_KEY, JSON.stringify(data.resources));
+      }
+    } catch {
+      // Backend optional in offline/local mode
+    }
+  }
+
+  private scheduleSync(): void {
+    if (this.syncTimer) clearTimeout(this.syncTimer);
+    this.syncTimer = setTimeout(() => {
+      const blocksMap = this.getAllBlocksMap();
+      const allBlocks = Object.values(blocksMap).flat();
+      let resources: StudyResourceItem[] = [];
+      try {
+        const rawRes = localStorage.getItem(RESOURCES_STORAGE_KEY);
+        if (rawRes) resources = JSON.parse(rawRes);
+      } catch {}
+      apiClient
+        .put('/notebooks/sync', {
+          folders: this.getFolders(),
+          pages: this.getPages(),
+          blocks: allBlocks,
+          resources,
+        })
+        .catch(() => {});
+    }, 600);
+  }
+
   // ==================== FOLDERS ====================
   getFolders(): NotebookFolder[] {
     try {
@@ -41,6 +92,7 @@ class NotebookStorageService {
   saveFolders(folders: NotebookFolder[]): void {
     try {
       localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(folders));
+      this.scheduleSync();
     } catch (e) {
       console.error('Failed to save notebook folders', e);
     }
@@ -161,6 +213,7 @@ class NotebookStorageService {
   savePages(pages: NotebookPage[]): void {
     try {
       localStorage.setItem(PAGES_STORAGE_KEY, JSON.stringify(pages));
+      this.scheduleSync();
     } catch (e) {
       console.error('Failed to save notebook pages', e);
     }
@@ -372,6 +425,7 @@ class NotebookStorageService {
         wordCount: totalWords,
         readingTimeMinutes: totalWords > 0 ? readingTime : 0,
       });
+      this.scheduleSync();
     } catch (e) {
       console.error('Failed to save blocks for page', pageId, e);
     }

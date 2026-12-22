@@ -1,72 +1,61 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
+import { motion } from 'motion/react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { OsDownloadButton } from './OsDownloadButton';
-import { Download, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 interface DownloadCtaSectionProps {
-  onNavigate?: (path: string) => void;
+  onNavigate: (path: string) => void;
+  onLaunchApp?: () => void;
 }
 
-export const DownloadCtaSection: React.FC<DownloadCtaSectionProps> = ({ onNavigate }) => {
+export const DownloadCtaSection: React.FC<DownloadCtaSectionProps> = ({
+  onNavigate,
+  onLaunchApp,
+}) => {
   return (
-    <section className="py-24 bg-[#101319] border-t border-[#1F2C3F] relative overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-[#1677F8]/10 rounded-full blur-[140px] pointer-events-none" />
+    <section className="py-16 sm:py-24 bg-white border-t border-[#ECEAE3]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-2xl bg-[#0B1728] text-white p-6 sm:p-12 shadow-xl overflow-hidden relative">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="text-xs font-mono-code font-bold uppercase tracking-wider text-teal-300">
+                Notutorr v2.5.0 · Web, Windows &amp; macOS
+              </div>
 
-      <div className="max-w-5xl mx-auto px-6 relative z-10 text-center">
-        {/* Version Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#141B26] border border-[#1F2C3F] text-xs text-[#A6B1C2] mb-6 shadow-md">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-semibold text-[#F4F7FC]">Notutorr v2.5.0</span>
-          <span className="text-[#778397]">·</span>
-          <span>Official Release</span>
-        </div>
+              <h2 className="font-editorial font-semibold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-[1.1]">
+                Start your daily UPSC workspace today.
+              </h2>
 
-        <h2 className="text-3xl md:text-5xl lg:text-6xl font-extrabold font-figtree text-[#F4F7FC] tracking-tight leading-tight mb-6">
-          Begin your disciplined preparation today.
-        </h2>
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Open Notutorr directly in your browser or install the offline desktop app for Windows and macOS. Free forever core plan—no credit card required.
+              </p>
 
-        <p className="max-w-2xl mx-auto text-base md:text-lg text-[#A6B1C2] leading-relaxed mb-10">
-          Download the standalone desktop application for Windows or macOS. Author structured notes, drill 15-year past papers, and prepare in quiet focus.
-        </p>
+              <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => (onLaunchApp ? onLaunchApp() : onNavigate('/app'))}
+                  className="nt-btn-teal px-6 py-3.5 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>Open Web Workspace</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <OsDownloadButton size="lg" variant="dark" onNavigate={onNavigate} />
+              </div>
+            </div>
 
-        {/* Big Download CTA */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-          <OsDownloadButton size="lg" className="w-full sm:w-auto" />
-        </div>
-
-        {/* Feature Checkpoints */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[#CBD5E1]">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#008C95]" />
-            <span>Windows 10 / 11 (64-bit)</span>
+            <div className="lg:col-span-6">
+              <div className="rounded-xl overflow-hidden border border-white/15 bg-white shadow-md">
+                <img
+                  src={getAssetUrl('/assets/website/opt/bharat-aspirants.webp')}
+                  alt="Civil Services Scholars across Bharat studying with Notutorr"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#008C95]" />
-            <span>macOS Universal (Apple Silicon & Intel)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#008C95]" />
-            <span>100% Offline Database</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#1677F8]" />
-            <span>Verified SHA-256 Signatures</span>
-          </div>
-        </div>
-
-        {/* Direct Subpage link */}
-        <div className="mt-8">
-          <a
-            href="/download"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate ? onNavigate('/download') : (window.location.href = '/download');
-            }}
-            className="text-xs text-[#38BDF8] hover:underline inline-flex items-center gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5" />
-            View all system requirements, architectures, and release notes
-          </a>
         </div>
       </div>
     </section>

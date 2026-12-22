@@ -2,10 +2,26 @@ import React, { useState } from 'react';
 import { CurrentAffairsLandingView } from './currentAffairs/CurrentAffairsLandingView';
 import { CurrentAffairsDateView } from './currentAffairs/CurrentAffairsDateView';
 
+function getTodayIstDateClient(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+}
+
 export const CurrentAffairsView: React.FC = () => {
-  // Current selected date: default to today 22 November 2026
-  const [selectedDate, setSelectedDate] = useState<string>('2026-11-22');
-  const [viewMode, setViewMode] = useState<'landing' | 'date-page'>('landing');
+  const [selectedDate, setSelectedDate] = useState<string>(() => getTodayIstDateClient());
+  const [viewMode, setViewMode] = useState<'landing' | 'date-page'>('date-page');
 
   const handleSelectDate = (newDateStr: string) => {
     setSelectedDate(newDateStr);
@@ -23,11 +39,12 @@ export const CurrentAffairsView: React.FC = () => {
   };
 
   const handleChangeDateDelta = (deltaDays: number) => {
-    const current = new Date(selectedDate);
-    current.setDate(current.getDate() + deltaDays);
-    const y = current.getFullYear();
-    const m = String(current.getMonth() + 1).padStart(2, '0');
-    const d = String(current.getDate()).padStart(2, '0');
+    const [y0, m0, d0] = selectedDate.split('-').map(Number);
+    const utc = new Date(Date.UTC(y0, (m0 || 1) - 1, d0 || 1));
+    utc.setUTCDate(utc.getUTCDate() + deltaDays);
+    const y = utc.getUTCFullYear();
+    const m = String(utc.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(utc.getUTCDate()).padStart(2, '0');
     setSelectedDate(`${y}-${m}-${d}`);
   };
 

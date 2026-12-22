@@ -1,6 +1,6 @@
 import React from 'react';
 import { Lock, Sparkles, Check, ShieldCheck, ArrowRight, Zap, RefreshCw } from 'lucide-react';
-import { PlanTier, getPlanDetails, getPlanBadgeClass } from '../../services/subscriptionService';
+import { PlanTier, getPlanDetails, getPlanBadgeClass, isPlanLocked } from '../../services/subscriptionService';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 interface PlanAccessGateProps {
@@ -25,6 +25,7 @@ export const PlanAccessGate: React.FC<PlanAccessGateProps> = ({
   subheadline,
 }) => {
   const planInfo = getPlanDetails(requiredPlan);
+  const planLockedByAdmin = isPlanLocked(requiredPlan);
 
   const getThemeColors = () => {
     switch (requiredPlan) {
@@ -59,91 +60,98 @@ export const PlanAccessGate: React.FC<PlanAccessGateProps> = ({
   const theme = getThemeColors();
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 my-auto flex flex-col items-center justify-center animate-in fade-in duration-200 select-none">
-      {/* 1. SOFT-BUBBLE LOCKED CARD */}
-      <div className="w-full bg-white rounded-3xl border-2 border-white shadow-[0_16px_40px_-8px_rgba(100,116,139,0.12),inset_0_2px_4px_rgba(255,255,255,0.95)] overflow-hidden">
+    <div className="w-full max-w-2xl mx-auto p-3 sm:p-5 my-auto flex flex-col items-center justify-center animate-in fade-in duration-200 select-none">
+      {/* COMPACT PROFESSIONAL UNLOCK WINDOW */}
+      <div className="w-full bg-white rounded-2xl border border-slate-200/90 shadow-xl overflow-hidden">
         {/* Top Accent Strip */}
-        <div className={`h-2.5 w-full bg-gradient-to-r ${theme.bannerGrad}`} />
+        <div className={`h-1.5 w-full bg-gradient-to-r ${theme.bannerGrad}`} />
 
-        <div className="p-6 sm:p-10 flex flex-col items-center text-center space-y-6">
-          {/* Lock Icon */}
-          <div className="relative">
-            <div className={`w-20 h-20 rounded-3xl ${theme.iconBox} flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform duration-300`}>
-              <Lock className="w-10 h-10 drop-shadow-sm" />
-            </div>
-            <span className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-white text-amber-500 flex items-center justify-center shadow-md ring-2 ring-slate-100">
-              <Sparkles className="w-4 h-4 fill-amber-400 text-amber-500" />
-            </span>
-          </div>
-
-          {/* Badge & Title */}
-          <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border shadow-2xs mb-1">
-              <span className={`px-2 py-0.5 rounded-full ${theme.badgeBg}`}>
-                {requiredPlan} Plan Feature
-              </span>
-              <span className="text-slate-400 font-bold">·</span>
-              <span className="text-slate-600 font-bold">{planInfo.priceDisplay} / month</span>
+        <div className="p-5 sm:p-6 space-y-4">
+          {/* Header Row: Compact Icon + Plan Badge + Title */}
+          <div className="flex items-start gap-3.5">
+            <div className={`w-11 h-11 rounded-xl ${theme.iconBox} flex items-center justify-center shrink-0 shadow-sm`}>
+              <Lock className="w-5 h-5" />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
-              {headline || `${moduleName} is Unlocked on ${requiredPlan} Plan`}
-            </h2>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+                <span className={`px-2 py-0.5 rounded-full border ${theme.badgeBg}`}>
+                  {requiredPlan} Plan Feature
+                </span>
+                <span className="text-slate-400">·</span>
+                <span className="text-slate-600">{planInfo.priceDisplay} / month</span>
+              </div>
 
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-medium">
-              {subheadline ||
-                `Your current membership is on the ${currentPlan} tier. Upgrade to unlock ${moduleName} and accelerate your UPSC CSE 2027 preparation.`}
-            </p>
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                {planLockedByAdmin
+                  ? `${moduleName} is Locked`
+                  : headline || `${moduleName} is Unlocked on ${requiredPlan} Plan`}
+              </h2>
+
+              <p className="text-xs text-slate-500 leading-relaxed">
+                {planLockedByAdmin
+                  ? 'This feature is locked, will be updated soon.'
+                  : subheadline ||
+                    `Your current membership is on the ${currentPlan} tier. Upgrade to unlock ${moduleName} and accelerate your UPSC CSE preparation.`}
+              </p>
+            </div>
           </div>
 
-          {/* Feature Checklist Box */}
-          <div className="w-full max-w-lg bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80 text-left space-y-3">
-            <span className="text-[11px] uppercase font-bold text-slate-400 tracking-wider block">
-              What You Unlock With {requiredPlan} Plan:
+          {/* Feature Checklist Box (2-column compact grid) */}
+          <div className="w-full bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+              What You Unlock With {requiredPlan} Plan
             </span>
-            <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
               {featureBenefits.map((feat, idx) => (
-                <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 font-semibold">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span className="leading-tight">{feat}</span>
+                <div key={idx} className="flex items-start gap-2 text-xs text-slate-700 font-medium">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="leading-snug">{feat}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-md pt-2">
-            <button
-              type="button"
-              onClick={onOpenUpgradeModal}
-              className={`w-full sm:flex-1 py-3 px-6 rounded-2xl ${theme.btnBg} text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer active:scale-95`}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Upgrade to {requiredPlan} ({planInfo.priceDisplay})</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          {/* Action Bar */}
+          {planLockedByAdmin ? (
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold w-full justify-center">
+                <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>The feature is locked, will be updated soon.</span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Cancel anytime ·</span>
+                <button
+                  type="button"
+                  onClick={() => onInstantUnlock(requiredPlan)}
+                  className="text-blue-600 hover:text-blue-800 font-semibold underline cursor-pointer"
+                  title="Test mode: Instantly unlock this feature"
+                >
+                  Test Unlock Now
+                </button>
+              </div>
 
-          {/* Instant Demo Switcher for Evaluator/Testing */}
-          <div className="pt-2 flex items-center gap-2 text-[11px] text-slate-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Cancel anytime · 7-day money-back guarantee</span>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={() => onInstantUnlock(requiredPlan)}
-              className="text-blue-600 hover:text-blue-800 font-bold underline cursor-pointer"
-              title="Test mode: Instantly unlock this feature"
-            >
-              Test Unlock Now
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={onOpenUpgradeModal}
+                className={`w-full sm:w-auto py-2.5 px-5 rounded-xl ${theme.btnBg} text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95 shrink-0`}
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Upgrade to {requiredPlan} ({planInfo.priceDisplay})</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Pinned Watermark Footer */}
+      {/* Compact Watermark Footer */}
       <NotutorrWatermarkFooter
-        className="mt-6"
+        className="mt-3"
         text={`Notutorr IAS Academy · Subscription Guard · ${requiredPlan} Membership Required`}
       />
     </div>

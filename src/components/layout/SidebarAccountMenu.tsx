@@ -11,7 +11,7 @@ import {
   LogOut,
   User,
   ChevronRight,
-  Shield,
+  LineChart,
 } from 'lucide-react';
 import { AspirantProfile } from '../../types';
 
@@ -27,6 +27,7 @@ interface SidebarAccountMenuProps {
   onOpenHabits: () => void;
   onOpenSkills: () => void;
   onOpenJournal: () => void;
+  onOpenPerformance: () => void;
   onOpenTerms: () => void;
   onOpenPrivacy: () => void;
   onOpenAdminDashboard?: () => void;
@@ -45,9 +46,9 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
   onOpenHabits,
   onOpenSkills,
   onOpenJournal,
+  onOpenPerformance,
   onOpenTerms,
   onOpenPrivacy,
-  onOpenAdminDashboard,
   onLogOut,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -193,21 +194,6 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
           <span className="flex-1 text-left truncate">Settings</span>
         </button>
 
-        {/* 3.1. ADMIN DASHBOARD */}
-        {onOpenAdminDashboard && (
-          <button
-            onClick={() => handleAction(onOpenAdminDashboard)}
-            className="w-full h-9 px-3 rounded-[10px] text-xs font-semibold text-[#3294FF] hover:bg-[#1B293D] flex items-center gap-2.5 transition-all cursor-pointer group active:scale-[0.98]"
-            role="menuitem"
-          >
-            <Shield className="w-4 h-4 text-[#3294FF] shrink-0" />
-            <span className="flex-1 text-left truncate">Admin Dashboard</span>
-            <span className="text-[10px] font-bold bg-[#141B26] border border-[#293A52] text-[#3294FF] px-1.5 py-0.5 rounded">
-              Portal
-            </span>
-          </button>
-        )}
-
         {/* 4. UNDER: LOGOUT */}
         <button
           onClick={() => handleAction(onLogOut)}
@@ -253,6 +239,15 @@ export const SidebarAccountMenu: React.FC<SidebarAccountMenuProps> = ({
         >
           <BookOpen className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#3294FF] transition-colors shrink-0" />
           <span className="flex-1 text-left truncate">Private Journal</span>
+        </button>
+
+        <button
+          onClick={() => handleAction(onOpenPerformance)}
+          className="w-full h-8 px-2.5 rounded-[8px] text-xs font-medium text-[#A6B1C2] hover:bg-[#1B293D] hover:text-[#008C95] flex items-center gap-2.5 transition-all cursor-pointer group"
+          role="menuitem"
+        >
+          <LineChart className="w-3.5 h-3.5 text-[#778397] group-hover:text-[#008C95] transition-colors shrink-0" />
+          <span className="flex-1 text-left truncate">Aspirants Performance</span>
         </button>
       </div>
 

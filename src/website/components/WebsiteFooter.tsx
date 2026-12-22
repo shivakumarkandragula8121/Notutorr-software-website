@@ -19,14 +19,24 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
   const [description, setDescription] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sentSuccess, setSentSuccess] = useState(false);
+  const [sendError, setSendError] = useState('');
+
+  const handleLink = (path: string) => {
+    if (path === '/app' && onLaunchApp) {
+      onLaunchApp();
+      return;
+    }
+    onNavigate(path);
+  };
 
   const handleEnquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !description.trim()) return;
 
     setIsSending(true);
+    setSendError('');
     try {
-      await fetch(`${getApiBaseUrl()}/api/website/contact`, {
+      const res = await fetch(`${getApiBaseUrl()}/api/website/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -37,15 +47,19 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
           message: description.trim(),
         }),
       });
-    } catch {
-      // Gracefully confirm even when running in static preview mode
-    } finally {
-      setIsSending(false);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || 'Unable to submit enquiry. Please try again.');
+      }
       setSentSuccess(true);
       setName('');
       setEmail('');
       setDescription('');
       setTimeout(() => setSentSuccess(false), 5000);
+    } catch (err: any) {
+      setSendError(err?.message || 'Unable to submit enquiry. Please try again.');
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -58,32 +72,35 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl p-1 bg-white border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
                 <img
-                  src={getAssetUrl('/assets/website/notutorr-logo.png')}
+                  src={getAssetUrl('/assets/website/opt/notutorr-logo.webp')}
                   alt="Notutorr Owl"
+                  loading="lazy"
+                  decoding="async"
+                  width={32}
+                  height={32}
                   className="w-full h-full object-contain"
                 />
               </div>
               <div>
-                <span className="font-figtree font-extrabold text-xl text-white tracking-tight">
+                <span className="font-display font-extrabold text-xl text-white tracking-tight">
                   NOTUTORR
                 </span>
-                <span className="block text-[11px] font-sans font-medium text-slate-400 tracking-[0.02em]">
+                <span className="block text-[11px] font-medium text-slate-400 tracking-[0.02em]">
                   The Learning Ecosystem
                 </span>
               </div>
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              Notutorr is an intelligent learning ecosystem designed for civil services aspirants, bringing together structured courses, expert mentorship, daily practice and personalised learning to make UPSC preparation more focused, accessible and effective.
+              Notutorr is an intelligent, distraction-free learning operating space for civil services aspirants—uniting 19 structured classrooms, Smart Notebook, 15-year PYQs, simulated test series, and 24/7 AI mentorship.
             </p>
 
-            {/* Follow Us Social Media Links */}
+            {/* Social Media Links */}
             <div className="pt-2 space-y-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-code">
                 Follow Us
               </div>
               <div className="flex items-center flex-wrap gap-2.5">
-                {/* Instagram */}
                 {social.instagram && (
                   <a
                     href={social.instagram}
@@ -101,7 +118,6 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                   </a>
                 )}
 
-                {/* Facebook */}
                 {social.facebook && (
                   <a
                     href={social.facebook}
@@ -117,7 +133,6 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                   </a>
                 )}
 
-                {/* YouTube */}
                 {social.youtube && (
                   <a
                     href={social.youtube}
@@ -134,29 +149,27 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                   </a>
                 )}
 
-                {/* WhatsApp */}
-                {social.whatsapp && (
+                {social.twitter && (
                   <a
-                    href={social.whatsapp}
+                    href={social.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Join Notutorr on WhatsApp"
-                    title="WhatsApp"
-                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#25D366] text-slate-300 hover:text-[#25D366] flex items-center justify-center transition-all"
+                    aria-label="Follow Notutorr on X"
+                    title="X"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-white text-slate-300 hover:text-white flex items-center justify-center transition-all"
                   >
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
                 )}
 
-                {/* Telegram */}
                 {social.telegram && (
                   <a
                     href={social.telegram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Join Notutorr on Telegram"
+                    aria-label="Join Notutorr Telegram"
                     title="Telegram"
                     className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#26A5E4] text-slate-300 hover:text-[#26A5E4] flex items-center justify-center transition-all"
                   >
@@ -167,24 +180,21 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
                   </a>
                 )}
 
-                {/* X / Twitter */}
-                {social.twitter && (
+                {social.whatsapp && (
                   <a
-                    href={social.twitter}
+                    href={social.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Follow Notutorr on X"
-                    title="X / Twitter"
-                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-white text-slate-300 hover:text-white flex items-center justify-center transition-all"
+                    aria-label="Join Notutorr WhatsApp"
+                    title="WhatsApp"
+                    className="w-9 h-9 rounded-xl bg-[#101D30] border border-[#1E2F47] hover:border-[#25D366] text-slate-300 hover:text-[#25D366] flex items-center justify-center transition-all"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4 4l16 16" />
-                      <path d="M20 4L4 20" />
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
                     </svg>
                   </a>
                 )}
 
-                {/* LinkedIn */}
                 {social.linkedin && (
                   <a
                     href={social.linkedin}
@@ -205,133 +215,129 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
             </div>
           </div>
 
-          {/* 4 Navigation Columns */}
+          {/* 4 Present Website Footer Columns */}
           <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
-            {/* 01. LEARN */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-code">
                 LEARN
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
+              </div>
+              <ul className="space-y-2.5 text-xs text-slate-400">
                 <li>
-                  <button onClick={() => onNavigate('/features#learning')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/features#learning')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     UPSC Courses
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/features#test-series')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/features#test-series')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Test Series
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/features#notebook')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/features#notebook')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Study Materials
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/features#current-affairs')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/features#current-affairs')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Current Affairs
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/features#pyqs')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/features#pyqs')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Previous Year Questions
                   </button>
                 </li>
               </ul>
             </div>
 
-            {/* 02. PLATFORM */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-code">
                 PLATFORM
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
+              </div>
+              <ul className="space-y-2.5 text-xs text-slate-400">
                 <li>
-                  <button onClick={() => onNavigate('/download/windows')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/download/windows')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Windows Application
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/download')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/download')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Android Application
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/download')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/download')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Download Centre
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/installation-guide')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/installation-guide')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Installation Guide
                   </button>
                 </li>
               </ul>
             </div>
 
-            {/* 03. COMPANY */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-code">
                 COMPANY
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
+              </div>
+              <ul className="space-y-2.5 text-xs text-slate-400">
                 <li>
-                  <button onClick={() => onNavigate('/about')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/about')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     About Notutorr
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/company')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/company')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Our Vision
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/product')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/product')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Our Approach
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/contact')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/contact')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Contact Us
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/contact')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/contact')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Institutional Partnerships
                   </button>
                 </li>
               </ul>
             </div>
 
-            {/* 04. SUPPORT & LEGAL */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-                SUPPORT & LEGAL
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 font-mono-code">
+                SUPPORT &amp; LEGAL
+              </div>
+              <ul className="space-y-2.5 text-xs text-slate-400">
                 <li>
-                  <button onClick={() => onNavigate('/faq')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/faq')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     FAQs
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/help')} className="hover:text-white transition-colors cursor-pointer text-left">
-                    Help & Support
+                  <button type="button" onClick={() => handleLink('/help')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
+                    Help &amp; Support
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/privacy')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/privacy')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Privacy Policy
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/terms')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/terms')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Terms of Service
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => onNavigate('/terms')} className="hover:text-white transition-colors cursor-pointer text-left">
+                  <button type="button" onClick={() => handleLink('/terms')} className="text-left hover:text-[#5EEAD4] transition-colors cursor-pointer">
                     Refund Policy
                   </button>
                 </li>
@@ -340,73 +346,81 @@ export const WebsiteFooter: React.FC<WebsiteFooterProps> = ({
           </div>
         </div>
 
-        {/* Footer Enquiry Form */}
+        {/* Inline Quick Enquiry Form */}
         <div className="py-10 border-b border-[#172536]">
-          <div className="max-w-4xl mx-auto rounded-2xl bg-[#101D30] border border-[#1E2F47] p-6 sm:p-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-              <div>
-                <h4 className="text-base font-bold font-figtree text-white">
+          <div className="rounded-2xl bg-[#101D30] border border-[#1E2F47] p-6 sm:p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-4 space-y-1.5">
+                <span className="text-[11px] font-mono-code font-bold uppercase tracking-wider text-[#5EEAD4]">
+                  Direct Enquiry
+                </span>
+                <h3 className="font-display font-bold text-lg text-white">
                   Have a question? Send us an Enquiry
-                </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                </h3>
+                <p className="text-xs text-slate-400">
                   Reach out for course details, software support, or institutional partnerships.
                 </p>
               </div>
-              {sentSuccess && (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Enquiry sent! We will get back to you shortly.</span>
-                </div>
-              )}
-            </div>
 
-            <form onSubmit={handleEnquirySubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Name (e.g. Shiva Kumar)"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0B1728] border border-[#293A52] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#008C95] transition-colors"
-              />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email ID (e.g. shiva@example.com)"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0B1728] border border-[#293A52] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#008C95] transition-colors"
-              />
-              <div className="sm:col-span-2 flex flex-col sm:flex-row gap-3.5">
-                <textarea
-                  required
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Description — Tell us how we can help you..."
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#0B1728] border border-[#293A52] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#008C95] transition-colors resize-none"
-                />
-                <button
-                  type="submit"
-                  disabled={isSending}
-                  className="sm:w-36 px-5 py-2.5 rounded-xl bg-[#008C95] hover:bg-[#00A3AE] disabled:opacity-60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{isSending ? 'Sending...' : 'Send'}</span>
-                </button>
+              <div className="lg:col-span-8">
+                {sentSuccess ? (
+                  <div className="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Enquiry sent! Thank you for reaching out to Notutorr.</span>
+                  </div>
+                ) : (
+                  <form onSubmit={handleEnquirySubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your Name"
+                      className="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-[#0B1728] border border-[#1E2F47] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#008C95]"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Email Address"
+                      className="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-[#0B1728] border border-[#1E2F47] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#008C95]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Your enquiry or message..."
+                      className="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-[#0B1728] border border-[#1E2F47] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#008C95]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSending}
+                      className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-[#008C95] hover:bg-[#00A3AD] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{isSending ? 'Sending' : 'Send'}</span>
+                    </button>
+                    {sendError && (
+                      <div className="sm:col-span-12 text-xs text-rose-400">{sendError}</div>
+                    )}
+                  </form>
+                )}
               </div>
-            </form>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-8 flex items-center justify-center text-xs text-slate-400">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-            <span>© 2026 NOTUTORR. All Rights Reserved.</span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              Built with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" /> for Civil Services Aspirants.
-            </span>
+        {/* Bottom Legal Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <div className="flex items-center gap-1.5">
+            <span>© {new Date().getFullYear()} NOTUTORR. All Rights Reserved. • Built with</span>
+            <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400 inline" aria-label="care" />
+            <span>for Civil Services Aspirants.</span>
+          </div>
+          <div className="text-[11px] font-mono-code text-slate-500">
+            Visakhapatnam, Andhra Pradesh, India · support@notutorr.com
           </div>
         </div>
       </div>

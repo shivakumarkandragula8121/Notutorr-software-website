@@ -1,6 +1,7 @@
 import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
-import { CheckSquare, BarChart3, Database, Award, ArrowRight } from 'lucide-react';
+import { motion } from 'motion/react';
+import { CheckSquare, Database, Award, BarChart3, ArrowRight } from 'lucide-react';
 
 interface PracticeSectionProps {
   onNavigate: (path: string) => void;
@@ -11,111 +12,107 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   onNavigate,
   onLaunchApp,
 }) => {
+  const cards = [
+    {
+      icon: <Database className="w-5 h-5 text-[#047857]" />,
+      pill: '2011–2026 Archive',
+      title: '15-Year Searchable PYQ Bank',
+      desc: '4,500+ categorized Prelims (GS + CSAT) and Mains questions with bilingual model explanations.',
+      image: getAssetUrl('/assets/website/opt/pyqs-practice.webp'),
+      tint: 'bg-emerald-50/60 border-emerald-200/80',
+    },
+    {
+      icon: <BarChart3 className="w-5 h-5 text-[#1677F8]" />,
+      pill: 'OMR Exam Simulator',
+      title: 'Prelims Diagnostic Scorecards',
+      desc: 'Realistic -0.66 GS & -0.83 CSAT negative marking, accuracy heatmaps, and subject breakdowns.',
+      image: getAssetUrl('/assets/website/opt/test-series-scorecard.webp'),
+      tint: 'bg-blue-50/60 border-blue-200/80',
+    },
+    {
+      icon: <Award className="w-5 h-5 text-[#D97706]" />,
+      pill: 'Mains Rubric Keys',
+      title: 'Mains Evaluation & Answer Keys',
+      desc: 'Intro–Body–Conclusion frameworks, Supreme Court precedents, 2nd ARC insights, and diagrams.',
+      image: getAssetUrl('/assets/website/opt/test-series-mains.webp'),
+      tint: 'bg-amber-50/60 border-amber-200/80',
+    },
+  ];
+
   return (
-    <section className="py-20 lg:py-28 bg-[#FDFCFC] select-none">
+    <section className="py-24 sm:py-32 bg-[#FCFBF8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold">
-            <CheckSquare className="w-3.5 h-3.5 text-[#008C95]" />
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="max-w-3xl mx-auto text-center space-y-4 mb-16"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-mono-code font-bold text-[#047857]">
+            <CheckSquare className="w-3.5 h-3.5" />
             <span>PRACTICE & ASSESSMENT ENGINE</span>
           </div>
-          <h2 className="font-figtree font-extrabold text-3xl sm:text-5xl text-[#0B1728] tracking-tight">
-            15 years of past papers. Rigorous simulated mocks.
+          <h2 className="font-editorial font-semibold text-3xl sm:text-5xl text-[#0B1728] tracking-tight leading-tight">
+            15 years of past papers.{' '}
+            <span className="text-grad-emerald">Rigorous simulated mocks.</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-600 font-inter">
-            Solving past questions is non-negotiable. Notutorr turns static question papers into interactive diagnostic simulations with detailed performance metrics.
+          <p className="text-base sm:text-lg text-[#526072]">
+            Turn static question PDFs into diagnostic drills across 45,000+ practice questions—so every mistake becomes a permanent strength.
           </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {cards.map((card, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, delay: idx * 0.06 }}
+              className={`p-6 rounded-3xl border flex flex-col justify-between gap-5 ${card.tint}`}
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-black/5 shadow-xs flex items-center justify-center">
+                    {card.icon}
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-white border border-[#E7E5DF] text-[10px] font-mono-code font-bold text-[#334155]">
+                    {card.pill}
+                  </span>
+                </div>
+                <h3 className="font-display font-bold text-lg text-[#0B1728]">{card.title}</h3>
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{card.desc}</p>
+              </div>
+
+              <div className="rounded-2xl overflow-hidden border border-[#D8D4CB] bg-white shadow-md">
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+            </motion.div>
+          ))}
         </div>
 
-        {/* 3 Showcase Visual Cards Grid */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: 15-Year PYQ Bank */}
-          <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-200 bg-white flex flex-col justify-between">
-            <div className="p-3 bg-[#101319] border-b border-[#293A52]">
-              <span className="text-[11px] font-mono text-[#00C4D0]">15-Year Searchable PYQ Bank (2011–2026)</span>
-            </div>
-            <div className="relative overflow-hidden bg-[#101319]">
-              <img
-                src={getAssetUrl('/assets/website/pyqs-practice.png')}
-                alt="15-Year Searchable PYQ Bank"
-                className="w-full h-52 object-cover object-top hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                <Database className="w-4 h-4 text-[#008C95]" />
-                <span>Micro-Thematic Classification</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Filter questions by GS Paper, subject, sub-topic, and difficulty. Bilingual model answers included for both Hindi and English.
-              </p>
-              <div className="text-[11px] font-mono text-[#008C95] font-semibold pt-1">
-                Prelims GS + CSAT + Mains GS 1–4
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Prelims Mock Scorecard */}
-          <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-200 bg-white flex flex-col justify-between">
-            <div className="p-3 bg-[#101319] border-b border-[#293A52]">
-              <span className="text-[11px] font-mono text-[#00C4D0]">Prelims Diagnostic Scorecard & Analytics</span>
-            </div>
-            <div className="relative overflow-hidden bg-[#101319]">
-              <img
-                src={getAssetUrl('/assets/website/test-series-scorecard.png')}
-                alt="Prelims Scorecard and Percentile Simulation"
-                className="w-full h-52 object-cover object-top hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                <BarChart3 className="w-4 h-4 text-[#008C95]" />
-                <span>Real-Time Accuracy & Negative Marking</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Live countdown timer, accurate negative mark deductions (-0.66 for GS, -0.83 for CSAT), and accuracy vs attempt analysis.
-              </p>
-              <div className="text-[11px] font-mono text-[#008C95] font-semibold pt-1">
-                National Percentile Benchmark
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Mains Report Card */}
-          <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-200 bg-white flex flex-col justify-between">
-            <div className="p-3 bg-[#101319] border-b border-[#293A52]">
-              <span className="text-[11px] font-mono text-[#00C4D0]">Mains Evaluation & Model Answer Keys</span>
-            </div>
-            <div className="relative overflow-hidden bg-[#101319]">
-              <img
-                src={getAssetUrl('/assets/website/test-series-mains.png')}
-                alt="Mains Report Card with Keyword Breakdown"
-                className="w-full h-52 object-cover object-top hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                <Award className="w-4 h-4 text-[#008C95]" />
-                <span>Structural Rubric & Model Keys</span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Compare your handwritten answer structure against official UPSC keyword criteria, case law references, and model diagrams.
-              </p>
-              <div className="text-[11px] font-mono text-[#008C95] font-semibold pt-1">
-                Intro-Body-Conclusion Evaluation
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom CTA Bar */}
-        <div className="mt-12 text-center">
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
           <button
-            onClick={() => onNavigate('/download')}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0B1728] text-white hover:bg-[#172536] text-xs font-semibold transition-all cursor-pointer shadow-xs"
+            type="button"
+            onClick={onLaunchApp}
+            className="nt-btn-teal px-7 py-3.5 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
           >
-            <span>Download Notutorr to Start Practicing</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#008C95]" />
+            <span>Start PYQ Sprint Now</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('/features#pyqs')}
+            className="px-6 py-3.5 rounded-full bg-white border border-[#D8D4CB] hover:bg-[#F5F3EE] text-sm font-bold text-[#0B1728] cursor-pointer"
+          >
+            View Testing Capabilities
           </button>
         </div>
       </div>

@@ -19,15 +19,30 @@ const RouteLoader: React.FC = () => (
 
 export const RootApp: React.FC = () => {
   const isElectron = typeof window !== 'undefined' && !!(window as any).electronAPI;
+  const isCapacitorNative =
+    typeof window !== 'undefined' &&
+    Boolean((window as any).Capacitor?.isNativePlatform?.());
 
   const detectMode = (): AppMode => {
-    if (isElectron) return 'app';
     const p = window.location.pathname.toLowerCase();
     const hash = window.location.hash.toLowerCase();
-    if (p.includes('/admin') || hash.includes('/admin')) {
+    const search = window.location.search.toLowerCase();
+    if (p.includes('/admin') || hash.includes('/admin') || search.includes('mode=admin')) {
       return 'admin';
     }
-    if (p.includes('/app') || hash.includes('/app')) {
+    if (isElectron || isCapacitorNative) return 'app';
+    if (
+      p.includes('/app') ||
+      hash.includes('/app') ||
+      p === '/register' ||
+      p.startsWith('/register/') ||
+      p === '/signup' ||
+      p.startsWith('/signup/') ||
+      p === '/create-account' ||
+      search.includes('action=register') ||
+      search.includes('mode=register') ||
+      search.includes('auth=register')
+    ) {
       return 'app';
     }
     return 'website';

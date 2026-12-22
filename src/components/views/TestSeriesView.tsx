@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TestSeriesRoute, PrelimsSubjectInfo, MainsSubjectInfo } from '../../types/testSeries';
 import { PRELIMS_GS_SUBJECTS, MAINS_PAPERS_CONFIG } from '../../data/testSeriesData';
+import { useExam } from '../../context/ExamContext';
 
 // Sub-views
 import { TestSeriesLandingView } from './test-series/TestSeriesLandingView';
@@ -10,9 +11,17 @@ import { MainsTestLandingView } from './test-series/MainsTestLandingView';
 import { MainsActiveTestView } from './test-series/MainsActiveTestView';
 import { MainsUploadEvaluationView } from './test-series/MainsUploadEvaluationView';
 import { OptionalTestLandingView } from './test-series/OptionalTestLandingView';
+import { AllIndiaLiveTestsDashboard } from './live-tests/AllIndiaLiveTestsDashboard';
 
 export const TestSeriesView: React.FC = () => {
+  const { activeExam, activeMeta } = useExam();
   const [currentRoute, setCurrentRoute] = useState<TestSeriesRoute>('landing');
+
+  useEffect(() => {
+    if (!activeMeta.supportsOptional && String(currentRoute).startsWith('optional')) {
+      setCurrentRoute('landing');
+    }
+  }, [activeExam, activeMeta.supportsOptional]);
 
   // Active Prelims test state
   const [activePrelimsSubject, setActivePrelimsSubject] = useState<PrelimsSubjectInfo>(
@@ -65,6 +74,10 @@ export const TestSeriesView: React.FC = () => {
 
   const handleOptionalFinishAndUpload = () => {
     setCurrentRoute('optional-upload');
+  };
+
+  const handleSelectAllIndiaLive = () => {
+    setCurrentRoute('all-india-live');
   };
 
   // ROUTE 1: Prelims Active Test Simulator (120 Mins Live Countdown)
@@ -151,12 +164,18 @@ export const TestSeriesView: React.FC = () => {
     );
   }
 
-  // DEFAULT ROUTE: Test Series Landing Page (3 Buttons: Prelims, Mains, Optional)
+  // ROUTE 9: Independent All India Live Test Series Dashboard & Engine
+  if (currentRoute === 'all-india-live') {
+    return <AllIndiaLiveTestsDashboard onBackToTestSeries={handleGoToLanding} />;
+  }
+
+  // DEFAULT ROUTE: Test Series Landing Page (3 Buttons: Prelims, Mains, Optional + All India Live Card)
   return (
     <TestSeriesLandingView
       onSelectPrelims={handleSelectPrelims}
       onSelectMains={handleSelectMains}
       onSelectOptional={handleSelectOptional}
+      onSelectAllIndiaLive={handleSelectAllIndiaLive}
     />
   );
 };

@@ -21,7 +21,11 @@ import {
   SoftwareVersionRelease,
   SoftwareUpdateConfig,
   SoftwareFeedbackReport,
+  NotutorrWeekPlanItem,
+  NotutorrMasterPlanConfig,
 } from '../types/admin';
+import { UPSC_COMPLETE_SYLLABUS } from '../data/upscCompleteSyllabus';
+import { UPSC_COMPLETE_STRATEGY } from '../data/upscCompleteStrategy';
 import {
   HOME_BANNER_1920X800,
   STUDY_PLAN_BANNER,
@@ -30,10 +34,22 @@ import {
   UPSC_LIBRARY_BANNER,
 } from '../assets';
 import { INITIAL_ADMIN_ASPIRANTS } from '../data/adminAspirantsData';
-import { apiClient } from './apiClient';
+import { initialStatusUpdates } from '../data/mockData';
+import { StatusUpdate } from '../types';
+import { apiClient, getApiBase } from './apiClient';
 
 const ADMIN_STORAGE_KEY = 'notutorr_admin_platform_config_v1';
+const ADMIN_BROADCAST_CHANNEL = 'notutorr_admin_platform_sync';
 export const ADMIN_UPDATE_EVENT = 'notutorr:admin_updated';
+export const ADMIN_SAVE_STATE_EVENT = 'notutorr:admin_save_state';
+
+export function triggerAdminSaveToast(state: 'saving' | 'saved' | 'error', message?: string): void {
+  try {
+    window.dispatchEvent(new CustomEvent(ADMIN_SAVE_STATE_EVENT, { detail: { state, message } }));
+  } catch {
+    // ignore dispatch failure
+  }
+}
 
 export const DEFAULT_PAGE_BANNERS: PageBannersConfig = {
   home: HOME_BANNER_1920X800,
@@ -45,6 +61,101 @@ export const DEFAULT_PAGE_BANNERS: PageBannersConfig = {
   performance: STUDY_PLAN_BANNER,
   officersSpace: UPSC_LIBRARY_BANNER,
 };
+
+export function buildDefault300DayMasterPlan(): NotutorrMasterPlanConfig {
+  const topicCycle = [
+    'NCERT Polity & Constitutional Framework + Current Affairs',
+    'Indian Polity (Parliament, Executive, Judiciary) + Daily Answer Writing',
+    'Ancient & Medieval History + Art & Culture Foundations',
+    'Modern Indian History (1857–1947) & National Movement',
+    'Physical Geography & Geomorphology + Mapping',
+    'Indian Geography, Monsoon, Agriculture & Resources',
+    'Indian Economy (Macroeconomics, Banking, Fiscal Policy)',
+    'Union Budget, Economic Survey, Inclusive Growth & Infrastructure',
+    'Environment, Ecology, Biodiversity & Climate Change',
+    'Science & Technology, Space, Biotech & Defence',
+    'Governance, Social Justice & International Relations (GS-2)',
+    'Ethics, Integrity & Aptitude (GS-4) + Case Studies',
+    'Internal Security, Disaster Management & Essay Frameworks',
+    'Optional Subject Paper I Core + PYQ Integration',
+    'Optional Subject Paper II Core + Full Revision',
+  ];
+
+  const weeks: NotutorrWeekPlanItem[] = [];
+  for (let w = 1; w <= 43; w++) {
+    const startDay = (w - 1) * 7 + 1;
+    const endDay = Math.min(w * 7, 300);
+    const phase: NotutorrWeekPlanItem['phase'] =
+      startDay <= 100
+        ? 'Phase 1 (Days 1-100)'
+        : startDay <= 200
+        ? 'Phase 2 (Days 101-200)'
+        : 'Phase 3 (Days 201-300)';
+
+    let milestoneType: NotutorrWeekPlanItem['milestoneType'] = 'none';
+    let milestoneLabel = '';
+
+    if (w === 13) {
+      milestoneType = 'grand_1';
+      milestoneLabel = 'Grand Test 1 (3 Months Cumulative Syllabus — Prelims + Mains Real Exam Pattern)';
+    } else if (w === 15) {
+      milestoneType = 'full_test_series';
+      milestoneLabel = 'After 100 Days: Full-Fledged Full-Syllabus Test Series Unlocked';
+    } else if (w === 26) {
+      milestoneType = 'grand_2';
+      milestoneLabel = 'Grand Test 2 (6 Months Cumulative Syllabus — Prelims + Mains Real Exam Pattern)';
+    } else if (w === 39) {
+      milestoneType = 'grand_3';
+      milestoneLabel = 'Grand Test 3 (9 Months Cumulative Syllabus — Prelims + Mains Real Exam Pattern)';
+    } else if (w % 4 === 0) {
+      milestoneType = 'monthly';
+      milestoneLabel = `Monthly Test (Month ${w / 4} Completed Syllabus — Real Exam Pattern)`;
+    }
+
+    const weekTopics =
+      startDay > 100 && w % 5 === 0
+        ? 'Full Syllabus Revision + Full-Length Prelims & Mains Test Series Practice'
+        : topicCycle[(w - 1) % topicCycle.length];
+
+    const dailyReadings = [];
+    for (let d = startDay; d <= endDay; d++) {
+      const dayInWeek = d - startDay + 1;
+      const isTestDay = dayInWeek === 7 || d === endDay;
+      dailyReadings.push({
+        dayNumber: d,
+        title: isTestDay ? `Weekly Assessment & Revision (Day ${d})` : `Core Study & Notes (Day ${d})`,
+        readingTask: isTestDay
+          ? `Revise Days ${startDay}–${endDay} notes + Attempt Week ${w} Test (200 Marks: Prelims + Mains)`
+          : `${weekTopics} — Part ${dayInWeek} + Daily Current Affairs & PYQ Practice`,
+        hours: 7,
+      });
+    }
+
+    weeks.push({
+      id: `week-${w}`,
+      weekNumber: w,
+      dayRange: `Days ${startDay} - ${endDay}`,
+      phase,
+      subjectsAndTopics: weekTopics,
+      weeklyTestTitle: `Week ${w} Test (Completed Syllabus)`,
+      weeklyTestMarks: 200,
+      weeklyTestPattern: '200 Marks · Prelims (MCQs with -1/3 negative) + Mains (Descriptive) Real Exam Pattern',
+      milestoneType,
+      milestoneLabel: milestoneLabel || undefined,
+      dailyReadings,
+    });
+  }
+
+  return {
+    totalDays: 300,
+    fullTestSeriesUnlockDay: 100,
+    weeklyTestMarks: 200,
+    prelimsPatternSummary: 'Prelims: 100 Qs · 200 Marks · 2 Hours · -1/3 Negative Marking (CSAT: 80 Qs · 200 Marks · 2 Hours · 33% Qualifying)',
+    mainsPatternSummary: 'Mains: 250 Marks per Paper · 3 Hours · Real UPSC Descriptive Exam Pattern',
+    weeklyTestRuleSummary: 'Every Week: 200 Marks Test (Prelims + Mains combined on completed syllabus) | Every Month: Monthly Test | Months 3, 6 & 9: Grand Tests 1, 2 & 3 | Day 101+: Full-Fledged Test Series',
+    weeks,
+  };
+}
 
 export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
   homePage: {
@@ -96,6 +207,89 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
         isImportant: false,
       },
     ],
+    syllabus: UPSC_COMPLETE_SYLLABUS,
+    strategy: UPSC_COMPLETE_STRATEGY,
+    pageHeadings: {
+      'upsc-notifications': {
+        title: 'UPSC Notifications',
+        subtitle: 'Official examination circulars, eligibility updates, and public notices.',
+        bgColor: '#FFFFFF',
+        textColor: '#0F172A',
+        bgImageUrl: '',
+      },
+      'upsc-syllabus': {
+        title: 'UPSC Syllabus',
+        subtitle: 'Select Prelims, Mains, or an Optional Subject below to view the complete syllabus.',
+        bgColor: '#FFFFFF',
+        textColor: '#0F172A',
+        bgImageUrl: '',
+      },
+      'upsc-strategy': {
+        title: 'UPSC Strategy',
+        subtitle: 'Stage-wise preparation approaches, booklists, and tailored study routines.',
+        bgColor: '#FFFFFF',
+        textColor: '#0F172A',
+        bgImageUrl: '',
+      },
+      'notutorr-plan': {
+        title: '365-Day UPSC CSE 2027 Comprehensive Master Plan',
+        subtitle: 'Curated strategic milestones, daily study quotas, and syllabus phases for All-India readiness.',
+        bgColor: '#FFFFFF',
+        textColor: '#0F172A',
+        bgImageUrl: '',
+      },
+      'my-plan': {
+        title: 'Notutorr Plan',
+        subtitle: 'Build a custom UPSC strategy or follow our structured 10-month preparation plan.',
+        bgColor: '#FFFFFF',
+        textColor: '#0F172A',
+        bgImageUrl: '',
+      },
+      'upsc-toppers': {
+        title: 'UPSC Toppers',
+        subtitle: 'Topper answer copies, time allocation charts, and optional subject insights.',
+        bgColor: '#FFFFFF',
+        textColor: '#0F172A',
+        bgImageUrl: '',
+      },
+      'upsc-downloads': {
+        title: 'Notutorr Digital Library',
+        subtitle: 'Your Complete UPSC Knowledge Repository.',
+        bgColor: '#080C13',
+        textColor: '#F4F7FC',
+        bgImageUrl: '',
+      },
+    },
+    downloads: [
+      {
+        id: 'dl-1',
+        title: 'UPSC CSE Official Syllabus & Exam Scheme PDF',
+        description: 'Complete Prelims GS + CSAT and Mains GS 1–4 + Optional reference handbook.',
+        category: 'Syllabus',
+        fileUrl: 'https://upsc.gov.in',
+        fileSize: '2.4 MB PDF',
+        isActive: true,
+      },
+      {
+        id: 'dl-2',
+        title: 'NCERT Class 6–12 Master Booklist & Chapter Tracker',
+        description: 'Subject-wise prioritized NCERT reading checklist for History, Geography, Polity & Economy.',
+        category: 'NCERT',
+        fileUrl: 'https://ncert.nic.in',
+        fileSize: '1.8 MB PDF',
+        isActive: true,
+      },
+      {
+        id: 'dl-3',
+        title: 'UPSC Mains Answer Writing Sheet Template (A4 Ruled)',
+        description: 'Printable UPSC-style margin answer sheet for daily 150-word and 250-word practice.',
+        category: 'Mains',
+        fileUrl: 'https://upsc.gov.in',
+        fileSize: '850 KB PDF',
+        isActive: true,
+      },
+    ],
+    masterPlan: buildDefault300DayMasterPlan(),
   },
   pageBanners: DEFAULT_PAGE_BANNERS,
   courses: [
@@ -255,89 +449,75 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
       createdAt: new Date().toISOString(),
     },
   ],
-  pyqs: [
-    {
-      id: 'pyq-2024-polity-1',
-      year: 2024,
-      examType: 'Prelims',
-      paper: 'GS-1',
-      subject: 'Polity',
-      topic: 'Constitutional Bodies & Election Commission',
-      questionText: 'In India, which of the following is responsible for preparing and updating the electoral roll?',
-      options: [
-        'Ministry of Law and Justice',
-        'Election Commission of India',
-        'State Election Commission',
-        'Delimitation Commission',
-      ],
-      correctOptionIndex: 1,
-      modelAnswerEnglish: 'Under Article 324 of the Constitution, the superintendence, direction, and control of the preparation of electoral rolls is vested in the Election Commission of India.',
-      modelAnswerTelugu: 'భారత రాజ్యాంగంలోని 324వ అధికరణ ప్రకారం ఓటరు జాబితాల తయారీ మరియు నవీకరణను భారత ఎన్నికల సంఘం నిర్వహిస్తుంది.',
-      modelAnswerHindi: 'भारतीय संविधान के अनुच्छेद 324 के तहत निर्वाचक नामावलियों की तैयारी और अद्यतनीकरण भारत निर्वाचन आयोग द्वारा किया जाता है।',
-    },
-  ],
+  pyqs: [],
   plans: [
     {
       id: 'free',
       name: 'Free Plan',
       monthlyPrice: 0,
       annualPrice: 0,
-      tagline: 'Ideal for beginners starting self-directed UPSC preparation.',
+      tagline: 'Start your UPSC journey with the right strategy, structure and resources.',
+      badge: 'FREE FOREVER',
       features: [
-        'Software installation & workspace access',
-        'Daily Study Plan & micro-tasks',
-        'Habit Tracker & Skill Matrix',
-        'Private Personal Journal',
-        'Daily Current Affairs News & Editorials',
-        '10-Year UPSC PYQ Question Banks',
+        'Free software download for Windows and macOS',
+        'Personalised UPSC study plan',
+        'Access to 15 years of UPSC Prelims & Mains Previous Year Questions (PYQs)',
+        'Daily Current Affairs updates',
+        'Complete UPSC preparation planning and strategy',
+        'Notutorr’s 10-Month UPSC Roadmap to Crack UPSC',
+        'Free customised study planner tailored to each aspirant’s daily schedule',
+        'Access to the core Notutorr learning ecosystem',
       ],
     },
     {
       id: 'basic',
-      name: 'Basic Plan',
-      monthlyPrice: 99,
-      annualPrice: 999,
-      tagline: 'Smart knowledge organization and 24/7 AI syllabus mentor.',
-      badge: 'POPULAR STARTER',
+      name: 'Essential Plan',
+      monthlyPrice: 149,
+      annualPrice: 1428,
+      tagline: 'Go beyond preparation. Build discipline, productivity and consistent performance.',
+      badge: 'SELF-STUDY',
       features: [
-        'Everything in Free Plan',
-        'Notutorr Notebook (Notion-style Open Canvas)',
-        '24/7 AI Professor concept clarity chat',
-        'Custom subject binders & nested folders',
-        'Export notes to PDF, DOCX & Markdown',
+        'Everything included in the Free Plan, plus:',
+        'Smart Notebook – Organise and manage your study notes.',
+        'Aspirant Performance – Monitor learning progress and performance.',
+        'Habit Tracker – Build consistency and track daily habits.',
+        'Skills Development – Develop and monitor essential personal and professional skills.',
+        'Daily Planner – Organise daily tasks, priorities and activities.',
+        'Personal Journal – Record reflections, thoughts and learning experiences.',
       ],
     },
     {
       id: 'pro',
-      name: 'Pro Plan',
-      monthlyPrice: 249,
-      annualPrice: 2490,
-      tagline: 'Full test series, topic-wise question papers and revision dossiers.',
-      badge: 'ASPIRANTS CHOICE',
+      name: 'Pro Scholar',
+      monthlyPrice: 499,
+      annualPrice: 4788,
+      tagline: 'Complete UPSC Learning & Test Preparation Ecosystem. Prepare systematically. Practise consistently. Perform confidently.',
+      badge: 'MOST POPULAR',
       highlighted: true,
       features: [
-        'Everything in Basic Plan',
-        'Learning Space study material & revision summaries',
-        'Topic-wise Prelims MCQs & Mains model answers',
-        'Full Test Series with timer & automated evaluation',
-        'Cohort benchmark percentile analytics',
-        'High-yield monthly current affairs compilation PDFs',
+        'Everything included in the Free and Essential Plans, plus:',
+        'Learning Space – Complete UPSC learning space, comprehensive subject-wise study materials, structured revision notes & topic-wise resources.',
+        'PYQ Practice – Topic-wise & subject-wise Previous Year Questions with exam-oriented question analysis.',
+        'MCQ Practice – Topic-wise & subject-wise MCQ question banks and performance-based practice sessions.',
+        'Comprehensive Test Series – Subject-wise, topic-wise, full-paper test series & Prelims mock examinations.',
+        'Mock Test Programme – Full-length UPSC Prelims mock tests, exam-simulation practice & performance evaluation.',
+        'Weekly Live Prelims Mock Tests – Real-time timed mock examinations & competitive performance assessment.',
       ],
     },
     {
       id: 'premium',
-      name: 'Premium Plan',
-      monthlyPrice: 499,
-      annualPrice: 4990,
-      tagline: 'Full course video lectures & India’s most elite Officers Space.',
-      badge: 'ELITE CADRE',
+      name: 'Premium Officer',
+      monthlyPrice: 999,
+      annualPrice: 9588,
+      tagline: 'The Complete UPSC Preparation & Mentorship Ecosystem. Prepare Like an Aspirant. Think Like an Officer.',
+      badge: 'OFFICER STANDING',
       features: [
-        'Everything in Pro Plan',
-        'Full Course Video Lectures (GS 1-4 & Optionals)',
-        'Officers Space: India’s elite group discussion cadre',
-        'Mentor-moderated answer evaluation exchanges',
-        'Direct 1-on-1 Faculty Doubts Clearance Desk',
-        'Exclusive Toppers Masterclasses & Case Study Labs',
+        'Everything included in Free, Essential and Pro Scholar plans, plus:',
+        '24/7 AI Professor – Round-the-clock AI doubt-solving, instant explanations & personalised UPSC academic assistance.',
+        'Answer Writing Excellence – Regular UPSC Mains answer-writing sessions, structured improvement & evaluation feedback.',
+        'Weekly Essay Mock Tests – Weekly contemporary & philosophical essay mocks with structuring guidance & feedback.',
+        'Officers Space – Exclusive India-wide aspirant community for meaningful academic discussions, current affairs & strategy sharing.',
+        'Focused Preparation Network – No endless scrolling or distractions; a dedicated space to connect, discuss, learn and grow together.',
       ],
     },
   ],
@@ -629,8 +809,48 @@ export const DEFAULT_ADMIN_CONFIG: AdminPlatformConfig = {
 };
 
 class AdminService {
+  private lastServerSavedAt: string | null = null;
+  private lastServerSyncRevision: string | null = null;
+  private lastHydratedSignature: string | null = null;
+  private inflightHydrate: Promise<AdminPlatformConfig> | null = null;
+  private liveSyncRefCount = 0;
+  private liveSyncCleanup: (() => void) | null = null;
+  private syncChannel: BroadcastChannel | null = null;
+  private memoryConfig: AdminPlatformConfig | null = null;
+
   constructor() {
     this.syncFromBackend();
+  }
+
+  private computeConfigSignature(cfg: any): string {
+    try {
+      if (!cfg || typeof cfg !== 'object') return '';
+      const clone = { ...cfg };
+      delete clone._savedAt;
+      return JSON.stringify(clone);
+    } catch {
+      return String(Date.now());
+    }
+  }
+
+  private getBroadcastChannel(): BroadcastChannel | null {
+    if (typeof window === 'undefined' || !('BroadcastChannel' in window)) return null;
+    if (!this.syncChannel) {
+      try {
+        this.syncChannel = new BroadcastChannel(ADMIN_BROADCAST_CHANNEL);
+      } catch {
+        return null;
+      }
+    }
+    return this.syncChannel;
+  }
+
+  private postCrossTabSync(): void {
+    try {
+      this.getBroadcastChannel()?.postMessage({ type: 'config_updated', at: Date.now() });
+    } catch {
+      // ignore cross-tab channel errors
+    }
   }
 
   async syncFromBackend(): Promise<void> {
@@ -638,18 +858,30 @@ class AdminService {
       const isOnline = await apiClient.checkHealth();
       if (!isOnline) return;
 
-      const [aspirantsRes, homeRes, pyqsRes, caRes] = await Promise.all([
-        apiClient.get<{ data: AdminAspirantUser[] }>('/aspirants').catch(() => null),
+      const hasAdminToken =
+        typeof window !== 'undefined' && Boolean(window.localStorage.getItem('notutorr_admin_token'));
+
+      const [aspirantsRes, homeRes, pyqsRes, pyqTaxRes, caRes, plansRes] = await Promise.all([
+        hasAdminToken
+          ? apiClient.get<{ data: AdminAspirantUser[] }>('/aspirants').catch(() => null)
+          : Promise.resolve(null),
         apiClient.get<{ data: any }>('/home').catch(() => null),
         apiClient.get<{ data: AdminPYQItem[] }>('/pyqs').catch(() => null),
+        apiClient.get<{ data: any }>('/pyqs/taxonomy').catch(() => null),
         apiClient.get<{ data: AdminNewsCapsule[] }>('/current-affairs').catch(() => null),
+        apiClient.get<{ plans: AdminPlanTier[] | null }>('/home/plans').catch(() => null),
       ]);
 
       const config = this.getConfig();
       let hasChanges = false;
 
+      if (plansRes?.plans && Array.isArray(plansRes.plans) && plansRes.plans.length > 0) {
+        config.plans = plansRes.plans;
+        hasChanges = true;
+      }
+
       if (aspirantsRes?.data && Array.isArray(aspirantsRes.data)) {
-        config.aspirants = aspirantsRes.data;
+        config.aspirants = aspirantsRes.data.map((a, idx) => this.normalizeAspirant(a, idx));
         hasChanges = true;
       }
       if (homeRes?.data?.pageBanners) {
@@ -660,13 +892,17 @@ class AdminService {
         config.pyqs = pyqsRes.data;
         hasChanges = true;
       }
+      if (pyqTaxRes?.data && Array.isArray(pyqTaxRes.data.years)) {
+        localStorage.setItem('notutorr_pyq_taxonomy', JSON.stringify(pyqTaxRes.data));
+        hasChanges = true;
+      }
       if (caRes?.data && Array.isArray(caRes.data)) {
         config.currentAffairs = caRes.data;
         hasChanges = true;
       }
 
       if (hasChanges) {
-        this.saveConfig(config);
+        this.saveConfig(config, true);
       }
     } catch (e) {
       // Graceful offline fallback
@@ -674,23 +910,31 @@ class AdminService {
   }
 
   getConfig(): AdminPlatformConfig {
+    if (this.memoryConfig) {
+      return this.memoryConfig;
+    }
     try {
       const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
       if (!raw) {
-        this.saveConfig(DEFAULT_ADMIN_CONFIG);
-        return DEFAULT_ADMIN_CONFIG;
+        this.saveConfig(DEFAULT_ADMIN_CONFIG, true);
+        return this.memoryConfig || DEFAULT_ADMIN_CONFIG;
       }
       const parsed: AdminPlatformConfig = JSON.parse(raw);
       let needsSave = false;
+      if (typeof window !== 'undefined' && !localStorage.getItem('notutorr_pyq_reset_20261208')) {
+        parsed.pyqs = [];
+        localStorage.setItem('notutorr_pyq_reset_20261208', '1');
+        needsSave = true;
+      }
       if (!parsed.pageBanners) {
         parsed.pageBanners = { ...DEFAULT_ADMIN_CONFIG.pageBanners };
         needsSave = true;
       }
-      if (!parsed.studyPlan.notifications) {
+      if (!Array.isArray(parsed.studyPlan.notifications)) {
         parsed.studyPlan.notifications = [...DEFAULT_ADMIN_CONFIG.studyPlan.notifications];
         needsSave = true;
       }
-      if (!parsed.aspirants || parsed.aspirants.length === 0) {
+      if (!Array.isArray(parsed.aspirants)) {
         parsed.aspirants = [...INITIAL_ADMIN_ASPIRANTS];
         needsSave = true;
       }
@@ -698,16 +942,30 @@ class AdminService {
         parsed.platformSettings = { ...DEFAULT_ADMIN_CONFIG.platformSettings! };
         needsSave = true;
       }
-      if (!parsed.pushNotifications || parsed.pushNotifications.length === 0) {
+      if (!Array.isArray(parsed.pushNotifications)) {
         parsed.pushNotifications = [...(DEFAULT_ADMIN_CONFIG.pushNotifications || [])];
+        needsSave = true;
+      }
+      if (!Array.isArray((parsed as any).statusUpdates)) {
+        (parsed as any).statusUpdates = [...initialStatusUpdates];
         needsSave = true;
       }
       if (!parsed.softwareUpdate) {
         parsed.softwareUpdate = { ...DEFAULT_ADMIN_CONFIG.softwareUpdate! };
         needsSave = true;
       }
-      if (!parsed.softwareFeedback || parsed.softwareFeedback.length === 0) {
+      if (!Array.isArray(parsed.softwareFeedback)) {
         parsed.softwareFeedback = [...(DEFAULT_ADMIN_CONFIG.softwareFeedback || [])];
+        needsSave = true;
+      }
+      if (typeof window !== 'undefined' && !localStorage.getItem('notutorr_plans_no_video_20261214') && Array.isArray(parsed.plans)) {
+        parsed.plans = parsed.plans.map((pl) => ({
+          ...pl,
+          features: Array.isArray(pl.features)
+            ? pl.features.filter((f) => !/video learning space|video lectures/i.test(f))
+            : pl.features,
+        }));
+        localStorage.setItem('notutorr_plans_no_video_20261214', '1');
         needsSave = true;
       }
       if (!parsed.homePage?.headline || parsed.homePage?.headline === 'Welcome back, Shivakumar') {
@@ -716,8 +974,9 @@ class AdminService {
         needsSave = true;
       }
       if (needsSave) {
-        this.saveConfig(parsed);
+        this.saveConfig(parsed, true);
       }
+      this.memoryConfig = parsed;
       return parsed;
     } catch (e) {
       console.error('Failed to parse admin config, returning defaults', e);
@@ -725,12 +984,263 @@ class AdminService {
     }
   }
 
-  saveConfig(config: AdminPlatformConfig): void {
+  private emitSaveState(state: 'saving' | 'saved' | 'error', message?: string): void {
     try {
-      localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(config));
+      window.dispatchEvent(new CustomEvent(ADMIN_SAVE_STATE_EVENT, { detail: { state, message } }));
+    } catch {
+      // ignore
+    }
+  }
+
+  async hydrateFromServer(forceDispatch = false): Promise<AdminPlatformConfig> {
+    if (this.inflightHydrate) {
+      return this.inflightHydrate;
+    }
+
+    this.inflightHydrate = (async () => {
+      try {
+        const res = await apiClient.get<{ success: boolean; data: any }>('/admin/platform-config');
+        if (res?.success && res.data && typeof res.data === 'object') {
+          if (res.data._savedAt) {
+            this.lastServerSavedAt = String(res.data._savedAt);
+          }
+          const current = this.getConfig();
+          const currentSig = this.computeConfigSignature(current);
+          const merged: AdminPlatformConfig = {
+            ...current,
+            ...res.data,
+            homePage: { ...current.homePage, ...(res.data.homePage || {}) },
+            studyPlan: { ...current.studyPlan, ...(res.data.studyPlan || {}) },
+            pageBanners: { ...(current.pageBanners || DEFAULT_PAGE_BANNERS), ...(res.data.pageBanners || {}) },
+            platformSettings: {
+              ...(current.platformSettings || DEFAULT_ADMIN_CONFIG.platformSettings!),
+              ...(res.data.platformSettings || {}),
+            },
+          };
+          const nextSig = this.computeConfigSignature(merged);
+          if (forceDispatch || nextSig !== this.lastHydratedSignature || nextSig !== currentSig) {
+            this.lastHydratedSignature = nextSig;
+            this.saveConfig(merged, true);
+          }
+          return merged;
+        }
+      } catch {
+        // keep local config if server unreachable
+      }
+      return this.getConfig();
+    })();
+
+    try {
+      return await this.inflightHydrate;
+    } finally {
+      this.inflightHydrate = null;
+    }
+  }
+
+  async syncIfStale(): Promise<boolean> {
+    try {
+      const res = await apiClient.get<{
+        success: boolean;
+        savedAt: string | null;
+        syncRevision?: string | null;
+      }>('/admin/platform-config/version');
+      const savedChanged = Boolean(res?.savedAt && res.savedAt !== this.lastServerSavedAt);
+      const syncChanged = Boolean(
+        res?.syncRevision &&
+          this.lastServerSyncRevision &&
+          res.syncRevision !== this.lastServerSyncRevision
+      );
+      if (res?.syncRevision && !this.lastServerSyncRevision) {
+        this.lastServerSyncRevision = String(res.syncRevision);
+      }
+      if (res?.success && (savedChanged || syncChanged)) {
+        if (res.syncRevision) {
+          this.lastServerSyncRevision = String(res.syncRevision);
+        }
+        await this.hydrateFromServer(true);
+        window.dispatchEvent(new Event('notutorr:website_updated'));
+        if (syncChanged) {
+          window.dispatchEvent(
+            new CustomEvent('notutorr:sync_pulse', {
+              detail: { revision: res.syncRevision, kind: 'sync' },
+            })
+          );
+        }
+        return true;
+      }
+    } catch {
+      // keep existing config on transient network failures
+    }
+    return false;
+  }
+
+  startLiveSync(): () => void {
+    if (typeof window === 'undefined') return () => {};
+    this.liveSyncRefCount += 1;
+    if (!this.liveSyncCleanup) {
+      let eventSource: EventSource | null = null;
+      const channel = this.getBroadcastChannel();
+
+      const handleExternalConfigChange = (
+        savedAt?: string | null,
+        meta?: { kind?: string; revision?: string; message?: string }
+      ) => {
+        const isSyncEvent = meta?.kind === 'sync' || meta?.kind === 'force_update';
+        if (!isSyncEvent && savedAt && savedAt === this.lastServerSavedAt) {
+          return;
+        }
+        if (meta?.revision && meta.kind === 'sync') {
+          this.lastServerSyncRevision = String(meta.revision);
+        }
+        this.hydrateFromServer(true)
+          .then(() => {
+            window.dispatchEvent(new Event('notutorr:website_updated'));
+            if (meta?.kind === 'sync' || meta?.kind === 'force_update') {
+              window.dispatchEvent(
+                new CustomEvent('notutorr:sync_pulse', {
+                  detail: meta,
+                })
+              );
+            }
+          })
+          .catch(() => {});
+      };
+
+      try {
+        if (typeof EventSource !== 'undefined') {
+          eventSource = new EventSource(`${getApiBase()}/admin/platform-config/stream`);
+          eventSource.addEventListener('connected', (event: MessageEvent) => {
+            try {
+              const data = JSON.parse(event.data || '{}');
+              if (data?.syncRevision && !this.lastServerSyncRevision) {
+                this.lastServerSyncRevision = String(data.syncRevision);
+              }
+              if (data?.savedAt) {
+                handleExternalConfigChange(String(data.savedAt));
+              }
+            } catch {
+              // ignore malformed SSE payload
+            }
+          });
+          eventSource.addEventListener('config_updated', (event: MessageEvent) => {
+            try {
+              const data = JSON.parse(event.data || '{}');
+              handleExternalConfigChange(
+                data?.savedAt ? String(data.savedAt) : undefined,
+                {
+                  kind: data?.kind ? String(data.kind) : undefined,
+                  revision: data?.revision ? String(data.revision) : undefined,
+                  message: data?.message ? String(data.message) : undefined,
+                }
+              );
+            } catch {
+              this.hydrateFromServer(true).catch(() => {});
+            }
+          });
+        }
+      } catch {
+        eventSource = null;
+      }
+
+      const handleBroadcastMessage = (event: MessageEvent) => {
+        if (event.data?.type === 'config_updated') {
+          const latest = this.getConfig();
+          this.lastHydratedSignature = this.computeConfigSignature(latest);
+          window.dispatchEvent(new CustomEvent(ADMIN_UPDATE_EVENT, { detail: latest }));
+        }
+      };
+      channel?.addEventListener('message', handleBroadcastMessage);
+
+      const handleStorage = (event: StorageEvent) => {
+        if (event.key === ADMIN_STORAGE_KEY) {
+          const latest = this.getConfig();
+          this.lastHydratedSignature = this.computeConfigSignature(latest);
+          window.dispatchEvent(new CustomEvent(ADMIN_UPDATE_EVENT, { detail: latest }));
+        }
+      };
+      window.addEventListener('storage', handleStorage);
+
+      const handleWakeup = () => {
+        if (document.visibilityState === 'visible') {
+          this.syncIfStale().catch(() => {});
+        }
+      };
+      window.addEventListener('focus', handleWakeup);
+      document.addEventListener('visibilitychange', handleWakeup);
+
+      // Lightweight fallback check every 15s while tab is visible (for proxies that buffer SSE)
+      const fallbackInterval = window.setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          this.syncIfStale().catch(() => {});
+        }
+      }, 15000);
+
+      this.liveSyncCleanup = () => {
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        channel?.removeEventListener('message', handleBroadcastMessage);
+        window.removeEventListener('storage', handleStorage);
+        window.removeEventListener('focus', handleWakeup);
+        document.removeEventListener('visibilitychange', handleWakeup);
+        window.clearInterval(fallbackInterval);
+      };
+    }
+
+    let cleaned = false;
+    return () => {
+      if (cleaned) return;
+      cleaned = true;
+      this.liveSyncRefCount = Math.max(0, this.liveSyncRefCount - 1);
+      if (this.liveSyncRefCount === 0 && this.liveSyncCleanup) {
+        this.liveSyncCleanup();
+        this.liveSyncCleanup = null;
+      }
+    };
+  }
+
+  saveConfig(config: AdminPlatformConfig, skipServerSync = false): void {
+    try {
+      this.memoryConfig = config;
+      try {
+        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(config));
+      } catch {
+        // Fallback when localStorage 5MB quota is exceeded by 1,200+ PYQs / CA archives:
+        // keep full dataset in memoryConfig and store lightweight shell in localStorage
+        try {
+          const slim = { ...config, pyqs: [], currentAffairs: [] };
+          localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(slim));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+      this.lastHydratedSignature = this.computeConfigSignature(config);
       window.dispatchEvent(new CustomEvent(ADMIN_UPDATE_EVENT, { detail: config }));
+      if (!skipServerSync) {
+        this.postCrossTabSync();
+        const hasAdminToken = typeof window !== 'undefined' && Boolean(window.localStorage.getItem('notutorr_admin_token'));
+        if (hasAdminToken) {
+          this.emitSaveState('saving', 'Saving changes to server...');
+          apiClient
+            .put<{ success: boolean; savedAt?: string }>('/admin/platform-config', config)
+            .then((res) => {
+              if (res?.savedAt) {
+                this.lastServerSavedAt = String(res.savedAt);
+              }
+              this.emitSaveState('saved', 'Changes saved to server');
+            })
+            .catch((err) => {
+              console.error('Failed to sync admin config to server:', err);
+              this.emitSaveState('error', err?.message || 'Saved locally, but server sync failed.');
+            });
+        } else {
+          this.emitSaveState('saved', 'Changes saved');
+        }
+      }
     } catch (e) {
       console.error('Failed to save admin config', e);
+      this.emitSaveState('error', 'Failed to save changes.');
     }
   }
 
@@ -940,6 +1450,27 @@ class AdminService {
     return config.pyqs || [];
   }
 
+  getPYQTaxonomy(): any | null {
+    try {
+      const raw = localStorage.getItem('notutorr_pyq_taxonomy');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async savePYQTaxonomy(nextTaxonomy: any): Promise<void> {
+    localStorage.setItem('notutorr_pyq_taxonomy', JSON.stringify(nextTaxonomy));
+    window.dispatchEvent(new CustomEvent(ADMIN_UPDATE_EVENT));
+    this.emitSaveState('saving', 'Saving PYQ taxonomy...');
+    try {
+      await apiClient.put('/pyqs/taxonomy', nextTaxonomy);
+      this.emitSaveState('saved', 'PYQ taxonomy synced to server');
+    } catch (err: any) {
+      this.emitSaveState('error', err?.message || 'Failed to sync PYQ taxonomy');
+    }
+  }
+
   addPYQ(pyq: Omit<AdminPYQItem, 'id'>): AdminPYQItem {
     const config = this.getConfig();
     const newPYQ: AdminPYQItem = {
@@ -948,8 +1479,35 @@ class AdminService {
     };
     config.pyqs.unshift(newPYQ);
     this.saveConfig(config);
-    apiClient.post('/pyqs', newPYQ).catch(() => {});
+    this.emitSaveState('saving', 'Publishing PYQ question...');
+    apiClient
+      .post('/pyqs', newPYQ)
+      .then(() => this.emitSaveState('saved', 'PYQ published to Study Space & server'))
+      .catch((err) => this.emitSaveState('error', err?.message || 'Failed to save PYQ to server'));
     return newPYQ;
+  }
+
+  async addPYQAndSync(
+    pyq: Omit<AdminPYQItem, 'id'>
+  ): Promise<{ item: AdminPYQItem; synced: boolean; error?: string }> {
+    const config = this.getConfig();
+    const newPYQ: AdminPYQItem = {
+      ...pyq,
+      id: `pyq-${Date.now()}`,
+    };
+    this.emitSaveState('saving', 'Publishing PYQ question...');
+    try {
+      const res = await apiClient.post<{ success: boolean; data?: AdminPYQItem; message?: string }>('/pyqs', newPYQ);
+      const savedItem = res?.data || newPYQ;
+      config.pyqs = [savedItem, ...(config.pyqs || []).filter((p) => p.id !== savedItem.id)];
+      this.saveConfig(config);
+      this.emitSaveState('saved', 'PYQ published to Study Space & server');
+      return { item: savedItem, synced: true };
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to publish PYQ to server';
+      this.emitSaveState('error', msg);
+      return { item: newPYQ, synced: false, error: msg };
+    }
   }
 
   updatePYQ(id: string, updated: Partial<AdminPYQItem>): AdminPYQItem | null {
@@ -959,15 +1517,56 @@ class AdminService {
     if (idx === -1) return null;
     config.pyqs[idx] = { ...config.pyqs[idx], ...updated };
     this.saveConfig(config);
-    apiClient.put(`/pyqs/${id}`, updated).catch(() => {});
+    this.emitSaveState('saving', 'Updating PYQ...');
+    apiClient
+      .put(`/pyqs/${encodeURIComponent(id)}`, updated)
+      .then(() => this.emitSaveState('saved', 'PYQ updated on server'))
+      .catch((err) => this.emitSaveState('error', err?.message || 'Failed to update PYQ on server'));
     return config.pyqs[idx];
+  }
+
+  async updatePYQAndSync(
+    id: string,
+    updated: Partial<AdminPYQItem>
+  ): Promise<{ item: AdminPYQItem | null; synced: boolean; error?: string }> {
+    const config = this.getConfig();
+    if (!config.pyqs) return { item: null, synced: false, error: 'PYQ archive unavailable' };
+    const idx = config.pyqs.findIndex((p) => p.id === id);
+    if (idx === -1) return { item: null, synced: false, error: 'Question not found' };
+    this.emitSaveState('saving', 'Updating PYQ...');
+    try {
+      const res = await apiClient.put<{ success: boolean; data?: AdminPYQItem }>(`/pyqs/${encodeURIComponent(id)}`, updated);
+      config.pyqs[idx] = res?.data || { ...config.pyqs[idx], ...updated };
+      this.saveConfig(config);
+      this.emitSaveState('saved', 'PYQ updated on server');
+      return { item: config.pyqs[idx], synced: true };
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to update PYQ on server';
+      this.emitSaveState('error', msg);
+      return { item: null, synced: false, error: msg };
+    }
   }
 
   deletePYQ(id: string): void {
     const config = this.getConfig();
     config.pyqs = config.pyqs.filter((p) => p.id !== id);
     this.saveConfig(config);
-    apiClient.delete(`/pyqs/${id}`).catch(() => {});
+    this.emitSaveState('saving', 'Deleting PYQ...');
+    apiClient
+      .delete(`/pyqs/${encodeURIComponent(id)}`)
+      .then(() => this.emitSaveState('saved', 'PYQ deleted from server'))
+      .catch((err) => this.emitSaveState('error', err?.message || 'Failed to delete PYQ on server'));
+  }
+
+  clearAllPYQs(): void {
+    const config = this.getConfig();
+    config.pyqs = [];
+    this.saveConfig(config);
+    this.emitSaveState('saving', 'Clearing all PYQs...');
+    apiClient
+      .delete('/pyqs')
+      .then(() => this.emitSaveState('saved', 'All PYQs cleared'))
+      .catch((err) => this.emitSaveState('error', err?.message || 'Failed to clear PYQs on server'));
   }
 
   // --- Subscription Plans ---
@@ -976,7 +1575,13 @@ class AdminService {
     const idx = config.plans.findIndex((p) => p.id === planId);
     if (idx === -1) return null;
     config.plans[idx] = { ...config.plans[idx], ...updates };
-    this.saveConfig(config);
+    this.saveConfig(config, true);
+    apiClient
+      .put('/subscriptions/plans', {
+        plans: config.plans,
+        annualDiscountPercent: config.annualDiscountPercent ?? 20,
+      })
+      .catch(() => {});
     return config.plans[idx];
   }
 
@@ -1015,9 +1620,111 @@ class AdminService {
   }
 
   // --- Registered Aspirants Management ---
+  normalizeAspirant(raw: any, index = 0): AdminAspirantUser {
+    const name = raw?.name || 'Aspirant';
+    const handleBase = (raw?.username || name || 'aspirant').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'aspirant';
+    return {
+      ...raw,
+      id: raw?.id || `ASP-${index + 1}`,
+      sNo: raw?.sNo ?? index + 1,
+      name,
+      email: raw?.email || '',
+      phone: raw?.phone || '',
+      avatarUrl:
+        raw?.avatarUrl ||
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+      enrolledDate: raw?.enrolledDate || new Date().toISOString().split('T')[0],
+      address: {
+        street: raw?.address?.street || '',
+        city: raw?.address?.city || '',
+        state: raw?.address?.state || '',
+        pincode: raw?.address?.pincode || '',
+      },
+      educationalQualification: {
+        degree: raw?.educationalQualification?.degree || 'Graduate',
+        collegeOrUniversity: raw?.educationalQualification?.collegeOrUniversity || '',
+        passingYear: raw?.educationalQualification?.passingYear || 2024,
+        percentageOrCgpa: raw?.educationalQualification?.percentageOrCgpa || '',
+      },
+      upscCseDetails: {
+        yearOfAppearing: raw?.upscCseDetails?.yearOfAppearing || raw?.upscCseDetails?.targetYear || 2027,
+        totalAttempts: raw?.upscCseDetails?.totalAttempts || 1,
+        optionalSubject: raw?.upscCseDetails?.optionalSubject || 'General Studies',
+        postPreferences: Array.isArray(raw?.upscCseDetails?.postPreferences)
+          ? raw.upscCseDetails.postPreferences
+          : ['IAS'],
+        previousAttemptMarks: raw?.upscCseDetails?.previousAttemptMarks || {
+          prelimsScore: 0,
+          gs1: 0,
+          gs2: 0,
+          gs3: 0,
+          gs4: 0,
+          essay: 0,
+          optional1: 0,
+          optional2: 0,
+          interview: 0,
+          totalMainsScore: 0,
+          finalRank: 'Awaiting Examination',
+        },
+        paperWiseMarks: raw?.upscCseDetails?.paperWiseMarks || {
+          prelims: { gsPaper1: 0, csatPaper2: 0 },
+          mains: {
+            essay: 0,
+            gsPaper1: 0,
+            gsPaper2: 0,
+            gsPaper3: 0,
+            gsPaper4Ethics: 0,
+            optionalPaper1: 0,
+            optionalPaper2: 0,
+            personalityTestInterview: 0,
+            totalMarks: 0,
+          },
+        },
+      },
+      membership: {
+        plan: raw?.membership?.plan || 'Free',
+        billingCycle: raw?.membership?.billingCycle || 'Monthly',
+        autoSubscription: Boolean(raw?.membership?.autoSubscription),
+        status: raw?.membership?.status || 'Active',
+      },
+      references: raw?.references || {
+        source: 'Direct Registration',
+        referralCode: `NOTUTORR_${name.slice(0, 4).toUpperCase()}`,
+      },
+      subscriptionInvoices: Array.isArray(raw?.subscriptionInvoices) ? raw.subscriptionInvoices : [],
+      personalMentorship: {
+        hasJoined: Boolean(raw?.personalMentorship?.hasJoined),
+        assignedMentorName: raw?.personalMentorship?.assignedMentorName,
+        cohortBatch: raw?.personalMentorship?.cohortBatch,
+        nextOneOnOneSlot: raw?.personalMentorship?.nextOneOnOneSlot,
+      },
+      officersSpaceAvatar: {
+        handle: raw?.officersSpaceAvatar?.handle || `@${handleBase}`,
+        cadre: raw?.officersSpaceAvatar?.cadre || 'IAS 2027',
+        reputationPoints: raw?.officersSpaceAvatar?.reputationPoints ?? 100,
+        totalDebates: raw?.officersSpaceAvatar?.totalDebates ?? 0,
+        officerBadgeUrl:
+          raw?.officersSpaceAvatar?.officerBadgeUrl ||
+          'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=120&h=120&q=80',
+        conductStanding: raw?.officersSpaceAvatar?.conductStanding || 'Active candidate.',
+      },
+      customNotificationsSent: Array.isArray(raw?.customNotificationsSent)
+        ? raw.customNotificationsSent
+        : [],
+      adminControls: {
+        accountStatus: raw?.adminControls?.accountStatus || 'Active',
+        canAttemptMockTests: raw?.adminControls?.canAttemptMockTests ?? true,
+        canAskAiProfessor: raw?.adminControls?.canAskAiProfessor ?? true,
+        canParticipateOfficersSpace: raw?.adminControls?.canParticipateOfficersSpace ?? true,
+        internalNotes: raw?.adminControls?.internalNotes || '',
+      },
+    };
+  }
+
   getAspirants(): AdminAspirantUser[] {
     const config = this.getConfig();
-    return config.aspirants || INITIAL_ADMIN_ASPIRANTS;
+    const list = config.aspirants || INITIAL_ADMIN_ASPIRANTS;
+    return list.map((a, idx) => this.normalizeAspirant(a, idx));
   }
 
   updateAspirantPlan(id: string, plan: 'Free' | 'Basic' | 'Pro' | 'Premium'): AdminAspirantUser | null {
@@ -1239,13 +1946,13 @@ class AdminService {
   // --- Platform Push Notifications ---
   getPushNotifications(): PlatformPushNotification[] {
     const config = this.getConfig();
-    return config.pushNotifications || DEFAULT_ADMIN_CONFIG.pushNotifications || [];
+    return Array.isArray(config.pushNotifications) ? config.pushNotifications : [];
   }
 
   addPushNotification(notif: Omit<PlatformPushNotification, 'id' | 'createdAt'>): PlatformPushNotification {
     const config = this.getConfig();
-    if (!config.pushNotifications) {
-      config.pushNotifications = [...(DEFAULT_ADMIN_CONFIG.pushNotifications || [])];
+    if (!Array.isArray(config.pushNotifications)) {
+      config.pushNotifications = [];
     }
     const newNotif: PlatformPushNotification = {
       ...notif,
@@ -1259,8 +1966,39 @@ class AdminService {
 
   deletePushNotification(id: string): void {
     const config = this.getConfig();
-    if (!config.pushNotifications) return;
+    if (!Array.isArray(config.pushNotifications)) return;
     config.pushNotifications = config.pushNotifications.filter((p) => p.id !== id);
+    this.saveConfig(config);
+  }
+
+  // --- Notutorr WhatsApp-Type Status Stories ---
+  getStatusUpdates(): StatusUpdate[] {
+    const config = this.getConfig() as any;
+    return Array.isArray(config.statusUpdates) ? config.statusUpdates : [];
+  }
+
+  addStatusUpdate(
+    input: Omit<StatusUpdate, 'id' | 'likesCount' | 'viewed'>
+  ): StatusUpdate {
+    const config = this.getConfig() as any;
+    if (!Array.isArray(config.statusUpdates)) {
+      config.statusUpdates = [];
+    }
+    const created: StatusUpdate = {
+      ...input,
+      id: `status-${Date.now()}`,
+      likesCount: 0,
+      viewed: false,
+    };
+    config.statusUpdates.unshift(created);
+    this.saveConfig(config);
+    return created;
+  }
+
+  deleteStatusUpdate(id: string): void {
+    const config = this.getConfig() as any;
+    if (!Array.isArray(config.statusUpdates)) return;
+    config.statusUpdates = config.statusUpdates.filter((s: StatusUpdate) => s.id !== id);
     this.saveConfig(config);
   }
 

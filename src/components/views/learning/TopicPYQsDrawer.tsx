@@ -1,21 +1,32 @@
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown, ChevronUp, CheckCircle, Award, BookOpen, AlertCircle, Sparkles } from 'lucide-react';
+import { History, ChevronDown, ChevronUp, CheckCircle } from 'lucide-react';
 import { TopicItem } from '../../../types/learningSpace';
+import { TopicResourceEmptyState } from './TopicResourceEmptyState';
 
 interface TopicPYQsDrawerProps {
   topic: TopicItem;
   subjectName: string;
+  isPracticed?: boolean;
+  onMarkPracticed?: () => void;
 }
 
-export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
-  const [activeTab, setActiveTab] = useState<'prelims' | 'mains'>('prelims');
+export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({
+  topic,
+  isPracticed = false,
+  onMarkPracticed,
+}) => {
+  const pyqs = topic.pyqs;
+  const prelimsList = Array.isArray(pyqs?.prelims) ? pyqs!.prelims : [];
+  const mainsList = Array.isArray(pyqs?.mains) ? pyqs!.mains : [];
+  const hasPrelims = prelimsList.length > 0;
+  const hasMains = mainsList.length > 0;
+  const hasAnyPYQs = hasPrelims || hasMains;
+
+  const [activeTab, setActiveTab] = useState<'prelims' | 'mains'>(
+    hasPrelims || !hasMains ? 'prelims' : 'mains'
+  );
   const [revealedPrelimsAnswers, setRevealedPrelimsAnswers] = useState<string[]>([]);
   const [revealedMainsAnswers, setRevealedMainsAnswers] = useState<string[]>([]);
-
-  const pyqs = topic.pyqs;
-  const hasPrelims = pyqs && pyqs.prelims && pyqs.prelims.length > 0;
-  const hasMains = pyqs && pyqs.mains && pyqs.mains.length > 0;
-  const hasAnyPYQs = topic.hasPYQs && (hasPrelims || hasMains);
 
   // Toggle reveal for prelims question
   const togglePrelimsReveal = (id: string) => {
@@ -34,17 +45,11 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
   // Empty State handling: When no PYQs exist for this topic
   if (!hasAnyPYQs) {
     return (
-      <div className="w-full p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center flex flex-col items-center justify-center space-y-3 animate-in fade-in duration-200">
-        <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center">
-          <HelpCircle className="w-6 h-6" />
-        </div>
-        <div>
-          <h4 className="text-sm font-bold text-slate-800">No PYQs for this topic</h4>
-          <p className="text-xs text-slate-500 max-w-md mt-1">
-            UPSC CSE has not featured an isolated direct question on this specific micro-topic in the last 15 years. Refer to integrated syllabus chapters and practice MCQs.
-          </p>
-        </div>
-      </div>
+      <TopicResourceEmptyState
+        icon={History}
+        title="No Result"
+        description="No Prelims or Mains PYQs have been uploaded for this chapter yet."
+      />
     );
   }
 
@@ -64,7 +69,7 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
           >
             <span>Prelims PYQs</span>
             <span className="px-1.5 py-0.2 rounded-full bg-black/10 text-[10px]">
-              {pyqs.prelims.length}
+              {prelimsList.length}
             </span>
           </button>
 
@@ -79,13 +84,30 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
           >
             <span>Mains PYQs</span>
             <span className="px-1.5 py-0.2 rounded-full bg-black/10 text-[10px]">
-              {pyqs.mains.length}
+              {mainsList.length}
             </span>
           </button>
         </div>
 
-        <div className="text-[11px] text-slate-400">
-          UPSC Civil Services Examination Archives (2010 – 2024)
+        <div className="flex items-center gap-3">
+          <span className="text-[11px] text-slate-400">
+            UPSC Civil Services Examination Archives
+          </span>
+          {onMarkPracticed && (
+            <button
+              type="button"
+              onClick={onMarkPracticed}
+              disabled={isPracticed}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                isPracticed
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default'
+                  : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200'
+              }`}
+            >
+              <CheckCircle className="w-3.5 h-3.5" />
+              <span>{isPracticed ? 'PYQs Practiced' : 'Mark Practiced'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -93,15 +115,19 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
       {activeTab === 'prelims' && (
         <div className="space-y-4">
           {!hasPrelims ? (
-            <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl">
-              No Prelims PYQs recorded for this specific topic.
-            </div>
+            <TopicResourceEmptyState
+              icon={History}
+              title="No Result"
+              description="No Prelims PYQs have been uploaded for this chapter yet."
+              compact
+            />
           ) : (
-            pyqs.prelims.map((q, idx) => {
+            prelimsList.map((q, idx) => {
               const isRevealed = revealedPrelimsAnswers.includes(q.id);
+              const options = Array.isArray(q.options) ? q.options : [];
               return (
                 <div
-                  key={q.id}
+                  key={q.id || idx}
                   className="p-4 sm:p-5 rounded-xl border border-slate-200/90 bg-white hover:border-slate-300 transition-all space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -109,7 +135,7 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
                       {q.year}
                     </span>
                     <span className="text-[11px] font-medium text-slate-400">
-                      Question {idx + 1} of {pyqs.prelims.length}
+                      Question {idx + 1} of {prelimsList.length}
                     </span>
                   </div>
 
@@ -119,7 +145,7 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
 
                   {/* Options */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    {q.options.map((opt, oIdx) => (
+                    {options.map((opt, oIdx) => (
                       <div
                         key={oIdx}
                         className={`p-2.5 rounded-lg border text-xs font-medium transition-all ${
@@ -168,15 +194,21 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
       {activeTab === 'mains' && (
         <div className="space-y-4">
           {!hasMains ? (
-            <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl">
-              No Mains PYQs recorded for this specific topic.
-            </div>
+            <TopicResourceEmptyState
+              icon={History}
+              title="No Result"
+              description="No Mains PYQs have been uploaded for this chapter yet."
+              compact
+            />
           ) : (
-            pyqs.mains.map((mq) => {
+            mainsList.map((mq, mIdx) => {
               const isRevealed = revealedMainsAnswers.includes(mq.id);
+              const dimensions = Array.isArray(mq.modelAnswerFramework?.dimensions)
+                ? mq.modelAnswerFramework!.dimensions
+                : [];
               return (
                 <div
-                  key={mq.id}
+                  key={mq.id || mIdx}
                   className="p-4 sm:p-5 rounded-xl border border-slate-200/90 bg-white hover:border-slate-300 transition-all space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -189,9 +221,11 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
                       </span>
                     </div>
 
-                    <span className="text-[11px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                      Directive: {mq.directive}
-                    </span>
+                    {mq.directive && (
+                      <span className="text-[11px] text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                        Directive: {mq.directive}
+                      </span>
+                    )}
                   </div>
 
                   <p className="text-sm font-bold text-slate-800 leading-relaxed">
@@ -222,25 +256,27 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({ topic }) => {
                         </p>
                       </div>
 
-                      <div>
-                        <span className="font-bold text-slate-900 block mb-1">
-                          2. Multi-Dimensional Core Body Arguments:
-                        </span>
-                        <div className="space-y-2">
-                          {mq.modelAnswerFramework.dimensions.map((dim, dIdx) => (
-                            <div key={dIdx} className="bg-white p-3 rounded-lg border border-slate-200">
-                              <span className="font-bold text-indigo-900 block mb-1">
-                                {dim.heading}
-                              </span>
-                              <ul className="list-disc list-inside space-y-1 text-slate-700">
-                                {dim.points.map((pt, pIdx) => (
-                                  <li key={pIdx}>{pt}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
+                      {dimensions.length > 0 && (
+                        <div>
+                          <span className="font-bold text-slate-900 block mb-1">
+                            2. Multi-Dimensional Core Body Arguments:
+                          </span>
+                          <div className="space-y-2">
+                            {dimensions.map((dim, dIdx) => (
+                              <div key={dIdx} className="bg-white p-3 rounded-lg border border-slate-200">
+                                <span className="font-bold text-indigo-900 block mb-1">
+                                  {dim.heading}
+                                </span>
+                                <ul className="list-disc list-inside space-y-1 text-slate-700">
+                                  {(Array.isArray(dim.points) ? dim.points : []).map((pt, pIdx) => (
+                                    <li key={pIdx}>{pt}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       {mq.modelAnswerFramework.valueAddition && (
                         <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">

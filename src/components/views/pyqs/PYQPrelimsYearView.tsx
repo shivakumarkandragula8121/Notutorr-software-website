@@ -7,6 +7,7 @@ import { PYQInteractiveMCQCard } from './PYQInteractiveMCQCard';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { adminService } from '../../../services/adminService';
+import { useExam } from '../../../context/ExamContext';
 
 interface PYQPrelimsYearViewProps {
   year: number;
@@ -19,6 +20,7 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
   paperType,
   onBack,
 }) => {
+  const { activeExam } = useExam();
   const [adminTick, setAdminTick] = useState(0);
   const [bannerUrl, setBannerUrl] = useState<string>(() => {
     return adminService.getConfig().pageBanners?.pyqs || UPSC_LIBRARY_BANNER;
@@ -31,41 +33,14 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
       setAdminTick((t) => t + 1);
     };
     window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
     return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
   }, []);
 
-  // Fetch questions for this year & paper
+  // Fetch questions uploaded via Admin Panel for this year & paper
   const questions: PYQPrelimsMCQ[] = useMemo(() => {
-    const baseQuestions = getYearPrelimsQuestions(year, paperType);
-    const adminPYQs = adminService.getConfig().pyqs || [];
-    const adminFiltered = adminPYQs
-      .filter((p) => p.year === year && (paperType === 'general-studies' ? (!p.paper || p.paper.includes('GS')) : p.paper?.includes('CSAT')))
-      .map((p, idx) => {
-        const optionKeys: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
-        const chosenKey = optionKeys[p.correctOptionIndex ?? 1] || 'B';
-        return {
-          id: p.id,
-          year: p.year,
-          paperType,
-          questionNumber: baseQuestions.length + idx + 1,
-          serialNo: `Q.${baseQuestions.length + idx + 1}`,
-          subject: p.subject || 'Polity',
-          topic: p.topic || 'General',
-          difficulty: 'Medium' as const,
-          questionText: p.questionText,
-          options: [
-            { key: 'A' as const, text: p.options?.[0] || 'Option A' },
-            { key: 'B' as const, text: p.options?.[1] || 'Option B' },
-            { key: 'C' as const, text: p.options?.[2] || 'Option C' },
-            { key: 'D' as const, text: p.options?.[3] || 'Option D' },
-          ],
-          correctOption: chosenKey,
-          explanation: `${p.modelAnswerEnglish || ''}${p.modelAnswerTelugu ? `\n\n[తెలుగు వివరణ]: ${p.modelAnswerTelugu}` : ''}${p.modelAnswerHindi ? `\n\n[हिंदी विवरण]: ${p.modelAnswerHindi}` : ''}`,
-        };
-      });
-
-    return [...baseQuestions, ...adminFiltered];
-  }, [year, paperType, adminTick]);
+    return getYearPrelimsQuestions(year, paperType, activeExam);
+  }, [year, paperType, activeExam, adminTick]);
 
   // Compute thematic distribution dynamically
   const thematicData = useMemo(() => {
@@ -141,55 +116,59 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
       {/* 2. MAIN WORKSPACE CONTAINER */}
       <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* A. DYNAMIC BAR DIAGRAM (AUTOMATIC THEMATIC DISTRIBUTION) */}
-        <PYQThematicBarChart
-          data={thematicData}
-          year={year}
-          totalQuestions={questions.length}
-          selectedSubject={selectedSubject === 'all' ? undefined : selectedSubject}
-          onSelectSubject={(subj) => setSelectedSubject(subj)}
-        />
+        {questions.length > 0 && (
+          <PYQThematicBarChart
+            data={thematicData}
+            year={year}
+            totalQuestions={questions.length}
+            selectedSubject={selectedSubject === 'all' ? undefined : selectedSubject}
+            onSelectSubject={(subj) => setSelectedSubject(subj)}
+          />
+        )}
 
         {/* B. SUBJECT-WISE BUTTONS BAR */}
-        <div className="w-full bg-white rounded-2xl p-3 border border-[#E8E5DF] shadow-xs">
-          <div className="flex items-center gap-2 mb-2 px-1">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
-              Filter by Subject:
-            </span>
-          </div>
+        {questions.length > 0 && (
+          <div className="w-full bg-white rounded-2xl p-3 border border-[#E8E5DF] shadow-xs">
+            <div className="flex items-center gap-2 mb-2 px-1">
+              <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+                Filter by Subject:
+              </span>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {availableSubjects.map((subject) => {
-              const isSelected = selectedSubject.toLowerCase() === subject.toLowerCase();
-              const label = subject === 'all' ? 'All Subjects' : subject;
-              const count =
-                subject === 'all'
-                  ? questions.length
-                  : questions.filter((q) => q.subject.toLowerCase() === subject.toLowerCase()).length;
+            <div className="flex flex-wrap items-center gap-2">
+              {availableSubjects.map((subject) => {
+                const isSelected = selectedSubject.toLowerCase() === subject.toLowerCase();
+                const label = subject === 'all' ? 'All Subjects' : subject;
+                const count =
+                  subject === 'all'
+                    ? questions.length
+                    : questions.filter((q) => q.subject.toLowerCase() === subject.toLowerCase()).length;
 
-              return (
-                <button
-                  key={subject}
-                  type="button"
-                  onClick={() => setSelectedSubject(subject)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-sky-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
-                  }`}
-                >
-                  <span>{label}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-md ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                return (
+                  <button
+                    key={subject}
+                    type="button"
+                    onClick={() => setSelectedSubject(subject)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
                     }`}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{label}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-md ${
+                        isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* C. SUBJECT-WISE MCQS LIST */}
         <div className="space-y-4">
@@ -208,9 +187,21 @@ export const PYQPrelimsYearView: React.FC<PYQPrelimsYearViewProps> = ({
             )}
           </div>
 
-          {filteredQuestions.map((q) => (
-            <PYQInteractiveMCQCard key={q.id} question={q} />
-          ))}
+          {filteredQuestions.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-[#E8E5DF] p-8 sm:p-10 text-center shadow-xs">
+              <BookOpen className="w-8 h-8 text-sky-500 mx-auto mb-3 opacity-80" />
+              <h4 className="text-sm font-bold text-slate-900">
+                No Prelims {paperName} Questions Uploaded for {year}
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+                Questions uploaded under Prelims ({paperType === 'csat' ? 'CSAT' : 'GS'}) for {year} in the Admin Panel PYQ Manager will appear here immediately.
+              </p>
+            </div>
+          ) : (
+            filteredQuestions.map((q) => (
+              <PYQInteractiveMCQCard key={q.id} question={q} />
+            ))
+          )}
         </div>
       </main>
 

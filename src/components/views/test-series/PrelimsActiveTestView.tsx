@@ -17,6 +17,7 @@ import {
 import { PrelimsSubjectInfo, PrelimsMCQQuestion } from '../../../types/testSeries';
 import { generatePrelimsQuestions } from '../../../data/testSeriesData';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { apiClient } from '../../../services/apiClient';
 
 interface PrelimsActiveTestViewProps {
   subject: PrelimsSubjectInfo;
@@ -27,8 +28,11 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
   subject,
   onExit,
 }) => {
-  // Generate all 100 (or 80) questions for this subject
+  // Load real admin-created questions if present, otherwise generate fallback questions
   const questions: PrelimsMCQQuestion[] = useMemo(() => {
+    if (subject.customQuestions && subject.customQuestions.length > 0) {
+      return subject.customQuestions;
+    }
     return generatePrelimsQuestions(subject.id, subject.paperCategory);
   }, [subject]);
 
@@ -64,9 +68,42 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
     return () => clearInterval(interval);
   }, [isSubmitted]);
 
+  const persistAttempt = async (finalScore: number, correct: number, incorrect: number, unattempted: number, accuracy: number) => {
+    const timeSpentSeconds = Math.max(0, subject.durationMinutes * 60 - timeRemainingSeconds);
+    const payload = {
+      testId: subject.id,
+      testTitle: subject.name,
+      category: 'Prelims',
+      paperCategory: subject.paperCategory,
+      score: finalScore,
+      maxMarks: subject.maxMarks,
+      correctCount: correct,
+      incorrectCount: incorrect,
+      unattemptedCount: unattempted,
+      accuracyPercentage: accuracy,
+      timeSpentSeconds,
+      answers,
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem('notutorr_test_series_attempts') || '[]');
+      existing.unshift({ ...payload, id: `local-${Date.now()}`, createdAt: new Date().toISOString() });
+      localStorage.setItem('notutorr_test_series_attempts', JSON.stringify(existing.slice(0, 50)));
+    } catch {
+      // ignore storage errors
+    }
+    try {
+      const rawUser = localStorage.getItem('notutorr_student_user');
+      const studentId = rawUser ? JSON.parse(rawUser)?.id : undefined;
+      await apiClient.post('/test-series/attempts', { ...payload, studentId });
+    } catch {
+      // non-blocking
+    }
+  };
+
   const handleAutoSubmit = () => {
     setIsSubmitted(true);
     setShowSubmitModal(false);
+    void persistAttempt(results.netScore, results.correct, results.incorrect, results.unattempted, results.accuracy);
   };
 
   // Format Timer as HH:MM:SS or MM:SS
@@ -147,27 +184,27 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
   const unattemptedCount = questions.length - attemptedCount;
 
   return (
-    <div className="w-full min-h-full flex flex-col justify-between select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col justify-between select-none animate-in fade-in duration-200 bg-[#080C13] text-[#F4F7FC]">
       {/* 1. REAL-TIME EXAM HEADER BAR */}
-      <header className="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-xs px-4 sm:px-6 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-30 w-full bg-[#141B26] border-b border-[#293A52] shadow-xs px-4 sm:px-6 py-3 flex items-center justify-between">
         {/* Left: Subject Info & Exit */}
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onExit}
-            className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-[#1B293D] text-[#A6B1C2] hover:text-[#F4F7FC] transition-colors cursor-pointer"
             title="Exit Exam"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h2 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <h2 className="text-xs sm:text-sm font-bold text-[#F4F7FC] tracking-tight flex items-center gap-2">
               <span>{subject.name}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-bold border border-sky-200">
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-sky-500/15 text-[#3294FF] font-bold border border-sky-500/35">
                 {questions.length} Questions
               </span>
             </h2>
-            <span className="text-[10px] text-slate-400 font-medium">
+            <span className="text-[10px] text-[#778397] font-medium">
               UPSC CSE 2027 Mock Test Simulator
             </span>
           </div>
@@ -179,8 +216,8 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
           <div
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-bold border transition-colors ${
               timeRemainingSeconds < 600
-                ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
-                : 'bg-slate-100 text-slate-800 border-slate-200'
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/40 animate-pulse'
+                : 'bg-[#172235] text-[#F4F7FC] border-[#293A52]'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
@@ -199,7 +236,7 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
             <button
               type="button"
               onClick={onExit}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl bg-[#1677F8] hover:bg-[#2563EB] text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
             >
               Exit to Test Series
             </button>
@@ -209,31 +246,31 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
 
       {/* 2. SUBMIT CONFIRMATION MODAL */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center mx-auto mb-3">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#141B26] rounded-3xl p-6 shadow-2xl border border-[#293A52] animate-in zoom-in-95 duration-150 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/35 flex items-center justify-center mx-auto mb-3">
               <AlertTriangle className="w-6 h-6" />
             </div>
 
-            <h3 className="text-base font-bold text-slate-900 tracking-tight">
+            <h3 className="text-base font-bold text-[#F4F7FC] tracking-tight">
               Ready to Submit Your Exam?
             </h3>
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            <p className="text-xs text-[#A6B1C2] mt-1 leading-relaxed">
               You will receive an instant official evaluation with marks, accuracy percentage, and full question explanations.
             </p>
 
-            <div className="my-4 p-3 bg-slate-50 rounded-2xl border border-slate-200 grid grid-cols-3 gap-2 text-xs">
+            <div className="my-4 p-3 bg-[#172235] rounded-2xl border border-[#293A52] grid grid-cols-3 gap-2 text-xs">
               <div>
-                <span className="block text-[10px] text-slate-400">Attempted</span>
-                <strong className="text-emerald-700 text-sm font-black">{attemptedCount}</strong>
+                <span className="block text-[10px] text-[#778397]">Attempted</span>
+                <strong className="text-emerald-400 text-sm font-black">{attemptedCount}</strong>
               </div>
               <div>
-                <span className="block text-[10px] text-slate-400">Review</span>
-                <strong className="text-amber-700 text-sm font-black">{flaggedCount}</strong>
+                <span className="block text-[10px] text-[#778397]">Review</span>
+                <strong className="text-amber-400 text-sm font-black">{flaggedCount}</strong>
               </div>
               <div>
-                <span className="block text-[10px] text-slate-400">Unattempted</span>
-                <strong className="text-slate-500 text-sm font-black">{unattemptedCount}</strong>
+                <span className="block text-[10px] text-[#778397]">Unattempted</span>
+                <strong className="text-[#CBD5E1] text-sm font-black">{unattemptedCount}</strong>
               </div>
             </div>
 
@@ -241,7 +278,7 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSubmitModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-[#293A52] text-xs font-bold text-[#CBD5E1] hover:bg-[#1B293D] cursor-pointer"
               >
                 Continue Exam
               </button>
@@ -250,6 +287,7 @@ export const PrelimsActiveTestView: React.FC<PrelimsActiveTestViewProps> = ({
                 onClick={() => {
                   setShowSubmitModal(false);
                   setIsSubmitted(true);
+                  void persistAttempt(results.netScore, results.correct, results.incorrect, results.unattempted, results.accuracy);
                 }}
                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer"
               >

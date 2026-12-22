@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../../services/adminService';
 import { AdminBroadcast } from '../../../types/admin';
+import { AdminRichTextEditor } from '../components/AdminRichTextEditor';
 
 export const BroadcastsAdminPage: React.FC = () => {
   const [broadcasts, setBroadcasts] = useState<AdminBroadcast[]>(() => adminService.getConfig().broadcasts);
@@ -142,12 +143,10 @@ export const BroadcastsAdminPage: React.FC = () => {
               <label className="block text-[11px] font-semibold text-[#4B5563] uppercase tracking-wider mb-1.5">
                 Broadcast Message Body
               </label>
-              <textarea
-                rows={3}
-                required
+              <AdminRichTextEditor
                 value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                className="w-full px-3.5 py-2 text-[13px] border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0052CC] bg-white"
+                onChange={(html) => setFormData({ ...formData, message: html })}
+                minHeight={140}
                 placeholder="Provide detailed instructions or academic context for aspirants..."
               />
             </div>

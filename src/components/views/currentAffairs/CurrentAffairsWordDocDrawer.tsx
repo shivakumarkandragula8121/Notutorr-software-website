@@ -1,339 +1,530 @@
-import React from 'react';
-import { Download, FileText, Lock, Clock, BookOpen, Sparkles, AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
 import { DailyCurrentAffairsTopic } from '../../../types/currentAffairs';
+import { Download, FileText, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
 import { downloadCurrentAffairsArticlePDF } from '../../../utils/currentAffairsPdfDownload';
 
 interface CurrentAffairsWordDocDrawerProps {
   topic: DailyCurrentAffairsTopic;
+  onClose?: () => void;
 }
 
-const renderFormattedText = (text: string) => {
-  if (!text) return null;
-  const imageRegex = /!\[(.*?)\]\((.*?)\)/g;
-  if (!imageRegex.test(text)) return text;
-
-  imageRegex.lastIndex = 0;
-  const parts: React.ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = imageRegex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index));
-    }
-    const altText = match[1] || 'Infographic Diagram';
-    const imgSrc = match[2];
-    parts.push(
-      <figure key={match.index} className="my-3 flex flex-col items-center">
-        <div className="max-w-xl max-h-[360px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
-          <img
-            src={imgSrc}
-            alt={altText}
-            className="w-full h-auto object-cover max-h-[350px]"
-            loading="lazy"
-          />
-        </div>
-        {altText && (
-          <figcaption className="text-[11px] text-slate-500 font-sans italic mt-1.5 text-center">
-            {altText}
-          </figcaption>
-        )}
-      </figure>
-    );
-    lastIndex = match.index + match[0].length;
-  }
-
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex));
-  }
-
-  return parts;
-};
-
-export const CurrentAffairsWordDocDrawer: React.FC<CurrentAffairsWordDocDrawerProps> = ({ topic }) => {
+/**
+ * Clean, distraction-free white-paper reading view inspired by top UPSC editorial platforms.
+ * Flowing article typography with embedded attributed visuals — zero nested card/box clutter.
+ */
+export const CurrentAffairsWordDocDrawer: React.FC<CurrentAffairsWordDocDrawerProps> = ({
+  topic,
+}) => {
   const doc = topic.wordDocument;
-
-  const handleDownloadPDF = () => {
-    downloadCurrentAffairsArticlePDF(doc, topic.topicName, topic.paperName, topic.displayDate);
-  };
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [revealedLegacyIdx, setRevealedLegacyIdx] = useState<Record<number, boolean>>({});
 
   const handlePreventCopy = (e: React.ClipboardEvent) => {
     e.preventDefault();
   };
 
+  const handleDownloadPDF = () => {
+    downloadCurrentAffairsArticlePDF(doc, topic.topicName, topic.paperName, topic.displayDate);
+  };
+
+  // Render inline **bold** and *italic* markdown cleanly on white paper
+  const renderRichText = (text: string) => {
+    if (!text) return null;
+    const parts = text.split(/(\*\*.*?\*\*|\*[^*\n]+?\*)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return (
+          <strong key={idx} className="font-semibold" style={{ color: '#0f172a' }}>
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        return (
+          <em key={idx} className="italic" style={{ color: '#1e293b' }}>
+            {part.slice(1, -1)}
+          </em>
+        );
+      }
+      return <React.Fragment key={idx}>{part}</React.Fragment>;
+    });
+  };
+
+  const splitSentences = (text: string): string[] =>
+    text
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9‘“"'])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+  const renderScannableBlock = (text: string, idx: number, keepLeadPara = false) => {
+    const trimmed = String(text || '').trim();
+    if (!trimmed) return null;
+
+    // Handle explicit markdown bullets or **Subheading** blocks
+    const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const hasMarkdownBullets = lines.some((l) => /^[-•*]\s+/.test(l));
+    if (hasMarkdownBullets) {
+      return (
+        <div key={idx} className="space-y-2 mt-3 first:mt-0">
+          {lines.map((line, lIdx) => {
+            if (/^\*\*[^*]+\*\*$/.test(line)) {
+              return (
+                <h4 key={lIdx} className="text-[15px] font-bold pt-2 first:pt-0" style={{ color: '#0f2447' }}>
+                  {line.slice(2, -2)}
+                </h4>
+              );
+            }
+            if (/^[-•*]\s+/.test(line)) {
+              return (
+                <div key={lIdx} className="flex items-start gap-2.5 text-[15px] leading-[1.7]" style={{ color: '#1e293b' }}>
+                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#0f2447] shrink-0" />
+                  <span>{renderRichText(line.replace(/^[-•*]\s+/, ''))}</span>
+                </div>
+              );
+            }
+            return (
+              <p key={lIdx} className="text-[15px] leading-[1.75]" style={{ color: '#1e293b' }}>
+                {renderRichText(line)}
+              </p>
+            );
+          })}
+        </div>
+      );
+    }
+
+    const sentences = splitSentences(trimmed);
+    if (keepLeadPara && sentences.length >= 3) {
+      const lead = sentences.slice(0, 2).join(' ');
+      const restBullets = sentences.slice(2);
+      return (
+        <div key={idx} className="space-y-3">
+          <p className="text-[15px] leading-[1.75]" style={{ color: '#1e293b' }}>
+            {renderRichText(lead)}
+          </p>
+          <ul className="pl-5 list-disc space-y-2 text-[15px] leading-[1.7]" style={{ color: '#1e293b' }}>
+            {restBullets.map((s, sIdx) => (
+              <li key={sIdx}>{renderRichText(s)}</li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    if (trimmed.length > 260 && sentences.length >= 2) {
+      return (
+        <ul key={idx} className="mt-2 pl-5 list-disc space-y-2 text-[15px] leading-[1.7]" style={{ color: '#1e293b' }}>
+          {sentences.map((s, sIdx) => (
+            <li key={sIdx}>{renderRichText(s)}</li>
+          ))}
+        </ul>
+      );
+    }
+
+    return (
+      <p key={idx} className="text-[15px] leading-[1.75] mt-2.5 first:mt-0 whitespace-pre-line" style={{ color: '#1e293b' }}>
+        {renderRichText(trimmed)}
+      </p>
+    );
+  };
+
+  // Split a paragraph like "Static Foundation: ..." or markdown "### Heading" / "- **Point:** ..." cleanly
+  const renderEditorialParagraph = (p: string, idx: number) => {
+    const trimmed = p.trim();
+    if (!trimmed) return null;
+
+    // 1. Markdown headings: ### Heading -> clean subheading without ###
+    const headingMatch = trimmed.match(/^#{1,4}\s+(.+)$/);
+    if (headingMatch) {
+      const cleanHeading = headingMatch[1].replace(/\*\*/g, '').trim();
+      return (
+        <h4
+          key={idx}
+          className="text-[15px] font-bold mt-5 first:mt-0 mb-2 pb-1 border-b border-slate-200 leading-snug"
+          style={{ color: '#0f2447' }}
+        >
+          {cleanHeading}
+        </h4>
+      );
+    }
+
+    // 2. Markdown bullet lines: "- **Point:** text" -> clean bullet with bold label, no raw * or -
+    if (/^[-•*]\s+/.test(trimmed)) {
+      const body = trimmed.replace(/^[-•*]\s+/, '').trim();
+      return (
+        <div key={idx} className="flex items-start gap-2.5 mt-2 first:mt-0 text-[15px] leading-[1.7]" style={{ color: '#1e293b' }}>
+          <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#0f2447] shrink-0" />
+          <span>{renderRichText(body)}</span>
+        </div>
+      );
+    }
+
+    // 3. Plain "Subheading: body" (only when not starting with markdown ** or bullet)
+    const colonIdx = trimmed.indexOf(':');
+    const isLeadHeading =
+      colonIdx > 2 &&
+      colonIdx < 48 &&
+      !trimmed.startsWith('**') &&
+      !trimmed.slice(0, colonIdx).includes('http');
+
+    if (isLeadHeading) {
+      const heading = trimmed.slice(0, colonIdx).replace(/\*\*/g, '').trim();
+      const rest = trimmed.slice(colonIdx + 1).replace(/^\*\*\s*/, '').trim();
+      return (
+        <div key={idx} className="mt-5 first:mt-0">
+          <h4 className="text-[15px] font-bold mb-1.5 leading-snug" style={{ color: '#0f2447' }}>
+            {heading}
+          </h4>
+          {rest && renderScannableBlock(rest, idx)}
+        </div>
+      );
+    }
+
+    return renderScannableBlock(trimmed, idx);
+  };
+
+  const images = Array.isArray(doc.imageLinks) ? doc.imageLinks.filter((i) => i && i.url) : [];
+
   return (
-    <div className="w-full flex flex-col items-center animate-in fade-in duration-200">
-      {/* 1. DOCUMENT ACTION TOOLBAR */}
-      <div className="w-full max-w-4xl bg-white border border-[#E8E5DF] rounded-t-2xl p-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+    <div className="w-full flex flex-col items-center animate-in fade-in slide-in-from-top-2 duration-200">
+      {/* Slim Top Toolbar — Heading Only + Download PDF */}
+      <div className="w-full max-w-4xl bg-slate-900 text-white rounded-t-2xl px-5 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-            <FileText className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900 truncate">
-                {doc.title}
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                <Lock className="w-2.5 h-2.5 text-slate-500" />
-                Copy-Protected Doc
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
-              <span className="flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                {doc.readTime}
-              </span>
-              <span>•</span>
-              <span>Source: {doc.sourceCitation}</span>
-              <span>•</span>
-              <span>Updated: {doc.lastUpdated}</span>
-            </div>
-          </div>
+          <FileText className="w-4 h-4 text-rose-400 shrink-0" />
+          <span className="text-xs sm:text-sm font-bold truncate">{doc.title}</span>
         </div>
 
-        {/* Download PDF Action */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleDownloadPDF}
-            className="group flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs hover:shadow-sm transition-all cursor-pointer active:scale-95"
-            title="Download formatted editorial dossier as PDF"
-          >
-            <Download className="w-3.5 h-3.5 transition-transform group-hover:translate-y-0.5" />
-            <span>Download PDF</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleDownloadPDF}
+          className="shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer"
+          title="Download as PDF"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Download PDF</span>
+        </button>
       </div>
 
-      {/* 2. AUTHENTIC WORD-DOCUMENT LAYOUT (STRICTLY NON-EDITABLE & COPY-PROTECTED) */}
-      <div
+      {/* CLEAN WHITE READING PAPER — Inline #ffffff beats any global dark-mode override */}
+      <article
         onCopy={handlePreventCopy}
         onCut={handlePreventCopy}
         onContextMenu={(e) => e.preventDefault()}
-        className="w-full max-w-4xl bg-white border-x border-b border-[#E8E5DF] rounded-b-2xl p-6 sm:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.04)] select-none cursor-default relative overflow-hidden"
+        className="w-full max-w-4xl border-x border-b border-slate-200 rounded-b-2xl px-6 sm:px-12 py-8 sm:py-10 shadow-lg relative overflow-hidden"
         style={{
+          backgroundColor: '#ffffff',
+          color: '#0f172a',
           userSelect: 'none',
           WebkitUserSelect: 'none',
           MozUserSelect: 'none',
           msUserSelect: 'none',
         }}
       >
-        {/* Subtle Watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.025] select-none rotate-[-30deg]">
-          <span className="text-6xl sm:text-8xl font-black font-serif text-slate-900 tracking-widest uppercase">
-            NOTUTORR IAS
+        {/* Subtle centered NOTUTORR watermark on white page */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none rotate-[-32deg]">
+          <span
+            className="text-6xl sm:text-8xl font-black tracking-[0.18em] uppercase"
+            style={{ color: 'rgba(15, 23, 42, 0.035)' }}
+          >
+            NOTUTORR
           </span>
         </div>
 
-        {/* Word Doc Page Header */}
-        <div className="border-b-2 border-slate-900/80 pb-4 mb-6">
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-2">
-            <span>NOTUTORR IAS ACADEMY · CSE 2027</span>
-            <span>DAILY CURRENT AFFAIRS DOSSIER</span>
-          </div>
+        <div className="relative z-10">
+          {/* Article Header */}
+          <header className="pb-5 mb-7 border-b-2 border-[#0f2447]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-wider mb-2.5" style={{ color: '#64748b' }}>
+              <span style={{ color: '#0f2447' }}>{topic.paperName}</span>
+              <span>•</span>
+              <span style={{ color: '#b45309' }}>{topic.subjectName}</span>
+              <span>•</span>
+              <span>{topic.source}</span>
+              <span>•</span>
+              <span>{topic.displayDate}</span>
+            </div>
 
-          <h2 className="text-xl sm:text-2xl font-serif font-black text-slate-900 leading-tight">
-            {doc.title}
-          </h2>
+            <h1 className="text-2xl sm:text-[28px] font-serif font-extrabold leading-[1.22] tracking-tight" style={{ color: '#020617' }}>
+              {doc.title}
+            </h1>
 
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 font-sans">
-            {doc.subtitle}
-          </p>
+            {doc.syllabusMapping.length > 0 && (
+              <p className="mt-2.5 text-xs" style={{ color: '#475569' }}>
+                <span className="font-semibold" style={{ color: '#1e293b' }}>Syllabus: </span>
+                {doc.syllabusMapping.map((m) => `${m.paper} — ${m.topic}`).join(' | ')}
+              </p>
+            )}
+          </header>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-semibold border border-rose-200">
-              📰 {doc.sourceCitation}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold border border-blue-200">
-              📚 {topic.paperTag}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-200">
-              📅 {topic.displayDate}
-            </span>
-          </div>
-        </div>
+          {/* Why in the News? — Clean open prose with thin left bar */}
+          <section className="mb-7">
+            <h2 className="text-base font-bold mb-2 border-l-4 border-amber-500 pl-3" style={{ color: '#0f2447' }}>
+              Why in the News?
+            </h2>
+            {renderScannableBlock(doc.context, 0, true)}
+          </section>
 
-        {/* Section 1: Syllabus Mapping */}
-        <div className="mb-6">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-            <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-            <span>1. Syllabus Mapping & Exam Linkage</span>
-          </div>
-          <div className="space-y-2">
-            {doc.syllabusMapping.map((map, idx) => (
+          {/* Embedded Real Attributed Images & Maps */}
+          {images.length > 0 && (
+            <section className="my-7">
               <div
-                key={idx}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-3 text-xs"
+                className={`grid gap-5 ${
+                  images.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+                }`}
               >
-                <div>
-                  <span className="font-bold text-blue-700 uppercase tracking-wide">
-                    [{map.paper}]
-                  </span>
-                  <p className="text-slate-700 mt-0.5 font-medium leading-relaxed">
-                    {map.topic}
-                  </p>
+                {images.map((img, idx) => (
+                  <figure key={idx} className="m-0">
+                    <div className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: '#f8fafc' }}>
+                      <img
+                        src={img.url}
+                        alt={img.caption || doc.title}
+                        loading="lazy"
+                        className="w-full max-h-[360px] object-contain mx-auto block"
+                        style={{ backgroundColor: '#f8fafc' }}
+                      />
+                    </div>
+                    {img.caption && (
+                      <figcaption className="mt-1.5 text-[11.5px] leading-snug italic text-center" style={{ color: '#475569' }}>
+                        {img.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Detailed Flowing Analysis (No boxes!) */}
+          {doc.detailedAnalysis.length > 0 && (
+            <section className="mb-7 pt-6 border-t border-slate-200">
+              <h2 className="text-base font-bold mb-3 border-l-4 border-[#0f2447] pl-3" style={{ color: '#0f2447' }}>
+                Background, Analysis &amp; Way Forward
+              </h2>
+              {doc.detailedAnalysis.map((sec, idx) => (
+                <div key={idx} className="mt-3 first:mt-0">
+                  {sec.paragraphs.map((p, pIdx) => renderEditorialParagraph(p, pIdx))}
+                  {sec.bulletPoints && sec.bulletPoints.length > 0 && (
+                    <ul className="mt-3 pl-5 list-disc space-y-1.5 text-[15px] text-slate-800 leading-[1.7]">
+                      {sec.bulletPoints.map((bp, bIdx) => (
+                        <li key={bIdx}>{renderRichText(bp)}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {sec.tableData && (
+                    <div className="mt-4 overflow-x-auto">
+                      <table className="w-full text-left text-sm border-collapse border border-slate-300">
+                        <thead className="bg-[#0f2447] text-white">
+                          <tr>
+                            {sec.tableData.headers.map((th, hIdx) => (
+                              <th key={hIdx} className="px-3 py-2 font-semibold border border-slate-300">
+                                {th}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sec.tableData.rows.map((row, rIdx) => (
+                            <tr key={rIdx} className={rIdx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}>
+                              {row.map((cell, cIdx) => (
+                                <td key={cIdx} className="px-3 py-2 text-slate-800 border border-slate-300">
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
-                <span className="shrink-0 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">
-                  {map.relevanceType}
+              ))}
+            </section>
+          )}
+
+          {/* Prelims Quick Facts — Clean simple bullets */}
+          {doc.keyHighlights.length > 0 && (
+            <section className="mb-7 pt-6 border-t border-slate-200">
+              <h2 className="text-base font-bold mb-2.5 border-l-4 border-emerald-600 pl-3" style={{ color: '#0f2447' }}>
+                Key Facts for Prelims
+              </h2>
+              <ul className="pl-5 list-disc space-y-1.5 text-[15px] leading-[1.7]" style={{ color: '#1e293b' }}>
+                {doc.keyHighlights.map((fact, idx) => (
+                  <li key={idx}>{renderRichText(fact)}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Interactive Clickable Prelims MCQ (No Answer Spoiler!) */}
+          {doc.prelimsMcq && (
+            <section className="mb-7 pt-6 border-t border-slate-200">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="text-base font-bold border-l-4 border-indigo-600 pl-3" style={{ color: '#0f2447' }}>
+                  Prelims Practice Question
+                </h2>
+                {selectedOption && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOption(null)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold cursor-pointer hover:underline"
+                    style={{ color: '#475569' }}
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
+
+              <p className="text-[15px] font-semibold whitespace-pre-line leading-relaxed mb-3.5" style={{ color: '#0f172a' }}>
+                {doc.prelimsMcq.question}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                {doc.prelimsMcq.options.map((optText, optIdx) => {
+                  const optKey = ['A', 'B', 'C', 'D'][optIdx] || String(optIdx + 1);
+                  const correctKey = (doc.prelimsMcq?.correctAnswer || 'A').trim().toUpperCase();
+                  const isAnswered = selectedOption !== null;
+                  const isSelected = selectedOption === optKey;
+                  const isCorrect = optKey === correctKey;
+
+                  let borderCol = '#cbd5e1';
+                  let bgCol = '#f8fafc';
+                  let textCol = '#0f172a';
+                  if (isAnswered) {
+                    if (isCorrect) {
+                      borderCol = '#16a34a';
+                      bgCol = '#f0fdf4';
+                      textCol = '#14532d';
+                    } else if (isSelected && !isCorrect) {
+                      borderCol = '#dc2626';
+                      bgCol = '#fef2f2';
+                      textCol = '#7f1d1d';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={optKey}
+                      type="button"
+                      disabled={isAnswered}
+                      onClick={() => setSelectedOption(optKey)}
+                      className={`text-left px-3.5 py-2.5 rounded-lg border text-[14px] flex items-start gap-2.5 transition-all ${
+                        isAnswered ? 'cursor-default' : 'cursor-pointer hover:border-indigo-500'
+                      }`}
+                      style={{ backgroundColor: bgCol, borderColor: borderCol, color: textCol }}
+                    >
+                      <span
+                        className="font-bold shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs border"
+                        style={{
+                          borderColor: borderCol,
+                          backgroundColor: '#ffffff',
+                          color: textCol,
+                        }}
+                      >
+                        {optKey}
+                      </span>
+                      <span className="leading-snug flex-1">{optText}</span>
+                      {isAnswered && isCorrect && (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" style={{ color: '#16a34a' }} />
+                      )}
+                      {isAnswered && isSelected && !isCorrect && (
+                        <XCircle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: '#dc2626' }} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedOption && doc.prelimsMcq.explanation && (
+                <div
+                  className="mt-3 p-3.5 rounded-lg border text-[14px] leading-[1.65]"
+                  style={{
+                    backgroundColor: '#f8fafc',
+                    borderColor: '#cbd5e1',
+                    color: '#1e293b',
+                  }}
+                >
+                  <strong style={{ color: '#0f2447' }}>
+                    {selectedOption === doc.prelimsMcq.correctAnswer.trim().toUpperCase()
+                      ? 'Correct! '
+                      : `Correct Answer: (${doc.prelimsMcq.correctAnswer}) · `}
+                  </strong>
+                  {renderRichText(doc.prelimsMcq.explanation)}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Legacy Prelims Pointers (toggle reveal so no spoiler) */}
+          {!doc.prelimsMcq && doc.prelimsPointers && doc.prelimsPointers.length > 0 && (
+            <section className="mb-7 pt-6 border-t border-slate-200">
+              <h2 className="text-base font-bold mb-3 border-l-4 border-indigo-600 pl-3" style={{ color: '#0f2447' }}>
+                Prelims Practice Question
+              </h2>
+              {doc.prelimsPointers.map((pointer, idx) => (
+                <div key={idx} className="mb-4 last:mb-0">
+                  <p className="text-[14.5px] font-semibold whitespace-pre-line leading-relaxed mb-2" style={{ color: '#0f172a' }}>
+                    {pointer.title}
+                  </p>
+                  {revealedLegacyIdx[idx] ? (
+                    <p className="text-[14.5px] leading-[1.7] whitespace-pre-line pl-3 border-l-2 border-indigo-200" style={{ color: '#334155' }}>
+                      {renderRichText(pointer.explanation)}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setRevealedLegacyIdx((p) => ({ ...p, [idx]: true }))}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer"
+                      style={{ backgroundColor: '#eef2ff', borderColor: '#a5b4fc', color: '#3730a3' }}
+                    >
+                      Reveal Answer &amp; Explanation
+                    </button>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Mains Practice Question — Clean open typography */}
+          {doc.mainsPracticeQuestion && (
+            <section className="mb-7 pt-6 border-t border-slate-200">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                <h2 className="text-base font-bold border-l-4 border-rose-600 pl-3" style={{ color: '#0f2447' }}>
+                  Mains Practice Question
+                </h2>
+                <span className="text-xs font-semibold" style={{ color: '#64748b' }}>
+                  {doc.mainsPracticeQuestion.marks} Marks · {doc.mainsPracticeQuestion.wordLimit} Words
                 </span>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Section 2: Context & Why in the News? */}
-        <div className="mb-6">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-            <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-            <span>2. Context & Why in the News?</span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-700 font-serif leading-relaxed text-justify bg-[#FAFAF9] p-4 rounded-xl border border-[#E7E5E4]">
-            {doc.context}
-          </p>
-        </div>
-
-        {/* Section 3: Key Highlights & Core Data */}
-        <div className="mb-6">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>3. Key Highlights & Factual Data</span>
-          </div>
-          <ul className="space-y-2">
-            {doc.keyHighlights.map((highlight, idx) => (
-              <li
-                key={idx}
-                className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0" />
-                <div className="font-serif w-full">{renderFormattedText(highlight)}</div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Section 4: In-depth Editorial Analysis */}
-        <div className="mb-6">
-          <div className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
-            <span>4. In-depth Editorial Analysis</span>
-          </div>
-          <div className="space-y-4">
-            {doc.detailedAnalysis.map((sec, idx) => (
-              <div key={idx} className="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900 border-l-3 border-amber-500 pl-2 mb-2">
-                  {sec.heading}
-                </h4>
-                {sec.paragraphs.map((p, pIdx) => (
-                  <div key={pIdx} className="text-xs sm:text-sm text-slate-700 font-serif leading-relaxed mb-2 text-justify">
-                    {renderFormattedText(p)}
-                  </div>
-                ))}
-                {sec.bulletPoints && sec.bulletPoints.length > 0 && (
-                  <ul className="space-y-1.5 mt-2 pl-4 list-disc text-xs sm:text-sm text-slate-700 font-serif">
-                    {sec.bulletPoints.map((bp, bIdx) => (
-                      <li key={bIdx}>{renderFormattedText(bp)}</li>
+              <p className="text-[15.5px] font-serif italic leading-relaxed mb-3" style={{ color: '#0f172a' }}>
+                “{doc.mainsPracticeQuestion.question}”
+              </p>
+              <div className="text-[14.5px] leading-[1.7] space-y-2" style={{ color: '#1e293b' }}>
+                <p>
+                  <strong style={{ color: '#0f2447' }}>Answer Framework: </strong>
+                  {doc.mainsPracticeQuestion.framework.introduction}
+                </p>
+                {doc.mainsPracticeQuestion.framework.bodyDimensions.length > 0 && (
+                  <ul className="pl-5 list-disc space-y-1">
+                    {doc.mainsPracticeQuestion.framework.bodyDimensions.map((dim, dIdx) => (
+                      <li key={dIdx}>{dim}</li>
                     ))}
                   </ul>
                 )}
-                {sec.tableData && (
-                  <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200">
-                    <table className="w-full text-left text-xs font-sans">
-                      <thead className="bg-slate-100 text-slate-700 border-b border-slate-200 font-bold">
-                        <tr>
-                          {sec.tableData.headers.map((th, hIdx) => (
-                            <th key={hIdx} className="px-3 py-2">
-                              {th}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 bg-white">
-                        {sec.tableData.rows.map((row, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-slate-50">
-                            {row.map((cell, cIdx) => (
-                              <td key={cIdx} className="px-3 py-2 text-slate-700">
-                                {cell}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                {doc.mainsPracticeQuestion.framework.conclusion && (
+                  <p>
+                    <strong style={{ color: '#0f2447' }}>Conclusion: </strong>
+                    {doc.mainsPracticeQuestion.framework.conclusion}
+                  </p>
                 )}
               </div>
-            ))}
-          </div>
+            </section>
+          )}
+
+          {/* Clean Source Line */}
+          <footer className="pt-4 border-t border-slate-200 text-xs" style={{ color: '#64748b' }}>
+            <strong style={{ color: '#334155' }}>Source:</strong> {doc.sourcesAttribution}
+          </footer>
         </div>
-
-        {/* Section 5: Prelims Focus / Micro-Concepts */}
-        {doc.prelimsPointers && doc.prelimsPointers.length > 0 && (
-          <div className="mb-6">
-            <div className="text-xs font-bold text-amber-900 uppercase tracking-wider mb-2">
-              <span>5. Prelims Focus & Micro-Concepts</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2.5">
-              {doc.prelimsPointers.map((pointer, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs"
-                >
-                  <span className="font-bold text-amber-900 block mb-1">
-                    ⚡ {pointer.title}
-                  </span>
-                  <p className="text-amber-950 font-serif leading-relaxed">
-                    {pointer.explanation}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Section 6: Mains Answer Writing Drill */}
-        {doc.mainsPracticeQuestion && (
-          <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-sm">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
-                6. Mains Answer Writing Practice
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-white/10 text-slate-200 text-[10px] font-medium border border-white/20">
-                {doc.mainsPracticeQuestion.marks} Marks · {doc.mainsPracticeQuestion.wordLimit} Words
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm font-serif italic text-slate-100 mb-3 leading-relaxed">
-              &ldquo;{doc.mainsPracticeQuestion.question}&rdquo;
-            </p>
-            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300 font-sans space-y-1.5">
-              <div className="font-bold text-amber-300">Structured Answering Framework:</div>
-              <div>
-                <strong className="text-white">Intro:</strong> {doc.mainsPracticeQuestion.framework.introduction}
-              </div>
-              <div>
-                <strong className="text-white">Body Dimensions:</strong>
-                <ul className="list-disc pl-4 mt-1 space-y-1 text-slate-300">
-                  {doc.mainsPracticeQuestion.framework.bodyDimensions.map((dim, dIdx) => (
-                    <li key={dIdx}>{dim}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <strong className="text-white">Conclusion / Way Forward:</strong> {doc.mainsPracticeQuestion.framework.conclusion}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Section 7: Source Attribution */}
-        <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500">
-          <div>
-            <strong className="text-slate-700">Official Attribution:</strong> {doc.sourcesAttribution}
-          </div>
-          <div className="font-mono text-[10px] text-slate-400">
-            Strictly Non-Editable · Protected Copy
-          </div>
-        </div>
-      </div>
+      </article>
     </div>
   );
 };

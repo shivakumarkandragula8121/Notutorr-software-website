@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AdminNewsCapsule } from '../../../types/admin';
 import { adminService } from '../../../services/adminService';
+import { useAdminExam } from '../../../context/AdminExamContext';
+import { ExamScope, matchesExamFilter } from '../../../types/examination';
 import {
   HOME_BANNER_1920X800,
   HOME_BANNER_1920X800_PUBLIC,
@@ -8,6 +10,7 @@ import {
   STUDY_PLAN_BANNER,
   LEARNING_SPACE_BANNER,
 } from '../../../assets';
+import { DailyCaSynopsisAdminSection } from './DailyCaSynopsisAdminSection';
 import {
   Newspaper,
   Plus,
@@ -32,6 +35,7 @@ import {
   Eye,
   Sparkles,
   BookOpen,
+  ListChecks,
 } from 'lucide-react';
 
 const UPSC_SUBJECTS = [
@@ -64,7 +68,18 @@ const NEWS_SOURCES = [
   'Other / Custom Source',
 ];
 
-export const CurrentAffairsAdminPage: React.FC = () => {
+interface CurrentAffairsAdminPageProps {
+  initialTab?: 'articles' | 'synopsis';
+}
+
+export const CurrentAffairsAdminPage: React.FC<CurrentAffairsAdminPageProps> = ({
+  initialTab = 'articles',
+}) => {
+  const [activeTab, setActiveTab] = useState<'articles' | 'synopsis'>(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   // 1. BANNER STATE
   const [bannerUrl, setBannerUrl] = useState<string>(() => {
     return adminService.getConfig().pageBanners?.currentAffairs || HOME_BANNER_1920X800;
@@ -90,6 +105,9 @@ export const CurrentAffairsAdminPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // 4. EDITOR FORM STATE (THE 4-SIDES CURVED RECTANGULAR BOX)
+  const { adminExam } = useAdminExam();
+  const [examScope, setExamScope] = useState<ExamScope>(() => adminExam || 'UPSC_CSE');
+  const [regionTag, setRegionTag] = useState<string>('National');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [gsPaper, setGsPaper] = useState<string>('GS-2');
@@ -129,6 +147,15 @@ export const CurrentAffairsAdminPage: React.FC = () => {
   };
 
   // Synchronize on platform updates
+  useEffect(() => {
+    if (!editingId) {
+      setExamScope(adminExam);
+      if (adminExam === 'APPSC_GROUP_1') setRegionTag('Andhra Pradesh');
+      else if (adminExam === 'TGPSC_GROUP_1') setRegionTag('Telangana');
+      else setRegionTag('National');
+    }
+  }, [adminExam, editingId]);
+
   useEffect(() => {
     const handleSync = () => {
       setNewsList(adminService.getNewsCapsules());
@@ -222,6 +249,15 @@ export const CurrentAffairsAdminPage: React.FC = () => {
   // Load article into editor
   const handleEditArticle = (item: AdminNewsCapsule) => {
     setEditingId(item.id);
+    setExamScope((item.examScope as ExamScope) || 'UPSC_CSE');
+    setRegionTag(
+      item.regionTag ||
+        (item.examScope === 'APPSC_GROUP_1'
+          ? 'Andhra Pradesh'
+          : item.examScope === 'TGPSC_GROUP_1'
+          ? 'Telangana'
+          : 'National')
+    );
     setSelectedDate(item.date);
     setTitle(item.title);
     setGsPaper(item.gsPaper);
@@ -337,6 +373,8 @@ export const CurrentAffairsAdminPage: React.FC = () => {
       // Update existing
       adminService.updateNewsCapsule(editingId, {
         date: selectedDate,
+        examScope,
+        regionTag: regionTag as AdminNewsCapsule['regionTag'],
         title: title.trim(),
         gsPaper,
         subject,
@@ -358,6 +396,8 @@ export const CurrentAffairsAdminPage: React.FC = () => {
       adminService.addNewsCapsule({
         serialNumber: sNoNum,
         date: selectedDate,
+        examScope,
+        regionTag: regionTag as AdminNewsCapsule['regionTag'],
         title: title.trim(),
         gsPaper,
         subject,
@@ -393,10 +433,41 @@ export const CurrentAffairsAdminPage: React.FC = () => {
   };
 
   // Filtered list to display
-  const displayedArticles =
+  const displayedArticles = (
     listFilterMode === 'selected-date'
       ? newsList.filter((item) => item.date === selectedDate)
-      : newsList;
+      : newsList
+  ).filter((item) =>
+    adminExam === 'SHARED'
+      ? true
+      : matchesExamFilter(item.examScope || 'UPSC_CSE', adminExam)
+  );
+
+  // HARD APPROVAL WORKFLOW: Unapproved drafts from Notutorr CA Agent wait here until explicit admin click
+  const pendingDrafts = displayedArticles.filter((item) => item.isPublished === false);
+
+  const handleApproveSingleArticle = (id: string, itemTitle: string) => {
+    adminService.updateNewsCapsule(id, { isPublished: true });
+    setNewsList(adminService.getNewsCapsules());
+    showToast(`✓ Approved & published "${itemTitle}"!`);
+  };
+
+  const handleApproveAllPending = () => {
+    if (pendingDrafts.length === 0) return;
+    const scopeLabel = listFilterMode === 'selected-date' ? `for ${selectedDate}` : 'across all dates';
+    if (
+      !window.confirm(
+        `Approve & Publish all ${pendingDrafts.length} pending draft article(s) ${scopeLabel} to live student portals?`
+      )
+    ) {
+      return;
+    }
+    for (const draft of pendingDrafts) {
+      adminService.updateNewsCapsule(draft.id, { isPublished: true });
+    }
+    setNewsList(adminService.getNewsCapsules());
+    showToast(`✓ Published ${pendingDrafts.length} approved article(s) live!`);
+  };
 
   return (
     <div className="space-y-8 max-w-6xl pb-16">
@@ -409,30 +480,66 @@ export const CurrentAffairsAdminPage: React.FC = () => {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/20">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-2xl">📰</span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
+            <h1 className={`text-xl sm:text-2xl font-bold tracking-tight ${activeTab === 'synopsis' ? 'text-white' : 'text-[#0F172A]'}`}>
               Current Affairs Management Desk
             </h1>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Configure header banner, select publication calendar dates, paste full editorial syntheses, Prelims MCQs, Mains practice drills, and official attribution watermarks.
+          <p className={`text-xs mt-1 ${activeTab === 'synopsis' ? 'text-[#94A3B8]' : 'text-slate-500'}`}>
+            {activeTab === 'synopsis'
+              ? 'Manage Daily CA Synopsis: Common News, Unified Today’s Key Topics, article links & publication schedule.'
+              : 'Configure header banner, select publication calendar dates, paste full editorial syntheses, Prelims MCQs, Mains practice drills, and official attribution watermarks.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleJumpToToday}
-            className="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <Calendar className="w-3.5 h-3.5 text-blue-600" />
-            <span>Today ({new Date().toISOString().split('T')[0]})</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#141B26] border border-[#293A52]">
+            <button
+              type="button"
+              onClick={() => setActiveTab('articles')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'articles'
+                  ? 'bg-[#1677F8] text-white shadow-sm'
+                  : 'text-[#A6B1C2] hover:text-white'
+              }`}
+            >
+              <Newspaper className="w-3.5 h-3.5" />
+              <span>Articles &amp; Banner</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('synopsis')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeTab === 'synopsis'
+                  ? 'bg-[#1677F8] text-white shadow-sm'
+                  : 'text-[#A6B1C2] hover:text-white'
+              }`}
+            >
+              <ListChecks className="w-3.5 h-3.5" />
+              <span>Daily CA Synopsis</span>
+            </button>
+          </div>
+
+          {activeTab === 'articles' && (
+            <button
+              type="button"
+              onClick={handleJumpToToday}
+              className="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+              <span>Today ({new Date().toISOString().split('T')[0]})</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {activeTab === 'synopsis' ? (
+        <DailyCaSynopsisAdminSection />
+      ) : (
+        <>
 
       {/* SECTION 1: BANNER IMAGE EDIT & UPLOAD WITH EXACT RESOLUTION SIZE */}
       <div className="p-6 bg-white border border-slate-200/90 rounded-3xl shadow-sm space-y-4">
@@ -670,6 +777,41 @@ export const CurrentAffairsAdminPage: React.FC = () => {
               placeholder="e.g. India-ASEAN Digital Trade Protocol & Supply Chain Resilience Pact 2026"
               className="w-full px-4 py-3 border border-slate-300 rounded-2xl bg-slate-50/50 focus:bg-white focus:border-[#0052CC] font-bold text-sm sm:text-base text-slate-900 outline-none shadow-2xs transition-all"
             />
+          </div>
+
+          {/* EXAM SCOPE & REGION SELECTORS */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-2xl bg-blue-50/50 border border-blue-200/70">
+            <div>
+              <label className="block text-xs font-bold text-[#0052CC] uppercase tracking-wider mb-1">
+                Target Examination Scope *
+              </label>
+              <select
+                value={examScope}
+                onChange={(e) => setExamScope(e.target.value as ExamScope)}
+                className="w-full px-3.5 py-2 border border-blue-200 rounded-xl bg-white font-bold text-xs text-slate-800 outline-none focus:border-[#0052CC]"
+              >
+                <option value="UPSC_CSE">UPSC Civil Services</option>
+                <option value="APPSC_GROUP_1">APPSC Group I</option>
+                <option value="TGPSC_GROUP_1">TGPSC Group I</option>
+                <option value="SHARED">Shared Across All Exams (National / General)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#0052CC] uppercase tracking-wider mb-1">
+                Region / Policy Domain Tag
+              </label>
+              <select
+                value={regionTag}
+                onChange={(e) => setRegionTag(e.target.value)}
+                className="w-full px-3.5 py-2 border border-blue-200 rounded-xl bg-white font-bold text-xs text-slate-800 outline-none focus:border-[#0052CC]"
+              >
+                <option value="National">National</option>
+                <option value="International">International</option>
+                <option value="Andhra Pradesh">Andhra Pradesh (APPSC State Specific)</option>
+                <option value="Telangana">Telangana (TGPSC State Specific)</option>
+                <option value="Schemes & Budget">Schemes & Economic Budget</option>
+              </select>
+            </div>
           </div>
 
           {/* FIELDS 2, 3, 4: SELECT PAPER, SELECT SUBJECT, SELECT SOURCE */}
@@ -1114,6 +1256,32 @@ export const CurrentAffairsAdminPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Pending Approval Queue Banner (One-Click Publish after Admin Review) */}
+        {pendingDrafts.length > 0 && (
+          <div className="mb-4 p-4 rounded-2xl border border-amber-300 bg-amber-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-bold text-amber-900">
+                  {pendingDrafts.length} Pending Approval Draft{pendingDrafts.length > 1 ? 's' : ''}{' '}
+                  {listFilterMode === 'selected-date' ? `for ${selectedDate}` : '(All Dates)'}
+                </p>
+                <p className="text-xs text-amber-800/90">
+                  Hidden from students until you explicitly approve and publish. Review each item below, then click once to publish all.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleApproveAllPending}
+              className="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Approve &amp; Publish All ({pendingDrafts.length})</span>
+            </button>
+          </div>
+        )}
+
         {/* Articles Cards Grid */}
         {displayedArticles.length === 0 ? (
           <div className="p-12 text-center bg-white border border-dashed border-slate-300 rounded-3xl space-y-3">
@@ -1137,6 +1305,24 @@ export const CurrentAffairsAdminPage: React.FC = () => {
                     <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-slate-900 text-white">
                       {item.serialNumber ? `#${String(item.serialNumber).padStart(2, '0')}` : `#${String(idx + 1).padStart(2, '0')}`}
                     </span>
+                    {item.isPublished === false ? (
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                        Draft · Pending Approval
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Live
+                      </span>
+                    )}
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      {item.examScope === 'APPSC_GROUP_1'
+                        ? 'APPSC Group I'
+                        : item.examScope === 'TGPSC_GROUP_1'
+                        ? 'TGPSC Group I'
+                        : item.examScope === 'SHARED'
+                        ? 'Shared'
+                        : 'UPSC CSE'}
+                    </span>
                     <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                       {item.gsPaper}
                     </span>
@@ -1153,8 +1339,19 @@ export const CurrentAffairsAdminPage: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Actions: Edit, Delete, View Source */}
+                  {/* Actions: Approve, Edit, Delete, View Source */}
                   <div className="flex items-center gap-1.5">
+                    {item.isPublished === false && (
+                      <button
+                        type="button"
+                        onClick={() => handleApproveSingleArticle(item.id, item.title)}
+                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                        title="Approve and publish this article live"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Approve</span>
+                      </button>
+                    )}
                     {item.sourceUrl && (
                       <a
                         href={item.sourceUrl}
@@ -1231,6 +1428,8 @@ export const CurrentAffairsAdminPage: React.FC = () => {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 };

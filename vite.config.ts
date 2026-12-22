@@ -1,7 +1,12 @@
+import fs from 'fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+
+const pkgJson = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')
+);
 
 export default defineConfig(() => {
   return {
@@ -14,6 +19,7 @@ export default defineConfig(() => {
     },
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(process.env.GEMINI_API_KEY || ''),
+      __APP_VERSION__: JSON.stringify(pkgJson.version || '2.5.0'),
     },
     server: {
       port: 3030,

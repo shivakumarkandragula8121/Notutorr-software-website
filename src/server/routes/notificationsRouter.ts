@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../database/db';
 import { AdminUPSCNotification } from '../../types/admin';
+import { broadcastPlatformConfigUpdate } from './authRouter';
 
 export const notificationsRouter = Router();
 
@@ -30,6 +31,7 @@ notificationsRouter.post('/', (req: Request, res: Response) => {
   db.update((draft) => {
     draft.notifications.unshift(newNotif);
   });
+  broadcastPlatformConfigUpdate(new Date().toISOString());
 
   res.status(201).json({ success: true, data: newNotif });
 });
@@ -45,5 +47,6 @@ notificationsRouter.delete('/:id', (req: Request, res: Response) => {
   });
 
   if (!deleted) return res.status(404).json({ success: false, message: 'Not found' });
+  broadcastPlatformConfigUpdate(new Date().toISOString());
   res.json({ success: true, message: `Notification ${id} deleted successfully` });
 });

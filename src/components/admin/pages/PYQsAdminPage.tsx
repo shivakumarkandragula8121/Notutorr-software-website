@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AdminPYQItem } from '../../../types/admin';
 import { adminService } from '../../../services/adminService';
+import { useAdminExam } from '../../../context/AdminExamContext';
+import { ExamId, normalizeExamId } from '../../../types/examination';
 import {
   UPSC_LIBRARY_BANNER,
   UPSC_LIBRARY_BANNER_PUBLIC,
@@ -164,32 +166,59 @@ export const PYQsAdminPage: React.FC = () => {
 
   // 3. TAXONOMY STATE (PAPERS, SUBJECTS, TOPICS, YEARS)
   const [taxonomy, setTaxonomy] = useState<TaxonomyState>(() => {
-    const saved = localStorage.getItem('notutorr_pyq_taxonomy');
+    const saved = adminService.getPYQTaxonomy();
     if (saved) {
-      try {
-        return { ...DEFAULT_TAXONOMY, ...JSON.parse(saved) };
-      } catch (e) {}
+      return { ...DEFAULT_TAXONOMY, ...saved };
     }
     return DEFAULT_TAXONOMY;
   });
 
   const saveTaxonomy = (next: TaxonomyState) => {
     setTaxonomy(next);
-    localStorage.setItem('notutorr_pyq_taxonomy', JSON.stringify(next));
+    void adminService.savePYQTaxonomy(next);
   };
 
+  React.useEffect(() => {
+    const syncState = () => {
+      setPyqs(adminService.getPYQs());
+      const latestTax = adminService.getPYQTaxonomy();
+      if (latestTax) {
+        setTaxonomy({ ...DEFAULT_TAXONOMY, ...latestTax });
+      }
+    };
+    window.addEventListener('notutorr:admin_updated', syncState);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', syncState);
+  }, []);
+
   // 4. TOP 4 CATEGORY SELECTION BUTTONS
+  const { adminExam } = useAdminExam();
+  const [examId, setExamId] = useState<ExamId>(() =>
+    adminExam === 'SHARED' ? 'UPSC_CSE' : adminExam
+  );
   const [activeCategory, setActiveCategory] = useState<PYQCategory>('Prelims');
   const [prelimsType, setPrelimsType] = useState<PrelimsSubtype>('GS');
 
   // Selected filters for composing & listing
-  const [selectedYear, setSelectedYear] = useState<number>(2024);
+  const [selectedYear, setSelectedYear] = useState<number>(taxonomy.years[0] || 2026);
   const [selectedPaper, setSelectedPaper] = useState<string>(taxonomy.prelimsGsPapers[0] || 'GS Paper 1 (General Studies)');
   const [selectedSubject, setSelectedSubject] = useState<string>(taxonomy.prelimsGsSubjects[0] || 'Indian Polity & Governance');
-  const [selectedTopic, setSelectedTopic] = useState<string>('Preamble, Union & Territories');
+  const [selectedTopic, setSelectedTopic] = useState<string>(
+    taxonomy.topicsBySubject[taxonomy.prelimsGsSubjects[0] || '']?.[0] || 'General Syllabus Topic'
+  );
+  const [isSaving, setIsSaving] = useState(false);
 
   // 5. RECTANGULAR BOX FORM STATE
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!editingId && adminExam !== 'SHARED') {
+      setExamId(adminExam);
+      if (adminExam !== 'UPSC_CSE' && activeCategory === 'Optional') {
+        setActiveCategory('Prelims');
+      }
+    }
+  }, [adminExam, editingId]);
   const [heading, setHeading] = useState('');
   const [questionText, setQuestionText] = useState('');
 
@@ -264,16 +293,23 @@ export const PYQsAdminPage: React.FC = () => {
       nextSubjects = taxonomy.languageSubjects;
     }
 
-    setSelectedPaper(nextPapers[0] || 'Paper 1');
-    setSelectedSubject(nextSubjects[0] || 'Core Subject');
+    const nextPaper = nextPapers[0] || 'Paper 1';
+    const nextSubj = nextSubjects[0] || 'Core Subject';
+    const nextTopics = taxonomy.topicsBySubject[nextSubj] || [];
+    setSelectedPaper(nextPaper);
+    setSelectedSubject(nextSubj);
+    setSelectedTopic(nextTopics[0] || 'General Syllabus Topic');
   };
 
   const handleSelectPrelimsSubtype = (sub: PrelimsSubtype) => {
     setPrelimsType(sub);
     const nextPapers = sub === 'GS' ? taxonomy.prelimsGsPapers : taxonomy.prelimsCsatPapers;
     const nextSubjects = sub === 'GS' ? taxonomy.prelimsGsSubjects : taxonomy.prelimsCsatSubjects;
+    const nextSubj = nextSubjects[0] || 'Core Subject';
+    const nextTopics = taxonomy.topicsBySubject[nextSubj] || [];
     setSelectedPaper(nextPapers[0] || 'Paper 1');
-    setSelectedSubject(nextSubjects[0] || 'Core Subject');
+    setSelectedSubject(nextSubj);
+    setSelectedTopic(nextTopics[0] || 'General Syllabus Topic');
   };
 
   // Banner Upload Handlers
@@ -482,6 +518,7 @@ export const PYQsAdminPage: React.FC = () => {
   // Load question into rectangular editor
   const handleEditQuestion = (item: AdminPYQItem) => {
     setEditingId(item.id);
+    setExamId(normalizeExamId(item.examId || 'UPSC_CSE'));
     setActiveCategory(item.category || (item.examType as PYQCategory) || 'Prelims');
     if (item.prelimsType) setPrelimsType(item.prelimsType);
     setSelectedYear(item.year);
@@ -518,8 +555,9 @@ export const PYQsAdminPage: React.FC = () => {
   };
 
   // Save / Publish Question Handler
-  const handleSaveQuestion = (e: React.FormEvent) => {
+  const handleSaveQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     if (!questionText.trim()) {
       showToast('⚠️ Please provide the question text');
       return;
@@ -533,19 +571,15 @@ export const PYQsAdminPage: React.FC = () => {
       return;
     }
 
-    if (!isPrelims && !modelAnswerEnglish.trim()) {
-      showToast('⚠️ Please provide the model answer for Mains/Optional/Language question');
-      return;
-    }
-
     const qPayload: Omit<AdminPYQItem, 'id'> = {
+      examId,
       year: Number(selectedYear),
       category: activeCategory,
       prelimsType: isPrelims ? prelimsType : undefined,
       examType: activeCategory,
       paper: selectedPaper,
       subject: selectedSubject,
-      topic: selectedTopic,
+      topic: selectedTopic || 'General Syllabus Topic',
       heading: heading.trim() || `${activeCategory} ${selectedYear} Question`,
       questionText: questionText.trim(),
       options: isPrelims ? [optA.trim(), optB.trim(), optC.trim(), optD.trim()] : undefined,
@@ -560,16 +594,29 @@ export const PYQsAdminPage: React.FC = () => {
       updatedAt: new Date().toISOString(),
     };
 
-    if (editingId) {
-      adminService.updatePYQ(editingId, qPayload);
-      showToast(`✓ Question updated successfully in ${activeCategory} (${selectedYear})!`);
-    } else {
-      adminService.addPYQ(qPayload);
-      showToast(`✓ Question added successfully to ${activeCategory} (${selectedYear})!`);
-    }
+    setIsSaving(true);
+    try {
+      if (editingId) {
+        const res = await adminService.updatePYQAndSync(editingId, qPayload);
+        if (!res.synced) {
+          showToast(`⚠️ Update failed: ${res.error || 'Please sign in as Admin again'}`);
+          return;
+        }
+        showToast(`✓ Question updated in ${activeCategory} (${selectedYear})!`);
+      } else {
+        const res = await adminService.addPYQAndSync(qPayload);
+        if (!res.synced) {
+          showToast(`⚠️ Upload failed: ${res.error || 'Please sign in as Admin again'}`);
+          return;
+        }
+        showToast(`✓ Question saved & published to ${activeCategory} (${selectedYear})!`);
+      }
 
-    setPyqs(adminService.getPYQs());
-    handleClearForm();
+      setPyqs(adminService.getPYQs());
+      handleClearForm();
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteQuestion = (id: string) => {
@@ -583,6 +630,8 @@ export const PYQsAdminPage: React.FC = () => {
 
   // Filtered Questions Archive List
   const displayedQuestions = pyqs.filter((q) => {
+    const qExam = normalizeExamId(q.examId || 'UPSC_CSE');
+    if (qExam !== examId) return false;
     if (listFilterScope === 'category-year') {
       const matchCat = (q.category || q.examType) === activeCategory;
       const matchYear = q.year === selectedYear;
@@ -630,6 +679,45 @@ export const PYQsAdminPage: React.FC = () => {
           <span className="px-3 py-1 rounded-xl bg-blue-50 text-[#0052CC] font-mono text-xs font-bold border border-blue-200">
             Total Bank: {pyqs.length} Questions
           </span>
+        </div>
+      </div>
+
+      {/* Examination Target Selector */}
+      <div className="p-4 bg-white border border-slate-200/90 rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+            Active Examination Bank
+          </div>
+          <p className="text-[11px] text-slate-500">
+            Select whether you are managing UPSC CSE, APPSC Group I, or TGPSC Group I PYQs. Optional Subjects appear strictly for UPSC.
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+          {(
+            [
+              { id: 'UPSC_CSE', label: 'UPSC CSE' },
+              { id: 'APPSC_GROUP_1', label: 'APPSC Group I' },
+              { id: 'TGPSC_GROUP_1', label: 'TGPSC Group I' },
+            ] as const
+          ).map((ex) => (
+            <button
+              key={ex.id}
+              type="button"
+              onClick={() => {
+                setExamId(ex.id);
+                if (ex.id !== 'UPSC_CSE' && activeCategory === 'Optional') {
+                  handleSelectCategory('Prelims');
+                }
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                examId === ex.id
+                  ? 'bg-[#0052CC] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {ex.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -752,7 +840,8 @@ export const PYQsAdminPage: React.FC = () => {
             <span>Mains (GS 1–4 & Essay)</span>
           </button>
 
-          {/* Button 3: Optional Subjects */}
+          {/* Button 3: Optional Subjects (UPSC Only) */}
+          {examId === 'UPSC_CSE' && (
           <button
             type="button"
             onClick={() => handleSelectCategory('Optional')}
@@ -769,6 +858,7 @@ export const PYQsAdminPage: React.FC = () => {
             </div>
             <span>Optional Subjects</span>
           </button>
+          )}
 
           {/* Button 4: Languages */}
           <button
@@ -1172,6 +1262,7 @@ export const PYQsAdminPage: React.FC = () => {
                     <option value={15}>15 Marks</option>
                     <option value={20}>20 Marks</option>
                     <option value={25}>25 Marks</option>
+                    <option value={125}>125 Marks (Essay)</option>
                   </select>
                 </div>
 
@@ -1185,6 +1276,8 @@ export const PYQsAdminPage: React.FC = () => {
                     <option value={150}>150 Words</option>
                     <option value={250}>250 Words</option>
                     <option value={300}>300 Words</option>
+                    <option value={1000}>1000 Words (Essay)</option>
+                    <option value={1200}>1200 Words (Essay)</option>
                   </select>
                 </div>
               </div>
@@ -1192,14 +1285,13 @@ export const PYQsAdminPage: React.FC = () => {
               {/* Model Answer (English) */}
               <div>
                 <label className="block text-[11px] font-bold text-amber-300 mb-1">
-                  Model Answer / Comprehensive Synopsis (English) *
+                  Model Answer / Comprehensive Synopsis (English - Optional)
                 </label>
                 <textarea
-                  required
                   rows={6}
                   value={modelAnswerEnglish}
                   onChange={(e) => setModelAnswerEnglish(e.target.value)}
-                  placeholder="Provide structured answer: Introduction with definition/context -> Body dimensions with heading points & examples -> Balanced Conclusion / Way Forward..."
+                  placeholder="Optional: Provide structured answer (Introduction -> Body dimensions -> Conclusion). You can also leave blank and add model answer later via Edit."
                   className="w-full p-3.5 border border-slate-700 rounded-xl bg-white/10 text-white placeholder-slate-400 text-xs font-serif leading-relaxed outline-none focus:border-amber-400"
                 />
               </div>
@@ -1249,10 +1341,17 @@ export const PYQsAdminPage: React.FC = () => {
 
             <button
               type="submit"
-              className="px-6 py-2.5 bg-[#0052CC] hover:bg-[#0040A8] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              disabled={isSaving}
+              className="px-6 py-2.5 bg-[#0052CC] hover:bg-[#0040A8] disabled:opacity-60 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <Check className="w-4 h-4" />
-              <span>{editingId ? 'Update PYQ Question' : `Save Question to ${activeCategory} (${selectedYear})`}</span>
+              <span>
+                {isSaving
+                  ? 'Saving Question...'
+                  : editingId
+                    ? 'Update PYQ Question'
+                    : `Save Question to ${activeCategory} (${selectedYear})`}
+              </span>
             </button>
           </div>
         </form>
@@ -1309,6 +1408,25 @@ export const PYQsAdminPage: React.FC = () => {
                 className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl outline-none focus:border-[#0052CC] w-48 sm:w-56"
               />
             </div>
+
+            {pyqs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(`Clear all ${pyqs.length} PYQ questions from the archive?`)) {
+                    adminService.clearAllPYQs();
+                    setPyqs([]);
+                    setToastMessage('All PYQ questions cleared from bank.');
+                    setTimeout(() => setToastMessage(null), 3000);
+                  }
+                }}
+                className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                title="Remove all PYQ questions from archive"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear All</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -1335,7 +1453,7 @@ export const PYQsAdminPage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                        UPSC {q.year} · {q.category || q.examType}
+                        {q.examId === 'APPSC_GROUP_1' ? 'APPSC' : q.examId === 'TGPSC_GROUP_1' ? 'TGPSC' : 'UPSC'} {q.year} · {q.category || q.examType}
                       </span>
                       <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                         {q.paper}
@@ -1423,7 +1541,7 @@ export const PYQsAdminPage: React.FC = () => {
                         <span>{q.marks || 15} Marks · {q.wordLimit || 250} Words</span>
                       </div>
                       <p className="leading-relaxed line-clamp-3">
-                        {q.modelAnswerEnglish}
+                        {q.modelAnswerEnglish || q.modelAnswerTelugu || q.modelAnswerHindi || 'No model answer added yet (click Edit to add).'}
                       </p>
                     </div>
                   )}

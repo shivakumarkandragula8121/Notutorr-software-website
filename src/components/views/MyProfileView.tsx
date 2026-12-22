@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   User,
   Mail,
@@ -22,37 +22,145 @@ import {
   ChevronRight,
   RefreshCw,
   ExternalLink,
+  Camera,
+  Upload,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Target,
+  AlertCircle,
 } from 'lucide-react';
 import { AspirantProfile } from '../../types';
+import { getAvailablePlans, refreshPlansFromServer, PlanDetails } from '../../services/subscriptionService';
+import { studentAuthService } from '../../services/studentAuthService';
+import { useExam } from '../../context/ExamContext';
+import { ExamId, examIdToShortCode } from '../../types/examination';
+import { toExamWorkspaceMeta } from '../../services/examCatalogService';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
 
 interface MyProfileViewProps {
   profile: AspirantProfile;
   onUpdateProfile: (updated: Partial<AspirantProfile>) => void;
   onOpenUpgradePlan?: () => void;
+  onOpenPerformance?: () => void;
 }
 
 export const MyProfileView: React.FC<MyProfileViewProps> = ({
   profile,
   onUpdateProfile,
   onOpenUpgradePlan,
+  onOpenPerformance,
 }) => {
+  const { activeExam, activeMeta, availableExams, switchExam } = useExam();
   // Active Tab
   const [activeTab, setActiveTab] = useState<'credentials' | 'plan' | 'analytics' | 'vault'>('credentials');
+  const [pendingExamConfirm, setPendingExamConfirm] = useState<ExamId | null>(null);
+  const [changingExam, setChangingExam] = useState(false);
+  const [examChangeMsg, setExamChangeMsg] = useState<string | null>(null);
+
+  const normalizeOptional = (raw?: string): string => {
+    const v = String(raw || '').trim();
+    if (!v) return 'Geography Optional';
+    if (v.toUpperCase() === 'PSIR') return 'Political Science & IR (PSIR)';
+    if (v.toLowerCase() === 'geography') return 'Geography Optional';
+    if (v.toLowerCase() === 'sociology') return 'Sociology Optional';
+    if (v.toLowerCase() === 'history') return 'History Optional';
+    if (v.toLowerCase() === 'anthropology') return 'Anthropology Optional';
+    return v;
+  };
 
   // Form States
   const [name, setName] = useState(profile.name || 'Shivakumar Kandragula');
   const [email, setEmail] = useState(profile.email || 'shivakumar.kandragula@gmail.com');
   const [phone, setPhone] = useState(profile.phone || '+91 98765 43210');
   const [examTarget, setExamTarget] = useState(profile.examTarget || 'UPSC CSE 2027');
-  const [optionalSubject, setOptionalSubject] = useState(profile.optionalSubject || 'Geography Optional');
+  const [targetExam, setTargetExam] = useState(profile.targetExam || 'UPSC');
+  const [optionalSubject, setOptionalSubject] = useState(normalizeOptional(profile.optionalSubject));
   const [attemptTarget, setAttemptTarget] = useState(profile.attemptTarget || '1st Attempt');
   const [medium, setMedium] = useState(profile.medium || 'English');
   const [category, setCategory] = useState(profile.category || 'General');
   const [state, setState] = useState(profile.state || 'Telangana');
   const [mentorName, setMentorName] = useState(profile.mentorName || 'Dr. Rajeshwar Sharma (Retd. IAS)');
 
+  React.useEffect(() => {
+    setName(profile.name || '');
+    setEmail(profile.email || '');
+    setPhone(profile.phone || '');
+    setExamTarget(profile.examTarget || 'UPSC CSE 2027');
+    setTargetExam(profile.targetExam || 'UPSC');
+    setOptionalSubject(normalizeOptional(profile.optionalSubject));
+    setAttemptTarget(profile.attemptTarget || '1st Attempt');
+    setMedium(profile.medium || 'English');
+    setCategory(profile.category || 'General');
+    setState(profile.state || 'Telangana');
+    setMentorName(profile.mentorName || 'Notutorr AI & Mentorship');
+  }, [
+    profile.name,
+    profile.email,
+    profile.phone,
+    profile.examTarget,
+    profile.targetExam,
+    profile.optionalSubject,
+    profile.attemptTarget,
+    profile.medium,
+    profile.category,
+    profile.state,
+    profile.mentorName,
+  ]);
+
   const [savedToast, setSavedToast] = useState(false);
+  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
+  const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [confirmNewPasswordInput, setConfirmNewPasswordInput] = useState('');
+  const [showPwdFields, setShowPwdFields] = useState(false);
+  const [pwdUpdating, setPwdUpdating] = useState(false);
+  const [pwdError, setPwdError] = useState<string | null>(null);
+  const [pwdSuccess, setPwdSuccess] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    setAvatarError(false);
+  }, [profile.avatarUrl]);
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return;
+
+    setIsUploadingAvatar(true);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 360;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          setAvatarError(false);
+          onUpdateProfile({ avatarUrl: dataUrl });
+          setSavedToast(true);
+          setTimeout(() => setSavedToast(false), 2500);
+        }
+        setIsUploadingAvatar(false);
+      };
+      img.onerror = () => {
+        setIsUploadingAvatar(false);
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => setIsUploadingAvatar(false);
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   // Normalize Plan
   const getDisplayPlan = (planName?: string) => {
@@ -81,6 +189,37 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
     }
   };
 
+  const handleConfirmExamChange = async () => {
+    if (!pendingExamConfirm) return;
+    setChangingExam(true);
+    try {
+      const shortCode = examIdToShortCode(pendingExamConfirm);
+      const updated = await studentAuthService.updateExamPreference(pendingExamConfirm);
+      switchExam(pendingExamConfirm);
+      setTargetExam(shortCode);
+      if (updated) {
+        onUpdateProfile(updated);
+      } else {
+        onUpdateProfile({
+          targetExam: shortCode,
+          needsExamSelection: false,
+          examPreferences: {
+            activeExam: pendingExamConfirm,
+            prepMode: 'single',
+            enrolledExams: [pendingExamConfirm],
+          },
+        });
+      }
+      setPendingExamConfirm(null);
+      setExamChangeMsg(`Examination preference updated to ${shortCode}. All learning modules have been aligned while preserving your personal notes & historical records.`);
+      setTimeout(() => setExamChangeMsg(null), 5000);
+    } catch {
+      // ignore
+    } finally {
+      setChangingExam(false);
+    }
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateProfile({
@@ -88,6 +227,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
       email,
       phone,
       examTarget,
+      targetExam,
       optionalSubject,
       attemptTarget,
       medium,
@@ -97,6 +237,36 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
     });
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2500);
+  };
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwdError(null);
+    setPwdSuccess(null);
+    if (newPasswordInput.length < 6) {
+      setPwdError('New password must be at least 6 characters.');
+      return;
+    }
+    if (newPasswordInput !== confirmNewPasswordInput) {
+      setPwdError('New password and Confirm Password do not match.');
+      return;
+    }
+    setPwdUpdating(true);
+    try {
+      await studentAuthService.changePassword({
+        currentPassword: currentPasswordInput || undefined,
+        newPassword: newPasswordInput,
+      });
+      setCurrentPasswordInput('');
+      setNewPasswordInput('');
+      setConfirmNewPasswordInput('');
+      setPwdSuccess('Your password has been updated securely.');
+      onUpdateProfile({ mustChangePassword: false });
+    } catch (err: any) {
+      setPwdError(err?.message || 'Unable to update password.');
+    } finally {
+      setPwdUpdating(false);
+    }
   };
 
   const handleQuickSwitchPlan = (tier: 'Free' | 'Basic' | 'Pro' | 'Premium') => {
@@ -125,69 +295,36 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
     'Telugu Literature',
   ];
 
-  const planTiers = [
-    {
-      tier: 'Free' as const,
-      price: '₹0',
-      period: 'Forever',
-      desc: 'Daily study plan, habits, skills, daily journal, current affairs & PYQs.',
-      perks: [
-        'Download & install desktop software',
-        'Daily Study Plan & Timetable Scheduler',
-        'Habits Tracker & Skills Matrix',
-        'Private Daily Journal & Pomodoro Focus Timer',
-        'Daily Current Affairs with Word & PDF Dossiers',
-        '10-Year Prelims & Mains PYQ Archive (2017–2026)',
-      ],
-      badgeColor: 'border-slate-200 text-slate-700 bg-slate-50',
-    },
-    {
-      tier: 'Basic' as const,
-      price: '₹99',
-      period: 'per month',
-      desc: 'All Free features + Notebook organizer and 24/7 AI Professor.',
-      perks: [
-        'Everything included in Free Plan',
-        'Smart Notebook: Notion-style block editor & binders',
-        '24/7 AI Professor: Instant UPSC syllabus mentor',
-        'Model answer critique & topic concept clarity',
-        'Personal preparation dossier & flashcard binders',
-      ],
-      badgeColor: 'border-blue-200 text-blue-700 bg-blue-50',
-    },
-    {
-      tier: 'Pro' as const,
-      price: '₹249',
-      period: 'per month',
-      popular: true,
-      desc: 'Free & Basic + Learning Space study notes, revision notes, MCQs & Test Series.',
-      perks: [
-        'Everything in Free & Basic Plans',
-        'Learning Space Core Study Notes across 19 subjects',
-        'Quick Revision Notes & Mindmaps',
-        'Topic-wise PYQs & Chapter MCQ Question Banks',
-        'Prelims 120-min Simulator with UPSC negative marking',
-        'Mains 3-hr Simulator with 20-min Answer Sheet Upload',
-        '6-Parameter AI Paper Valuation & Report Card',
-      ],
-      badgeColor: 'border-purple-200 text-purple-700 bg-purple-50',
-    },
-    {
-      tier: 'Premium' as const,
-      price: '₹499',
-      period: 'per month',
-      desc: 'Unrestricted all-access: Full course lecture videos + Officers Space community.',
-      perks: [
-        'Everything in Pro Plan (Unrestricted all-access pass)',
-        'Full Course Lecture Video Classes across all 19 subjects',
-        'Officers Space: India’s premier civil service aspirant community',
-        'Exclusive Live Debate Rooms with real-time participation',
-        'Community Peer Star Rewards & Officer Charter Standing',
-        'Priority Academic Grievance Redressal & Help Desk',
-      ],
-      badgeColor: 'border-amber-300 text-amber-800 bg-amber-50',
-    },
-  ];
+  const optionalChoices = upscOptionals.includes(optionalSubject)
+    ? upscOptionals
+    : [optionalSubject, ...upscOptionals];
+
+  const [livePlans, setLivePlans] = useState<PlanDetails[]>(() => getAvailablePlans());
+
+  useEffect(() => {
+    refreshPlansFromServer().then(setLivePlans).catch(() => {});
+    const onUpdated = () => setLivePlans(getAvailablePlans());
+    window.addEventListener('notutorr:admin_updated', onUpdated);
+    return () => window.removeEventListener('notutorr:admin_updated', onUpdated);
+  }, []);
+
+  const badgeStyleByTier: Record<'Free' | 'Basic' | 'Pro' | 'Premium', string> = {
+    Free: 'border-slate-200 text-slate-700 bg-slate-50',
+    Basic: 'border-blue-200 text-blue-700 bg-blue-50',
+    Pro: 'border-purple-200 text-purple-700 bg-purple-50',
+    Premium: 'border-amber-300 text-amber-800 bg-amber-50',
+  };
+
+  const planTiers = livePlans.map((plan) => ({
+    tier: plan.tier,
+    name: plan.name,
+    price: plan.price === 0 ? '₹0' : `₹${plan.price}`,
+    period: plan.price === 0 ? 'Forever' : 'per month',
+    popular: Boolean(plan.recommended),
+    desc: plan.tagline || plan.description,
+    perks: plan.features,
+    badgeColor: badgeStyleByTier[plan.tier] || badgeStyleByTier.Free,
+  }));
 
   return (
     <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200 select-none pb-12">
@@ -195,15 +332,53 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
       <div className="p-6 bg-[#141B26] rounded-[16px] border border-[#293A52] shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Left: Avatar + Identity */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-          <div className="relative group">
-            <img
-              src={profile.avatarUrl}
-              alt={profile.name}
-              className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl object-cover ring-4 ring-[#293A52] shadow-md border border-[#293A52]"
+          <div className="flex flex-col items-center gap-2">
+            <div
+              className="relative group cursor-pointer"
+              onClick={() => fileInputRef.current?.click()}
+              title="Click to upload profile picture"
+            >
+              {profile.avatarUrl && !avatarError ? (
+                <img
+                  src={profile.avatarUrl}
+                  alt={profile.name}
+                  onError={() => setAvatarError(true)}
+                  className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl object-cover ring-4 ring-[#293A52] shadow-md border border-[#293A52]"
+                />
+              ) : (
+                <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-gradient-to-br from-[#1677F8] to-[#008C95] text-white font-black text-2xl flex items-center justify-center ring-4 ring-[#293A52] shadow-md border border-[#293A52]">
+                  {(profile.name || 'U')
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+              )}
+              <div className="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <Camera className="w-5 h-5 text-white" />
+              </div>
+              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-2 ring-[#141B26] shadow-xs" title="Verified Candidate">
+                <ShieldCheck className="w-3.5 h-3.5" />
+              </span>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarFileChange}
+              className="hidden"
             />
-            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-2 ring-[#141B26] shadow-xs" title="Verified Candidate">
-              <ShieldCheck className="w-3.5 h-3.5" />
-            </span>
+            <button
+              type="button"
+              disabled={isUploadingAvatar}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#172235] hover:bg-[#1E2D45] text-[#3294FF] hover:text-white border border-[#293A52] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Upload className="w-3 h-3" />
+              <span>{isUploadingAvatar ? 'Uploading...' : 'Upload Photo'}</span>
+            </button>
           </div>
 
           <div className="space-y-1">
@@ -213,7 +388,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 flex items-center gap-1 shadow-xs">
                 <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                Verified Candidate #{profile.aspirantId}
+                Verified Candidate #{profile.registrationCode || profile.aspirantId}
               </span>
             </div>
 
@@ -231,11 +406,13 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
 
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172235] text-[#3294FF] border border-[#293A52]">
-                {profile.examTarget}
+                {activeMeta.headerBadge}
               </span>
+              {activeExam === 'UPSC_CSE' && (
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172235] text-purple-400 border border-[#293A52]">
                 {profile.optionalSubject}
               </span>
+              )}
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172235] text-[#A6B1C2] border border-[#293A52]">
                 {profile.attemptTarget}
               </span>
@@ -320,7 +497,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
           }`}
         >
           <User className="w-4 h-4" />
-          <span>UPSC Credentials & DAF</span>
+          <span>{activeExam === 'UPSC_CSE' ? 'UPSC Credentials & DAF' : `${activeMeta.shortLabel} Profile & Preferences`}</span>
         </button>
 
         <button
@@ -366,13 +543,124 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
         </button>
       </div>
 
-      {/* 3. TAB 1: UPSC CREDENTIALS FORM */}
+      {/* 3. TAB 1: EXAMINATION PREFERENCES + CREDENTIALS FORM */}
+      {activeTab === 'credentials' && (
+        <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-4 animate-in fade-in duration-150">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-black text-slate-800 tracking-tight flex items-center gap-2">
+                <Target className="w-4 h-4 text-[#008C95]" />
+                <span>Examination Preferences</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                One active examination per account. Switching re-aligns Learning Space, Study Plan, Current Affairs, and Practice modules while preserving personal notes and past history.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {!availableExams.some((e) => e.id === activeExam) && (
+                <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold">
+                  Paused for New Enrollment
+                </span>
+              )}
+              <span className="px-2.5 py-1 rounded-full bg-teal-50 text-[#008C95] border border-teal-200 text-[11px] font-bold">
+                Active: {activeMeta.code || examIdToShortCode(activeExam)}
+              </span>
+            </div>
+          </div>
+
+          {examChangeMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{examChangeMsg}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {availableExams.map((exam) => {
+              const meta = toExamWorkspaceMeta(exam);
+              const isSelected = activeExam === exam.id;
+              return (
+                <button
+                  key={exam.id}
+                  type="button"
+                  onClick={() => {
+                    if (!isSelected) setPendingExamConfirm(exam.id);
+                  }}
+                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                    isSelected
+                      ? 'bg-blue-50/90 border-blue-500 shadow-xs'
+                      : 'bg-slate-50/80 border-slate-200 hover:border-blue-300 hover:bg-blue-50/30'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-black text-slate-900">{meta.code}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        isSelected
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-white border border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {isSelected ? 'Selected' : 'Switch'}
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-700">{exam.name}</div>
+                  <div className="text-[11px] text-slate-500 leading-snug">{exam.description}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {pendingExamConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-slate-900">
+                  Switch Examination to {examIdToShortCode(pendingExamConfirm)}?
+                </h3>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Changing your examination preference affects your active Study Plan, Learning Space subjects, Current Affairs, and Practice Analytics views. Your existing personal notes, completed progress records, and subscription will be preserved.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={changingExam}
+                onClick={() => setPendingExamConfirm(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={changingExam}
+                onClick={handleConfirmExamChange}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer"
+              >
+                {changingExam ? 'Switching...' : `Confirm Switch to ${examIdToShortCode(pendingExamConfirm)}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {activeTab === 'credentials' && (
         <form onSubmit={handleSave} className="p-6 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-6 animate-in fade-in duration-150">
           <div>
             <h3 className="text-sm font-black text-slate-800 tracking-tight flex items-center gap-2">
               <Building2 className="w-4 h-4 text-blue-600" />
-              <span>Civil Services Examination (CSE) Credentials</span>
+              <span>
+                {activeExam === 'UPSC_CSE'
+                  ? 'Civil Services Examination (CSE) Credentials'
+                  : `${activeMeta.name} Aspirant Credentials`}
+              </span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               These details configure your syllabus roadmap, question papers, and mentor allocation.
@@ -421,39 +709,64 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
               />
             </div>
 
+            {/* Target Exam (read-only indicator — change via Examination Preferences above) */}
+            <div>
+              <label className="block font-bold text-slate-700 mb-1.5">
+                Active Examination Track
+              </label>
+              <input
+                type="text"
+                readOnly
+                value={examIdToShortCode(activeExam)}
+                className="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl font-bold text-slate-700 cursor-not-allowed"
+              />
+            </div>
+
             {/* Target Exam Year */}
             <div>
               <label className="block font-bold text-slate-700 mb-1.5">
-                Target UPSC CSE Examination Year
+                Target {examIdToShortCode(activeExam)} Examination Year
               </label>
               <select
                 value={examTarget}
                 onChange={(e) => setExamTarget(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 font-medium text-slate-800"
               >
-                <option value="UPSC CSE 2026">UPSC CSE 2026 (May 2026)</option>
-                <option value="UPSC CSE 2027">UPSC CSE 2027 (Target Year)</option>
-                <option value="UPSC CSE 2028">UPSC CSE 2028 (Foundation)</option>
+                {activeExam === 'UPSC_CSE' ? (
+                  <>
+                    <option value="UPSC CSE 2026">UPSC CSE 2026 (May 2026)</option>
+                    <option value="UPSC CSE 2027">UPSC CSE 2027 (Target Year)</option>
+                    <option value="UPSC CSE 2028">UPSC CSE 2028 (Foundation)</option>
+                  </>
+                ) : (
+                  <>
+                    <option value={`${examIdToShortCode(activeExam)} Group I (2026)`}>{examIdToShortCode(activeExam)} 2026</option>
+                    <option value={`${examIdToShortCode(activeExam)} Group I (2027)`}>{examIdToShortCode(activeExam)} 2027 (Target Year)</option>
+                    <option value={`${examIdToShortCode(activeExam)} Group I (2028)`}>{examIdToShortCode(activeExam)} 2028 (Foundation)</option>
+                  </>
+                )}
               </select>
             </div>
 
-            {/* Optional Subject */}
+            {/* Optional Subject (UPSC Only) */}
+            {activeExam === 'UPSC_CSE' && (
             <div>
               <label className="block font-bold text-slate-700 mb-1.5">
-                Optional Subject (Paper 1 & Paper 2)
+                Optional Subject (Paper 1 &amp; Paper 2)
               </label>
               <select
                 value={optionalSubject}
                 onChange={(e) => setOptionalSubject(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 font-medium text-slate-800"
               >
-                {upscOptionals.map((opt) => (
+                {optionalChoices.map((opt) => (
                   <option key={opt} value={opt}>
                     {opt}
                   </option>
                 ))}
               </select>
             </div>
+            )}
 
             {/* Attempt Status */}
             <div>
@@ -522,7 +835,8 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
             </div>
           </div>
 
-          {/* Service Preference Priority Bar */}
+          {/* Service Preference Priority Bar (UPSC Only) */}
+          {activeExam === 'UPSC_CSE' && (
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <span className="text-xs font-bold text-slate-700 block mb-2">
               Service Preference Priority (DAF Cadre Order):
@@ -542,6 +856,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
               </span>
             </div>
           </div>
+          )}
 
           {/* Strategy Mentor Allocation */}
           <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -564,13 +879,117 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
             </button>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex justify-end">
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
+            {savedToast && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                <Check className="w-4 h-4" />
+                Profile details saved!
+              </span>
+            )}
             <button
               type="submit"
               className="px-6 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
             >
               <Save className="w-4 h-4" />
               <span>Save Profile Credentials</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Account Security & Password Update inside Profile */}
+      {activeTab === 'credentials' && (
+        <form
+          onSubmit={handlePasswordUpdate}
+          className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7 space-y-4 animate-in fade-in duration-150"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-base font-black text-slate-800">Account Security & Password</h2>
+                <p className="text-xs text-slate-500">
+                  Update your login password anytime to keep your Notutorr Study Space secure.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPwdFields((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+            >
+              {showPwdFields ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{showPwdFields ? 'Hide Passwords' : 'Show Passwords'}</span>
+            </button>
+          </div>
+
+          {pwdError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{pwdError}</span>
+            </div>
+          )}
+
+          {pwdSuccess && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{pwdSuccess}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1.5">
+                Current Password {profile.mustChangePassword ? '(Optional after recovery)' : ''}
+              </label>
+              <input
+                type={showPwdFields ? 'text' : 'password'}
+                value={currentPasswordInput}
+                onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                placeholder="Enter current password"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 font-medium text-slate-800"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1.5">
+                New Password (min 6 chars)
+              </label>
+              <input
+                type={showPwdFields ? 'text' : 'password'}
+                value={newPasswordInput}
+                onChange={(e) => setNewPasswordInput(e.target.value)}
+                placeholder="Enter new password"
+                required
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 font-medium text-slate-800"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 mb-1.5">
+                Confirm New Password
+              </label>
+              <input
+                type={showPwdFields ? 'text' : 'password'}
+                value={confirmNewPasswordInput}
+                onChange={(e) => setConfirmNewPasswordInput(e.target.value)}
+                placeholder="Re-enter new password"
+                required
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 font-medium text-slate-800"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2 flex justify-end">
+            <button
+              type="submit"
+              disabled={pwdUpdating}
+              className="px-5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-xl flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>{pwdUpdating ? 'Updating Password...' : 'Update Password'}</span>
             </button>
           </div>
         </form>
@@ -639,7 +1058,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
 
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1">
-                      <h4 className="text-base font-black text-slate-800">{p.tier}</h4>
+                      <h4 className="text-base font-black text-slate-800">{p.name}</h4>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${p.badgeColor}`}>
                         {p.tier}
                       </span>
@@ -769,9 +1188,21 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
 
           {/* Performance Overview Banner */}
           <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-xs space-y-4">
-            <h4 className="text-sm font-black text-slate-800">
-              Preparation Pacing & Readiness Index
-            </h4>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-black text-slate-800">
+                Preparation Pacing & Readiness Index
+              </h4>
+              {onOpenPerformance && (
+                <button
+                  type="button"
+                  onClick={onOpenPerformance}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <span>Open Full Aspirants Performance</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                 <span>General Studies (GS 1-4) Syllabus Coverage</span>

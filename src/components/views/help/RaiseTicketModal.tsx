@@ -3,6 +3,7 @@ import { X, Ticket, CheckCircle2, Clock, Send, AlertCircle, Copy, Check, Papercl
 import { HelpCategoryId, SupportTicketFormData, SubmittedTicket } from '../../../types/helpDesk';
 import { HELP_CATEGORIES } from '../../../data/helpDeskData';
 import { adminService } from '../../../services/adminService';
+import { apiClient } from '../../../services/apiClient';
 import { AdminSupportTicket } from '../../../types/admin';
 
 interface RaiseTicketModalProps {
@@ -36,7 +37,7 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !description.trim()) return;
 
@@ -52,6 +53,33 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({
       attachmentName: attachment || undefined,
     };
 
+    let aspirantName = 'UPSC Aspirant';
+    let aspirantEmail = '';
+    try {
+      const savedProfile = localStorage.getItem('notutorr_user_profile');
+      if (savedProfile) {
+        const parsed = JSON.parse(savedProfile);
+        if (parsed?.name) aspirantName = parsed.name;
+        if (parsed?.email) aspirantEmail = parsed.email;
+      }
+    } catch {}
+
+    // Persist ticket to backend / Supabase PostgreSQL
+    try {
+      await apiClient.post('/help-desk/tickets', {
+        ticketId: newTicket.ticketId,
+        aspirantName,
+        aspirantEmail,
+        category: newTicket.category,
+        subject: newTicket.subject,
+        description: newTicket.description,
+        priority: newTicket.priority,
+        attachmentName: newTicket.attachmentName || '',
+      });
+    } catch (err) {
+      console.warn('Help desk backend sync skipped/offline, saved locally:', err);
+    }
+
     // Forward to central Academy Admin ticket inbox
     try {
       const categoryMap: Record<string, AdminSupportTicket['category']> = {
@@ -59,6 +87,7 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({
         'payments-billing': 'Payments & Billing',
         'account-login': 'Account & Login',
         'study-material': 'Study Material',
+        'tests-performance': 'Technical Support',
         'technical-support': 'Technical Support',
         'mentor-support': 'Mentor Support',
       };
@@ -66,9 +95,9 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({
       const cfg = adminService.getConfig();
       cfg.tickets.unshift({
         id: newTicket.ticketId,
-        aspirantId: 'asp-shivakumar',
-        aspirantName: 'Shivakumar Kandragula',
-        aspirantEmail: 'shivakumar.k@gmail.com',
+        aspirantId: 'aspirant-current',
+        aspirantName,
+        aspirantEmail,
         category: categoryMap[category] || 'Technical Support',
         subject: newTicket.subject,
         message: newTicket.description,

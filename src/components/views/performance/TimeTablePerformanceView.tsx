@@ -19,6 +19,7 @@ import { TIMETABLE_PERFORMANCE_STATS, downloadPerformanceReportPDF } from '../..
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { ReportPeriod } from '../../../types/performance';
+import { useExam } from '../../../context/ExamContext';
 
 interface TimeTablePerformanceViewProps {
   onBack: () => void;
@@ -34,7 +35,7 @@ export const TimeTablePerformanceView: React.FC<TimeTablePerformanceViewProps> =
   };
 
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13]">
       {/* 1. TOP ATTACHED HERO BANNER */}
       <section
         aria-label="Time Table Performance Banner"
@@ -67,7 +68,7 @@ export const TimeTablePerformanceView: React.FC<TimeTablePerformanceViewProps> =
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white/40 shadow-sm mb-2">
             <Calendar className="w-3.5 h-3.5 text-amber-600" />
             <span className="text-[11px] font-bold tracking-wide uppercase text-amber-800">
-              UPSC CSE 2027 · Time Table & Study Completion Analytics
+              {useExam().activeMeta.headerBadge} · Time Table &amp; Study Completion Analytics
             </span>
           </div>
 

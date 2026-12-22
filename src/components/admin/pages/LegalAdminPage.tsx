@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { legalDocsService, LEGAL_DOCS_UPDATED_EVENT } from '../../../services/legalDocsService';
 import { LegalDocsConfig, LegalSection } from '../../../types/legalDocs';
+import { AdminRichTextEditor } from '../components/AdminRichTextEditor';
 
 export const LegalAdminPage: React.FC = () => {
   const [legalDocs, setLegalDocs] = useState<LegalDocsConfig>(() => legalDocsService.getLegalDocs());
@@ -258,14 +259,11 @@ export const LegalAdminPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#6B7280] uppercase tracking-wider mb-1">
-                Full Legal Text / Terms
-              </label>
-              <textarea
-                rows={4}
+              <AdminRichTextEditor
+                label="Full Legal Text / Terms"
                 value={section.content}
-                onChange={(e) => handleSectionChange(idx, 'content', e.target.value)}
-                className="w-full px-3 py-2 text-[13px] text-[#374151] border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#0052CC] bg-white leading-relaxed"
+                onChange={(html) => handleSectionChange(idx, 'content', html)}
+                minHeight={160}
               />
             </div>
           </div>

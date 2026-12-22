@@ -37,22 +37,22 @@ export const StickerPickerModal: React.FC<StickerPickerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="w-full max-w-md bg-[#FAF8F5] rounded-3xl shadow-2xl border border-[#EAE5E0] overflow-hidden transform transition-all animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md bg-[#101319] rounded-3xl shadow-2xl border border-[#293A52] overflow-hidden transform transition-all animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EAE5E0] bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#293A52] bg-[#141B26]">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#80563E]" />
-            <h3 className="font-serif text-base font-bold text-[#262321]">Stickers &amp; Tape</h3>
+            <Sparkles className="w-4 h-4 text-[#3294FF]" />
+            <h3 className="font-serif text-base font-bold text-[#F4F7FC]">Stickers &amp; Tape</h3>
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg text-[#A6B1C2] hover:text-[#F4F7FC] hover:bg-[#172235] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -60,7 +60,7 @@ export const StickerPickerModal: React.FC<StickerPickerModalProps> = ({
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 p-3 overflow-x-auto bg-[#F4EFEA] border-b border-[#EAE5E0] select-none">
+        <div className="flex items-center gap-1.5 p-3 overflow-x-auto bg-[#080C13] border-b border-[#293A52] select-none">
           {CATEGORIES.map((cat) => (
             <button
               type="button"
@@ -68,8 +68,8 @@ export const StickerPickerModal: React.FC<StickerPickerModalProps> = ({
               onClick={() => setActiveCategory(cat)}
               className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                 activeCategory === cat
-                  ? 'bg-[#80563E] text-white shadow-2xs'
-                  : 'bg-white/80 text-[#89837D] hover:bg-white hover:text-[#262321]'
+                  ? 'bg-[#1677F8] text-white shadow-2xs'
+                  : 'bg-[#141B26] text-[#A6B1C2] hover:bg-[#172235] hover:text-[#F4F7FC]'
               }`}
             >
               {cat}
@@ -87,11 +87,11 @@ export const StickerPickerModal: React.FC<StickerPickerModalProps> = ({
                 onSelectSticker(sticker);
                 onClose();
               }}
-              className="w-14 h-14 rounded-2xl bg-white border border-[#EAE5E0] hover:border-[#80563E] hover:shadow-md flex flex-col items-center justify-center text-2xl hover:scale-110 transition-all cursor-pointer group"
+              className="w-14 h-14 rounded-2xl bg-[#141B26] border border-[#293A52] hover:border-[#1677F8] hover:shadow-md flex flex-col items-center justify-center text-2xl hover:scale-110 transition-all cursor-pointer group"
               title={sticker.name}
             >
               <span>{sticker.emoji}</span>
-              <span className="text-[9px] text-[#89837D] group-hover:text-[#80563E] truncate max-w-[48px] mt-0.5">
+              <span className="text-[9px] text-[#A6B1C2] group-hover:text-[#3294FF] truncate max-w-[48px] mt-0.5">
                 {sticker.name}
               </span>
             </button>

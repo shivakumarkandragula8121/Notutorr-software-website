@@ -13,6 +13,7 @@ import { CurrentAffairsCalendarModal } from './CurrentAffairsCalendarModal';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 import { adminService } from '../../../services/adminService';
+import { useExam } from '../../../context/ExamContext';
 
 interface CurrentAffairsLandingViewProps {
   selectedDate: string; // YYYY-MM-DD
@@ -27,6 +28,7 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
   onOpenDatePage,
   onChangeDateDelta,
 }) => {
+  const { activeExam, activeMeta } = useExam();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [bannerUrl, setBannerUrl] = useState<string>(() => {
     return adminService.getConfig().pageBanners?.currentAffairs || HOME_BANNER_1920X800;
@@ -42,7 +44,7 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
   }, []);
 
   // Format the selected date for the center broad button
-  const dateObj = new Date(selectedDate || '2026-11-22');
+  const dateObj = new Date(selectedDate || '2026-10-21');
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const monthNames = [
     'January',
@@ -95,7 +97,11 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#172235]/90 backdrop-blur-md shadow-xs text-[#3294FF] text-[11px] font-bold mb-2 border border-[#293A52]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#3294FF] animate-pulse" />
             <Newspaper className="w-3 h-3 text-[#3294FF]" />
-            <span>UPSC CSE 2027 · Daily Editorial & News Analysis</span>
+            <span>
+              {activeExam === 'UPSC_CSE'
+                ? 'UPSC CSE 2027 · Daily Editorial & News Analysis'
+                : `${activeMeta.headerBadge} · National, International & ${activeMeta.stateName} Affairs`}
+            </span>
           </div>
 
           <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-[#F4F7FC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] tracking-tight">
@@ -175,7 +181,9 @@ export const CurrentAffairsLandingView: React.FC<CurrentAffairsLandingViewProps>
           </div>
 
           <h2 className="text-xs sm:text-sm lg:text-[15px] font-bold text-[#F4F7FC] tracking-tight max-w-md leading-snug">
-            Daily UPSC CSE current affairs for the prelims and mains examination from the Newspapers , PIB and other sources.
+            {activeExam === 'UPSC_CSE'
+              ? 'Daily UPSC CSE current affairs for the prelims and mains examination from the Newspapers , PIB and other sources.'
+              : `Daily ${activeMeta.name} & National current affairs covering ${activeMeta.stateName} schemes, state budget, economic survey, and MCQs.`}
           </h2>
 
           {/* Source Tags Badges */}

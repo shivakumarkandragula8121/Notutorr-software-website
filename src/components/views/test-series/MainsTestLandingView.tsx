@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   PenTool,
@@ -16,6 +16,9 @@ import { MainsPaperCategory, MainsSubjectInfo } from '../../../types/testSeries'
 import { MAINS_PAPERS_CONFIG } from '../../../data/testSeriesData';
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { useExam } from '../../../context/ExamContext';
+import { AdminMockTest } from '../../../types/admin';
+import { fetchMergedMockTests, mapAdminQuestionsToMains } from '../../../utils/testSeriesHelpers';
 
 interface MainsTestLandingViewProps {
   onBack: () => void;
@@ -26,21 +29,51 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
   onBack,
   onStartMainsTest,
 }) => {
+  const { activeExam, activeMeta } = useExam();
   // Selected Paper: Essay, GS1, GS2, GS3, GS4
   const [selectedPaperId, setSelectedPaperId] = useState<MainsPaperCategory>('gs-1');
 
   // Mode: Subject-wise or Overall Paper-wise
   const [testMode, setTestMode] = useState<'subject-wise' | 'overall-paper'>('subject-wise');
+  const [adminMainsTests, setAdminMainsTests] = useState<AdminMockTest[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchMergedMockTests({ category: 'Mains', examId: activeExam, onlyLive: true }).then((list) => {
+      if (active) setAdminMainsTests(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeExam]);
 
   const currentPaper =
     MAINS_PAPERS_CONFIG.find((p) => p.id === selectedPaperId) || MAINS_PAPERS_CONFIG[1];
 
+  const handleStartAdminMains = (test: AdminMockTest) => {
+    const mappedQs = mapAdminQuestionsToMains(test, selectedPaperId);
+    const customPaper: MainsSubjectInfo = {
+      id: selectedPaperId,
+      name: test.title,
+      code: test.paperType,
+      questionCount: mappedQs.length || test.totalQuestions || 20,
+      maxMarks: test.totalMarks || 250,
+      durationMinutes: test.durationMinutes || 180,
+      uploadBufferMinutes: 20,
+      description: `Published ${test.year || 2027} Mains Mock (${test.subject || test.paperType}).`,
+      subTopics: [test.topic || 'Full Syllabus'],
+      source: 'admin',
+      customMainsQuestions: mappedQs.length > 0 ? mappedQs : undefined,
+    };
+    onStartMainsTest(customPaper, 'overall-paper');
+  };
+
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13] text-[#F4F7FC]">
       {/* 1. TOP ATTACHED HERO BANNER */}
       <section
         aria-label="Mains Test Header Banner"
-        className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b-2 border-white shadow-[0_8px_20px_-6px_rgba(100,116,139,0.1)] bg-[#F8FAFC]"
+        className="w-full shrink-0 relative h-[140px] sm:h-[160px] lg:h-[175px] overflow-hidden border-b border-[#293A52] bg-[#141B26]"
       >
         <img
           src={HOME_BANNER_1920X800}
@@ -48,35 +81,35 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
             (e.currentTarget as HTMLImageElement).src = HOME_BANNER_1920X800_PUBLIC;
           }}
           alt="Mains Test Series Banner"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-center opacity-85"
           width={1920}
           height={800}
           loading="eager"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-black/30 flex flex-col items-center justify-center text-center p-4 sm:p-6 select-none">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080C13] via-[#101319]/65 to-transparent flex flex-col items-center justify-center text-center p-4 sm:p-6 select-none">
           <div className="absolute top-4 left-4 sm:top-5 sm:left-6">
             <button
               type="button"
               onClick={onBack}
-              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer backdrop-blur-md active:scale-95"
+              className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#141B26]/90 hover:bg-[#1B293D] text-[#F4F7FC] border border-[#293A52] text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer backdrop-blur-md active:scale-95"
             >
-              <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-slate-600" />
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5 text-amber-400" />
               <span>Back to Test Series</span>
             </button>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-2xs text-amber-800 text-[11px] font-bold mb-2 border border-white/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-            <PenTool className="w-3 h-3 text-amber-600" />
-            <span>Mains Real-Time 3-Hour Exam & AI Valuation Engine</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#141B26]/90 backdrop-blur-md shadow-sm text-amber-400 text-[11px] font-bold mb-2 border border-[#293A52]">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            <PenTool className="w-3 h-3 text-amber-400" />
+            <span>{activeMeta.headerBadge} · 3-Hour Exam & AI Valuation Engine</span>
           </div>
 
-          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] tracking-tight">
-            UPSC Mains Mock Tests
+          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-[#F4F7FC] drop-shadow-md tracking-tight">
+            {activeExam === 'UPSC_CSE' ? 'UPSC Mains Mock Tests' : `${activeMeta.name} Mains Mock Tests`}
           </h1>
 
-          <p className="text-[11px] sm:text-xs text-white/90 font-medium max-w-md mt-1 drop-shadow-xs leading-normal">
+          <p className="text-[11px] sm:text-xs text-[#A6B1C2] font-medium max-w-md mt-1 leading-normal">
             Timed 3-hour tests (20 questions, 250 marks) with 20-min PDF upload & UPSC criteria evaluation.
           </p>
         </div>
@@ -87,11 +120,11 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
         {/* A. FIVE BUTTONS: ESSAY, GS 1, GS 2, GS 3, GS 4 */}
         <div className="w-full">
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+            <span className="text-xs font-bold text-[#CBD5E1] uppercase tracking-wide">
               1. Select Mains Paper:
             </span>
-            <span className="text-[11px] text-slate-400">
-              5 Standard UPSC Papers
+            <span className="text-[11px] text-[#778397]">
+              5 Standard Papers
             </span>
           </div>
 
@@ -106,8 +139,8 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
                   onClick={() => setSelectedPaperId(paper.id)}
                   className={`p-3 sm:p-4 rounded-2xl border text-center transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-amber-600 border-amber-600 text-white shadow-md shadow-amber-600/20 scale-[1.02]'
-                      : 'bg-white border-[#E8E5DF] text-slate-800 hover:border-slate-300 hover:shadow-xs'
+                      ? 'bg-amber-600 border-amber-400 text-white shadow-lg shadow-amber-600/25 scale-[1.02]'
+                      : 'bg-[#172235] border-[#293A52] text-[#F4F7FC] hover:border-amber-400/60 hover:bg-[#1B293D]'
                   }`}
                 >
                   <span className="block text-xs sm:text-sm font-bold tracking-tight">
@@ -115,7 +148,7 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
                   </span>
                   <span
                     className={`block text-[10px] mt-0.5 ${
-                      isSelected ? 'text-white/80' : 'text-slate-400'
+                      isSelected ? 'text-white/85' : 'text-[#A6B1C2]'
                     }`}
                   >
                     {paper.questionCount} Questions · 250 M
@@ -127,13 +160,12 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
         </div>
 
         {/* B. TEST MODE SELECTOR: SUBJECT-WISE OR OVERALL PAPER-WISE */}
-        {/* "user can select tthe paper and take test subject wise or overall paper wise" */}
-        <div className="w-full bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="w-full bg-[#141B26] rounded-2xl border border-[#293A52] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-slate-900 block">
+            <span className="text-xs font-bold text-[#F4F7FC] block">
               2. Choose Test Syllabus Scope:
             </span>
-            <span className="text-xs text-slate-500 mt-0.5 block leading-relaxed">
+            <span className="text-xs text-[#A6B1C2] mt-0.5 block leading-relaxed">
               Take a focused subject-wise module test or the comprehensive overall paper test.
             </span>
           </div>
@@ -144,8 +176,8 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
               onClick={() => setTestMode('subject-wise')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 testMode === 'subject-wise'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#1677F8] text-white shadow-sm'
+                  : 'bg-[#172235] border border-[#293A52] text-[#A6B1C2] hover:text-[#F4F7FC]'
               }`}
             >
               Subject-wise Test (20 Qs)
@@ -155,8 +187,8 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
               onClick={() => setTestMode('overall-paper')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 testMode === 'overall-paper'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#1677F8] text-white shadow-sm'
+                  : 'bg-[#172235] border border-[#293A52] text-[#A6B1C2] hover:text-[#F4F7FC]'
               }`}
             >
               Overall Paper-wise (250 Marks)
@@ -165,21 +197,21 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
         </div>
 
         {/* C. SELECTED PAPER DETAILS & UPSC EVALUATION WORKFLOW CARD */}
-        <div className="bg-white rounded-3xl border border-[#E8E5DF] p-6 sm:p-7 shadow-[0_4px_14px_rgba(0,0,0,0.02),inset_0_2px_4px_rgba(255,255,255,0.95)] space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
+        <div className="bg-[#172235] rounded-3xl border border-[#293A52] p-6 sm:p-7 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#293A52]">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
                   {testMode === 'subject-wise' ? 'Subject-wise Mode' : 'Overall Paper Mode'}
                 </span>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-[#778397] font-mono">
                   Standard UPSC Blue Booklet Format
                 </span>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+              <h3 className="text-lg sm:text-xl font-bold text-[#F4F7FC]">
                 {currentPaper.name} Examination Simulation
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#A6B1C2] mt-0.5">
                 {currentPaper.description}
               </p>
             </div>
@@ -196,70 +228,105 @@ export const MainsTestLandingView: React.FC<MainsTestLandingViewProps> = ({
 
           {/* Key Parameters 4-Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">
+            <div className="p-3.5 rounded-2xl bg-[#141B26] border border-[#293A52]">
+              <span className="text-[10px] text-[#778397] font-bold uppercase block">
                 Total Questions
               </span>
-              <strong className="text-sm font-bold text-slate-900 block mt-0.5">
+              <strong className="text-sm font-bold text-[#F4F7FC] block mt-0.5">
                 {currentPaper.questionCount} Questions
               </strong>
-              <span className="text-[10px] text-slate-500">10 & 15 markers</span>
+              <span className="text-[10px] text-[#A6B1C2]">10 & 15 markers</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">
+            <div className="p-3.5 rounded-2xl bg-[#141B26] border border-[#293A52]">
+              <span className="text-[10px] text-[#778397] font-bold uppercase block">
                 Maximum Marks
               </span>
-              <strong className="text-sm font-bold text-slate-900 block mt-0.5">
+              <strong className="text-sm font-bold text-[#F4F7FC] block mt-0.5">
                 {currentPaper.maxMarks} Marks
               </strong>
-              <span className="text-[10px] text-slate-500">Original standard</span>
+              <span className="text-[10px] text-[#A6B1C2]">Original standard</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">
+            <div className="p-3.5 rounded-2xl bg-[#141B26] border border-[#293A52]">
+              <span className="text-[10px] text-[#778397] font-bold uppercase block">
                 Writing Duration
               </span>
-              <strong className="text-sm font-bold text-slate-900 block mt-0.5">
+              <strong className="text-sm font-bold text-[#F4F7FC] block mt-0.5">
                 3 Hours (180 mins)
               </strong>
-              <span className="text-[10px] text-slate-500">Live countdown</span>
+              <span className="text-[10px] text-[#A6B1C2]">Live countdown</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <span className="text-[10px] text-amber-700 font-bold uppercase block">
+            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+              <span className="text-[10px] text-amber-300 font-bold uppercase block">
                 Upload Buffer
               </span>
-              <strong className="text-sm font-bold text-amber-900 block mt-0.5">
+              <strong className="text-sm font-bold text-amber-200 block mt-0.5">
                 20 Extra Minutes
               </strong>
-              <span className="text-[10px] text-amber-700">For PDF scan upload</span>
+              <span className="text-[10px] text-amber-300/80">For PDF scan upload</span>
             </div>
           </div>
 
           {/* UPSC Paper Valuation Criteria Flow Explanation */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/50 via-white to-slate-50 border border-amber-200/60 space-y-2">
-            <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+          <div className="p-4 rounded-2xl bg-[#141B26] border border-[#293A52] space-y-2">
+            <span className="text-xs font-bold text-[#F4F7FC] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span>How Answers are Evaluated under UPSC Paper Valuation Scheme:</span>
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-slate-600">
-              <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                <strong className="text-slate-800 block mb-0.5">1. Question Meaning:</strong>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-[#A6B1C2]">
+              <div className="p-2.5 rounded-xl bg-[#172235] border border-[#293A52]">
+                <strong className="text-[#F4F7FC] block mb-0.5">1. Question Meaning:</strong>
                 Identifies directive word, exact question core, and all sub-parts.
               </div>
-              <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                <strong className="text-slate-800 block mb-0.5">2. Structure & Balance:</strong>
+              <div className="p-2.5 rounded-xl bg-[#172235] border border-[#293A52]">
+                <strong className="text-[#F4F7FC] block mb-0.5">2. Structure & Balance:</strong>
                 Evaluates introduction definition, body dimensions, and balanced conclusion.
               </div>
-              <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                <strong className="text-slate-800 block mb-0.5">3. Knowledge & Presentation:</strong>
+              <div className="p-2.5 rounded-xl bg-[#172235] border border-[#293A52]">
+                <strong className="text-[#F4F7FC] block mb-0.5">3. Knowledge & Presentation:</strong>
                 Audits handwriting, own words vs rote points, and diagram integration.
               </div>
             </div>
           </div>
         </div>
+
+        {/* D. ADMIN PUBLISHED MAINS TESTS (IF ANY) */}
+        {adminMainsTests.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="text-xs font-bold text-[#CBD5E1] uppercase tracking-wide px-1">
+              Official Published Mains Mock Papers ({adminMainsTests.length})
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {adminMainsTests.map((t) => (
+                <div
+                  key={t.id}
+                  className="p-4 rounded-2xl bg-[#172235] border border-[#293A52] hover:border-amber-400/60 transition-all flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      {t.paperType} · {t.totalMarks || 250} Marks
+                    </span>
+                    <h4 className="text-sm font-bold text-[#F4F7FC] mt-1.5 truncate">{t.title}</h4>
+                    <p className="text-[11px] text-[#A6B1C2] mt-0.5">
+                      {t.questions?.length || t.totalQuestions || 20} Questions · {t.durationMinutes || 180} Mins
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleStartAdminMains(t)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shrink-0 cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Start</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </main>
 
       {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}

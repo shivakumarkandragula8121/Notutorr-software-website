@@ -15,8 +15,10 @@ import {
   getLanguageQuestionsByLangPaperYear,
 } from '../../../data/pyqQuestionsData';
 import { pyqLanguagesService } from '../../../services/pyqLanguagesService';
+import { adminService } from '../../../services/adminService';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { useExam } from '../../../context/ExamContext';
 
 interface PYQLanguagesViewProps {
   initialLanguageId?: string;
@@ -27,17 +29,54 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
   initialLanguageId = 'hindi-literature',
   onBack,
 }) => {
-  // Dynamic list of languages managed via service (admin panel support: add/delete)
+  const { activeExam } = useExam();
+  // Dynamic list of languages managed via service + Admin taxonomy
   const [languagesList, setLanguagesList] = useState<PYQLanguageMeta[]>(() =>
     pyqLanguagesService.getLanguages()
   );
+  const [adminTick, setAdminTick] = useState(0);
 
   useEffect(() => {
-    const unsubscribe = pyqLanguagesService.subscribe(() => {
-      setLanguagesList(pyqLanguagesService.getLanguages());
-    });
-    return unsubscribe;
+    const syncLanguages = () => {
+      const base = pyqLanguagesService.getLanguages();
+      const tax = adminService.getPYQTaxonomy();
+      const adminLangs: string[] = tax?.Languages?.subjects || [];
+      const merged = [...base];
+      adminLangs.forEach((name) => {
+        const norm = name.toLowerCase().trim();
+        const exists = merged.some(
+          (l) => l.name.toLowerCase() === norm || l.id.toLowerCase() === norm || l.name.toLowerCase().includes(norm)
+        );
+        if (!exists && norm) {
+          merged.push({
+            id: norm.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+            name,
+            code: name.slice(0, 6).toUpperCase(),
+            category: norm.includes('compulsory') || norm.includes('english') ? 'compulsory' : 'literature',
+            description: `${name} archive managed via Admin Panel.`,
+          });
+        }
+      });
+      setLanguagesList(merged);
+      setAdminTick((t) => t + 1);
+    };
+    const unsubscribe = pyqLanguagesService.subscribe(syncLanguages);
+    window.addEventListener('notutorr:admin_updated', syncLanguages);
+    void adminService.syncFromBackend();
+    syncLanguages();
+    return () => {
+      unsubscribe();
+      window.removeEventListener('notutorr:admin_updated', syncLanguages);
+    };
   }, []);
+
+  const availableYears = useMemo(() => {
+    const tax = adminService.getPYQTaxonomy();
+    if (tax && Array.isArray(tax.years) && tax.years.length > 0) {
+      return [...tax.years].sort((a: number, b: number) => b - a);
+    }
+    return PYQ_YEARS_10;
+  }, [adminTick]);
 
   // Selected Language
   const [selectedLanguageId, setSelectedLanguageId] = useState<string>(initialLanguageId);
@@ -46,7 +85,7 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
   // Selected Year: defaults to 2026
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   // Expanded question IDs
-  const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>(['lang-hin-p1-2026-01']);
+  const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -72,9 +111,10 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
       selectedLanguageId,
       selectedPaper,
       selectedYear,
-      languagesList
+      languagesList,
+      activeExam
     );
-  }, [selectedLanguageId, selectedPaper, selectedYear, languagesList]);
+  }, [selectedLanguageId, selectedPaper, selectedYear, languagesList, activeExam, adminTick]);
 
   const toggleQuestion = (id: string) => {
     setExpandedQuestionIds((prev) =>
@@ -155,7 +195,7 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
               className="w-full p-3.5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.02),inset_0_2px_4px_rgba(255,255,255,0.95)] flex items-center justify-between cursor-pointer hover:border-emerald-300 hover:shadow-xs transition-all text-left"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center font-bold text-xs shadow-2xs">
+                <div className="min-w-[44px] h-10 px-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 whitespace-nowrap">
                   {currentLanguage?.code || 'LANG'}
                 </div>
                 <div>
@@ -210,7 +250,7 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
           </div>
 
           {/* Quick Language Selector Buttons Row */}
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <div className="mt-3 flex flex-wrap items-center gap-2 pb-1">
             {languagesList.map((lang) => (
               <button
                 key={lang.id}
@@ -229,7 +269,7 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
         </div>
 
         {/* B. TWO BUTTONS: PAPER 1 & PAPER 2 */}
-        <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => setSelectedPaper('paper-1')}
@@ -299,15 +339,15 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-            {PYQ_YEARS_10.map((year) => (
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {availableYears.map((year) => (
               <button
                 key={year}
                 type="button"
                 onClick={() => setSelectedYear(year)}
-                className={`py-2 px-1 rounded-xl text-xs font-bold text-center transition-all cursor-pointer ${
+                className={`py-2 px-2 rounded-xl text-xs font-bold text-center transition-all cursor-pointer ${
                   selectedYear === year
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-emerald-600 border border-emerald-500 text-white shadow-sm'
                     : 'bg-white border border-[#E8E5DF] text-slate-700 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
@@ -329,7 +369,18 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
             </span>
           </div>
 
-          {questions.map((q) => {
+          {questions.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-[#E8E5DF] p-8 sm:p-10 text-center shadow-xs">
+              <Languages className="w-8 h-8 text-emerald-500 mx-auto mb-3 opacity-80" />
+              <h4 className="text-sm font-bold text-slate-900">
+                No {currentLanguage?.name || 'Language'} · {selectedPaper === 'paper-1' ? 'Paper 1' : 'Paper 2'} Questions Uploaded for {selectedYear}
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+                Questions uploaded under Languages ({currentLanguage?.name}) for {selectedYear} in the Admin Panel PYQ Manager will appear here immediately.
+              </p>
+            </div>
+          ) : (
+            questions.map((q) => {
             const isExpanded = expandedQuestionIds.includes(q.id);
 
             return (
@@ -409,40 +460,47 @@ export const PYQLanguagesView: React.FC<PYQLanguagesViewProps> = ({
                     </div>
 
                     <div className="text-xs font-sans space-y-2.5 text-slate-700">
-                      <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
-                        <strong className="text-emerald-900 block mb-0.5">
-                          1. Introduction & Contextual Background:
-                        </strong>
-                        <p className="font-serif leading-relaxed text-slate-800">
-                          {q.framework.introduction}
-                        </p>
-                      </div>
+                      {q.framework.introduction && (
+                        <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
+                          <strong className="text-emerald-900 block mb-0.5">
+                            1. Introduction & Contextual Background:
+                          </strong>
+                          <p className="font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">
+                            {q.framework.introduction}
+                          </p>
+                        </div>
+                      )}
 
-                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                        <strong className="text-slate-900 block mb-1">
-                          2. Core Linguistic & Textual Dimensions:
-                        </strong>
-                        <ul className="list-disc pl-4 space-y-1.5 font-serif text-slate-800">
-                          {q.framework.bodyDimensions.map((dim, dIdx) => (
-                            <li key={dIdx}>{dim}</li>
-                          ))}
-                        </ul>
-                      </div>
+                      {q.framework.bodyDimensions.length > 0 && (
+                        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                          <strong className="text-slate-900 block mb-1">
+                            Model Answer & Linguistic Dimensions:
+                          </strong>
+                          <ul className="list-disc pl-4 space-y-2 font-serif text-slate-800">
+                            {q.framework.bodyDimensions.map((dim, dIdx) => (
+                              <li key={dIdx} className="whitespace-pre-wrap leading-relaxed">{dim}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
-                      <div className="bg-amber-50/60 p-3 rounded-xl border border-amber-200/60">
-                        <strong className="text-amber-900 block mb-0.5">
-                          3. Critical Synthesis & Conclusion:
-                        </strong>
-                        <p className="font-serif leading-relaxed text-slate-800">
-                          {q.framework.conclusion}
-                        </p>
-                      </div>
+                      {q.framework.conclusion && (
+                        <div className="bg-amber-50/60 p-3 rounded-xl border border-amber-200/60">
+                          <strong className="text-amber-900 block mb-0.5">
+                            Critical Synthesis & Conclusion:
+                          </strong>
+                          <p className="font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">
+                            {q.framework.conclusion}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </main>
 

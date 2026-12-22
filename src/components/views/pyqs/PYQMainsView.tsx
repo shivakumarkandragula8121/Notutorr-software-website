@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
   PenTool,
@@ -13,18 +13,37 @@ import { MainsPaperType, PYQMainsQuestionItem } from '../../../types/pyqs';
 import { PYQ_YEARS_10, getMainsQuestionsByPaperAndYear } from '../../../data/pyqQuestionsData';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
+import { useExam } from '../../../context/ExamContext';
 
 interface PYQMainsViewProps {
   onBack: () => void;
 }
 
 export const PYQMainsView: React.FC<PYQMainsViewProps> = ({ onBack }) => {
+  const { activeExam } = useExam();
   // 5 Buttons: Essay, GS1, GS2, GS3, GS4
   const [selectedPaper, setSelectedPaper] = useState<MainsPaperType>('gs-1');
   // Selected Year: defaults to 2026
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   // Expanded question IDs for model answers
-  const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>(['mq-2026-gs1-01']);
+  const [expandedQuestionIds, setExpandedQuestionIds] = useState<string[]>([]);
+  const [adminTick, setAdminTick] = useState(0);
+
+  useEffect(() => {
+    const handleUpdate = () => setAdminTick((t) => t + 1);
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  const availableYears = useMemo(() => {
+    const tax = adminService.getPYQTaxonomy();
+    if (tax && Array.isArray(tax.years) && tax.years.length > 0) {
+      return [...tax.years].sort((a: number, b: number) => b - a);
+    }
+    return PYQ_YEARS_10;
+  }, [adminTick]);
 
   const papersConfig: { id: MainsPaperType; name: string; tag: string }[] = [
     { id: 'essay', name: 'Essay', tag: 'Paper I · 250 Marks' },
@@ -35,8 +54,8 @@ export const PYQMainsView: React.FC<PYQMainsViewProps> = ({ onBack }) => {
   ];
 
   const questions: PYQMainsQuestionItem[] = useMemo(() => {
-    return getMainsQuestionsByPaperAndYear(selectedPaper, selectedYear);
-  }, [selectedPaper, selectedYear]);
+    return getMainsQuestionsByPaperAndYear(selectedPaper, selectedYear, activeExam);
+  }, [selectedPaper, selectedYear, activeExam, adminTick]);
 
   const toggleQuestion = (id: string) => {
     setExpandedQuestionIds((prev) =>
@@ -144,7 +163,7 @@ export const PYQMainsView: React.FC<PYQMainsViewProps> = ({ onBack }) => {
           </div>
 
           <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-            {PYQ_YEARS_10.map((year) => {
+            {availableYears.map((year) => {
               const isSelected = selectedYear === year;
               return (
                 <button
@@ -173,7 +192,18 @@ export const PYQMainsView: React.FC<PYQMainsViewProps> = ({ onBack }) => {
             </h3>
           </div>
 
-          {questions.map((q) => {
+          {questions.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-[#E8E5DF] p-8 sm:p-10 text-center shadow-xs">
+              <BookOpen className="w-8 h-8 text-amber-500 mx-auto mb-3 opacity-80" />
+              <h4 className="text-sm font-bold text-slate-900">
+                No {activePaperLabel} Questions Uploaded for {selectedYear}
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+                Questions uploaded under Mains ({activePaperLabel}) for {selectedYear} in the Admin Panel PYQ Manager will appear here immediately.
+              </p>
+            </div>
+          ) : (
+            questions.map((q) => {
             const isExpanded = expandedQuestionIds.includes(q.id);
 
             return (
@@ -271,30 +301,37 @@ export const PYQMainsView: React.FC<PYQMainsViewProps> = ({ onBack }) => {
                     </div>
 
                     <div className="text-xs font-sans space-y-2.5 text-slate-700">
-                      <div className="bg-amber-50/60 p-3 rounded-xl border border-amber-200/60">
-                        <strong className="text-amber-900 block mb-0.5">1. Introduction (~20% words):</strong>
-                        <p className="font-serif leading-relaxed text-slate-800">{q.framework.introduction}</p>
-                      </div>
+                      {q.framework.introduction && (
+                        <div className="bg-amber-50/60 p-3 rounded-xl border border-amber-200/60">
+                          <strong className="text-amber-900 block mb-0.5">1. Introduction:</strong>
+                          <p className="font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">{q.framework.introduction}</p>
+                        </div>
+                      )}
 
-                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                        <strong className="text-slate-900 block mb-1">2. Core Body Dimensions (~70% words):</strong>
-                        <ul className="list-disc pl-4 space-y-1.5 font-serif text-slate-800">
-                          {q.framework.bodyDimensions.map((dim, dIdx) => (
-                            <li key={dIdx}>{dim}</li>
-                          ))}
-                        </ul>
-                      </div>
+                      {q.framework.bodyDimensions.length > 0 && (
+                        <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                          <strong className="text-slate-900 block mb-1">Model Answer & Core Dimensions:</strong>
+                          <ul className="list-disc pl-4 space-y-2 font-serif text-slate-800">
+                            {q.framework.bodyDimensions.map((dim, dIdx) => (
+                              <li key={dIdx} className="whitespace-pre-wrap leading-relaxed">{dim}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
-                      <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
-                        <strong className="text-emerald-900 block mb-0.5">3. Conclusion / Way Forward (~10% words):</strong>
-                        <p className="font-serif leading-relaxed text-slate-800">{q.framework.conclusion}</p>
-                      </div>
+                      {q.framework.conclusion && (
+                        <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200/60">
+                          <strong className="text-emerald-900 block mb-0.5">Conclusion / Way Forward:</strong>
+                          <p className="font-serif leading-relaxed text-slate-800 whitespace-pre-wrap">{q.framework.conclusion}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </main>
 

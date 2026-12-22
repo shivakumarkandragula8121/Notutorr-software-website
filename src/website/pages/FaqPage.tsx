@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
-import { OsDownloadButton } from '../components/OsDownloadButton';
 import { HelpCircle, ChevronDown, ChevronUp, Search } from 'lucide-react';
 
 interface SubpageProps {
@@ -14,44 +13,44 @@ export const FaqPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
 
   const allFaqs = [
     {
-      category: 'Software & Technology',
-      q: 'Why did you build Notutorr as desktop software instead of a mobile app or web feed?',
-      a: 'UPSC preparation requires sustained, uninterrupted concentration over several hours. Mobile phones and web browser tabs are saturated with algorithmic engagement traps, notifications, and social distractions. Desktop software creates an isolated, quiet study sanctuary.',
+      category: 'Software & Architecture',
+      q: 'Why build Notutorr as offline-first desktop software alongside a web app?',
+      a: 'UPSC preparation demands hours of uninterrupted focus. Mobile feeds and browser tabs invite algorithmic distraction. Our desktop Study Space launches in under 1.2 seconds offline while keeping Web Study Space (/app) ready on any browser.',
     },
     {
-      category: 'Software & Technology',
+      category: 'Software & Architecture',
       q: 'Does Notutorr work on both Windows and macOS?',
-      a: 'Yes. Notutorr Study Space v2.5.0 is natively compiled for 64-bit Windows (Windows 10 and 11) and universal macOS (both Apple Silicon M1/M2/M3/M4 chips and Intel x64 architectures).',
+      a: 'Yes. Notutorr Study Space v2.5.0 supports 64-bit Windows (10/11) and Universal macOS (Apple Silicon M1–M4 and Intel x64).',
     },
     {
       category: 'Offline & Privacy',
-      q: 'Can I study completely offline without an internet connection?',
-      a: 'Yes, 100%. The application contains an embedded local JSON database engine. All your syllabus binders, lecture notes, textbook trackers, and saved past questions work completely offline.',
+      q: 'Can I study completely offline without Wi-Fi?',
+      a: 'Yes, 100%. All syllabus binders, saved notes, classroom trackers, and past questions inside the desktop workspace remain usable offline.',
     },
     {
       category: 'Offline & Privacy',
-      q: 'Where are my personal notes and answer evaluations saved?',
-      a: 'Your notes and journals are saved directly to your local computer storage (%APPDATA% on Windows, ~/Library on Mac). Your data is never sold, analyzed for advertising, or stored on public cloud servers without your explicit opt-in.',
+      q: 'Where are my personal notes saved?',
+      a: 'Notes are stored locally (%APPDATA% on Windows, ~/Library on macOS) and exportable anytime as PDF or Markdown with zero ad profiling.',
     },
     {
       category: 'Academic & Syllabus',
-      q: 'What is included in the 15-Year Categorized Question Bank?',
-      a: 'Over 4,500 real UPSC Civil Services Examination questions from 2011 through 2026, categorized by GS Paper (GS 1 to 4), core subject, micro-topic, and cognitive demand. Each question includes bilingual model answers and marking rubrics.',
+      q: 'What is included in the 15-Year PYQ Bank?',
+      a: 'Over 4,500 real UPSC Prelims and Mains questions (2011–2026), categorized by GS Paper, micro-topic, and difficulty with bilingual answer keys.',
     },
     {
       category: 'Academic & Syllabus',
-      q: 'How does the 24/7 AI Professor evaluate Mains answers?',
-      a: 'Our AI Professor is tuned strictly against the official UPSC CSE evaluation standard. It critiques your answer structure (Introduction, Arguments, Counters, Way Forward), checks constitutional article citations, and flags missing 2nd ARC or Law Commission recommendations.',
+      q: 'Which exams does Notutorr support?',
+      a: 'Notutorr is built primarily for UPSC CSE alongside regional state civil services (APPSC & TGPSC), with multilingual explanations across English, Hindi, and Telugu.',
     },
     {
       category: 'Pricing & Licensing',
       q: 'What is the refund policy?',
-      a: 'We offer an unconditional 14-day 100% money-back guarantee. If you are not completely satisfied with your study discipline improvement, simply email support@notutorr.com or open a ticket from your desktop help desk.',
+      a: 'Every paid subscription includes an unconditional 14-day 100% money-back guarantee. Write to support@notutorr.com for immediate assistance.',
     },
     {
       category: 'Pricing & Licensing',
-      q: 'Can I install Notutorr on more than one computer?',
-      a: 'Yes. Every personal license permits active installation on up to two desktop computers (for example, your home study desktop and your laptop).',
+      q: 'Can I install Notutorr on two computers?',
+      a: 'Yes. Every personal license covers up to two personal desktop/laptop machines.',
     },
   ];
 
@@ -63,63 +62,59 @@ export const FaqPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   );
 
   return (
-    <div className="min-h-screen bg-[#101319] text-[#F4F7FC]">
-      <WebsiteNavbar onNavigate={onNavigate} />
+    <div className="min-h-screen notutorr-site">
+      <WebsiteNavbar currentPath="/faq" onNavigate={onNavigate} />
 
-      <section className="pt-36 pb-20 bg-gradient-to-b from-[#141B26] to-[#101319] border-b border-[#1F2C3F]">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#008C95]/10 border border-[#008C95]/30 text-[#38BDF8] text-xs font-semibold tracking-wider uppercase mb-6">
+      <section className="pt-16 pb-16 bg-[#FCFBF8] border-b border-[#ECEAE3] aura-ivory-sky">
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E7E5DF] text-xs font-mono-code font-bold text-[#007F88]">
             <HelpCircle className="w-3.5 h-3.5" />
-            Knowledge Base
+            <span>KNOWLEDGE BASE</span>
           </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold font-figtree tracking-tight leading-tight mb-6">
+          <h1 className="font-editorial text-4xl sm:text-6xl font-semibold text-[#0B1728]">
             Frequently Asked Questions
           </h1>
-          <p className="text-lg text-[#A6B1C2] max-w-2xl mx-auto leading-relaxed mb-8">
-            Clear answers to common questions about our desktop software, syllabus coverage, offline database, and billing.
+          <p className="text-base sm:text-lg text-[#526072] max-w-2xl mx-auto">
+            Clear answers about our Study OS, offline storage, syllabus coverage, and plans.
           </p>
 
-          {/* Search Bar */}
           <div className="max-w-xl mx-auto relative">
-            <Search className="w-5 h-5 text-[#778397] absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#64748B] absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search questions (e.g. offline, refund, PYQ, mac)..."
-              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-[#141B26] border border-[#1F2C3F] focus:border-[#1677F8] text-[#F4F7FC] text-sm outline-none transition-colors shadow-xl"
+              className="w-full pl-11 pr-4 py-3.5 rounded-full bg-white border border-[#D8D4CB] focus:border-[#1677F8] text-[#0B1728] text-sm outline-none shadow-sm"
             />
           </div>
         </div>
       </section>
 
-      {/* Accordion List */}
-      <section className="py-20 max-w-4xl mx-auto px-6">
-        <div className="space-y-4">
+      <section className="py-16 max-w-4xl mx-auto px-6">
+        <div className="space-y-3.5">
           {filtered.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
-              <div
-                key={idx}
-                className="rounded-2xl bg-[#141B26] border border-[#1F2C3F] overflow-hidden transition-colors"
-              >
+              <div key={idx} className="nt-card overflow-hidden">
                 <button
+                  type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="w-full p-6 text-left flex items-center justify-between gap-4 hover:bg-[#101319]/40 transition-colors"
+                  aria-expanded={isOpen}
+                  className="w-full p-6 text-left flex items-center justify-between gap-4 hover:bg-[#FCFBF8] transition-colors cursor-pointer"
                 >
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] block mb-1">
+                    <span className="text-[10px] font-mono-code font-bold uppercase tracking-wider text-[#007F88] block mb-1">
                       {item.category}
                     </span>
-                    <h3 className="text-base font-semibold text-[#F4F7FC]">{item.q}</h3>
+                    <h3 className="font-display font-bold text-base text-[#0B1728]">{item.q}</h3>
                   </div>
-                  <div className="w-7 h-7 rounded-full bg-[#101319] flex items-center justify-center shrink-0 text-[#A6B1C2]">
+                  <div className="w-8 h-8 rounded-full bg-[#F5F3EE] border border-[#E7E5DF] flex items-center justify-center shrink-0 text-[#526072]">
                     {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
                 </button>
-
                 {isOpen && (
-                  <div className="px-6 pb-6 pt-1 text-xs md:text-sm text-[#A6B1C2] leading-relaxed border-t border-[#1F2C3F]/50">
+                  <div className="px-6 pb-6 pt-1 text-xs sm:text-sm text-[#526072] leading-relaxed border-t border-[#F1EFE9]">
                     {item.a}
                   </div>
                 )}
@@ -127,16 +122,6 @@ export const FaqPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
             );
           })}
         </div>
-
-        {filtered.length === 0 && (
-          <div className="text-center py-16 text-sm text-[#A6B1C2]">
-            No matching questions found for "{searchTerm}". You can reach our support team directly at{' '}
-            <a href="mailto:support@notutorr.com" className="text-[#38BDF8] underline">
-              support@notutorr.com
-            </a>
-            .
-          </div>
-        )}
       </section>
 
       <WebsiteFooter onNavigate={onNavigate} />

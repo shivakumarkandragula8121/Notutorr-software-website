@@ -787,7 +787,7 @@ export const NotebookEditor: React.FC<NotebookEditorProps> = ({
             type="button"
             onClick={handleInsertToggleButton}
             className="px-2.5 py-1 text-xs rounded-lg border border-[#BFDBFE] bg-[#EDF3FA] hover:bg-[#DCE7F5] text-[#173B70] flex items-center gap-1.5 transition-colors cursor-pointer font-semibold shadow-2xs"
-            title="Add Notion-style Collapsible Toggle Button"
+            title="Add Notutorr Collapsible Toggle Button"
           >
             <ChevronRight className="w-3.5 h-3.5 text-[#315F96]" />
             <span>+ Toggle Button</span>
@@ -924,7 +924,7 @@ export const NotebookEditor: React.FC<NotebookEditorProps> = ({
           <div className="text-[11px] text-[#788397] flex items-center gap-1.5 select-none bg-[#F7F9FC] px-3 py-1.5 rounded-lg border border-[#E7EBF0]">
             <Sparkles className="w-3.5 h-3.5 text-[#315F96]" />
             <span>
-              Paste any multi-line notes to generate blocks line-by-line like Notion. Type{' '}
+              Paste any multi-line notes to generate blocks line-by-line in Notutorr. Type{' '}
               <kbd className="px-1.5 py-0.2 bg-white border border-[#CBD5E1] rounded text-[10px] font-mono text-[#172033]">
                 /
               </kbd>{' '}

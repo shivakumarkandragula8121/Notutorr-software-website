@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PYQsLandingView } from './pyqs/PYQsLandingView';
 import { PYQPrelimsLandingView } from './pyqs/PYQPrelimsLandingView';
 import { PYQPrelimsYearView } from './pyqs/PYQPrelimsYearView';
@@ -6,6 +6,7 @@ import { PYQMainsView } from './pyqs/PYQMainsView';
 import { PYQOptionalView } from './pyqs/PYQOptionalView';
 import { PYQLanguagesView } from './pyqs/PYQLanguagesView';
 import { PrelimsPaperType } from '../../types/pyqs';
+import { useExam } from '../../context/ExamContext';
 
 export type PYQNavigationRoute =
   | 'landing'
@@ -16,7 +17,14 @@ export type PYQNavigationRoute =
   | 'languages';
 
 export const PYQsView: React.FC = () => {
+  const { activeExam, activeMeta } = useExam();
   const [currentRoute, setCurrentRoute] = useState<PYQNavigationRoute>('landing');
+
+  useEffect(() => {
+    if (!activeMeta.supportsOptional && currentRoute === 'optional') {
+      setCurrentRoute('landing');
+    }
+  }, [activeExam, activeMeta.supportsOptional]);
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [selectedPrelimsPaper, setSelectedPrelimsPaper] = useState<PrelimsPaperType>('general-studies');
   const [selectedOptionalSubjectId, setSelectedOptionalSubjectId] = useState<string>('sociology');

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, BookOpen, Calculator, Calendar, ChevronRight } from 'lucide-react';
 import { PrelimsPaperType } from '../../../types/pyqs';
-import { PYQ_YEARS_10 } from '../../../data/pyqQuestionsData';
+import { PYQ_YEARS_10, getYearPrelimsQuestions } from '../../../data/pyqQuestionsData';
 import { UPSC_LIBRARY_BANNER, UPSC_LIBRARY_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
+import { adminService } from '../../../services/adminService';
 
 interface PYQPrelimsLandingViewProps {
   onBack: () => void;
@@ -16,6 +17,22 @@ export const PYQPrelimsLandingView: React.FC<PYQPrelimsLandingViewProps> = ({
 }) => {
   // Active paper type: default to 'general-studies'
   const [selectedPaper, setSelectedPaper] = useState<PrelimsPaperType>('general-studies');
+  const [adminTick, setAdminTick] = useState(0);
+
+  useEffect(() => {
+    const handleUpdate = () => setAdminTick((t) => t + 1);
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  const availableYears = useMemo(() => {
+    const tax = adminService.getPYQTaxonomy();
+    if (tax && Array.isArray(tax.years) && tax.years.length > 0) {
+      return [...tax.years].sort((a: number, b: number) => b - a);
+    }
+    return PYQ_YEARS_10;
+  }, [adminTick]);
 
   return (
     <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
@@ -155,23 +172,26 @@ export const PYQPrelimsLandingView: React.FC<PYQPrelimsLandingViewProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            {PYQ_YEARS_10.map((year) => (
-              <button
-                key={year}
-                type="button"
-                onClick={() => onSelectYear(year, selectedPaper)}
-                className="group relative flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-sky-300 hover:shadow-[0_6px_16px_rgba(2,132,199,0.08)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <span className="text-xs text-slate-400 font-medium">UPSC CSE</span>
-                <span className="text-base sm:text-lg font-black text-slate-800 group-hover:text-sky-600 transition-colors tracking-tight">
-                  {year}
-                </span>
-                <div className="mt-1 flex items-center gap-1 text-[10px] font-bold text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span>Explore</span>
-                  <ChevronRight className="w-3 h-3" />
-                </div>
-              </button>
-            ))}
+            {availableYears.map((year) => {
+              const count = getYearPrelimsQuestions(year, selectedPaper).length;
+              return (
+                <button
+                  key={year}
+                  type="button"
+                  onClick={() => onSelectYear(year, selectedPaper)}
+                  className="group relative flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_3px_10px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)] hover:border-sky-300 hover:shadow-[0_6px_16px_rgba(2,132,199,0.08)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <span className="text-xs text-slate-400 font-medium">UPSC CSE</span>
+                  <span className="text-base sm:text-lg font-black text-slate-800 group-hover:text-sky-600 transition-colors tracking-tight">
+                    {year}
+                  </span>
+                  <div className="mt-1 flex items-center gap-1 text-[10px] font-bold text-sky-600">
+                    <span>{count > 0 ? `${count} ${count === 1 ? 'Question' : 'Questions'}` : 'Open Archive'}</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </main>

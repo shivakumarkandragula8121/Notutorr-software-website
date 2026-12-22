@@ -1,0 +1,103 @@
+/* Scoped Light-Mode Design System for The 5 AM Club */
+/* Strictly isolated to .five-am-club-root — never mutates global dark mode */
+
+.five-am-club-root {
+  --fac-bg: #F5F7FF;
+  --fac-card: #FFFFFF;
+  --fac-secondary: #F0F2FF;
+  --fac-navy: #14234D;
+  --fac-purple: #5736D9;
+  --fac-purple-soft: #8B65F5;
+  --fac-gold: #FFB52E;
+  --fac-green: #16B978;
+  --fac-muted: #78839F;
+  --fac-border: #E3E8F5;
+
+  background-color: var(--fac-bg);
+  color: var(--fac-navy);
+  min-height: 100%;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Protect light-mode surfaces inside The 5 AM Club from global dark-mode overrides */
+.five-am-club-root .fac-light-surface {
+  background-color: #FFFFFF;
+  color: #14234D;
+}
+
+.five-am-club-root .fac-light-surface-active {
+  background-color: #F0F2FF;
+  color: #14234D;
+}
+
+.five-am-club-root input:not([type="checkbox"]):not([type="radio"]),
+.five-am-club-root select,
+.five-am-club-root textarea {
+  background-color: #FFFFFF !important;
+  color: #14234D !important;
+  border-color: #E3E8F5 !important;
+}
+
+.five-am-club-root input::placeholder,
+.five-am-club-root textarea::placeholder {
+  color: #78839F !important;
+}
+
+.five-am-club-card {
+  background-color: var(--fac-card);
+  border: 1px solid var(--fac-border);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px -6px rgba(20, 35, 77, 0.06);
+}
+
+.five-am-club-soft-card {
+  background-color: var(--fac-secondary);
+  border: 1px solid var(--fac-border);
+  border-radius: 14px;
+}
+
+.five-am-club-btn-primary {
+  background: linear-gradient(135deg, #5736D9 0%, #7C5CFA 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -4px rgba(87, 54, 217, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.five-am-club-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -4px rgba(87, 54, 217, 0.45);
+}
+
+.five-am-club-btn-gold {
+  background: linear-gradient(135deg, #FFB52E 0%, #F59E0B 100%);
+  color: #14234D;
+  box-shadow: 0 8px 18px -4px rgba(255, 181, 46, 0.38);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.five-am-club-btn-gold:hover {
+  transform: translateY(-1px);
+}
+
+/* Flashcard 3D flip */
+.fac-perspective {
+  perspective: 1000px;
+}
+
+.fac-flip-inner {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.fac-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.fac-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.fac-flip-back {
+  transform: rotateY(180deg);
+}

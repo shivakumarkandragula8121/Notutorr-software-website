@@ -14,14 +14,27 @@ import {
 } from 'lucide-react';
 import { TopicItem } from '../../../types/learningSpace';
 import { LearningSpaceService } from '../../../services/learningSpaceService';
+import { TopicResourceEmptyState } from './TopicResourceEmptyState';
 
 interface TopicMCQsDrawerProps {
   topic: TopicItem;
   subjectName: string;
+  onMcqCompleted?: (score: number, maxScore: number) => void;
 }
 
-export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic }) => {
-  const [activeTab, setActiveTab] = useState<'prelims' | 'mains'>('prelims');
+export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic, onMcqCompleted }) => {
+  const prelimsQuestions = Array.isArray(topic.mcqs?.prelimsQuestions)
+    ? topic.mcqs!.prelimsQuestions
+    : [];
+  const mainsPractice =
+    topic.mcqs?.mainsPractice && String(topic.mcqs.mainsPractice.question || '').trim()
+      ? topic.mcqs.mainsPractice
+      : null;
+  const hasAnyMCQs = prelimsQuestions.length > 0 || Boolean(mainsPractice);
+
+  const [activeTab, setActiveTab] = useState<'prelims' | 'mains'>(
+    prelimsQuestions.length > 0 || !mainsPractice ? 'prelims' : 'mains'
+  );
 
   // Prelims Quiz Engine State
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
@@ -29,8 +42,15 @@ export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic }) => {
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [userDraftAnswer, setUserDraftAnswer] = useState<string>('');
 
-  const prelimsQuestions = topic.mcqs.prelimsQuestions || [];
-  const mainsPractice = topic.mcqs.mainsPractice;
+  if (!hasAnyMCQs) {
+    return (
+      <TopicResourceEmptyState
+        icon={CheckSquare}
+        title="No Result"
+        description="No Prelims or Mains MCQs have been uploaded for this chapter yet."
+      />
+    );
+  }
 
   const totalQuestions = prelimsQuestions.length;
   const attemptedCount = Object.keys(userSelectedOptions).length;
@@ -88,6 +108,7 @@ export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic }) => {
       res.correct,
       res.wrong
     );
+    onMcqCompleted?.(res.finalScore, res.maxScore);
   };
 
   const handleResetQuiz = () => {
@@ -141,10 +162,13 @@ export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic }) => {
       {/* 2. PRELIMS TEST MODE */}
       {activeTab === 'prelims' && (
         <div className="space-y-5">
-          {totalQuestions === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl">
-              No practice MCQs configured for this topic yet.
-            </div>
+          {totalQuestions === 0 || !currentQ ? (
+            <TopicResourceEmptyState
+              icon={CheckSquare}
+              title="No Result"
+              description="No Prelims practice MCQs have been uploaded for this chapter yet."
+              compact
+            />
           ) : !isSubmitted ? (
             /* --- ACTIVE QUIZ QUESTION SCREEN --- */
             <div className="space-y-4">
@@ -432,9 +456,12 @@ export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic }) => {
       {activeTab === 'mains' && (
         <div className="space-y-5">
           {!mainsPractice ? (
-            <div className="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl">
-              No Mains practice question configured for this topic yet.
-            </div>
+            <TopicResourceEmptyState
+              icon={CheckSquare}
+              title="No Result"
+              description="No Mains practice question has been uploaded for this chapter yet."
+              compact
+            />
           ) : (
             <div className="space-y-4">
               {/* Prompt Card */}

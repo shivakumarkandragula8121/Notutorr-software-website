@@ -93,79 +93,10 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-p-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2021',
-          difficulty: 'High-Yield',
-          question: 'Which one of the following ancient towns is well-known for its elaborate system of water harvesting and management by building a series of dams and channelizing water into connected reservoirs?',
-          options: [
-            '(a) Dholavira',
-            '(b) Kalibangan',
-            '(c) Rakhigarhi',
-            '(d) Ropar',
-          ],
-          correctOption: 0,
-          explanation: 'Dholavira in Kutch district, Gujarat is renowned for its sophisticated water harvesting system comprising 16 rock-cut reservoirs, check dams, and feeder channels connected to the Manhar and Mansar seasonal streams.',
-        },
-        {
-          id: 'pyq-p-2',
-          questionNumber: 2,
-          year: 'UPSC CSE Prelims 2019',
-          difficulty: 'Moderate',
-          question: 'Which of the following is NOT a Harappan site?',
-          options: [
-            '(a) Chanhudaro',
-            '(b) Kot Diji',
-            '(c) Sohgaura',
-            '(d) Desalpur',
-          ],
-          correctOption: 2,
-          explanation: 'Sohgaura is a Mauryan era site in Gorakhpur district, Uttar Pradesh, famous for the earliest known Mauryan copper-plate inscription mentioning state drought relief granary policies.',
-        },
-      ],
-      mains: [
-        {
-          id: 'pyq-m-1',
-          year: 'UPSC CSE Mains 2020 · GS Paper 1',
-          marks: '15 Marks',
-          wordLimit: '250 Words',
-          question: 'To what extent has the urban planning and culture of the Indus Valley Civilisation provided inputs to the present-day urbanisation in India? Discuss.',
-          directive: 'Discuss & evaluate contemporary inputs',
-          demandOfQuestion: 'Link ancient IVC spatial planning, drainage, and building standardization with modern Smart City missions and urban flood mitigation.',
-          modelAnswerFramework: {
-            introduction: 'Define IVC as South Asia’s first urban revolution (2600-1900 BCE) characterized by gridiron planning, standardized sanitation, and civic resilience.',
-            dimensions: [
-              {
-                heading: '1. Spatial Layout & Zoning Inputs',
-                points: [
-                  'Segregation of commercial, civic, and residential spaces mirrored in modern city zoning masterplans.',
-                  'Grid-iron orientation reducing traffic gridlock, adopted in planned cities like Chandigarh and Gandhinagar.',
-                ],
-              },
-              {
-                heading: '2. Sanitation & Solid Waste Management',
-                points: [
-                  'Covered subterranean drainage with inspection sumps directly inspires the Swachh Bharat Mission (Urban).',
-                  'Individual household soak-pits preventing community groundwater contamination.',
-                ],
-              },
-              {
-                heading: '3. Climate Resilience & Water Stewardship',
-                points: [
-                  'Dholavira’s check dams and interconnected reservoirs offer vital lessons for combating modern urban heat islands and flash floods.',
-                  'Use of locally available terracotta and kiln-fired bricks for sustainable thermal insulation.',
-                ],
-              },
-            ],
-            valueAddition: 'Draw a comparative flowchart comparing IVC drainage sumps with modern stormwater separation chambers under AMRUT 2.0.',
-            conclusion: 'Concluding that reviving IVC’s core ethos of "utilitarian public welfare over vanity monuments" is imperative for realizing inclusive and disaster-resilient Smart Cities in Amrit Kaal.',
-          },
-        },
-      ],
+      prelims: [],
+      mains: [],
     },
     mcqs: {
       prelimsQuestions: [
@@ -328,50 +259,10 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-p-m-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2020',
-          difficulty: 'High-Yield',
-          question: 'With reference to the history of Indian rock-cut architecture, consider the following statements:\n1. The caves at Badami are the oldest surviving rock-cut caves in India.\n2. The Barabar rock-cut caves were originally made for Ajivikas by Emperor Chandragupta Maurya.\n3. At Ellora, caves were made for different faiths.\nWhich of the statements given above is/are correct?',
-          options: [
-            '(a) 1 only',
-            '(b) 2 and 3 only',
-            '(c) 3 only',
-            '(d) 1, 2 and 3',
-          ],
-          correctOption: 2,
-          explanation: 'Only statement 3 is correct. The Barabar caves are the oldest surviving rock-cut caves (dating back to Mauryan era, 3rd century BCE), built by Emperor Ashoka and his grandson Dasharatha for Ajivikas, NOT Chandragupta Maurya. Ellora has 34 caves representing Buddhism, Hinduism, and Jainism.',
-        },
-      ],
-      mains: [
-        {
-          id: 'pyq-m-2',
-          year: 'UPSC CSE Mains 2022 · GS Paper 1',
-          marks: '10 Marks',
-          wordLimit: '150 Words',
-          question: 'How will you explain that medieval Indian temple sculptures represent the social life of those days?',
-          directive: 'Explain with artistic examples',
-          modelAnswerFramework: {
-            introduction: 'Temple sculptures functioned not merely as devotional icons, but as visual chronicles reflecting secular realities, attire, music, dance, and societal norms.',
-            dimensions: [
-              {
-                heading: 'Secular Life & Occupations',
-                points: ['Sculptures depicting battle formations, royal hunts, and maritime merchants (Konark & Khajuraho).'],
-              },
-              {
-                heading: 'Performing Arts & Costumes',
-                points: ['Apsaras and dancers showcasing classical mudras, instruments like mridangam and veena.'],
-              },
-            ],
-            valueAddition: 'Cite Sun Temple Konark stone relief of giraffes indicating international maritime trade with East Africa.',
-            conclusion: 'Temple walls functioned as open-air pedagogical galleries encapsulating medieval Indian civilization.',
-          },
-        },
-      ],
+      prelims: [],
+      mains: [],
     },
     mcqs: {
       prelimsQuestions: [
@@ -619,25 +510,9 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-g-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2014',
-          difficulty: 'High-Yield',
-          question: 'With reference to the cultural history of India, the term "Panchayatana" refers to:',
-          options: [
-            '(a) An assembly of village elders',
-            '(b) A religious sect',
-            '(c) A style of temple architecture',
-            '(d) An administrative functionary',
-          ],
-          correctOption: 2,
-          explanation: 'Panchayatana is an architectural layout in Hindu temple design where the principal temple is built on an elevated plinth surrounded by four smaller subsidiary shrines at four corners.',
-        },
-      ],
+      prelims: [],
       mains: [],
     },
     mcqs: {
@@ -742,25 +617,9 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-d-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2016',
-          difficulty: 'High-Yield',
-          question: 'What is/are common to the two historical places known as Ajanta and Mahabalipuram?\n1. Both were built in the same period.\n2. Both belong to the same religious denomination.\n3. Both have rock-cut monuments.\nSelect the correct answer using the code given below:',
-          options: [
-            '(a) 1 and 2 only',
-            '(b) 3 only',
-            '(c) 1 and 3 only',
-            '(d) None',
-          ],
-          correctOption: 1,
-          explanation: 'Only statement 3 is correct. Both have rock-cut monuments. Statement 1 is incorrect because Ajanta dates from 2nd BCE to 5th CE, while Mahabalipuram is 7th-8th century CE Pallava. Statement 2 is incorrect because Ajanta is exclusively Buddhist while Mahabalipuram is predominantly Hindu.',
-        },
-      ],
+      prelims: [],
       mains: [],
     },
     mcqs: {
@@ -994,25 +853,9 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-ii-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2022',
-          difficulty: 'Moderate',
-          question: 'With reference to Indian history, which of the following is the first monument in India to incorporate a double dome?',
-          options: [
-            '(a) Tomb of Sikandar Lodi',
-            '(b) Humayun’s Tomb',
-            '(c) Taj Mahal',
-            '(d) Gol Gumbaz',
-          ],
-          correctOption: 0,
-          explanation: 'The Tomb of Sikandar Lodi (1517-18 CE) in Delhi is the earliest monument in India to feature a true double dome. It was later perfected on a grand imperial scale in Humayun’s Tomb and the Taj Mahal.',
-        },
-      ],
+      prelims: [],
       mains: [],
     },
     mcqs: {
@@ -1134,25 +977,9 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-cd-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2014',
-          difficulty: 'High-Yield',
-          question: 'With reference to the famous Sattriya dance, consider the following statements:\n1. Sattriya is a combination of music, dance and drama.\n2. It is a centuries-old living tradition of Vaishnavites of Assam.\n3. It is based on classical Ragas and Talas of devotional songs composed by Tulsidas.\nWhich of the statements given above is/are correct?',
-          options: [
-            '(a) 1 and 2 only',
-            '(b) 1 and 3 only',
-            '(c) 2 and 3 only',
-            '(d) 1, 2 and 3',
-          ],
-          correctOption: 0,
-          explanation: 'Statements 1 and 2 are correct. Statement 3 is incorrect because Sattriya songs (Borgeet) were composed by Mahapurusha Srimanta Sankardev and his disciple Madhavdev, NOT Tulsidas.',
-        },
-      ],
+      prelims: [],
       mains: [],
     },
     mcqs: {
@@ -1259,25 +1086,9 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-mp-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2018',
-          difficulty: 'High-Yield',
-          question: 'The well-known painting "Bani Thani" belongs to which of the following schools?',
-          options: [
-            '(a) Bundi School',
-            '(b) Jaipur School',
-            '(c) Kangra School',
-            '(d) Kishangarh School',
-          ],
-          correctOption: 3,
-          explanation: 'Bani Thani was a poetess-singer portrayed by master artist Nihal Chand under patron Raja Sawant Singh of the Kishangarh School (Rajasthan).',
-        },
-      ],
+      prelims: [],
       mains: [],
     },
     mcqs: {
@@ -1371,25 +1182,9 @@ export const ART_AND_CULTURE_TOPICS: TopicItem[] = [
         },
       ],
     },
-    hasPYQs: true,
+    hasPYQs: false,
     pyqs: {
-      prelims: [
-        {
-          id: 'pyq-bs-1',
-          questionNumber: 1,
-          year: 'UPSC CSE Prelims 2014',
-          difficulty: 'Moderate',
-          question: 'Consider the following Bhakti saints:\n1. Dadu Dayal\n2. Guru Nanak\n3. Tyagaraja\nWho among the above was/were preaching when the Lodi dynasty fell and Babur took over?',
-          options: [
-            '(a) 1 and 3',
-            '(b) 2 only',
-            '(c) 2 and 3',
-            '(d) 1 and 2',
-          ],
-          correctOption: 1,
-          explanation: 'Guru Nanak (1469–1539) witnessed the invasion of Babur and the fall of the Lodi dynasty in the First Battle of Panipat (1526). Dadu Dayal lived 1544–1603, and Tyagaraja lived 1767–1847.',
-        },
-      ],
+      prelims: [],
       mains: [],
     },
     mcqs: {
@@ -1495,6 +1290,137 @@ export function getSubjectDetailedData(
     };
   }
 
+  if (subjectId.startsWith('ncert-')) {
+    const stageConfigs = [
+      {
+        suffix: 'c6-8',
+        moduleNumber: '01',
+        title: `Class VI – VIII · Foundational NCERT Modules`,
+        description: `Beginner conceptual clarity from Class 6 to Class 8 NCERT textbooks for ${subjectName}.`,
+        count: 4,
+        hours: Math.max(4, Math.round(estimatedHours * 0.25)),
+        stageLabel: 'Class 6–8 NCERT',
+      },
+      {
+        suffix: 'c9-10',
+        moduleNumber: '02',
+        title: `Class IX – X · Core NCERT Books`,
+        description: `Intermediate syllabus coverage and NCERT back-exercise fundamentals for ${subjectName}.`,
+        count: 4,
+        hours: Math.max(5, Math.round(estimatedHours * 0.35)),
+        stageLabel: 'Class 9–10 NCERT',
+      },
+      {
+        suffix: 'c11-12',
+        moduleNumber: '03',
+        title: `Class XI – XII · Advanced UPSC Standard NCERTs`,
+        description: `High-yield UPSC CSE Prelims & Mains textbooks from Class 11 and Class 12 NCERTs.`,
+        count: 5,
+        hours: Math.max(6, Math.round(estimatedHours * 0.4)),
+        stageLabel: 'Class 11–12 NCERT',
+      },
+    ];
+
+    const ncertModules: SubjectModule[] = stageConfigs.map((stage) => {
+      const topics: TopicItem[] = Array.from({ length: stage.count }, (_, idx) => {
+        const chapNum = idx + 1;
+        const serial = chapNum < 10 ? `0${chapNum}` : `${chapNum}`;
+        const baseTopic = ART_AND_CULTURE_TOPICS[idx % ART_AND_CULTURE_TOPICS.length];
+        return {
+          id: `${subjectId}-${stage.suffix}-ch${chapNum}`,
+          serialNumber: chapNum,
+          title: `${stage.stageLabel} · Chapter ${serial}: Foundational Concepts & Summary`,
+          subheading: `Structured ${subjectName} NCERT chapter breakdown tailored for UPSC CSE Prelims & Mains.`,
+          estimatedMinutes: 35,
+          isCompleted: false,
+          video: {
+            title: `${subjectName} (${stage.stageLabel}) · Chapter ${serial} Video Lecture`,
+            faculty: 'Notutorr IAS NCERT Faculty',
+            facultyDesignation: 'Foundation NCERT Mentor',
+            duration: '35:00 mins',
+            hasAccess: true,
+            chapters: [
+              { time: '00:00', title: 'NCERT Chapter Context & Key Terms' },
+              { time: '12:00', title: 'Line-by-Line Concept Explanation' },
+              { time: '25:00', title: 'UPSC Prelims & Mains Linkage' },
+            ],
+          },
+          notes: {
+            title: `${subjectName} (${stage.stageLabel}) · Chapter ${serial} Summary`,
+            subtitle: `Complete NCERT Synopsis & Key Definitions (${paperCode})`,
+            readTime: '10 min read',
+            lastUpdated: 'December 2026',
+            pdfFileName: `${subjectName.replace(/\s+/g, '_')}_${stage.suffix}_Ch${serial}.pdf`,
+            sections: [
+              {
+                heading: '1. NCERT Core Concepts & Glossary',
+                content: [
+                  `Chapter ${serial} summary for ${subjectName} (${stage.stageLabel}). Covers every box item, diagram takeaway, and conceptual definition highlighted in the official NCERT textbook.`,
+                ],
+                keyTakeaway: 'NCERT terminology is frequently tested directly in UPSC Prelims statement-based questions.',
+              },
+            ],
+          },
+          revisionNotes: {
+            title: `${subjectName} (${stage.stageLabel}) · Chapter ${serial} Quick Revision`,
+            subtitle: `1-Page Rapid NCERT Flash Points`,
+            readTime: '3 min read',
+            lastUpdated: 'December 2026',
+            pdfFileName: `${subjectName.replace(/\s+/g, '_')}_${stage.suffix}_Ch${serial}_Rev.pdf`,
+            sections: [
+              {
+                heading: 'Quick NCERT Highlights',
+                content: [
+                  `• Key NCERT Facts & Glossary terms for ${subjectName} (${stage.stageLabel}) Chapter ${serial}.`,
+                  '• Cross-reference with Standard GS Paper concepts for Mains enrichment.',
+                ],
+              },
+            ],
+          },
+          hasPYQs: false,
+          pyqs: { prelims: [], mains: [] },
+          mcqs: {
+            prelimsQuestions: baseTopic.mcqs.prelimsQuestions,
+            mainsPractice: {
+              id: `${subjectId}-${stage.suffix}-mains-${serial}`,
+              question: `Explain the foundational significance of ${subjectName} (${stage.stageLabel} Chapter ${serial}) in understanding contemporary Indian developments. (150 Words, 10 Marks)`,
+              marks: '10 Marks',
+              wordLimit: '150 Words',
+              evaluationCriteria: [
+                'Clarity of basic NCERT definitions',
+                'Relevant examples and diagrams',
+                'Concise structured conclusion',
+              ],
+              modelFramework: baseTopic.mcqs.mainsPractice.modelFramework,
+            },
+          },
+        };
+      });
+
+      return {
+        id: `${subjectId}-${stage.suffix}`,
+        moduleNumber: stage.moduleNumber,
+        title: stage.title,
+        description: stage.description,
+        topicsCount: topics.length,
+        estimatedHours: stage.hours,
+        completedTopicsCount: 0,
+        topics,
+      };
+    });
+
+    return {
+      subjectId,
+      subjectName,
+      paperCode,
+      track: 'ncert',
+      weightage,
+      estimatedHours,
+      userProgressPercent: 0,
+      modules: ncertModules,
+    };
+  }
+
   // Create a customized 10-topic set for any other subject based on its name and paper code
   const customTopics: TopicItem[] = Array.from({ length: 10 }, (_, i) => {
     const topicNumber = i + 1;
@@ -1563,10 +1489,10 @@ export function getSubjectDetailedData(
           },
         ],
       },
-      hasPYQs: topicNumber !== 4, // topic 4 demonstrates empty PYQs
+      hasPYQs: false, // topic 4 demonstrates empty PYQs
       pyqs: {
-        prelims: topicNumber !== 4 ? baseTopic.pyqs.prelims : [],
-        mains: topicNumber !== 4 ? baseTopic.pyqs.mains : [],
+        prelims: [],
+        mains: [],
       },
       mcqs: {
         prelimsQuestions: baseTopic.mcqs.prelimsQuestions,
@@ -1705,10 +1631,10 @@ function createSubSubjectTopics(
           },
         ],
       },
-      hasPYQs: topicNum !== 4,
+      hasPYQs: false,
       pyqs: {
-        prelims: topicNum !== 4 ? baseTopic.pyqs.prelims : [],
-        mains: topicNum !== 4 ? baseTopic.pyqs.mains : [],
+        prelims: [],
+        mains: [],
       },
       mcqs: {
         prelimsQuestions: baseTopic.mcqs.prelimsQuestions,

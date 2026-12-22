@@ -1,4 +1,39 @@
-import { GoogleGenAI } from '@google/genai';
+import { apiClient, ApiError, getApiBase, STUDENT_TOKEN_KEY } from './apiClient';
+import type { AiRuntimeConfig } from '../types/aiManagement';
+import type { TopicImageItem } from '../types/knowledgeEngine';
+
+export type AvishMode =
+  | 'auto'
+  | 'professor'
+  | 'prelims'
+  | 'mains'
+  | 'examiner'
+  | 'mentor'
+  | 'research'
+  | 'current_affairs'
+  | 'simple'
+  | 'revision'
+  | 'optional';
+
+export interface ResearchCitation {
+  title: string;
+  url: string;
+  domain: string;
+  approved: boolean;
+  publishedAt?: string;
+}
+
+export interface AvishMeta {
+  mode: Exclude<AvishMode, 'auto'>;
+  autoDetected: boolean;
+  strategy: 'QUICK_ANSWER' | 'DEEP_RESEARCH';
+  requiresLiveResearch: boolean;
+  syllabus?: {
+    paper: string;
+    subject: string;
+    syllabusVersion: string;
+  };
+}
 
 export interface ChatMessage {
   id: string;
@@ -7,6 +42,19 @@ export interface ChatMessage {
   timestamp: string;
   liked?: boolean;
   disliked?: boolean;
+  mode?: string;
+  paper?: string;
+  strategy?: 'QUICK_ANSWER' | 'DEEP_RESEARCH';
+  citations?: ResearchCitation[];
+  images?: TopicImageItem[];
+  attachmentName?: string;
+  attachmentPreviewUrl?: string;
+}
+
+export interface ChatAttachment {
+  mimeType: string;
+  base64Data: string;
+  fileName: string;
 }
 
 export interface ChatSession {
@@ -17,7 +65,18 @@ export interface ChatSession {
   messages: ChatMessage[];
 }
 
+export interface SavedMentorAnswer {
+  id: string;
+  sessionId: string;
+  sessionTitle: string;
+  question: string;
+  answer: string;
+  paper?: string;
+  savedAt: string;
+}
+
 const STORAGE_KEY = 'notutorr_ai_tutor_history_v2';
+const SAVED_ANSWERS_KEY = 'notutorr_mentor_saved_answers_v1';
 
 // Built-in curated UPSC responses as instantaneous intelligent fallback
 const CURATED_UPSC_KNOWLEDGE: Record<string, string> = {
@@ -110,93 +169,266 @@ The **Digital Personal Data Protection Act (DPDP), 2023** establishes India's co
 };
 
 export class AiTutorService {
-  private static genAI: GoogleGenAI | null = null;
-
-  private static getClient(): GoogleGenAI | null {
-    if (this.genAI) return this.genAI;
-    const apiKey = typeof process !== 'undefined' ? process.env?.GEMINI_API_KEY : '';
-    if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
-      try {
-        this.genAI = new GoogleGenAI({ apiKey });
-        return this.genAI;
-      } catch (err) {
-        console.warn('Could not initialize GoogleGenAI client:', err);
-      }
+  static async getRuntimeConfig(): Promise<AiRuntimeConfig | null> {
+    try {
+      const res = await apiClient.get<{ success: boolean; config?: AiRuntimeConfig }>(
+        '/ai-tutor/runtime-config'
+      );
+      return res?.config || null;
+    } catch {
+      return null;
     }
-    return null;
   }
 
   /**
-   * Generates a detailed, UPSC-syllabus oriented response for the student question.
+   * Generates a detailed, UPSC-syllabus oriented response via backend Gemini API (if configured)
+   * or the built-in curated UPSC academic mentor engine.
    */
-  static async askTutor(question: string): Promise<string> {
+  static async askTutor(
+    question: string,
+    mode: string = 'auto',
+    history: ChatMessage[] = [],
+    sessionId?: string,
+    attachment?: ChatAttachment | null
+  ): Promise<{
+    text: string;
+    engine: 'gemini-live' | 'curated-mentor';
+    meta?: AvishMeta;
+    citations?: ResearchCitation[];
+    images?: TopicImageItem[];
+  }> {
     const qLower = question.toLowerCase();
 
-    // Try Gemini API first if available
-    const client = this.getClient();
-    if (client) {
-      try {
-        const systemPrompt = `You are the premier AI Tutor and Academic Mentor for UPSC Civil Services Examination (IAS/IPS/IFS). 
-Answer the aspirant's query with rigorous academic depth, precision, and UPSC examination orientation.
-Structure your answer clearly using:
-- Crisp Introduction & Core Definition
-- Detailed Headings & Subheadings (Markdown format)
-- Bullet points and concise numbered steps
-- Comparative markdown tables when explaining mechanisms, pros/cons, or statutory provisions
-- Important constitutional articles, judicial precedents, economic data, or committee recommendations
-- Concluding "UPSC Mains / Prelims Takeaway"
-
-Maintain an inspiring, encouraging, and authoritative tone suited for India's top civil services examination.`;
-
-        const response = await client.models.generateContent({
-          model: 'gemini-3.8-flash',
-          contents: `${systemPrompt}\n\nAspirant's Question: "${question}"`,
-        });
-
-        if (response && response.text) {
-          return response.text;
-        }
-      } catch (err) {
-        console.warn('Gemini API call failed, falling back to curated academic knowledge engine:', err);
+    // Try backend Notutorr AI endpoint first
+    try {
+      const res = await apiClient.post<{
+        success: boolean;
+        mode?: 'gemini-live' | 'curated-mentor';
+        answer?: string | null;
+        classification?: any;
+        syllabus?: any;
+        citations?: ResearchCitation[];
+        images?: TopicImageItem[];
+      }>('/ai-tutor/ask', {
+        question,
+        mode,
+        history,
+        sessionId,
+        ...(attachment ? { attachment } : {}),
+      });
+      if (res?.answer) {
+        return {
+          text: res.answer,
+          engine: res.mode || 'gemini-live',
+          meta: res.classification
+            ? {
+                mode: res.classification.mode,
+                autoDetected: res.classification.autoDetected,
+                strategy: res.classification.strategy,
+                requiresLiveResearch: res.classification.requiresLiveResearch,
+                syllabus: res.syllabus,
+              }
+            : undefined,
+          citations: res.citations || [],
+          images: res.images || [],
+        };
       }
+    } catch (err: any) {
+      if (
+        err instanceof ApiError &&
+        (err.data?.maintenance || err.data?.quotaBlocked || err.data?.followUpBlocked || err.status === 429 || err.status === 503 || err.status === 403 || err.status === 400)
+      ) {
+        throw new Error(err.message || 'Request cannot be processed right now.');
+      }
+      throw new Error(
+        err?.message || 'Notutorr Mentor could not reach the server right now. Please try again in a moment.'
+      );
     }
 
-    // Intelligent Fallback matching
-    await new Promise((r) => setTimeout(r, 600)); // Natural cadence
+    throw new Error('Notutorr Mentor did not return an answer. Please try again.');
+  }
 
-    if (qLower.includes('fundamental right') || qLower.includes('polity') || qLower.includes('article')) {
-      return CURATED_UPSC_KNOWLEDGE['polity'];
+  static async streamAskTutor(
+    question: string,
+    mode: AvishMode,
+    history: ChatMessage[],
+    callbacks: {
+      onMeta?: (meta: AvishMeta) => void;
+      onProgress?: (stage: string) => void;
+      onChunk?: (text: string) => void;
+      onImages?: (images: TopicImageItem[]) => void;
+    },
+    sessionId?: string,
+    options?: {
+      signal?: AbortSignal;
+      attachment?: ChatAttachment | null;
     }
-    if (qLower.includes('fiscal deficit') || qLower.includes('economy') || qLower.includes('budget') || qLower.includes('inflation')) {
-      return CURATED_UPSC_KNOWLEDGE['economy'];
+  ): Promise<{
+    text: string;
+    engine: 'gemini-live' | 'curated-mentor';
+    meta?: AvishMeta;
+    citations?: ResearchCitation[];
+    images?: TopicImageItem[];
+  }> {
+    try {
+      const token =
+        typeof window !== 'undefined' ? window.localStorage.getItem(STUDENT_TOKEN_KEY) : null;
+      const res = await fetch(`${getApiBase()}/ai-tutor/stream`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        signal: options?.signal,
+        body: JSON.stringify({
+          question,
+          mode,
+          history,
+          sessionId,
+          ...(options?.attachment ? { attachment: options.attachment } : {}),
+        }),
+      });
+
+      if (!res.ok) {
+        let errJson: any = null;
+        try {
+          errJson = await res.json();
+        } catch {
+          // ignore
+        }
+        if (
+          errJson?.maintenance ||
+          errJson?.quotaBlocked ||
+          errJson?.followUpBlocked ||
+          res.status === 429 ||
+          res.status === 503 ||
+          res.status === 403 ||
+          res.status === 400
+        ) {
+          throw new Error(errJson?.message || 'Unable to process AI request.');
+        }
+        return this.askTutor(question, mode, history, sessionId, options?.attachment);
+      }
+
+      if (!res.body) {
+        return this.askTutor(question, mode, history, sessionId, options?.attachment);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let accumulated = '';
+      let meta: AvishMeta | undefined;
+      let citations: ResearchCitation[] = [];
+      let images: TopicImageItem[] = [];
+      let engine: 'gemini-live' | 'curated-mentor' = 'gemini-live';
+      let sawNullDone = false;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split('\n\n');
+        buffer = events.pop() || '';
+
+        for (const ev of events) {
+          const line = ev
+            .split('\n')
+            .find((l) => l.startsWith('data: '));
+          if (!line) continue;
+          try {
+            const data = JSON.parse(line.slice(6));
+            if (data.type === 'meta') {
+              meta = {
+                mode: data.mode,
+                autoDetected: Boolean(data.autoDetected),
+                strategy: data.strategy || 'QUICK_ANSWER',
+                requiresLiveResearch: Boolean(data.requiresLiveResearch),
+                syllabus: data.syllabus,
+              };
+              callbacks.onMeta?.(meta);
+            } else if (data.type === 'progress' && data.stage) {
+              callbacks.onProgress?.(data.stage);
+            } else if (data.type === 'chunk' && data.text) {
+              accumulated += data.text;
+              callbacks.onChunk?.(accumulated);
+            } else if (data.type === 'images' && Array.isArray(data.images)) {
+              images = data.images;
+              callbacks.onImages?.(images);
+            } else if (data.type === 'done') {
+              if (data.engine) engine = data.engine;
+              if (Array.isArray(data.citations)) citations = data.citations;
+              if (Array.isArray(data.images) && data.images.length > 0) images = data.images;
+              if (data.answer === null && !accumulated) {
+                sawNullDone = true;
+              }
+            } else if (data.type === 'error') {
+              throw new Error(data.message || 'Notutorr AI streaming failed.');
+            }
+          } catch (innerErr: any) {
+            if (innerErr?.message && innerErr.message.includes('Notutorr AI')) {
+              throw innerErr;
+            }
+            // Ignore malformed SSE chunk
+          }
+        }
+      }
+
+      if (sawNullDone || !accumulated.trim()) {
+        const fallback = await this.askTutor(question, mode, history, sessionId, options?.attachment);
+        return { ...fallback, meta: meta || fallback.meta };
+      }
+
+      return { text: accumulated, engine, meta, citations, images };
+    } catch (err: any) {
+      if (err?.name === 'AbortError') throw err;
+      if (err?.message && !String(err.message).includes('Failed to fetch')) {
+        throw err;
+      }
+      return this.askTutor(question, mode, history, sessionId, options?.attachment);
     }
-    if (qLower.includes('el nino') || qLower.includes('la nina') || qLower.includes('enso') || qLower.includes('environment')) {
-      return CURATED_UPSC_KNOWLEDGE['environment'];
-    }
-    if (qLower.includes('monsoon') || qLower.includes('geography') || qLower.includes('climate') || qLower.includes('rain')) {
-      return CURATED_UPSC_KNOWLEDGE['geography'];
-    }
-    if (qLower.includes('policy') || qLower.includes('current affairs') || qLower.includes('dpdp') || qLower.includes('scheme')) {
-      return CURATED_UPSC_KNOWLEDGE['current affairs'];
-    }
+  }
 
-    // Comprehensive standard response template
-    return `### Notutorr UPSC Mentor Analysis: ${question.trim()}
+  static async ocrMainsAnswer(attachment: {
+    mimeType: string;
+    base64Data: string;
+    fileName: string;
+  }): Promise<{ success: boolean; extractedText: string; wordCount: number }> {
+    return apiClient.post('/ai-tutor/ocr-answer', attachment);
+  }
 
-#### 1. Conceptual Framework & Definition
-This topic occupies a vital position in the UPSC Civil Services Examination General Studies curriculum. To construct an articulate answer, aspirants must anchor their analysis in constitutional provisions, official statutory frameworks, and peer-reviewed government publications.
+  static async evaluateMainsAnswer(
+    questionOrParams:
+      | string
+      | {
+          question: string;
+          studentAnswer: string;
+          maxMarks?: number;
+          wordLimit?: number;
+          paperType?: string;
+          attachment?: { mimeType: string; base64Data: string; fileName: string } | null;
+        },
+    studentAnswer?: string,
+    maxMarks = 15
+  ): Promise<{
+    evaluation: string;
+    syllabus?: any;
+    mode?: string;
+    wordCount?: number | null;
+    wordLimit?: number;
+    maxMarks?: number;
+  }> {
+    const payload =
+      typeof questionOrParams === 'string'
+        ? { question: questionOrParams, studentAnswer: studentAnswer || '', maxMarks }
+        : questionOrParams;
+    return apiClient.post('/ai-tutor/evaluate', payload);
+  }
 
-#### 2. Key Pillars of Analysis
-- **Core Mechanism / Mandate:** Understanding the underlying cause-and-effect relationship or legal mandate.
-- **Institutional Context:** Role of nodal ministries (e.g. Ministry of Finance, Home Affairs, or MoEFCC) and constitutional bodies.
-- **Empirical Evidence & Contemporary Relevance:** Citing NITI Aayog policy indices, Economic Survey insights, or High-Level Committee reports (such as 2nd ARC or Law Commission recommendations).
-
-#### 3. Standard Answer Writing Structure for Mains
-1. **Introduction (15–20 words):** Define key terms or quote recent legislative or global developments.
-2. **Body (80–100 words):** Present balanced arguments using sub-headings, flowchart points, and case studies.
-3. **Way Forward & Conclusion (25–30 words):** Forward-looking, solutions-oriented synthesis aligned with Constitutional values and the SDGs.
-
-*Would you like to practice 3 high-yield Prelims MCQs or evaluate a 150-word model Mains answer on this concept?*`;
+  static async generateRevisionPack(
+    topic: string
+  ): Promise<{ revisionPack: string | null; syllabus?: any; mode?: string }> {
+    return apiClient.post('/ai-tutor/revision', { topic });
   }
 
   /**
@@ -206,15 +438,13 @@ This topic occupies a vital position in the UPSC Civil Services Examination Gene
     try {
       const data = localStorage.getItem(STORAGE_KEY);
       if (data) {
-        return JSON.parse(data);
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (e) {
       console.warn('Failed to parse chat history', e);
     }
-    // Return initial pre-seeded history
-    const initialHistory = this.getInitialHistory();
-    this.saveHistory(initialHistory);
-    return initialHistory;
+    return [];
   }
 
   /**
@@ -235,6 +465,78 @@ This topic occupies a vital position in the UPSC Civil Services Examination Gene
     const list = this.getHistory().filter((s) => s.id !== sessionId);
     this.saveHistory(list);
     return list;
+  }
+
+  static async fetchServerSessions(): Promise<ChatSession[] | null> {
+    try {
+      const res = await apiClient.get<{ success: boolean; sessions?: ChatSession[] }>(
+        '/ai-tutor/sessions'
+      );
+      if (res?.success && Array.isArray(res.sessions)) {
+        return res.sessions;
+      }
+    } catch {
+      // fall back silently to localStorage
+    }
+    return null;
+  }
+
+  static async saveServerSession(session: ChatSession): Promise<void> {
+    try {
+      await apiClient.post('/ai-tutor/sessions', {
+        id: session.id,
+        title: session.title,
+        category: session.category || 'General Studies',
+        messages: session.messages,
+      });
+    } catch {
+      // localStorage already persisted synchronously
+    }
+  }
+
+  static async deleteServerSession(sessionId: string): Promise<void> {
+    try {
+      await apiClient.delete(`/ai-tutor/sessions/${encodeURIComponent(sessionId)}`);
+    } catch {
+      // ignore if offline
+    }
+  }
+
+  static getSavedAnswers(): SavedMentorAnswer[] {
+    try {
+      const raw = localStorage.getItem(SAVED_ANSWERS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore malformed saved list
+    }
+    return [];
+  }
+
+  static saveAnswer(item: Omit<SavedMentorAnswer, 'savedAt'>): SavedMentorAnswer[] {
+    const existing = this.getSavedAnswers().filter((a) => a.id !== item.id);
+    const next: SavedMentorAnswer[] = [
+      { ...item, savedAt: new Date().toISOString() },
+      ...existing,
+    ];
+    try {
+      localStorage.setItem(SAVED_ANSWERS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+    return next;
+  }
+
+  static removeSavedAnswer(answerId: string): SavedMentorAnswer[] {
+    const next = this.getSavedAnswers().filter((a) => a.id !== answerId);
+    try {
+      localStorage.setItem(SAVED_ANSWERS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+    return next;
   }
 
   /**

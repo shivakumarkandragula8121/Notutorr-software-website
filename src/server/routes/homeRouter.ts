@@ -1,5 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../database/db';
+import { broadcastPlatformConfigUpdate } from './authRouter';
+import { applyUnifiedSubscriptionUpdate, resolveUnifiedPlans } from '../utils/subscriptionPricingSync';
 
 export const homeRouter = Router();
 
@@ -59,5 +61,32 @@ homeRouter.put('/greeting', (req: Request, res: Response) => {
     success: true,
     activeCandidateName: candidateName,
     greetingHeadline: `Hi, ${candidateName}`,
+  });
+});
+
+// GET subscription plan lock/pricing config
+homeRouter.get('/plans', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const unified = resolveUnifiedPlans(db.get());
+  res.json({ success: true, plans: unified.plans, annualDiscountPercent: unified.annualDiscountPercent });
+});
+
+// PUT update subscription plan lock/pricing config
+homeRouter.put('/plans', (req: Request, res: Response) => {
+  const { plans, annualDiscountPercent } = req.body || {};
+  if (!Array.isArray(plans)) {
+    return res.status(400).json({ success: false, message: 'plans array is required.' });
+  }
+  let synced: ReturnType<typeof applyUnifiedSubscriptionUpdate> | null = null;
+  db.update((draft) => {
+    synced = applyUnifiedSubscriptionUpdate(draft, { plans, annualDiscountPercent });
+  });
+  if (synced) {
+    broadcastPlatformConfigUpdate((synced as any).updatedAt);
+  }
+  res.json({
+    success: true,
+    plans: synced ? (synced as any).plans : plans,
+    annualDiscountPercent: synced ? (synced as any).annualDiscountPercent : 20,
   });
 });

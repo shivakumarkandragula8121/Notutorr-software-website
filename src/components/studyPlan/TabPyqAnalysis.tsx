@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   BarChart3,
   Bookmark,
@@ -16,10 +16,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  PYQ_DATABASE,
   DIRECTIVE_WORDS_GUIDE,
   studyPlanStorage,
 } from '../../services/studyPlanStorage';
+import { adminService } from '../../services/adminService';
 import { PyqQuestion } from '../../types/studyPlan';
 
 export const TabPyqAnalysis: React.FC = () => {
@@ -32,6 +32,58 @@ export const TabPyqAnalysis: React.FC = () => {
   const [expandedDirectiveWord, setExpandedDirectiveWord] = useState<string>('Critically Analyze / Critically Examine');
 
   const [pyqState, setPyqState] = useState(studyPlanStorage.getPyqState());
+  const [adminTick, setAdminTick] = useState(0);
+
+  useEffect(() => {
+    const handleUpdate = () => setAdminTick((t) => t + 1);
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  const livePyqDatabase: PyqQuestion[] = useMemo(() => {
+    const letters: Array<'A' | 'B' | 'C' | 'D'> = ['A', 'B', 'C', 'D'];
+    return adminService.getPYQs().map((p): PyqQuestion => {
+      const catLower = String(p.category || p.examType || '').toLowerCase();
+      const stage: 'Prelims' | 'Mains' = catLower.includes('prelim') ? 'Prelims' : 'Mains';
+      const pLower = String(p.paper || '').toLowerCase();
+      let paper: PyqQuestion['paper'] = 'GS-1';
+      if (p.prelimsType === 'CSAT' || pLower.includes('csat')) paper = 'CSAT';
+      else if (pLower.includes('essay')) paper = 'Essay';
+      else if (catLower.includes('optional')) paper = 'Optional';
+      else if (pLower.includes('4') || pLower.includes('iv') || pLower.includes('ethics')) paper = 'GS-4';
+      else if (pLower.includes('3') || pLower.includes('iii')) paper = 'GS-3';
+      else if (pLower.includes('2') || pLower.includes('ii')) paper = 'GS-2';
+
+      const opts = Array.isArray(p.options)
+        ? p.options.map((text, idx) => ({ key: letters[idx] || 'A', text: String(text ?? '') }))
+        : undefined;
+      const officialAnswer =
+        p.correctAnswer ||
+        (typeof p.correctOptionIndex === 'number' ? letters[p.correctOptionIndex] : undefined);
+      const diffLower = String(p.difficulty || '').toLowerCase();
+      const difficulty: PyqQuestion['difficulty'] =
+        diffLower === 'easy' ? 'Easy' : diffLower === 'hard' ? 'Hard' : 'Moderate';
+
+      return {
+        id: p.id,
+        year: Number(p.year) || 2026,
+        stage,
+        paper,
+        subject: p.subject || 'General Studies',
+        topic: p.topic || p.heading || 'General',
+        marks: p.marks,
+        questionText: p.questionText,
+        options: opts,
+        officialAnswer,
+        modelAnswerFramework: p.modelAnswerEnglish || p.explanation || p.introduction,
+        difficulty,
+        syllabusRef: p.topic || p.subject || 'UPSC CSE',
+        solved: pyqState.solvedIds.includes(p.id),
+        bookmarked: pyqState.bookmarkedIds.includes(p.id),
+      };
+    });
+  }, [adminTick, pyqState.solvedIds, pyqState.bookmarkedIds]);
 
   const handleToggleSolved = (id: string) => {
     const isSolved = pyqState.solvedIds.includes(id);
@@ -57,7 +109,7 @@ export const TabPyqAnalysis: React.FC = () => {
     studyPlanStorage.savePyqState(updated);
   };
 
-  const filteredQuestions = PYQ_DATABASE.filter((q) => {
+  const filteredQuestions = livePyqDatabase.filter((q) => {
     if (q.stage !== selectedStage) return false;
     if (selectedYear !== 'all' && q.year.toString() !== selectedYear) return false;
     if (selectedSubject !== 'all' && q.subject !== selectedSubject) return false;

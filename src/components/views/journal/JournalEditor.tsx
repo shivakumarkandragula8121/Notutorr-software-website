@@ -1,429 +1,571 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEditor, EditorContent } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import Underline from '@tiptap/extension-underline';
+import TaskList from '@tiptap/extension-task-list';
+import TaskItem from '@tiptap/extension-task-item';
+import Link from '@tiptap/extension-link';
+import Image from '@tiptap/extension-image';
 import {
   ArrowLeft,
-  Save,
-  Check,
-  Calendar,
-  Smile,
-  Folder,
-  Tag,
-  Plus,
-  Trash2,
-  ChevronUp,
-  ChevronDown,
-  Image as ImageIcon,
-  Video,
-  Link2,
-  Sparkles,
-  Paperclip,
-  Quote,
+  Bold,
+  Italic,
+  Underline as UnderlineIcon,
+  Heading1,
+  Heading2,
   List,
   ListOrdered,
   CheckSquare,
-  Heading1,
-  Heading2,
-  Minus,
-  ExternalLink,
-  MoreVertical,
-  X,
-  Camera,
+  Quote,
+  Link2,
+  Image as ImageIcon,
+  Paperclip,
+  Star,
+  Calendar,
+  Folder,
+  Tag,
+  Check,
+  CloudOff,
+  Loader2,
+  Eye,
+  EyeOff,
+  Trash2,
+  Archive,
+  Download,
 } from 'lucide-react';
-import {
-  JournalEntryFull,
-  ContentBlock,
-  ContentBlockType,
-  JournalMood,
-  JournalCollection,
-  StickerItem,
+import type {
+  DigitalJournal,
+  DigitalJournalEntry,
+  JournalAttachment,
+  JournalFolder,
+  ReflectionSectionsData,
 } from '../../../types/journal';
-import { MOOD_META } from '../../../utils/journalUtils';
-import { StickerPickerModal } from './StickerPickerModal';
+import { JOURNAL_THEMES, MOOD_OPTIONS, journalService } from '../../../services/journalService';
 
 interface JournalEditorProps {
-  entry?: JournalEntryFull | null;
-  targetDate?: string;
-  initialDraft?: string;
-  collections: JournalCollection[];
+  entry: DigitalJournalEntry;
+  journals: DigitalJournal[];
+  folders: JournalFolder[];
   onBack: () => void;
-  onSaveEntry: (entry: JournalEntryFull) => void;
-  onDeleteEntry?: (entryId: string) => void;
+  onSaveEntry: (entry: DigitalJournalEntry) => Promise<{ synced: boolean }>;
+  onArchiveEntry: (entryId: string) => void;
+  onDeleteEntry: (entryId: string) => void;
 }
-
-const PRESET_COVERS = [
-  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=1200&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1200&auto=format&fit=crop',
-];
 
 export const JournalEditor: React.FC<JournalEditorProps> = ({
   entry,
-  targetDate,
-  initialDraft,
-  collections,
+  journals,
+  folders,
   onBack,
   onSaveEntry,
+  onArchiveEntry,
   onDeleteEntry,
 }) => {
-  const [id] = useState(() => entry?.id || `entry-${Date.now()}`);
-  const [date, setDate] = useState(() => entry?.date || targetDate || new Date().toISOString().split('T')[0]);
-  const [title, setTitle] = useState(() => entry?.title || '');
-  const [subtitle, setSubtitle] = useState(() => entry?.subtitle || '');
-  const [coverImage, setCoverImage] = useState(() => entry?.coverImage || '');
-  const [mood, setMood] = useState<JournalMood>(() => entry?.mood || 'peaceful');
-  const [collectionId, setCollectionId] = useState(() => entry?.collectionId || collections[0]?.id || '');
-  const [tags, setTags] = useState<string[]>(() => entry?.tags || ['Reflection']);
-  const [newTagInput, setNewTagInput] = useState('');
-  const [blocks, setBlocks] = useState<ContentBlock[]>(() => {
-    if (entry?.blocks && entry.blocks.length > 0) {
-      return entry.blocks;
-    }
-    if (initialDraft && initialDraft.trim().length > 0) {
-      return [
-        {
-          id: `b-${Date.now()}`,
-          type: 'paragraph',
-          content: initialDraft.trim(),
-        },
-      ];
-    }
-    return [
-      {
-        id: `b-${Date.now()}`,
-        type: 'paragraph',
-        content: '',
-      },
-    ];
+  const [title, setTitle] = useState(entry.title);
+  const [entryDate, setEntryDate] = useState(entry.entryDate);
+  const [journalId, setJournalId] = useState(entry.journalId);
+  const [folderId, setFolderId] = useState<string | null>(entry.folderId);
+  const [mood, setMood] = useState(entry.mood || '');
+  const [tags, setTags] = useState<string[]>(entry.tags || []);
+  const [tagInput, setTagInput] = useState('');
+  const [isFavourite, setIsFavourite] = useState(entry.isFavourite);
+  const [attachments, setAttachments] = useState<JournalAttachment[]>(entry.attachments || []);
+  const [reflections, setReflections] = useState<ReflectionSectionsData>(
+    entry.reflectionSections || { showReflections: true }
+  );
+  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'offline'>('saved');
+  const [isDirty, setIsDirty] = useState(false);
+
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const currentJournal = journals.find((j) => j.id === journalId) || journals[0];
+  const paperTheme =
+    JOURNAL_THEMES.find((t) => t.id === (currentJournal?.theme || 'warm-ivory')) ||
+    JOURNAL_THEMES[0];
+
+  const journalFolders = useMemo(
+    () => folders.filter((f) => f.journalId === journalId),
+    [folders, journalId]
+  );
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Underline,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Link.configure({ openOnClick: true }),
+      Image.configure({ inline: false }),
+    ],
+    content: entry.contentHtml || '<p></p>',
+    onUpdate: () => {
+      setIsDirty(true);
+    },
   });
 
-  const [saveStatus, setSaveStatus] = useState<'Saved' | 'Autosaved' | 'Saving...'>('Saved');
-  const [isStickerPickerOpen, setIsStickerPickerOpen] = useState(false);
-  const [isCoverPickerOpen, setIsCoverPickerOpen] = useState(false);
-
-  // Autosave timer
-  const isInitialMount = useRef(true);
+  // Unsaved-change browser warning
   useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-
-    setSaveStatus('Saving...');
-    const timer = setTimeout(() => {
-      handleAutoSave();
-    }, 1200);
-
-    return () => clearTimeout(timer);
-  }, [title, subtitle, coverImage, mood, collectionId, tags, blocks, date]);
-
-  const handleAutoSave = () => {
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-    const snippet = blocks.find((b) => b.type === 'paragraph')?.content?.slice(0, 150) || '';
-
-    const updatedEntry: JournalEntryFull = {
-      id,
-      date,
-      title: title.trim() || 'Untitled Reflection',
-      subtitle: subtitle.trim() || undefined,
-      snippet,
-      coverImage: coverImage.trim() || undefined,
-      mood,
-      moodEmoji: MOOD_META[mood].emoji,
-      collectionId,
-      tags,
-      blocks,
-      isFavorite: entry?.isFavorite || false,
-      isImportant: entry?.isImportant || false,
-      createdAt: entry?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      lastSavedAt: timeStr,
-    };
-
-    onSaveEntry(updatedEntry);
-    setSaveStatus('Autosaved');
-  };
-
-  // Block handlers
-  const handleAddBlock = (type: ContentBlockType, defaultContent = '') => {
-    const newBlock: ContentBlock = {
-      id: `b-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-      type,
-      content: defaultContent,
-      checklistItems:
-        type === 'checklist'
-          ? [
-              { id: 'c-1', text: 'Important intention', checked: false },
-              { id: 'c-2', text: 'Second focus point', checked: false },
-            ]
-          : undefined,
-    };
-    setBlocks((prev) => [...prev, newBlock]);
-  };
-
-  const handleUpdateBlockContent = (blockId: string, content: string) => {
-    setBlocks((prev) =>
-      prev.map((b) => (b.id === blockId ? { ...b, content } : b))
-    );
-  };
-
-  const handleUpdateBlockCaption = (blockId: string, caption: string) => {
-    setBlocks((prev) =>
-      prev.map((b) => (b.id === blockId ? { ...b, caption } : b))
-    );
-  };
-
-  const handleToggleChecklistItem = (blockId: string, itemId: string) => {
-    setBlocks((prev) =>
-      prev.map((b) => {
-        if (b.id === blockId && b.checklistItems) {
-          return {
-            ...b,
-            checklistItems: b.checklistItems.map((ci) =>
-              ci.id === itemId ? { ...ci, checked: !ci.checked } : ci
-            ),
-          };
-        }
-        return b;
-      })
-    );
-  };
-
-  const handleAddChecklistItem = (blockId: string) => {
-    setBlocks((prev) =>
-      prev.map((b) => {
-        if (b.id === blockId && b.checklistItems) {
-          return {
-            ...b,
-            checklistItems: [
-              ...b.checklistItems,
-              { id: `c-${Date.now()}`, text: '', checked: false },
-            ],
-          };
-        }
-        return b;
-      })
-    );
-  };
-
-  const handleUpdateChecklistText = (blockId: string, itemId: string, text: string) => {
-    setBlocks((prev) =>
-      prev.map((b) => {
-        if (b.id === blockId && b.checklistItems) {
-          return {
-            ...b,
-            checklistItems: b.checklistItems.map((ci) =>
-              ci.id === itemId ? { ...ci, text } : ci
-            ),
-          };
-        }
-        return b;
-      })
-    );
-  };
-
-  const handleDeleteBlock = (blockId: string) => {
-    setBlocks((prev) => prev.filter((b) => b.id !== blockId));
-  };
-
-  const handleMoveBlock = (index: number, direction: 'up' | 'down') => {
-    const targetIdx = direction === 'up' ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= blocks.length) return;
-
-    setBlocks((prev) => {
-      const copy = [...prev];
-      const temp = copy[index];
-      copy[index] = copy[targetIdx];
-      copy[targetIdx] = temp;
-      return copy;
-    });
-  };
-
-  // Sticker inserter
-  const handleSelectSticker = (sticker: StickerItem) => {
-    handleAddBlock('sticker', sticker.emoji);
-  };
-
-  // Tag Handlers
-  const handleAddTag = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && newTagInput.trim()) {
-      e.preventDefault();
-      const clean = newTagInput.trim();
-      if (!tags.includes(clean)) {
-        setTags([...tags, clean]);
+    const handler = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
       }
-      setNewTagInput('');
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [isDirty]);
+
+  const buildUpdatedEntry = (): DigitalJournalEntry => {
+    const html = editor?.getHTML() || entry.contentHtml || '';
+    const text = editor?.getText() || entry.contentText || '';
+    return {
+      ...entry,
+      journalId,
+      folderId,
+      title: title.trim() || 'Untitled Entry',
+      entryDate,
+      contentHtml: html,
+      contentText: text.trim(),
+      mood,
+      reflectionSections: reflections,
+      tags,
+      attachments,
+      isFavourite,
+      updatedAt: new Date().toISOString(),
+    };
+  };
+
+  // Automatic saving with debounce + network recovery
+  useEffect(() => {
+    if (!isDirty) return;
+    setSaveState('saving');
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+
+    saveTimerRef.current = setTimeout(async () => {
+      const payload = buildUpdatedEntry();
+      const res = await onSaveEntry(payload);
+      setSaveState(res.synced ? 'saved' : 'offline');
+      setIsDirty(false);
+    }, 900);
+
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [title, entryDate, journalId, folderId, mood, tags, isFavourite, attachments, reflections, isDirty]);
+
+  // Retry offline saves when browser comes back online
+  useEffect(() => {
+    const onOnline = async () => {
+      const syncedCount = await journalService.flushPendingSaves();
+      if (syncedCount > 0) setSaveState('saved');
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
+
+  const markDirty = () => setIsDirty(true);
+
+  const handleInsertLink = () => {
+    if (!editor) return;
+    const url = window.prompt('Enter URL (https://...):');
+    if (!url) return;
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    markDirty();
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editor) return;
+    const uploaded = await journalService.uploadFile(file);
+    editor.chain().focus().setImage({ src: uploaded.fileUrl, alt: uploaded.fileName }).run();
+    setAttachments((prev) => [
+      ...prev,
+      {
+        id: `ja-${Date.now()}`,
+        entryId: entry.id,
+        fileName: uploaded.fileName,
+        fileUrl: uploaded.fileUrl,
+        mimeType: uploaded.mimeType,
+        fileSize: uploaded.fileSize,
+        attachmentType: 'image',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+    markDirty();
+    e.target.value = '';
+  };
+
+  const handleFileAttach = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const uploaded = await journalService.uploadFile(file);
+    setAttachments((prev) => [
+      ...prev,
+      {
+        id: `ja-${Date.now()}`,
+        entryId: entry.id,
+        fileName: uploaded.fileName,
+        fileUrl: uploaded.fileUrl,
+        mimeType: uploaded.mimeType,
+        fileSize: uploaded.fileSize,
+        attachmentType: 'file',
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+    markDirty();
+    e.target.value = '';
+  };
+
+  const handleAddTag = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && tagInput.trim()) {
+      e.preventDefault();
+      const clean = tagInput.trim().replace(/^#/, '');
+      if (clean && !tags.includes(clean)) {
+        setTags((prev) => [...prev, clean]);
+        markDirty();
+      }
+      setTagInput('');
     }
   };
 
-  const handleRemoveTag = (tagToRemove: string) => {
-    setTags(tags.filter((t) => t !== tagToRemove));
-  };
+  const showReflections = reflections.showReflections !== false;
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#FAF8F5] overflow-hidden select-text animate-in fade-in duration-150">
-      {/* 1. TOP EDITOR HEADER */}
-      <div className="px-6 py-3 border-b border-[#EAE5E0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3">
+    <div className="flex-1 flex flex-col h-full bg-[#080C13] overflow-hidden">
+      {/* Top Distraction-Free Navigation & Status Bar */}
+      <div className="px-4 sm:px-6 py-3 border-b border-[#293A52] bg-[#101319] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <button
             type="button"
-            onClick={onBack}
-            className="w-8 h-8 rounded-xl border border-[#EAE5E0] hover:bg-[#FAF8F5] flex items-center justify-center text-[#89837D] hover:text-[#262321] transition-colors cursor-pointer"
-            title="Back to Journal"
+            onClick={async () => {
+              if (isDirty) {
+                await onSaveEntry(buildUpdatedEntry());
+              }
+              onBack();
+            }}
+            className="h-8 px-3 rounded-xl border border-[#293A52] bg-[#141B26] hover:bg-[#172235] text-xs font-semibold text-[#F4F7FC] flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back</span>
           </button>
 
-          {/* Date Picker */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#EAE5E0] text-xs font-semibold text-[#262321]">
-            <Calendar className="w-3.5 h-3.5 text-[#80563E]" />
+          <select
+            value={journalId}
+            onChange={(e) => {
+              setJournalId(e.target.value);
+              setFolderId(null);
+              markDirty();
+            }}
+            className="h-8 px-2.5 rounded-xl bg-[#141B26] border border-[#293A52] text-xs font-semibold text-[#F4F7FC] cursor-pointer"
+          >
+            {journals
+              .filter((j) => !j.isDeleted)
+              .map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.icon} {j.name}
+                </option>
+              ))}
+          </select>
+
+          <div className="hidden md:flex items-center gap-1.5 h-8 px-2.5 rounded-xl bg-[#141B26] border border-[#293A52] text-xs text-[#F4F7FC]">
+            <Folder className="w-3.5 h-3.5 text-[#3294FF]" />
+            <select
+              value={folderId || ''}
+              onChange={(e) => {
+                setFolderId(e.target.value || null);
+                markDirty();
+              }}
+              className="bg-transparent text-xs font-medium text-[#F4F7FC] focus:outline-hidden cursor-pointer"
+            >
+              <option value="" className="bg-[#141B26]">No Folder</option>
+              {journalFolders.map((f) => (
+                <option key={f.id} value={f.id} className="bg-[#141B26]">
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5 h-8 px-2.5 rounded-xl bg-[#141B26] border border-[#293A52] text-xs text-[#F4F7FC]">
+            <Calendar className="w-3.5 h-3.5 text-[#3294FF]" />
             <input
               type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="bg-transparent border-0 focus:outline-hidden cursor-pointer"
+              value={entryDate}
+              onChange={(e) => {
+                setEntryDate(e.target.value);
+                markDirty();
+              }}
+              className="bg-transparent text-xs font-medium text-[#F4F7FC] focus:outline-hidden cursor-pointer"
             />
-          </div>
-
-          {/* Mood Selector */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#EAE5E0] text-xs font-semibold text-[#262321]">
-            <span className="text-sm">{MOOD_META[mood].emoji}</span>
-            <select
-              value={mood}
-              onChange={(e) => setMood(e.target.value as JournalMood)}
-              className="bg-transparent border-0 focus:outline-hidden cursor-pointer text-xs font-medium"
-            >
-              {(Object.keys(MOOD_META) as JournalMood[]).map((m) => (
-                <option key={m} value={m}>
-                  {MOOD_META[m].emoji} {MOOD_META[m].label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Collection Selector */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#FAF8F5] border border-[#EAE5E0] text-xs font-semibold text-[#262321] hidden md:flex">
-            <Folder className="w-3.5 h-3.5 text-[#80563E]" />
-            <select
-              value={collectionId}
-              onChange={(e) => setCollectionId(e.target.value)}
-              className="bg-transparent border-0 focus:outline-hidden cursor-pointer text-xs font-medium"
-            >
-              {collections.map((col) => (
-                <option key={col.id} value={col.id}>
-                  {col.icon} {col.name}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-end sm:self-auto">
-          <span className="text-[11px] text-[#89837D] font-medium flex items-center gap-1">
-            <Check className="w-3.5 h-3.5 text-[#5B8266]" />
-            <span>{saveStatus}</span>
+        <div className="flex items-center gap-2">
+          {/* Save status */}
+          <span className="text-[11px] font-medium flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141B26] border border-[#293A52]">
+            {saveState === 'saving' && (
+              <>
+                <Loader2 className="w-3 h-3 animate-spin text-[#3294FF]" />
+                <span className="text-[#A6B1C2]">Saving...</span>
+              </>
+            )}
+            {saveState === 'saved' && (
+              <>
+                <Check className="w-3 h-3 text-emerald-400" />
+                <span className="text-[#A6B1C2]">Saved</span>
+              </>
+            )}
+            {saveState === 'offline' && (
+              <>
+                <CloudOff className="w-3 h-3 text-amber-400" />
+                <span className="text-amber-300">Saved locally</span>
+              </>
+            )}
           </span>
 
           <button
             type="button"
-            onClick={() => setIsCoverPickerOpen(!isCoverPickerOpen)}
-            className="px-3 py-1.5 text-xs font-semibold text-[#80563E] bg-[#EDE0D4]/70 hover:bg-[#EDE0D4] rounded-xl transition-colors cursor-pointer flex items-center gap-1"
+            onClick={() => {
+              setIsFavourite((v) => !v);
+              markDirty();
+            }}
+            className="w-8 h-8 rounded-xl border border-[#293A52] bg-[#141B26] hover:bg-[#172235] flex items-center justify-center cursor-pointer"
+            title="Favourite"
           >
-            <Camera className="w-3.5 h-3.5" />
-            <span>{coverImage ? 'Change Cover' : 'Add Cover'}</span>
+            <Star
+              className={`w-4 h-4 ${
+                isFavourite ? 'text-amber-400 fill-amber-400' : 'text-[#A6B1C2]'
+              }`}
+            />
           </button>
 
           <button
             type="button"
-            onClick={onBack}
-            className="px-4 py-1.5 text-xs font-bold text-white bg-[#80563E] hover:bg-[#6e4833] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+            onClick={() => onArchiveEntry(entry.id)}
+            className="w-8 h-8 rounded-xl border border-[#293A52] bg-[#141B26] hover:bg-[#172235] text-[#A6B1C2] hover:text-[#F4F7FC] flex items-center justify-center cursor-pointer"
+            title="Archive Entry"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Done</span>
+            <Archive className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onDeleteEntry(entry.id)}
+            className="w-8 h-8 rounded-xl border border-[#293A52] bg-[#141B26] hover:bg-rose-500/15 text-[#A6B1C2] hover:text-rose-400 flex items-center justify-center cursor-pointer"
+            title="Delete Entry"
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Cover Image Picker Flyout */}
-      {isCoverPickerOpen && (
-        <div className="px-6 py-3 bg-[#FAF8F5] border-b border-[#EAE5E0] flex items-center gap-3 overflow-x-auto select-none">
-          <span className="text-xs font-bold text-[#80563E] shrink-0">Choose Cover:</span>
-          {PRESET_COVERS.map((url, i) => (
+      {/* Rich-Text Formatting Toolbar */}
+      {editor && (
+        <div className="px-4 sm:px-6 py-2 border-b border-[#293A52] bg-[#141B26] flex items-center gap-1 flex-wrap shrink-0">
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+            className={`p-1.5 rounded-lg text-xs cursor-pointer ${
+              editor.isActive('heading', { level: 1 })
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Heading 1"
+          >
+            <Heading1 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+            className={`p-1.5 rounded-lg text-xs cursor-pointer ${
+              editor.isActive('heading', { level: 2 })
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Heading 2"
+          >
+            <Heading2 className="w-4 h-4" />
+          </button>
+          <div className="w-px h-4 bg-[#293A52] mx-1" />
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleBold().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('bold')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Bold"
+          >
+            <Bold className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('italic')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Italic"
+          >
+            <Italic className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleUnderline().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('underline')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Underline"
+          >
+            <UnderlineIcon className="w-4 h-4" />
+          </button>
+          <div className="w-px h-4 bg-[#293A52] mx-1" />
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('bulletList')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Bullet List"
+          >
+            <List className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('orderedList')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Numbered List"
+          >
+            <ListOrdered className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleTaskList().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('taskList')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Checklist"
+          >
+            <CheckSquare className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            className={`p-1.5 rounded-lg cursor-pointer ${
+              editor.isActive('blockquote')
+                ? 'bg-[#1677F8] text-white'
+                : 'text-[#A6B1C2] hover:bg-[#172235]'
+            }`}
+            title="Quote"
+          >
+            <Quote className="w-4 h-4" />
+          </button>
+          <div className="w-px h-4 bg-[#293A52] mx-1" />
+          <button
+            type="button"
+            onClick={handleInsertLink}
+            className="p-1.5 rounded-lg text-[#A6B1C2] hover:bg-[#172235] cursor-pointer"
+            title="Insert Hyperlink"
+          >
+            <Link2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => imageInputRef.current?.click()}
+            className="p-1.5 rounded-lg text-[#A6B1C2] hover:bg-[#172235] cursor-pointer"
+            title="Insert Image"
+          >
+            <ImageIcon className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="p-1.5 rounded-lg text-[#A6B1C2] hover:bg-[#172235] cursor-pointer"
+            title="Attach File"
+          >
+            <Paperclip className="w-4 h-4" />
+          </button>
+
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageUpload}
+            className="hidden"
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileAttach}
+            className="hidden"
+          />
+
+          <div className="ml-auto">
             <button
               type="button"
-              key={i}
               onClick={() => {
-                setCoverImage(url);
-                setIsCoverPickerOpen(false);
+                setReflections((prev) => ({
+                  ...prev,
+                  showReflections: !showReflections,
+                }));
+                markDirty();
               }}
-              className="w-16 h-10 rounded-lg overflow-hidden border border-[#EAE5E0] shrink-0 hover:scale-105 transition-transform"
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#A6B1C2] hover:bg-[#172235] flex items-center gap-1.5 cursor-pointer"
             >
-              <img src={url} alt="Cover option" className="w-full h-full object-cover" />
+              {showReflections ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span>{showReflections ? 'Hide Reflections' : 'Show Reflections'}</span>
             </button>
-          ))}
-          {coverImage && (
-            <button
-              type="button"
-              onClick={() => {
-                setCoverImage('');
-                setIsCoverPickerOpen(false);
-              }}
-              className="text-xs font-bold text-rose-600 hover:underline shrink-0"
-            >
-              Remove Cover
-            </button>
-          )}
+          </div>
         </div>
       )}
 
-      {/* 2. EDITOR CANVAS (PAPER-LIKE) */}
-      <div className="flex-1 overflow-y-auto px-4 py-8 sm:px-8 lg:px-20">
-        <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-[#EAE5E0] shadow-sm overflow-hidden p-6 sm:p-12 space-y-6">
-          {/* Cover image banner */}
-          {coverImage && (
-            <div className="w-full h-48 sm:h-64 rounded-2xl overflow-hidden relative group -mt-2 mb-6">
-              <img src={coverImage} alt="Entry Cover" className="w-full h-full object-cover" />
-              <button
-                type="button"
-                onClick={() => setCoverImage('')}
-                className="absolute top-3 right-3 px-2 py-1 rounded-lg bg-black/50 text-white text-xs font-semibold hover:bg-black/80 transition-colors"
-              >
-                Remove
-              </button>
-            </div>
-          )}
-
-          {/* Title and Subtitle */}
-          <div className="space-y-2 border-b border-[#EAE5E0] pb-4">
+      {/* Paper Writing Surface */}
+      <div className="flex-1 overflow-y-auto px-4 py-8 sm:px-8 lg:px-16">
+        <div
+          className={`max-w-3xl mx-auto rounded-3xl border shadow-sm p-6 sm:p-12 space-y-6 ${paperTheme.paperClass} ${paperTheme.borderClass} ${paperTheme.textClass}`}
+        >
+          {/* Title & Tags */}
+          <div className={`space-y-3 border-b pb-5 ${paperTheme.borderClass}`}>
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Title of your reflection..."
-              className="w-full font-serif text-2xl sm:text-3xl font-bold text-[#262321] placeholder-[#89837D]/60 border-0 focus:outline-hidden leading-tight"
-            />
-            <input
-              type="text"
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="Optional subtitle or theme..."
-              className="w-full text-sm font-medium text-[#89837D] placeholder-[#89837D]/50 border-0 focus:outline-hidden"
+              onChange={(e) => {
+                setTitle(e.target.value);
+                markDirty();
+              }}
+              placeholder="Entry title..."
+              className={`w-full font-serif text-2xl sm:text-3xl font-bold bg-transparent border-0 focus:outline-hidden ${paperTheme.textClass}`}
             />
 
-            {/* Tags Strip */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-2">
-              <Tag className="w-3 h-3 text-[#80563E]" />
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Tag className={`w-3.5 h-3.5 ${paperTheme.accentClass}`} />
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#EAE5E0] text-[10px] font-semibold text-[#80563E] flex items-center gap-1"
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border flex items-center gap-1 ${paperTheme.borderClass}`}
                 >
                   <span>#{t}</span>
                   <button
                     type="button"
-                    onClick={() => handleRemoveTag(t)}
-                    className="hover:text-rose-600"
+                    onClick={() => {
+                      setTags((prev) => prev.filter((x) => x !== t));
+                      markDirty();
+                    }}
+                    className="hover:text-rose-500 cursor-pointer"
                   >
                     ×
                   </button>
@@ -431,302 +573,160 @@ export const JournalEditor: React.FC<JournalEditorProps> = ({
               ))}
               <input
                 type="text"
-                value={newTagInput}
-                onChange={(e) => setNewTagInput(e.target.value)}
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={handleAddTag}
-                placeholder="+ Add tag (Press Enter)"
-                className="text-[10px] text-[#262321] bg-transparent border-0 focus:outline-hidden placeholder-[#89837D]/60"
+                placeholder="+ Add tag (Enter)"
+                className={`text-xs bg-transparent border-0 focus:outline-hidden ${paperTheme.mutedClass}`}
               />
             </div>
           </div>
 
-          {/* Content Blocks Canvas */}
-          <div className="space-y-4 min-h-[300px]">
-            {blocks.map((block, index) => (
-              <div key={block.id} className="group relative rounded-xl hover:bg-[#FAF8F5]/50 transition-colors p-2">
-                {/* Block Controls (Move up/down, delete) */}
-                <div className="absolute -left-7 top-2 opacity-0 group-hover:opacity-100 flex items-center gap-0.5 transition-opacity">
-                  <button
-                    type="button"
-                    onClick={() => handleMoveBlock(index, 'up')}
-                    disabled={index === 0}
-                    className="p-1 rounded text-slate-400 hover:text-slate-800 disabled:opacity-20 cursor-pointer"
-                    title="Move up"
-                  >
-                    <ChevronUp className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleMoveBlock(index, 'down')}
-                    disabled={index === blocks.length - 1}
-                    className="p-1 rounded text-slate-400 hover:text-slate-800 disabled:opacity-20 cursor-pointer"
-                    title="Move down"
-                  >
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteBlock(block.id)}
-                    className="p-1 rounded text-slate-400 hover:text-rose-600 cursor-pointer"
-                    title="Delete block"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
+          {/* Optional Reflection Sections (Toggleable) */}
+          {showReflections && (
+            <div className={`rounded-2xl border p-4 space-y-3 ${paperTheme.borderClass}`}>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className={`text-[11px] font-bold uppercase tracking-wider ${paperTheme.accentClass}`}>
+                  My Mood
+                </span>
+                <div className="flex items-center gap-1 flex-wrap">
+                  {MOOD_OPTIONS.map((m) => (
+                    <button
+                      type="button"
+                      key={m.id}
+                      onClick={() => {
+                        setMood(mood === m.id ? '' : m.id);
+                        markDirty();
+                      }}
+                      className={`px-2 py-1 rounded-lg text-xs border transition-all cursor-pointer ${
+                        mood === m.id
+                          ? 'border-[#1677F8] bg-[#1677F8]/15 font-bold'
+                          : `${paperTheme.borderClass} opacity-75 hover:opacity-100`
+                      }`}
+                    >
+                      {m.emoji} {m.label}
+                    </button>
+                  ))}
                 </div>
-
-                {/* Render Block by Type */}
-                {block.type === 'paragraph' && (
-                  <textarea
-                    rows={Math.max(2, Math.ceil(block.content.length / 80))}
-                    value={block.content}
-                    onChange={(e) => handleUpdateBlockContent(block.id, e.target.value)}
-                    placeholder="Write your thoughts..."
-                    className="w-full text-sm leading-relaxed text-[#262321] placeholder-[#89837D]/60 border-0 focus:outline-hidden resize-none bg-transparent"
-                  />
-                )}
-
-                {block.type === 'heading' && (
-                  <input
-                    type="text"
-                    value={block.content}
-                    onChange={(e) => handleUpdateBlockContent(block.id, e.target.value)}
-                    placeholder="Heading..."
-                    className="w-full font-serif text-xl font-bold text-[#262321] placeholder-[#89837D]/60 border-0 focus:outline-hidden bg-transparent"
-                  />
-                )}
-
-                {block.type === 'subheading' && (
-                  <input
-                    type="text"
-                    value={block.content}
-                    onChange={(e) => handleUpdateBlockContent(block.id, e.target.value)}
-                    placeholder="Subheading..."
-                    className="w-full font-serif text-base font-semibold text-[#80563E] placeholder-[#89837D]/60 border-0 focus:outline-hidden bg-transparent"
-                  />
-                )}
-
-                {block.type === 'quote' && (
-                  <div className="border-l-4 border-[#80563E] pl-4 py-1 italic font-serif text-sm text-[#262321] bg-[#FAF8F5]/80 rounded-r-xl">
-                    <textarea
-                      rows={2}
-                      value={block.content}
-                      onChange={(e) => handleUpdateBlockContent(block.id, e.target.value)}
-                      placeholder="Insert quote or memorable saying..."
-                      className="w-full bg-transparent border-0 focus:outline-hidden resize-none italic font-serif text-sm"
-                    />
-                  </div>
-                )}
-
-                {block.type === 'checklist' && (
-                  <div className="space-y-2">
-                    <span className="text-xs font-bold text-[#80563E] block">{block.content || 'Checklist'}</span>
-                    <div className="space-y-1.5 pl-1">
-                      {block.checklistItems?.map((ci) => (
-                        <div key={ci.id} className="flex items-center gap-2 text-xs">
-                          <input
-                            type="checkbox"
-                            checked={ci.checked}
-                            onChange={() => handleToggleChecklistItem(block.id, ci.id)}
-                            className="w-4 h-4 text-[#80563E] rounded border-slate-300 focus:ring-[#80563E] cursor-pointer"
-                          />
-                          <input
-                            type="text"
-                            value={ci.text}
-                            onChange={(e) =>
-                              handleUpdateChecklistText(block.id, ci.id, e.target.value)
-                            }
-                            placeholder="Checklist item..."
-                            className={`flex-1 bg-transparent border-0 focus:outline-hidden text-xs ${
-                              ci.checked ? 'line-through text-slate-400' : 'text-[#262321]'
-                            }`}
-                          />
-                        </div>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => handleAddChecklistItem(block.id)}
-                        className="text-[11px] font-semibold text-[#80563E] hover:underline cursor-pointer pl-6"
-                      >
-                        + Add item
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {block.type === 'image' && (
-                  <div className="space-y-2">
-                    <div className="w-full h-64 rounded-2xl overflow-hidden border border-[#EAE5E0] bg-slate-50 relative">
-                      <img
-                        src={block.content || PRESET_COVERS[0]}
-                        alt="Journal Block"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      value={block.caption || ''}
-                      onChange={(e) => handleUpdateBlockCaption(block.id, e.target.value)}
-                      placeholder="Add photo caption..."
-                      className="w-full text-xs text-center text-[#89837D] italic border-0 focus:outline-hidden bg-transparent"
-                    />
-                  </div>
-                )}
-
-                {block.type === 'video' && (
-                  <div className="p-4 rounded-2xl border border-[#EAE5E0] bg-[#FAF8F5] space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#80563E]">
-                      <Video className="w-4 h-4" />
-                      <span>Video Link</span>
-                    </div>
-                    <input
-                      type="url"
-                      value={block.content}
-                      onChange={(e) => handleUpdateBlockContent(block.id, e.target.value)}
-                      placeholder="Paste YouTube or video link (https://...)"
-                      className="w-full h-8 px-3 text-xs rounded-xl border border-[#EAE5E0] bg-white text-[#262321]"
-                    />
-                    {block.content && (
-                      <a
-                        href={block.content}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-bold text-[#80563E] hover:underline inline-flex items-center gap-1 mt-1"
-                      >
-                        <span>Open Video &rarr;</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                {block.type === 'url' && (
-                  <div className="p-3.5 rounded-2xl border border-[#EAE5E0] bg-[#FAF8F5] flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <Link2 className="w-4 h-4 text-[#80563E] shrink-0" />
-                      <input
-                        type="url"
-                        value={block.content}
-                        onChange={(e) => handleUpdateBlockContent(block.id, e.target.value)}
-                        placeholder="https://..."
-                        className="flex-1 bg-transparent border-0 focus:outline-hidden text-xs text-[#262321]"
-                      />
-                    </div>
-                    {block.content && (
-                      <a
-                        href={block.content}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-bold text-[#80563E] hover:underline shrink-0"
-                      >
-                        Visit Link
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                {block.type === 'sticker' && (
-                  <div className="inline-block p-3 rounded-2xl bg-[#EDE0D4]/40 border border-[#EDE0D4] select-none text-center">
-                    <span className="text-3xl block">{block.content}</span>
-                  </div>
-                )}
-
-                {block.type === 'divider' && (
-                  <div className="py-2 flex items-center justify-center">
-                    <div className="w-24 h-px bg-[#EAE5E0]" />
-                  </div>
-                )}
               </div>
-            ))}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className={`block text-[11px] font-bold mb-1 ${paperTheme.mutedClass}`}>
+                    Daily Gratitude
+                  </label>
+                  <input
+                    type="text"
+                    value={reflections.gratitude || ''}
+                    onChange={(e) => {
+                      setReflections((p) => ({ ...p, gratitude: e.target.value }));
+                      markDirty();
+                    }}
+                    placeholder="Something you are grateful for..."
+                    className={`w-full px-3 py-1.5 rounded-xl border bg-transparent text-xs focus:outline-hidden ${paperTheme.borderClass}`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-[11px] font-bold mb-1 ${paperTheme.mutedClass}`}>
+                    What I Learned
+                  </label>
+                  <input
+                    type="text"
+                    value={reflections.learned || ''}
+                    onChange={(e) => {
+                      setReflections((p) => ({ ...p, learned: e.target.value }));
+                      markDirty();
+                    }}
+                    placeholder="An insight or lesson from today..."
+                    className={`w-full px-3 py-1.5 rounded-xl border bg-transparent text-xs focus:outline-hidden ${paperTheme.borderClass}`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-[11px] font-bold mb-1 ${paperTheme.mutedClass}`}>
+                    Today&apos;s Reflection
+                  </label>
+                  <input
+                    type="text"
+                    value={reflections.reflection || ''}
+                    onChange={(e) => {
+                      setReflections((p) => ({ ...p, reflection: e.target.value }));
+                      markDirty();
+                    }}
+                    placeholder="How did today feel overall?"
+                    className={`w-full px-3 py-1.5 rounded-xl border bg-transparent text-xs focus:outline-hidden ${paperTheme.borderClass}`}
+                  />
+                </div>
+                <div>
+                  <label className={`block text-[11px] font-bold mb-1 ${paperTheme.mutedClass}`}>
+                    Important Memories
+                  </label>
+                  <input
+                    type="text"
+                    value={reflections.memories || ''}
+                    onChange={(e) => {
+                      setReflections((p) => ({ ...p, memories: e.target.value }));
+                      markDirty();
+                    }}
+                    placeholder="A moment worth remembering..."
+                    className={`w-full px-3 py-1.5 rounded-xl border bg-transparent text-xs focus:outline-hidden ${paperTheme.borderClass}`}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TipTap Rich-Text Writing Area */}
+          <div className="min-h-[320px] prose prose-sm max-w-none focus:outline-hidden [&_.ProseMirror]:outline-hidden [&_.ProseMirror]:min-h-[300px] [&_.ProseMirror_blockquote]:border-l-4 [&_.ProseMirror_blockquote]:border-[#1677F8] [&_.ProseMirror_blockquote]:pl-4 [&_.ProseMirror_blockquote]:italic [&_.ProseMirror_ul[data-type='taskList']]:list-none [&_.ProseMirror_ul[data-type='taskList']]:pl-0 [&_.ProseMirror_li[data-type='taskItem']]:flex [&_.ProseMirror_li[data-type='taskItem']]:items-start [&_.ProseMirror_li[data-type='taskItem']]:gap-2">
+            <EditorContent editor={editor} />
           </div>
 
-          {/* Floating / Inline Block Inserter Bar */}
-          <div className="pt-6 border-t border-[#EAE5E0]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#89837D] block mb-2">
-              Add Content Block
-            </span>
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleAddBlock('paragraph')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <span>Paragraph</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('heading')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Heading1 className="w-3.5 h-3.5" />
-                <span>Heading</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('quote')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Quote className="w-3.5 h-3.5" />
-                <span>Quote</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('checklist')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <CheckSquare className="w-3.5 h-3.5" />
-                <span>Checklist</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('image', PRESET_COVERS[1])}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                <span>Image</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('video')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Video className="w-3.5 h-3.5" />
-                <span>Video Link</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('url')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Link2 className="w-3.5 h-3.5" />
-                <span>URL</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsStickerPickerOpen(true)}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#80563E] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Stickers</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddBlock('divider')}
-                className="px-3 py-1.5 rounded-xl border border-[#EAE5E0] bg-[#FAF8F5] hover:bg-white text-xs font-semibold text-[#262321] transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Minus className="w-3.5 h-3.5" />
-                <span>Divider</span>
-              </button>
+          {/* File Attachments */}
+          {attachments.length > 0 && (
+            <div className={`pt-4 border-t space-y-2 ${paperTheme.borderClass}`}>
+              <span className={`text-[11px] font-bold uppercase tracking-wider ${paperTheme.mutedClass}`}>
+                Attachments ({attachments.length})
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {attachments.map((att) => (
+                  <div
+                    key={att.id}
+                    className={`px-3 py-1.5 rounded-xl border text-xs flex items-center gap-2 ${paperTheme.borderClass}`}
+                  >
+                    <Paperclip className="w-3.5 h-3.5" />
+                    <a
+                      href={att.fileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium hover:underline max-w-[180px] truncate"
+                    >
+                      {att.fileName}
+                    </a>
+                    <a
+                      href={att.fileUrl}
+                      download={att.fileName}
+                      className="opacity-70 hover:opacity-100"
+                      title="Download"
+                    >
+                      <Download className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAttachments((prev) => prev.filter((a) => a.id !== att.id));
+                        markDirty();
+                      }}
+                      className="text-rose-500 hover:text-rose-600 cursor-pointer"
+                      title="Remove"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
-
-      {/* Sticker Library Modal */}
-      <StickerPickerModal
-        isOpen={isStickerPickerOpen}
-        onClose={() => setIsStickerPickerOpen(false)}
-        onSelectSticker={handleSelectSticker}
-      />
     </div>
   );
 };

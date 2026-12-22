@@ -277,48 +277,7 @@ export const mockCurrentAffairs: CurrentAffairsArticle[] = [
   },
 ];
 
-export const mockPYQs: PYQItem[] = [
-  {
-    id: 'pyq-1',
-    year: 2024,
-    examStage: 'Prelims',
-    paper: 'General Studies Paper-I',
-    subject: 'Indian Polity & Governance',
-    topic: 'Parliamentary System & Separation of Powers',
-    question: 'With reference to the Parliament of India, consider the following statements:\n1. A bill pending in the Rajya Sabha which has not been passed by the Lok Sabha shall not lapse on a dissolution of the Lok Sabha.\n2. A bill pending in the Lok Sabha lapses on its prorogation.\nWhich of the statements given above is/are correct?',
-    difficulty: 'Standard',
-    options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'],
-    correctOptionIndex: 0,
-    modelAnswerOverview: 'Statement 1 is correct (Article 107(4)). Statement 2 is incorrect because prorogation does not cause pending bills to lapse; only dissolution causes pending bills to lapse.',
-    repeatedFrequency: 4,
-  },
-  {
-    id: 'pyq-2',
-    year: 2023,
-    examStage: 'Prelims',
-    paper: 'General Studies Paper-I',
-    subject: 'Environment & Ecology',
-    topic: 'Biodiversity & Climate Change',
-    question: 'Which of the following organisms are known to perform "waggle dance" for other of their kin to indicate the direction and the distance to a source of their food?',
-    difficulty: 'Standard',
-    options: ['Butterflies', 'Dragonflies', 'Honeybees', 'Wasps'],
-    correctOptionIndex: 2,
-    modelAnswerOverview: 'Honeybees perform the waggle dance to communicate distance, direction, and quality of resource patches to hive-mates.',
-    repeatedFrequency: 2,
-  },
-  {
-    id: 'pyq-3',
-    year: 2024,
-    examStage: 'Mains',
-    paper: 'General Studies Paper-II',
-    subject: 'Indian Constitution & Federalism',
-    topic: 'Judicial Activism vs Overreach',
-    question: 'Critically analyze the role of public interest litigation (PIL) in expanding socioeconomic rights in India. Has judicial activism sometimes crossed over into judicial overreach? Discuss with relevant case laws. (250 words / 15 marks)',
-    difficulty: 'Challenging',
-    modelAnswerOverview: 'Introduction: Origin of PIL under Justice PN Bhagwati & VR Krishna Iyer. Body Part 1: Expansion of Art 21 (Right to food, clean environment, privacy). Body Part 2: Instances of overreach (National anthem in cinema halls, liquor ban on highways). Conclusion: Principle of constitutional morality & institutional comity.',
-    repeatedFrequency: 5,
-  },
-];
+export const mockPYQs: PYQItem[] = [];
 
 export const mockTestSeries: TestSeriesMock[] = [
   {

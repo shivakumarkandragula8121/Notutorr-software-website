@@ -19,12 +19,15 @@ import {
   Filter,
 } from 'lucide-react';
 import { adminService } from '../../../services/adminService';
+import { learningSpaceCmsService } from '../../../services/learningSpaceCmsService';
 import { AdminUPSCNotification, PlatformPushNotification, AdminAspirantUser } from '../../../types/admin';
+import { StatusUpdate } from '../../../types';
 
 export const NotificationsAdminPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'official-circulars' | 'push-broadcasts' | 'aspirant-alerts'>('official-circulars');
+  const [activeTab, setActiveTab] = useState<'official-circulars' | 'push-broadcasts' | 'status-stories' | 'aspirant-alerts'>('push-broadcasts');
   const [upscNotifs, setUpscNotifs] = useState<AdminUPSCNotification[]>([]);
   const [pushNotifs, setPushNotifs] = useState<PlatformPushNotification[]>([]);
+  const [statusStories, setStatusStories] = useState<StatusUpdate[]>([]);
   const [aspirants, setAspirants] = useState<AdminAspirantUser[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -32,14 +35,24 @@ export const NotificationsAdminPage: React.FC = () => {
   // Modal states
   const [showCircularModal, setShowCircularModal] = useState(false);
   const [showPushModal, setShowPushModal] = useState(false);
+  const [showStatusModal, setShowStatusModal] = useState(false);
+
+  // New WhatsApp-type status story form
+  const [storyTitle, setStoryTitle] = useState('');
+  const [storyContent, setStoryContent] = useState('');
+  const [storyAuthor, setStoryAuthor] = useState('Notutorr Academic Council');
+  const [storyType, setStoryType] = useState<'image' | 'video' | 'text'>('image');
+  const [storyMediaUrl, setStoryMediaUrl] = useState('');
 
   // New circular form
   const [circularTitle, setCircularTitle] = useState('');
   const [circularNo, setCircularNo] = useState('');
-  const [circularCategory, setCircularCategory] = useState<AdminUPSCNotification['category']>('Prelims');
+  const [circularCategory] = useState<AdminUPSCNotification['category']>('General');
   const [circularDate, setCircularDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [circularPdfUrl, setCircularPdfUrl] = useState('');
-  const [circularImportant, setCircularImportant] = useState(true);
+  const [circularPdfName, setCircularPdfName] = useState('');
+  const [uploadingCircularPdf, setUploadingCircularPdf] = useState(false);
+  const [circularImportant, setCircularImportant] = useState(false);
 
   // New push notification form
   const [pushTitle, setPushTitle] = useState('');
@@ -51,8 +64,9 @@ export const NotificationsAdminPage: React.FC = () => {
 
   const loadData = () => {
     const cfg = adminService.getConfig();
-    setUpscNotifs(cfg.studyPlan.notifications || []);
+    setUpscNotifs(Array.isArray(cfg.studyPlan?.notifications) ? cfg.studyPlan.notifications : []);
     setPushNotifs(adminService.getPushNotifications());
+    setStatusStories(adminService.getStatusUpdates());
     setAspirants(cfg.aspirants || []);
   };
 
@@ -68,16 +82,51 @@ export const NotificationsAdminPage: React.FC = () => {
   };
 
   // Circular handlers
+  const handleUploadCircularPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      alert('Please select a PDF (.pdf) file.');
+      return;
+    }
+    setUploadingCircularPdf(true);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read PDF'));
+        reader.readAsDataURL(file);
+      });
+      const res = await learningSpaceCmsService.uploadMaterialFile(file.name, dataUrl);
+      if (res?.success && res.fileUrl) {
+        setCircularPdfUrl(res.fileUrl);
+        setCircularPdfName(file.name);
+        if (!circularTitle.trim()) {
+          setCircularTitle(file.name.replace(/\.pdf$/i, ''));
+        }
+      }
+    } catch (err: any) {
+      alert(err?.message || 'PDF upload failed.');
+    } finally {
+      setUploadingCircularPdf(false);
+      e.target.value = '';
+    }
+  };
+
   const handleAddCircular = (e: React.FormEvent) => {
     e.preventDefault();
     if (!circularTitle.trim()) return;
+    if (!circularPdfUrl.trim()) {
+      alert('Please upload a PDF file first.');
+      return;
+    }
 
     adminService.addUPSCNotification({
       title: circularTitle.trim(),
-      circularNo: circularNo.trim() || `UPSC/CSE/${new Date().getFullYear()}/${Date.now().toString().slice(-4)}`,
+      circularNo: circularNo.trim() || String(upscNotifs.length + 1),
       date: circularDate,
       category: circularCategory,
-      pdfUrl: circularPdfUrl.trim() || 'https://upsc.gov.in',
+      pdfUrl: circularPdfUrl.trim(),
       isActive: true,
       isImportant: circularImportant,
     });
@@ -86,17 +135,21 @@ export const NotificationsAdminPage: React.FC = () => {
     setCircularTitle('');
     setCircularNo('');
     setCircularPdfUrl('');
-    setCircularImportant(true);
-    showToast('✓ Official UPSC Circular published live to student Study Plan & Notifications!');
+    setCircularPdfName('');
+    setCircularImportant(false);
+    loadData();
+    showToast('✓ Official UPSC Notification published live to Study Plan!');
   };
 
   const handleDeleteCircular = (id: string) => {
     adminService.deleteUPSCNotification(id);
-    showToast('Circular removed from student notifications.');
+    loadData();
+    showToast('Circular deleted from Study Plan & Notifications.');
   };
 
   const handleToggleCircularStatus = (notif: AdminUPSCNotification) => {
     adminService.updateUPSCNotification(notif.id, { isActive: !notif.isActive });
+    loadData();
     showToast(`Circular status toggled to ${!notif.isActive ? 'Active' : 'Hidden'}.`);
   };
 
@@ -119,17 +172,48 @@ export const NotificationsAdminPage: React.FC = () => {
     setPushTitle('');
     setPushMessage('');
     setPushActionUrl('');
+    loadData();
     showToast(`✓ Push notification dispatched to [${pushAudience}]!`);
   };
 
   const handleDeletePush = (id: string) => {
     adminService.deletePushNotification(id);
-    showToast('Push notification archived.');
+    loadData();
+    showToast('Push notification deleted & saved.');
   };
 
   const handleTogglePushStatus = (id: string) => {
     const active = adminService.togglePushNotificationStatus(id);
+    loadData();
     showToast(`Push alert visibility set to ${active ? 'Active' : 'Inactive'}.`);
+  };
+
+  // WhatsApp-type Status Story handlers
+  const handleAddStatusStory = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!storyTitle.trim()) return;
+    adminService.addStatusUpdate({
+      author: storyAuthor.trim() || 'Notutorr Academic Council',
+      authorRole: 'Official Update',
+      avatarUrl: '/assets/images/logo.jpg',
+      timestamp: 'Just now',
+      type: storyType,
+      title: storyTitle.trim(),
+      content: storyContent.trim() || 'Official Notutorr UPSC preparation status update.',
+      mediaUrl: storyType === 'text' ? undefined : storyMediaUrl.trim() || undefined,
+    });
+    setShowStatusModal(false);
+    setStoryTitle('');
+    setStoryContent('');
+    setStoryMediaUrl('');
+    loadData();
+    showToast('✓ Notutorr Status Story published live!');
+  };
+
+  const handleDeleteStatusStory = (id: string) => {
+    adminService.deleteStatusUpdate(id);
+    loadData();
+    showToast('Status Story deleted & saved.');
   };
 
   // Collect all direct aspirant sent alerts
@@ -204,10 +288,20 @@ export const NotificationsAdminPage: React.FC = () => {
           {activeTab === 'push-broadcasts' && (
             <button
               onClick={() => setShowPushModal(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0052CC] hover:bg-[#0047B3] text-white text-[13px] font-semibold rounded-lg shadow-xs transition-all"
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0052CC] hover:bg-[#0047B3] text-white text-[13px] font-semibold rounded-lg shadow-xs transition-all cursor-pointer"
             >
               <Send className="w-4 h-4" />
               <span>+ Send Platform Push Alert</span>
+            </button>
+          )}
+
+          {activeTab === 'status-stories' && (
+            <button
+              onClick={() => setShowStatusModal(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold rounded-lg shadow-xs transition-all cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>+ Post Status Story</span>
             </button>
           )}
         </div>
@@ -269,13 +363,23 @@ export const NotificationsAdminPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('push-broadcasts')}
-            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'push-broadcasts'
                 ? 'bg-[#0052CC] text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             Platform Push Alerts ({pushNotifs.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('status-stories')}
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'status-stories'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            Notutorr Status Stories ({statusStories.length})
           </button>
           <button
             onClick={() => setActiveTab('aspirant-alerts')}
@@ -619,86 +723,63 @@ export const NotificationsAdminPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleAddCircular} className="p-6 space-y-4">
-              <div>
-                <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">
-                  Circular Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={circularTitle}
-                  onChange={(e) => setCircularTitle(e.target.value)}
-                  placeholder="e.g. Civil Services (Preliminary) Examination 2027 Official Notification"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
-                />
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">
-                    Circular / Gazette No
-                  </label>
+                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">S.No *</label>
                   <input
                     type="text"
-                    value={circularNo}
+                    required
+                    value={circularNo || String(upscNotifs.length + 1)}
                     onChange={(e) => setCircularNo(e.target.value)}
-                    placeholder="UPSC/CSE/2027/05"
+                    placeholder="1"
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Category</label>
-                  <select
-                    value={circularCategory}
-                    onChange={(e) => setCircularCategory(e.target.value as AdminUPSCNotification['category'])}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
-                  >
-                    <option value="Prelims">Prelims</option>
-                    <option value="Mains">Mains</option>
-                    <option value="Interview">Interview</option>
-                    <option value="General">General</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">
-                    Notification Date
-                  </label>
+                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Date *</label>
                   <input
                     type="date"
+                    required
                     value={circularDate}
                     onChange={(e) => setCircularDate(e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
                   />
                 </div>
-                <div>
-                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">
-                    Official PDF URL
-                  </label>
-                  <input
-                    type="url"
-                    value={circularPdfUrl}
-                    onChange={(e) => setCircularPdfUrl(e.target.value)}
-                    placeholder="https://upsc.gov.in/notif.pdf"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
-                  />
-                </div>
               </div>
 
-              <div className="pt-2">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={circularImportant}
-                    onChange={(e) => setCircularImportant(e.target.checked)}
-                    className="w-4 h-4 rounded text-[#0052CC] border-slate-300 focus:ring-blue-500"
-                  />
-                  <span className="text-[13px] font-semibold text-slate-700">
-                    Mark as Urgent / Pinned Circular
-                  </span>
-                </label>
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={circularTitle}
+                  onChange={(e) => setCircularTitle(e.target.value)}
+                  placeholder="e.g. Civil Services Examination 2027 Official Notification"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Upload PDF *</label>
+                <div className="flex items-center gap-3 p-3 rounded-lg border border-dashed border-slate-300 bg-slate-50">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0052CC] hover:bg-[#0047B3] text-white text-xs font-bold cursor-pointer">
+                    <span>{uploadingCircularPdf ? 'Uploading...' : circularPdfUrl ? 'Replace PDF' : 'Choose PDF File'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      onChange={handleUploadCircularPdf}
+                      disabled={uploadingCircularPdf}
+                      className="hidden"
+                    />
+                  </label>
+                  {circularPdfUrl ? (
+                    <span className="text-xs font-semibold text-emerald-700 truncate">
+                      ✓ {circularPdfName || 'PDF uploaded'}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-slate-500">Select PDF file (max 25 MB)</span>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#EAEAEA]">
@@ -837,6 +918,165 @@ export const NotificationsAdminPage: React.FC = () => {
                   className="px-4 py-2 bg-[#0052CC] hover:bg-[#0047B3] text-white text-[13px] font-semibold rounded-lg shadow-xs"
                 >
                   Send Push Broadcast
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: NOTUTORR WHATSAPP-STYLE STATUS STORIES */}
+      {activeTab === 'status-stories' && (
+        <div className="bg-white rounded-xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#EAEAEA] flex items-center justify-between">
+            <div>
+              <h2 className="text-[14px] font-bold text-[#0A2540]">
+                Notutorr WhatsApp-Style Status Stories
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Appears as interactive story rings inside the Student Study Space Notification Popover.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowStatusModal(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Post Status Story
+            </button>
+          </div>
+
+          {statusStories.length === 0 ? (
+            <div className="p-10 text-center text-xs text-slate-500">
+              No active Status Stories. Click <strong>Post Status Story</strong> to publish a WhatsApp-style status update for students.
+            </div>
+          ) : (
+            <div className="divide-y divide-[#EAEAEA]">
+              {statusStories.map((st, idx) => (
+                <div key={st.id} className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/70">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-xs font-bold text-slate-400 w-5">{idx + 1}</span>
+                    {st.mediaUrl && st.type === 'image' ? (
+                      <img
+                        src={st.mediaUrl}
+                        alt={st.title}
+                        className="w-11 h-11 rounded-full object-cover ring-2 ring-emerald-500 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 ring-2 ring-emerald-500 flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                        {st.type}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[#0A2540] truncate">{st.title}</div>
+                      <div className="text-xs text-slate-500 truncate">{st.content}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        {st.author} · {st.timestamp} · <span className="uppercase font-semibold">{st.type}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteStatusStory(st.id)}
+                    className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    title="Delete Status Story"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODAL: POST WHATSAPP-STYLE STATUS STORY */}
+      {showStatusModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl w-full max-w-lg border border-[#EAEAEA] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#0A2540]">Post Notutorr Status Story</h3>
+              <button
+                type="button"
+                onClick={() => setShowStatusModal(false)}
+                className="text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleAddStatusStory} className="p-5 space-y-4">
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Story Headline *</label>
+                <input
+                  type="text"
+                  required
+                  value={storyTitle}
+                  onChange={(e) => setStoryTitle(e.target.value)}
+                  placeholder="e.g. Today's Editorial Breakdown Live!"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
+                />
+              </div>
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Status Caption / Message</label>
+                <textarea
+                  rows={3}
+                  value={storyContent}
+                  onChange={(e) => setStoryContent(e.target.value)}
+                  placeholder="Short WhatsApp-style status text shown to students..."
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px] focus:outline-hidden focus:bg-white focus:border-[#0052CC]"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Story Type</label>
+                  <select
+                    value={storyType}
+                    onChange={(e) => setStoryType(e.target.value as 'image' | 'video' | 'text')}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px]"
+                  >
+                    <option value="image">Image Story</option>
+                    <option value="text">Text Card Story</option>
+                    <option value="video">Video Story</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">Author</label>
+                  <input
+                    type="text"
+                    value={storyAuthor}
+                    onChange={(e) => setStoryAuthor(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px]"
+                  />
+                </div>
+              </div>
+              {storyType !== 'text' && (
+                <div>
+                  <label className="block text-[12px] font-bold text-slate-700 uppercase mb-1">
+                    Media URL (Image / Video link)
+                  </label>
+                  <input
+                    type="url"
+                    value={storyMediaUrl}
+                    onChange={(e) => setStoryMediaUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-[13px]"
+                  />
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#EAEAEA]">
+                <button
+                  type="button"
+                  onClick={() => setShowStatusModal(false)}
+                  className="px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 text-[13px] font-medium rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold rounded-lg shadow-xs cursor-pointer"
+                >
+                  Publish Status Story
                 </button>
               </div>
             </form>

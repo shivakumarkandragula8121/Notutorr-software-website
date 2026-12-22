@@ -222,70 +222,231 @@
   animation: softPulseGlow 3s ease-in-out infinite;
 }
 
-/* Antigravity Global Deep Workspace Theme Overrides */
-.ag-workspace .bg-white,
-.ag-workspace .bg-\[\#F8FAFC\],
-.ag-workspace .bg-slate-50,
-.ag-workspace .bg-\[\#FAFBFC\] {
+/* Antigravity Global Deep Workspace Theme Overrides (Dark Mode ONLY, excludes .keep-paper-white) */
+html:not(.light-theme) .notutorr-app-shell .bg-white:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-white/"]:not(.keep-paper-white):not(.keep-paper-white *):not(button),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FFFFFF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F8FAFC\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F7F9FC\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FAFCFF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F7F8FA\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FAFBFD\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FAFBFC\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F4F7FB\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F5F7FA\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FBFBFA\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FAF8F5\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F7F9FD\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F8FAFD\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F7FAFE\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F0F5FF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F0F5FE\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F9FBFC\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F9FBFF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F0F4FD\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FAF8FF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F0F1F4\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#E7EBF0\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-slate-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-gray-50"]:not(.keep-paper-white):not(.keep-paper-white *) {
   background-color: var(--ag-panel-bg) !important;
   color: var(--ag-primary-text) !important;
 }
 
-.ag-workspace .bg-slate-100 {
+html:not(.light-theme) .notutorr-app-shell [class*="bg-slate-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-slate-200"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-gray-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-gray-200"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#EEF5FF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#E7EFFC\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#EDF3FA\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F1F5F9\]:not(.keep-paper-white):not(.keep-paper-white *) {
   background-color: var(--ag-card-bg) !important;
   color: var(--ag-primary-text) !important;
 }
 
-.ag-workspace .border-slate-200,
-.ag-workspace .border-slate-300,
-.ag-workspace .border-\[\#EAEAEA\],
-.ag-workspace .border-\[\#E8EAF0\],
-.ag-workspace .border-\[\#E8E5DF\],
-.ag-workspace .divide-slate-200,
-.ag-workspace .divide-slate-100 {
+/* Pastel light-mode tinted badges/banners -> sleek dark-mode translucent tints */
+html:not(.light-theme) .notutorr-app-shell [class*="bg-blue-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-blue-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-sky-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-sky-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-cyan-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-indigo-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-indigo-100"]:not(.keep-paper-white):not(.keep-paper-white *) {
+  background-color: rgba(22, 119, 248, 0.14) !important;
+  border-color: rgba(50, 148, 255, 0.32) !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell [class*="bg-purple-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-purple-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-violet-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-violet-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F0EBFC\]:not(.keep-paper-white):not(.keep-paper-white *) {
+  background-color: rgba(139, 92, 246, 0.15) !important;
+  border-color: rgba(167, 139, 250, 0.32) !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell [class*="bg-emerald-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-emerald-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-teal-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-green-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#F0FDF4\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#EDFBF4\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#E7F5F4\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#EFF6E9\]:not(.keep-paper-white):not(.keep-paper-white *) {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell [class*="bg-amber-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-amber-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-orange-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-orange-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FFF3E3\]:not(.keep-paper-white):not(.keep-paper-white *) {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell [class*="bg-rose-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-rose-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-red-50"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell [class*="bg-red-100"]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FEE2E2\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FDF2F2\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .bg-\[\#FFEAEA\]:not(.keep-paper-white):not(.keep-paper-white *) {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(244, 63, 94, 0.32) !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell .text-blue-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-blue-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-blue-900:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-blue-950:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-sky-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-sky-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#145BE8\]:not(.keep-paper-white *) {
+  color: #60B0FF !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell .text-purple-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-purple-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-purple-900:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-indigo-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-indigo-800:not(.keep-paper-white *) {
+  color: #C4B5FD !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell .text-emerald-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-emerald-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-emerald-900:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-emerald-950:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-teal-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-teal-800:not(.keep-paper-white *) {
+  color: #34D399 !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell .text-amber-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-amber-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-amber-900:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-amber-950:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-orange-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-orange-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-orange-900:not(.keep-paper-white *) {
+  color: #FCD34D !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell .text-rose-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-rose-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-rose-900:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-rose-950:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-red-700:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-red-800:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-red-900:not(.keep-paper-white *) {
+  color: #FDA4AF !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell .border-slate-200:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-slate-300:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-slate-100:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-gray-200:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-gray-300:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#EAEAEA\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#E8EAF0\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#E8E5DF\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#E8EBF0\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#E7EBF0\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#DFE7F3\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#F0F4FA\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .border-\[\#F7F9FC\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .divide-slate-200:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .divide-slate-100:not(.keep-paper-white):not(.keep-paper-white *) {
   border-color: var(--ag-border) !important;
 }
 
-.ag-workspace .text-\[\#0A2540\],
-.ag-workspace .text-\[\#202124\],
-.ag-workspace .text-slate-900,
-.ag-workspace .text-slate-800,
-.ag-workspace .text-slate-700 {
+html:not(.light-theme) .notutorr-app-shell .text-\[\#0A2540\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#202124\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#191919\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#111B3A\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#172033\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#173B70\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#0F172A\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-slate-900:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-slate-800:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-slate-700:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-gray-900:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-gray-800:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-gray-700:not(.keep-paper-white):not(.keep-paper-white *) {
   color: var(--ag-primary-text) !important;
 }
 
-.ag-workspace .text-\[\#747B86\],
-.ag-workspace .text-\[\#6B7280\],
-.ag-workspace .text-slate-500,
-.ag-workspace .text-slate-600 {
+html:not(.light-theme) .notutorr-app-shell .text-\[\#747B86\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#6B7280\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#68758B\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-\[\#858A91\]:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-slate-500:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-slate-600:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-gray-500:not(.keep-paper-white):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell .text-gray-600:not(.keep-paper-white):not(.keep-paper-white *) {
   color: var(--ag-secondary-text) !important;
 }
 
-.ag-workspace input,
-.ag-workspace select,
-.ag-workspace textarea {
+/* Preserve dark ink on translucent-white pill buttons (e.g., Back buttons on hero banners) */
+html:not(.light-theme) .notutorr-app-shell button[class*="bg-white/"]:not(.text-white),
+html:not(.light-theme) .notutorr-app-shell button[class*="bg-white/"] > span:not(.text-white),
+html:not(.light-theme) .notutorr-app-shell a[class*="bg-white/"]:not(.text-white),
+html:not(.light-theme) .notutorr-app-shell a[class*="bg-white/"] > span:not(.text-white) {
+  color: #0F172A !important;
+}
+html:not(.light-theme) .notutorr-app-shell button[class*="bg-white/"] > svg,
+html:not(.light-theme) .notutorr-app-shell a[class*="bg-white/"] > svg {
+  color: #334155 !important;
+}
+
+html:not(.light-theme) .notutorr-app-shell input:not([type="checkbox"]):not([type="radio"]):not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell select:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell textarea:not(.keep-paper-white *) {
   background-color: var(--ag-app-bg) !important;
   color: var(--ag-primary-text) !important;
   border-color: var(--ag-border) !important;
 }
 
-.ag-workspace input:focus,
-.ag-workspace select:focus,
-.ag-workspace textarea:focus {
+html:not(.light-theme) .notutorr-app-shell input:focus:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell select:focus:not(.keep-paper-white *),
+html:not(.light-theme) .notutorr-app-shell textarea:focus:not(.keep-paper-white *) {
   border-color: var(--ag-primary-blue) !important;
 }
 
-.ag-workspace table th {
+html:not(.light-theme) .notutorr-app-shell table:not(.keep-paper-white *) th {
   background-color: var(--ag-sidebar-bg) !important;
   color: var(--ag-secondary-text) !important;
   border-color: var(--ag-border) !important;
 }
 
-.ag-workspace table tr {
+html:not(.light-theme) .notutorr-app-shell table:not(.keep-paper-white *) tr {
   border-color: var(--ag-border) !important;
 }
 
-.ag-workspace table tr:hover {
+html:not(.light-theme) .notutorr-app-shell table:not(.keep-paper-white *) tr:hover {
   background-color: var(--ag-card-hover) !important;
 }
 
@@ -306,3 +467,567 @@
     margin: 20mm;
   }
 }
+
+/* Notutorr Cinematic Authentication Background & Logo Intro */
+@keyframes notutorrGalaxyReveal {
+  0% {
+    filter: brightness(0.42) contrast(1.06);
+    transform: scale(1.03);
+  }
+  100% {
+    filter: brightness(1) contrast(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes notutorrStarTwinkle {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes notutorrBeamRise {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.35) scaleX(0.75);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scaleY(1) scaleX(1.04);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scaleY(1) scaleX(1);
+  }
+}
+
+@keyframes notutorrLogoEmerge {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes notutorrPulseRing {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.95);
+  }
+}
+
+@keyframes notutorrTaglineReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    letter-spacing: 0.14em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.04em;
+  }
+}
+
+@keyframes notutorrCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.auth-galaxy-intro {
+  animation: notutorrGalaxyReveal 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.auth-star-twinkle {
+  animation: notutorrStarTwinkle 2.8s ease-in-out infinite;
+}
+.auth-beam-rise {
+  animation: notutorrBeamRise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+.auth-logo-emerge {
+  animation: notutorrLogoEmerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+.auth-pulse-ring {
+  animation: notutorrPulseRing 1.55s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+}
+.auth-tagline-reveal {
+  animation: notutorrTaglineReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both;
+}
+.auth-card-enter {
+  animation: notutorrCardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-galaxy-intro,
+  .auth-star-twinkle,
+  .auth-beam-rise,
+  .auth-logo-emerge,
+  .auth-pulse-ring,
+  .auth-tagline-reveal,
+  .auth-card-enter {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+
+/* ============================================================================
+   SPRINT-STYLE MOBILE APP UX UTILITIES (Android & iOS Capacitor + Mobile Web)
+   ============================================================================ */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-touch-surface {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overscroll-behavior-y: contain;
+}
+
+.mobile-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sprint-press {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
+  will-change: transform;
+}
+
+.sprint-press:active {
+  transform: scale(0.97);
+}
+
+.sprint-heading {
+  font-family: 'Figtree', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+
+/* Bright EdTech Mobile Grid Background (inspired by modern UPSC mobile apps) */
+.mobile-edtech-grid {
+  background-color: #F8FAFC;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.mobile-card-elevated {
+  background: #FFFFFF;
+  border: 1px solid #E8EEF5;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.04);
+}
+
+
+/* ============================================================================
+   SCOPED MOBILE-ONLY BRIGHT EDTECH DESIGN SYSTEM (.notutorr-mobile-light)
+   Applies ONLY inside MobileAppShell / MobileAuth — desktop/web/Electron 100% untouched.
+   Transforms every Notutorr module into a cohesive, bright, SuperKalam-inspired UI.
+   ============================================================================ */
+.notutorr-mobile-light {
+  --ag-app-bg: #F8FAFC;
+  --ag-sidebar-bg: #FFFFFF;
+  --ag-workspace-bg: #F8FAFC;
+  --ag-panel-bg: #F1F5F9;
+  --ag-card-bg: #FFFFFF;
+  --ag-card-hover: #F8FAFC;
+  --ag-primary-blue: #2563EB;
+  --ag-secondary-blue: #3B82F6;
+  --ag-accent-teal: #0D9488;
+  --ag-primary-text: #0F172A;
+  --ag-secondary-text: #475569;
+  --ag-muted-text: #64748B;
+  --ag-border: #E2E8F0;
+  --ag-border-subtle: #EDF2F7;
+  color: #0F172A;
+}
+
+/* Remap dark desktop cards & surfaces to crisp white mobile cards */
+.notutorr-mobile-light .ag-workspace {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+.notutorr-mobile-light .ag-card,
+.notutorr-mobile-light .pixar-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05) !important;
+  color: #0F172A !important;
+}
+
+.notutorr-mobile-light .ag-panel {
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  color: #0F172A !important;
+}
+
+.notutorr-mobile-light .ag-pill,
+.notutorr-mobile-light .pixar-pill {
+  background: #F1F5F9 !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0F172A !important;
+}
+
+/* Remap Tailwind arbitrary dark backgrounds used across desktop modules */
+.notutorr-mobile-light [class*="bg-[#080C13]"],
+.notutorr-mobile-light [class*="bg-[#0B0F19]"],
+.notutorr-mobile-light [class*="bg-[#101319]"],
+.notutorr-mobile-light [class*="bg-[#0A0F1A]"],
+.notutorr-mobile-light [class*="bg-[#070B12]"],
+.notutorr-mobile-light [class*="bg-[#050C1C]"],
+.notutorr-mobile-light [class*="bg-[#080F1D]"],
+.notutorr-mobile-light [class*="bg-[#0C1422]"],
+.notutorr-mobile-light [class*="bg-[#0D1524]"],
+.notutorr-mobile-light [class*="bg-[#0D1626]"],
+.notutorr-mobile-light [class*="bg-[#0F1726]"],
+.notutorr-mobile-light [class*="bg-slate-950"] {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+.notutorr-mobile-light [class*="bg-[#141B26]"],
+.notutorr-mobile-light [class*="bg-[#172235]"],
+.notutorr-mobile-light [class*="bg-[#1B293D]"],
+.notutorr-mobile-light [class*="bg-[#101A2B]"],
+.notutorr-mobile-light [class*="bg-[#141F33]"],
+.notutorr-mobile-light [class*="bg-[#131F34]"],
+.notutorr-mobile-light [class*="bg-[#14223A]"],
+.notutorr-mobile-light [class*="bg-[#172A4A]"],
+.notutorr-mobile-light [class*="bg-[#111927]"],
+.notutorr-mobile-light [class*="bg-[#121A28]"],
+.notutorr-mobile-light [class*="bg-[#152033]"],
+.notutorr-mobile-light [class*="bg-[#0F172A]"],
+.notutorr-mobile-light [class*="bg-[#1E293B]"],
+.notutorr-mobile-light [class*="bg-slate-900"],
+.notutorr-mobile-light [class*="bg-slate-800"] {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+}
+
+.notutorr-mobile-light [class*="bg-[#22344D]"],
+.notutorr-mobile-light [class*="bg-[#1E2D42]"],
+.notutorr-mobile-light [class*="bg-[#162133]"] {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
+/* Remap light-on-dark typography to crisp dark ink on white */
+.notutorr-mobile-light [class*="text-[#F4F7FC]"],
+.notutorr-mobile-light [class*="text-[#F8FAFC]"],
+.notutorr-mobile-light [class*="text-[#E2E8F0]"],
+.notutorr-mobile-light [class*="text-slate-100"],
+.notutorr-mobile-light [class*="text-slate-200"] {
+  color: #0F172A !important;
+}
+
+.notutorr-mobile-light [class*="text-[#A6B1C2]"],
+.notutorr-mobile-light [class*="text-[#94A3B8]"],
+.notutorr-mobile-light [class*="text-[#CBD5E1]"],
+.notutorr-mobile-light [class*="text-slate-300"],
+.notutorr-mobile-light [class*="text-slate-400"] {
+  color: #475569 !important;
+}
+
+.notutorr-mobile-light [class*="text-[#778397]"] {
+  color: #64748B !important;
+}
+
+/* Preserve white text on vibrant coloured CTA buttons, badges & hero overlays */
+.notutorr-mobile-light .mobile-keep-white,
+.notutorr-mobile-light .mobile-keep-white *,
+.notutorr-mobile-light button[class*="bg-[#2563EB]"],
+.notutorr-mobile-light button[class*="bg-[#1677F8]"],
+.notutorr-mobile-light button[class*="bg-blue-600"],
+.notutorr-mobile-light button[class*="bg-indigo-600"],
+.notutorr-mobile-light button[class*="bg-purple-600"],
+.notutorr-mobile-light button[class*="bg-emerald-600"],
+.notutorr-mobile-light button[class*="bg-green-600"],
+.notutorr-mobile-light button[class*="bg-rose-600"],
+.notutorr-mobile-light button[class*="bg-red-600"],
+.notutorr-mobile-light button[class*="from-[#2563EB]"],
+.notutorr-mobile-light button[class*="from-[#7C3AED]"] {
+  color: #FFFFFF !important;
+}
+
+/* Remap dark borders to clean soft light borders */
+.notutorr-mobile-light [class*="border-[#293A52]"],
+.notutorr-mobile-light [class*="border-[#22324B]"],
+.notutorr-mobile-light [class*="border-[#1E2D42]"],
+.notutorr-mobile-light [class*="border-[#26364D]"],
+.notutorr-mobile-light [class*="border-slate-800"],
+.notutorr-mobile-light [class*="border-slate-700"],
+.notutorr-mobile-light [class*="border-white/10"],
+.notutorr-mobile-light [class*="border-white/5"] {
+  border-color: #E2E8F0 !important;
+}
+
+/* Inputs & Selects inside mobile views */
+.notutorr-mobile-light input:not([type="checkbox"]):not([type="radio"]),
+.notutorr-mobile-light textarea,
+.notutorr-mobile-light select {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+.notutorr-mobile-light input::placeholder,
+.notutorr-mobile-light textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+/* Make desktop tables & wide panes scroll smoothly on phones */
+.notutorr-mobile-light table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================================================
+   SEASONAL CELEBRATIONS & GOOGLE DOODLE-STYLE MOTION PRESETS
+   ============================================================================ */
+.celeb-stage {
+  container-type: size;
+}
+
+@keyframes celebFlyAcross {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-start-x, -45) * 1cqw), calc(var(--celeb-start-y, 62) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg - 2deg)) scale(var(--celeb-scale, 1));
+  }
+  7% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(-50%, -50%) translate3d(calc((var(--celeb-start-x, -45) * 0.72 + var(--celeb-end-x, 138) * 0.28) * 1cqw), calc((var(--celeb-start-y, 62) * 0.72 + var(--celeb-end-y, 58) * 0.28) * 1cqh - var(--celeb-amp, 8px)), 0) rotate(calc(var(--celeb-rot, 0) * 1deg - 1.5deg)) scale(var(--celeb-scale, 1));
+  }
+  50% {
+    transform: translate(-50%, -50%) translate3d(calc((var(--celeb-start-x, -45) * 0.5 + var(--celeb-end-x, 138) * 0.5) * 1cqw), calc((var(--celeb-start-y, 62) * 0.5 + var(--celeb-end-y, 58) * 0.5) * 1cqh + calc(var(--celeb-amp, 8px) * 0.45)), 0) rotate(calc(var(--celeb-rot, 0) * 1deg + 1deg)) scale(var(--celeb-scale, 1));
+  }
+  75% {
+    transform: translate(-50%, -50%) translate3d(calc((var(--celeb-start-x, -45) * 0.25 + var(--celeb-end-x, 138) * 0.75) * 1cqw), calc((var(--celeb-start-y, 62) * 0.25 + var(--celeb-end-y, 58) * 0.75) * 1cqh - var(--celeb-amp, 8px)), 0) rotate(calc(var(--celeb-rot, 0) * 1deg - 1.2deg)) scale(var(--celeb-scale, 1));
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-end-x, 138) * 1cqw), calc(var(--celeb-end-y, 58) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg + 1.5deg)) scale(var(--celeb-scale, 1));
+  }
+}
+
+@keyframes celebEnterSlide {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-start-x, -30) * 1cqw), calc(var(--celeb-start-y, 50) * 1cqh), 0) scale(var(--celeb-scale, 1));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-end-x, 50) * 1cqw), calc(var(--celeb-end-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg)) scale(var(--celeb-scale, 1));
+  }
+}
+
+@keyframes celebFloat {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg)) scale(var(--celeb-scale, 1));
+  }
+  50% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh - var(--celeb-amp, 9px)), 0) rotate(calc(var(--celeb-rot, 0) * 1deg + 1.2deg)) scale(var(--celeb-scale, 1));
+  }
+}
+
+@keyframes celebBounce {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) scale(var(--celeb-scale, 1));
+  }
+  45% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh - var(--celeb-amp, 14px)), 0) scale(calc(var(--celeb-scale, 1) * 1.03));
+  }
+}
+
+@keyframes celebRotateSlow {
+  0% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg)) scale(var(--celeb-scale, 1));
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg + 360deg)) scale(var(--celeb-scale, 1));
+  }
+}
+
+@keyframes celebParallaxDrift {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw - var(--celeb-amp, 10px)), calc(var(--celeb-pos-y, 50) * 1cqh), 0) scale(var(--celeb-scale, 1));
+  }
+  50% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw + var(--celeb-amp, 10px)), calc(var(--celeb-pos-y, 50) * 1cqh - 4px), 0) scale(var(--celeb-scale, 1));
+  }
+}
+
+@keyframes celebFadeBreath {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes celebPulseSoft {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg)) scale(var(--celeb-scale, 1));
+  }
+  50% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg)) scale(calc(var(--celeb-scale, 1) * 1.06));
+  }
+}
+
+@keyframes celebStaticLayer {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate3d(calc(var(--celeb-pos-x, 50) * 1cqw), calc(var(--celeb-pos-y, 50) * 1cqh), 0) rotate(calc(var(--celeb-rot, 0) * 1deg)) scale(var(--celeb-scale, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celeb-layer-animated {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ============================================================================
+   NOTUTORR WHITE-PAPER STUDY MATERIAL TYPOGRAPHY (ALWAYS WHITE PAGE + DARK INK)
+   ============================================================================ */
+.keep-paper-white {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.notutorr-white-notes-prose {
+  color: #1e293b !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.notutorr-white-notes-prose h1,
+.notutorr-white-notes-prose h2 {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #0b1e47 !important;
+  font-weight: 800;
+  margin-top: 1.6rem;
+  margin-bottom: 0.65rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid #0047b3;
+  line-height: 1.3;
+}
+
+.notutorr-white-notes-prose h3,
+.notutorr-white-notes-prose h4 {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #0047b3 !important;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+}
+
+.notutorr-white-notes-prose p {
+  color: #1e293b !important;
+  margin-bottom: 0.85rem;
+  text-align: justify;
+}
+
+.notutorr-white-notes-prose strong,
+.notutorr-white-notes-prose b {
+  color: #0b1e47 !important;
+  font-weight: 700;
+}
+
+.notutorr-white-notes-prose ul,
+.notutorr-white-notes-prose ol {
+  margin: 0.6rem 0 1rem 1.4rem;
+  color: #1e293b !important;
+}
+
+.notutorr-white-notes-prose li {
+  margin-bottom: 0.35rem;
+  line-height: 1.65;
+}
+
+.notutorr-white-notes-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.15rem 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  border: 1px solid #cbd5e1;
+}
+
+.notutorr-white-notes-prose thead th {
+  background-color: #0b1e47 !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #0b1e47;
+}
+
+.notutorr-white-notes-prose tbody td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  color: #1e293b !important;
+  vertical-align: top;
+}
+
+.notutorr-white-notes-prose tbody tr:nth-child(even) {
+  background-color: #f8fafc !important;
+}
+
+.notutorr-white-notes-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  background-color: #fffbeb !important;
+  border-left: 4px solid #f97316;
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: #78350f !important;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+}
+
+

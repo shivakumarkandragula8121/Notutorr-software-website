@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { PRICING_TIERS } from '../data/websiteContent';
+import { featuresListToHtml } from '../../utils/pricingFeatures';
 
 export interface SocialLinksConfig {
   instagram: string;
@@ -14,6 +16,11 @@ export interface PricingTierOverride {
   price: number;
   annualPrice: number;
   label: string;
+  tagline?: string;
+  badge?: string;
+  includesPrefix?: string;
+  features?: string[];
+  featuresHtml?: string;
 }
 
 export interface WebsitePricingConfig {
@@ -24,12 +31,19 @@ export interface WebsitePricingConfig {
   officer: PricingTierOverride;
 }
 
+export type PlatformReleaseStatus = 'live' | 'coming_soon' | 'unavailable';
+
 export interface SoftwarePlatformInfo {
+  status?: PlatformReleaseStatus;
+  version?: string;
+  releaseDate?: string;
+  releaseNotes?: string;
   filename: string;
   size: string;
   sha256: string;
   externalUrl: string;
   uploadedAt: string;
+  publishedAt?: string;
 }
 
 export interface WebsiteSoftwareConfig {
@@ -51,27 +65,63 @@ export interface WebsiteConfig {
 }
 
 export const DEFAULT_WEBSITE_CONFIG: WebsiteConfig = {
-  heroTagline: 'Version 2.5.0 Released · Standalone Desktop Software',
-  heroHeadline: 'UPSC preparation, reimagined.',
+  heroTagline: 'Version 2.5.0 · Offline-First UPSC Study OS',
+  heroHeadline: 'India’s quiet operating system to crack UPSC.',
   heroSubheadline:
-    'A distraction-free desktop operating space developed for civil services aspirants. Structured Notutorr binders, daily editorial analysis, 15-year past papers, and a 24/7 AI syllabus mentor.',
+    'A distraction-free study workspace built for civil services aspirants. Structured syllabus binders, daily editorial capsules, 15-year PYQs, simulated mocks, and a 24/7 AI Professor.',
   announcementTicker:
     'UPSC CSE 2027 Master Strategy Session & 15-Year Question Bank updated with model answers.',
   socialLinks: {
     instagram: 'https://instagram.com/notutorr',
     facebook: 'https://facebook.com/notutorr',
     youtube: 'https://youtube.com/@notutorr',
-    whatsapp: 'https://whatsapp.com/channel/notutorr',
+    twitter: 'https://x.com/notutorr',
     telegram: 'https://t.me/notutorr',
-    twitter: '',
+    whatsapp: '',
     linkedin: '',
   },
   pricing: {
     annualDiscountPercent: 20,
-    free: { price: 0, annualPrice: 0, label: 'Free Tier' },
-    basic: { price: 149, annualPrice: 1428, label: 'Basic Tier' },
-    pro: { price: 499, annualPrice: 4788, label: 'Pro Tier' },
-    officer: { price: 999, annualPrice: 9588, label: 'Officer Tier' },
+    free: {
+      price: 0,
+      annualPrice: 0,
+      label: PRICING_TIERS[0].name,
+      tagline: PRICING_TIERS[0].tagline,
+      badge: PRICING_TIERS[0].badge,
+      includesPrefix: PRICING_TIERS[0].includesPrefix,
+      features: PRICING_TIERS[0].features,
+      featuresHtml: featuresListToHtml(PRICING_TIERS[0].features),
+    },
+    basic: {
+      price: 149,
+      annualPrice: 1428,
+      label: PRICING_TIERS[1].name,
+      tagline: PRICING_TIERS[1].tagline,
+      badge: PRICING_TIERS[1].badge,
+      includesPrefix: PRICING_TIERS[1].includesPrefix,
+      features: PRICING_TIERS[1].features,
+      featuresHtml: featuresListToHtml(PRICING_TIERS[1].features),
+    },
+    pro: {
+      price: 499,
+      annualPrice: 4788,
+      label: PRICING_TIERS[2].name,
+      tagline: PRICING_TIERS[2].tagline,
+      badge: PRICING_TIERS[2].badge,
+      includesPrefix: PRICING_TIERS[2].includesPrefix,
+      features: PRICING_TIERS[2].features,
+      featuresHtml: featuresListToHtml(PRICING_TIERS[2].features),
+    },
+    officer: {
+      price: 999,
+      annualPrice: 9588,
+      label: PRICING_TIERS[3].name,
+      tagline: PRICING_TIERS[3].tagline,
+      badge: PRICING_TIERS[3].badge,
+      includesPrefix: PRICING_TIERS[3].includesPrefix,
+      features: PRICING_TIERS[3].features,
+      featuresHtml: featuresListToHtml(PRICING_TIERS[3].features),
+    },
   },
   software: {
     version: '2.5.0',
@@ -97,6 +147,9 @@ export const DEFAULT_WEBSITE_CONFIG: WebsiteConfig = {
 export function getApiBaseUrl(): string {
   const envBase = (import.meta as any).env?.VITE_API_BASE_URL;
   if (envBase) return String(envBase).replace(/\/$/, '');
+  if (typeof window !== 'undefined' && window.location.protocol === 'file:') {
+    return 'http://127.0.0.1:3031';
+  }
   return '';
 }
 
@@ -142,7 +195,7 @@ export const WebsiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({
   const fetchConfig = async () => {
     try {
       const base = getApiBaseUrl();
-      const res = await fetch(`${base}/api/website/config`);
+      const res = await fetch(`${base}/api/website/config`, { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
@@ -168,6 +221,29 @@ export const WebsiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     fetchConfig();
+
+    const handleLocalUpdate = () => fetchConfig();
+    window.addEventListener('notutorr:website_updated', handleLocalUpdate);
+    window.addEventListener('focus', handleLocalUpdate);
+
+    let es: EventSource | null = null;
+    if (typeof window !== 'undefined' && typeof EventSource !== 'undefined' && window.location.protocol !== 'file:') {
+      try {
+        const base = getApiBaseUrl();
+        es = new EventSource(`${base}/api/admin/platform-config/stream`);
+        es.addEventListener('config_updated', () => {
+          fetchConfig();
+        });
+      } catch {
+        // ignore SSE fallback
+      }
+    }
+
+    return () => {
+      window.removeEventListener('notutorr:website_updated', handleLocalUpdate);
+      window.removeEventListener('focus', handleLocalUpdate);
+      if (es) es.close();
+    };
   }, []);
 
   return (

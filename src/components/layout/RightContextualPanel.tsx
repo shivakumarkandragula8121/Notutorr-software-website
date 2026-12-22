@@ -194,7 +194,7 @@ export const RightContextualPanel: React.FC<RightContextualPanelProps> = ({
             <div className="flex items-center justify-between text-xs text-[#747B86] mb-2">
               <span className="flex items-center gap-1.5 font-medium text-[#202124]">
                 <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
-                Quick Notion Scratchpad
+                Quick Notutorr Scratchpad
               </span>
               <span className="text-[10px] text-emerald-600">Auto-saved</span>
             </div>

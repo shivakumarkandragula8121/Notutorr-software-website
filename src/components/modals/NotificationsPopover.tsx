@@ -149,14 +149,6 @@ export const NotificationsPopover: React.FC<NotificationsPopoverProps> = ({
                   </span>
                 )}
               </div>
-              <button
-                onClick={() => setShowAdminStatusForm(!showAdminStatusForm)}
-                className="text-[10px] font-semibold text-[#3294FF] hover:underline flex items-center gap-1 cursor-pointer"
-                title="Admin Status Control"
-              >
-                <Plus className="w-3 h-3" />
-                {showAdminStatusForm ? 'Close Admin' : 'Admin Post'}
-              </button>
             </div>
 
             {/* Admin Status Form Drawer */}

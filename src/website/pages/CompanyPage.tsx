@@ -1,8 +1,10 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
 import { OsDownloadButton } from '../components/OsDownloadButton';
-import { Compass, Target, Shield, HeartHandshake, Award } from 'lucide-react';
+import { INVESTOR_METRICS } from '../data/websiteContent';
+import { Compass, Target, Shield, Award, ArrowRight } from 'lucide-react';
 
 interface SubpageProps {
   onNavigate?: (path: string) => void;
@@ -10,96 +12,126 @@ interface SubpageProps {
 
 export const CompanyPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   return (
-    <div className="min-h-screen bg-[#101319] text-[#F4F7FC]">
-      <WebsiteNavbar onNavigate={onNavigate} />
+    <div className="min-h-screen notutorr-site">
+      <WebsiteNavbar currentPath="/company" onNavigate={onNavigate} />
 
-      <section className="pt-36 pb-20 bg-gradient-to-b from-[#141B26] to-[#101319] border-b border-[#1F2C3F]">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#008C95]/10 border border-[#008C95]/30 text-[#38BDF8] text-xs font-semibold tracking-wider uppercase mb-6">
+      <section className="pt-16 pb-20 bg-[#FCFBF8] border-b border-[#ECEAE3] aura-ivory-sky">
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E7E5DF] text-xs font-mono-code font-bold text-[#007F88]">
             <Compass className="w-3.5 h-3.5" />
-            Our Mission & Principles
+            <span>VISION &amp; INVESTOR THESIS</span>
           </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold font-figtree tracking-tight leading-tight mb-6">
-            Building software that honors the dignity of scholarship.
+          <h1 className="font-editorial text-4xl sm:text-6xl font-semibold text-[#0B1728] tracking-tight leading-[1.08]">
+            Building software that honors the{' '}
+            <span className="text-grad-sovereign">dignity of scholarship.</span>
           </h1>
-          <p className="text-lg md:text-xl text-[#A6B1C2] leading-relaxed">
-            Notutorr was founded on a simple conviction: technology for civil services preparation should foster quiet, sustained concentration — not addictive algorithmic consumption.
+          <p className="text-base sm:text-xl text-[#526072] leading-relaxed">
+            Notutorr was founded on one conviction: technology for civil services preparation should cultivate quiet, sustained mastery—never addictive algorithmic consumption.
           </p>
         </div>
       </section>
 
-      {/* Main Narrative */}
-      <section className="py-24 max-w-5xl mx-auto px-6">
-        <div className="prose prose-invert max-w-none text-base md:text-lg text-[#CBD5E1] space-y-8 leading-relaxed">
-          <p className="text-xl md:text-2xl font-light text-[#F4F7FC] leading-relaxed">
-            Across India, over a million young men and women dedicate years of their youth to the Union Public Service Commission examinations. They seek to serve their nation as district magistrates, foreign service diplomats, and police superintendents.
+      <section className="py-20 max-w-5xl mx-auto px-6 space-y-16">
+        <div className="rounded-3xl overflow-hidden border border-[#E7E5DF] shadow-lg bg-white">
+          <img
+            src={getAssetUrl('/assets/website/opt/notutorr-sanctuary.webp')}
+            alt="Notutorr Scholar Sanctuary"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-auto object-cover max-h-[380px]"
+          />
+        </div>
+
+        <div className="space-y-6 text-base sm:text-lg text-[#334155] leading-relaxed">
+          <p className="font-editorial text-2xl sm:text-3xl text-[#0B1728] leading-snug">
+            Across India, over a million young scholars dedicate crucial years to UPSC and State Civil Services—preparing to become district magistrates, diplomats, and public administrators.
           </p>
           <p>
-            Their study requires profound cognitive depth: analyzing constitutional balance, historical socioeconomic fault lines, agrarian policy, and international treaties. Yet the software available to them has historically been a byproduct of ad-driven consumer internet models — notification-heavy mobile feeds, intrusive banner ads, and chaotic video algorithms designed to maximize screen time rather than comprehension.
+            Their preparation demands sustained cognitive depth: analyzing constitutional balance, macroeconomic cycles, and ethical governance. Yet existing EdTech apps mirror ad-driven consumer feeds—notification traps, fragmented PDFs, and steep coaching fees.
           </p>
           <p>
-            We created Notutorr as an intentional antidote. A native desktop software product designed with the rigor of professional developer IDEs and the calm editorial elegance of high-end writing suites.
+            Notutorr replaces six scattered tools with one local-first Study Operating System. By shifting everyday storage to the aspirant’s own device while delivering targeted AI evaluation, we achieve crisp offline reliability for students and capital-efficient SaaS economics for scale.
           </p>
         </div>
 
-        {/* Company Core Values */}
-        <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-8 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-            <div className="w-12 h-12 rounded-xl bg-[#1677F8]/20 flex items-center justify-center text-[#38BDF8] mb-5">
-              <Target className="w-6 h-6" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {INVESTOR_METRICS.map((m, idx) => (
+            <div key={idx} className="p-5 rounded-2xl bg-white border border-[#E7E5DF] shadow-xs">
+              <div className={`font-display font-extrabold text-2xl sm:text-3xl ${m.accent}`}>
+                {m.value}
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-[#0B1728] mt-1">{m.label}</div>
+              <div className="text-[11px] text-[#526072] mt-1">{m.detail}</div>
             </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">Cognitive Quiet</h3>
-            <p className="text-xs md:text-sm text-[#A6B1C2] leading-relaxed">
-              Zero advertisements, zero auto-playing media, and zero social dopamine loops. The interface recedes so your syllabus takes center stage.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-            <div className="w-12 h-12 rounded-xl bg-[#008C95]/20 flex items-center justify-center text-[#38BDF8] mb-5">
-              <Shield className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">Data Sovereignty</h3>
-            <p className="text-xs md:text-sm text-[#A6B1C2] leading-relaxed">
-              Your notes, test diagnostics, and personal journals remain on your machine in open formats. We believe student thoughts belong to the student.
-            </p>
-          </div>
-
-          <div className="p-8 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-            <div className="w-12 h-12 rounded-xl bg-[#F59E0B]/20 flex items-center justify-center text-[#F59E0B] mb-5">
-              <Award className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold font-figtree text-[#F4F7FC] mb-2">Academic Integrity</h3>
-            <p className="text-xs md:text-sm text-[#A6B1C2] leading-relaxed">
-              Every question, model answer, and AI rubric is verified against authoritative constitutional texts, committee commissions, and UPSC standards.
-            </p>
-          </div>
+          ))}
         </div>
 
-        {/* Leadership & Engineering */}
-        <div className="mt-24 p-8 md:p-12 rounded-2xl bg-[#141B26] border border-[#1F2C3F]">
-          <h2 className="text-2xl font-bold font-figtree text-[#F4F7FC] mb-4">
-            Developed with pride in Visakhapatnam, Andhra Pradesh.
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: <Target className="w-6 h-6 text-[#1677F8]" />,
+              title: 'Cognitive Quiet',
+              desc: 'Zero ads, zero auto-playing feeds, zero dopamine loops. The UI recedes so your syllabus takes center stage.',
+            },
+            {
+              icon: <Shield className="w-6 h-6 text-[#007F88]" />,
+              title: 'Data Sovereignty',
+              desc: 'Notes, test diagnostics, and personal journals live locally in open Markdown/SQLite formats owned by the scholar.',
+            },
+            {
+              icon: <Award className="w-6 h-6 text-[#E87722]" />,
+              title: 'Academic Integrity',
+              desc: 'Every question, model answer, and AI rubric is anchored to constitutional texts, SC cases, and UPSC standards.',
+            },
+          ].map((val, idx) => (
+            <div key={idx} className="nt-card p-7 space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-[#F5F3EE] border border-[#E7E5DF] flex items-center justify-center">
+                {val.icon}
+              </div>
+              <h3 className="font-display font-bold text-lg text-[#0B1728]">{val.title}</h3>
+              <p className="text-xs sm:text-sm text-[#526072] leading-relaxed">{val.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="p-8 sm:p-10 rounded-3xl bg-[#F5F3EE] border border-[#E7E5DF] space-y-4">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0B1728]">
+            Engineered in Visakhapatnam, Andhra Pradesh for scholars across Bharat.
           </h2>
-          <p className="text-sm md:text-base text-[#A6B1C2] leading-relaxed mb-6">
-            Notutorr is built by a team of software engineers, former civil servants, Aspirants, and educational technology professionals passionate about empowering India&apos;s next generation of public leaders with world-class learning technology.
+          <p className="text-sm sm:text-base text-[#526072] leading-relaxed">
+            Built by software engineers, educators, and civil service mentors empowering India’s next generation of public leaders—supporting UPSC CSE alongside regional state civil services (APPSC &amp; TGPSC).
           </p>
-          <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-[#1F2C3F] text-xs text-[#CBD5E1]">
-            <div><span className="font-bold text-[#F4F7FC]">Product Version:</span> v2.5.0</div>
-            <div><span className="font-bold text-[#F4F7FC]">Headquarters:</span> Visakhapatnam, Andhra Pradesh, India</div>
+          <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-[#E7E5DF] text-xs font-semibold text-[#334155]">
+            <span>Release: v2.5.0</span>
+            <span>HQ: Visakhapatnam, Andhra Pradesh, India</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('/contact')}
+              className="text-[#1677F8] hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Investor &amp; Institutional Enquiries</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 bg-[#080C13] border-t border-[#1F2C3F] text-center">
-        <div className="max-w-4xl mx-auto px-6">
-          <h2 className="text-3xl font-bold font-figtree text-[#F4F7FC] mb-4">
-            Experience our software today.
+      <section className="py-20 bg-white border-t border-[#ECEAE3] text-center">
+        <div className="max-w-4xl mx-auto px-6 space-y-5">
+          <h2 className="font-editorial text-3xl font-semibold text-[#0B1728]">
+            Experience Notutorr Study Space today.
           </h2>
-          <p className="text-sm text-[#A6B1C2] mb-8">
-            Available as a native installation for Windows and macOS.
-          </p>
-          <OsDownloadButton size="lg" className="mx-auto" />
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => onNavigate('/app')}
+              className="nt-btn-teal px-7 py-3.5 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>Launch Study Space</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <OsDownloadButton size="lg" variant="outline" onNavigate={onNavigate} />
+          </div>
         </div>
       </section>
 

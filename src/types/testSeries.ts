@@ -10,7 +10,8 @@ export type TestSeriesRoute =
   | 'optional'
   | 'optional-active'
   | 'optional-upload'
-  | 'optional-report';
+  | 'optional-report'
+  | 'all-india-live';
 
 export type PrelimsPaperCategory = 'general-studies' | 'csat';
 
@@ -27,6 +28,8 @@ export interface PrelimsSubjectInfo {
   badgeBg: string;
   badgeText: string;
   description: string;
+  source?: 'admin' | 'builtin';
+  customQuestions?: PrelimsMCQQuestion[];
 }
 
 export interface PrelimsMCQQuestion {
@@ -71,6 +74,9 @@ export interface MainsSubjectInfo {
   uploadBufferMinutes: number; // 20 mins for PDF upload
   description: string;
   subTopics: string[];
+  source?: 'admin' | 'builtin';
+  optionalSubjectName?: string;
+  customMainsQuestions?: MainsTestQuestion[];
 }
 
 export interface MainsTestQuestion {

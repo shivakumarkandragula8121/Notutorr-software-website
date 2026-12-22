@@ -15,12 +15,14 @@ import { LEARNING_PERFORMANCE_METRICS, downloadPerformanceReportPDF } from '../.
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { ReportPeriod } from '../../../types/performance';
+import { useExam } from '../../../context/ExamContext';
 
 interface LearningPerformanceViewProps {
   onBack: () => void;
 }
 
 export const LearningPerformanceView: React.FC<LearningPerformanceViewProps> = ({ onBack }) => {
+  const { activeExam, activeMeta } = useExam();
   const [activeFilter, setActiveFilter] = useState<'all' | 'gs-1' | 'gs-2' | 'gs-3' | 'gs-4' | 'optional'>('all');
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 
@@ -45,7 +47,7 @@ export const LearningPerformanceView: React.FC<LearningPerformanceViewProps> = (
   };
 
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13]">
       {/* 1. TOP ATTACHED HERO BANNER */}
       <section
         aria-label="Learning Performance Banner"
@@ -176,15 +178,15 @@ export const LearningPerformanceView: React.FC<LearningPerformanceViewProps> = (
           </div>
         </div>
 
-        {/* FILTER BUTTONS: ALL, GS1, GS2, GS3, GS4, OPTIONAL */}
+        {/* FILTER BUTTONS: ALL, GS1, GS2, GS3, GS4, OPTIONAL (UPSC ONLY) */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
           {[
-            { id: 'all', label: 'All Subjects (19)' },
+            { id: 'all', label: `All ${activeMeta.code} Subjects` },
             { id: 'gs-1', label: 'GS Paper 1' },
             { id: 'gs-2', label: 'GS Paper 2' },
             { id: 'gs-3', label: 'GS Paper 3' },
             { id: 'gs-4', label: 'GS Paper 4 (Ethics)' },
-            { id: 'optional', label: 'Optional & Languages' },
+            ...(activeExam === 'UPSC_CSE' ? [{ id: 'optional', label: 'Optional & Languages' }] : []),
           ].map((tab) => (
             <button
               key={tab.id}

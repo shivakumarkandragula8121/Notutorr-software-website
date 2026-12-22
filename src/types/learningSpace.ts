@@ -1,10 +1,16 @@
 import { LucideIcon } from 'lucide-react';
+import { ExamScope } from './examination';
+
+export type LearningSpaceTrack = 'study-material' | 'ncert';
 
 export interface LearningSubjectItem {
   id: string;
   name: string;
   paperCode: string;
   paperTag: string;
+  track?: LearningSpaceTrack;
+  examScope?: ExamScope;
+  classRange?: string;
   iconBg: string;
   iconColor: string;
   weightage: string;
@@ -80,6 +86,30 @@ export interface TopicDocumentInfo {
   }[];
 }
 
+export type ResourceTypeKey = 'video' | 'notes' | 'revision-notes' | 'pyqs' | 'mcqs';
+
+export interface ChapterActivityProgress {
+  chapterId: string;
+  videoWatched: boolean;
+  videoProgressPct: number;
+  materialCompleted: boolean;
+  revisionCompleted: boolean;
+  pyqPracticed: boolean;
+  mcqPracticed: boolean;
+  mcqBestScore?: number | null;
+  mcqTotalMarks?: number | null;
+  completionPct: number;
+  isCompleted: boolean;
+  updatedAt?: string;
+}
+
+export interface ChapterResourceMeta {
+  resourceType: ResourceTypeKey;
+  isAvailable: boolean;
+  requiredPlan: 'Free' | 'Basic' | 'Pro' | 'Premium';
+  hasAccess?: boolean;
+}
+
 export interface TopicItem {
   id: string;
   serialNumber: number;
@@ -87,6 +117,9 @@ export interface TopicItem {
   subheading?: string;
   estimatedMinutes?: number;
   isCompleted?: boolean;
+  completionPct?: number;
+  progress?: ChapterActivityProgress;
+  resourceMeta?: Record<ResourceTypeKey, ChapterResourceMeta>;
   
   // Icon 1 - Media Play Button
   video: TopicVideoInfo;
@@ -111,6 +144,8 @@ export interface TopicItem {
   };
 }
 
+export type ModuleStatus = 'Not Started' | 'In Progress' | 'Completed';
+
 export interface SubjectModule {
   id: string;
   moduleNumber: string; // e.g. "01", "02"
@@ -119,17 +154,26 @@ export interface SubjectModule {
   topicsCount: number;
   estimatedHours: number;
   completedTopicsCount: number;
+  completionPct?: number;
+  status?: ModuleStatus;
   topics: TopicItem[];
 }
 
 export interface SubjectDetailedData {
   subjectId: string;
   subjectName: string;
-  paperCode: string; // Button 1 - e.g. "GS Paper 1"
-  weightage: string; // Button 2 - e.g. "~35-45 Marks"
-  estimatedHours: number; // Button 4 - e.g. 32 Hours
-  userProgressPercent: number; // Button 5 - e.g. 25%
-  modules: SubjectModule[]; // Button 3 - dropdown of modules
+  paperName?: string; // e.g. "General Studies"
+  paperNumber?: string; // e.g. "Paper I"
+  paperCode: string; // e.g. "GS Paper 1"
+  track?: LearningSpaceTrack;
+  classRange?: string;
+  prelimsWeightageMarks?: string; // e.g. "12-16 Marks"
+  mainsWeightageMarks?: string; // e.g. "20-25 Marks"
+  weightage: string; // Combined or legacy weightage
+  estimatedHours: number;
+  modulesCount?: number;
+  userProgressPercent: number;
+  modules: SubjectModule[];
 }
 
 export interface SubSubjectOption {

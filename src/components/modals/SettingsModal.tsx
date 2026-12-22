@@ -141,7 +141,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 <BookOpen className="w-4 h-4" />
                 <div>
-                  <div className="text-xs">Notion Block Mode</div>
+                  <div className="text-xs">Notutorr Block Mode</div>
                   <div className="text-[10px] text-[#778397]">Slash commands & cards</div>
                 </div>
               </button>

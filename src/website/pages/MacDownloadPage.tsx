@@ -2,7 +2,8 @@ import React from 'react';
 import { WebsiteNavbar } from '../components/WebsiteNavbar';
 import { WebsiteFooter } from '../components/WebsiteFooter';
 import { SYSTEM_SPECS } from '../data/websiteContent';
-import { Download, Apple, ShieldCheck, Terminal, ArrowLeft } from 'lucide-react';
+import { useWebsiteConfig, getApiBaseUrl } from '../context/WebsiteConfigContext';
+import { Download, Apple, Terminal, ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface SubpageProps {
   onNavigate?: (path: string) => void;
@@ -10,116 +11,120 @@ interface SubpageProps {
 
 export const MacDownloadPage: React.FC<SubpageProps> = ({ onNavigate = () => {} }) => {
   const specs = SYSTEM_SPECS.macos;
+  const { config } = useWebsiteConfig();
+  const macInfo = config.software?.macos;
+  const macStatus =
+    macInfo?.status || (macInfo?.externalUrl || macInfo?.uploadedAt ? 'live' : 'coming_soon');
+  const version = macInfo?.version || config.software?.version || '2.5.0';
+  const releaseDate = macInfo?.releaseDate || config.software?.releaseDate || 'November 28, 2026';
+  const filename = macInfo?.filename || 'Notutorr-Study-Space-v2.5.0-macOS-Universal.zip';
+  const fileSize = macInfo?.size || specs.downloadSize;
+  const expectedHash = macInfo?.sha256 || specs.sha256;
+  const downloadUrl = macInfo?.externalUrl || `${getApiBaseUrl()}/api/download/macos`;
 
   return (
-    <div className="min-h-screen bg-[#101319] text-[#F4F7FC]">
-      <WebsiteNavbar onNavigate={onNavigate} />
+    <div className="min-h-screen notutorr-site">
+      <WebsiteNavbar currentPath="/download/macos" onNavigate={onNavigate} />
 
-      <section className="pt-36 pb-16 bg-gradient-to-b from-[#141B26] to-[#101319] border-b border-[#1F2C3F]">
+      <section className="pt-14 pb-16 bg-[#FCFBF8] border-b border-[#ECEAE3] aura-ivory-sky">
         <div className="max-w-4xl mx-auto px-6">
           <button
-            onClick={() => onNavigate ? onNavigate('/download') : (window.location.href = '/download')}
-            className="inline-flex items-center gap-1.5 text-xs text-[#008C95] hover:underline mb-6"
+            type="button"
+            onClick={() => onNavigate('/download')}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#007F88] hover:underline mb-6 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to all downloads
+            <span>Back to all downloads</span>
           </button>
 
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 rounded-xl bg-[#008C95]/20 text-[#008C95] flex items-center justify-center">
-              <Apple className="w-6 h-6" />
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-200 text-[#007F88] flex items-center justify-center">
+              <Apple className="w-7 h-7" />
             </div>
             <div>
-              <h1 className="text-3xl md:text-5xl font-extrabold font-figtree tracking-tight">
+              <h1 className="font-editorial text-3xl sm:text-5xl font-semibold text-[#0B1728]">
                 Notutorr for macOS
               </h1>
-              <p className="text-sm text-[#A6B1C2] mt-1">
-                Version 2.5.0 · Universal Binary (Apple Silicon & Intel) · Release: Nov 28, 2026
+              <p className="text-xs sm:text-sm text-[#526072] mt-1">
+                Version {version} · Universal Binary (Apple Silicon &amp; Intel) · Release: {releaseDate}
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Download & Instructions */}
-      <section className="py-16 max-w-4xl mx-auto px-6 space-y-12">
-        {/* Direct Download Card */}
-        <div className="p-8 rounded-2xl bg-[#141B26] border border-[#008C95] shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-6">
+      <section className="py-16 max-w-4xl mx-auto px-6 space-y-10">
+        <div className="nt-card p-7 flex flex-col sm:flex-row items-center justify-between gap-6 border-teal-200">
           <div>
-            <h3 className="text-xl font-bold font-figtree text-[#F4F7FC] mb-1">
-              Notutorr-Study-Space-v2.5.0-macOS-Universal.zip
-            </h3>
-            <p className="text-xs text-[#A6B1C2]">
-              Native macOS Universal Distribution ({specs.downloadSize}) · Apple Silicon & Intel
+            <h3 className="font-display text-lg font-bold text-[#0B1728]">{filename}</h3>
+            <p className="text-xs text-[#526072] mt-1">
+              Native macOS Universal Archive ({fileSize}) · Apple Silicon M1–M4 &amp; Intel
             </p>
           </div>
-          <a
-            href="/api/download/macos"
-            className="shrink-0 px-8 py-3.5 rounded-xl bg-[#008C95] hover:bg-[#00A3AD] text-white text-xs font-bold transition-all shadow-lg shadow-[#008C95]/30 flex items-center gap-2"
-          >
-            <Download className="w-4 h-4" />
-            <span>Start Download</span>
-          </a>
+          {macStatus === 'live' ? (
+            <a
+              href={downloadUrl}
+              download={filename}
+              className="nt-btn-teal shrink-0 px-7 py-3.5 text-xs font-bold inline-flex items-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              <span>Start Download</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate('/app')}
+              className="nt-btn-teal shrink-0 px-6 py-3 text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>Launch Web App Instead</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        {/* Step-by-Step Installation */}
-        <div>
-          <h2 className="text-2xl font-bold font-figtree text-[#F4F7FC] mb-6">
+        <div className="space-y-4">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#0B1728]">
             macOS Setup Instructions
           </h2>
-          <div className="space-y-4">
-            <div className="p-5 rounded-xl bg-[#141B26] border border-[#1F2C3F] flex items-start gap-4">
-              <div className="w-7 h-7 rounded-full bg-[#008C95]/20 text-[#008C95] text-xs font-bold flex items-center justify-center shrink-0">
-                1
+          {[
+            {
+              step: '1',
+              title: 'Download & Unzip Archive',
+              body: `Download ${filename} (${fileSize}) and double-click in Finder to extract.`,
+            },
+            {
+              step: '2',
+              title: 'Open the Application',
+              body: 'Run Start-Notutorr-macOS.command (or drag to Applications if using the generated DMG). If Gatekeeper prompts, right-click and choose "Open".',
+            },
+            {
+              step: '3',
+              title: 'Optional: Build native .DMG',
+              body: 'Run Build-macOS-DMG.command inside the extracted folder to package a standard macOS disk image.',
+            },
+          ].map((s) => (
+            <div key={s.step} className="nt-card p-5 flex items-start gap-4">
+              <div className="w-7 h-7 rounded-full bg-teal-50 border border-teal-200 text-[#007F88] text-xs font-bold flex items-center justify-center shrink-0">
+                {s.step}
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-[#F4F7FC]">Download and Extract</h4>
-                <p className="text-xs text-[#A6B1C2] mt-1">
-                  Download <code className="text-[#38BDF8]">Notutorr-Study-Space-v2.5.0-macOS-Universal.zip</code> and double-click in Finder to unzip the application folder.
-                </p>
+                <h4 className="text-sm font-bold text-[#0B1728]">{s.title}</h4>
+                <p className="text-xs sm:text-sm text-[#526072] mt-1">{s.body}</p>
               </div>
             </div>
-
-            <div className="p-5 rounded-xl bg-[#141B26] border border-[#1F2C3F] flex items-start gap-4">
-              <div className="w-7 h-7 rounded-full bg-[#008C95]/20 text-[#008C95] text-xs font-bold flex items-center justify-center shrink-0">
-                2
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-[#F4F7FC]">Launch the Application</h4>
-                <p className="text-xs text-[#A6B1C2] mt-1">
-                  Inside the extracted folder, double-click <code className="text-[#38BDF8]">Start-Notutorr-macOS.command</code>. If macOS Gatekeeper prompts that the app was downloaded from the internet, right-click and choose <strong>"Open"</strong>.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-xl bg-[#141B26] border border-[#1F2C3F] flex items-start gap-4">
-              <div className="w-7 h-7 rounded-full bg-[#008C95]/20 text-[#008C95] text-xs font-bold flex items-center justify-center shrink-0">
-                3
-              </div>
-              <div>
-                <h4 className="text-sm font-semibold text-[#F4F7FC]">Optional: Build native .DMG bundle</h4>
-                <p className="text-xs text-[#A6B1C2] mt-1">
-                  If you prefer a standard macOS <code className="text-[#38BDF8]">.dmg</code> image, double-click <code className="text-[#38BDF8]">Build-macOS-DMG.command</code> inside the package to generate your custom installer.
-                </p>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* SHA256 Verification Guide */}
-        <div className="p-6 rounded-2xl bg-[#080C13] border border-[#1F2C3F]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#38BDF8] mb-3">
+        <div className="p-6 rounded-2xl bg-[#F5F3EE] border border-[#E7E5DF] space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#007F88]">
             <Terminal className="w-4 h-4" />
-            <span>Terminal SHA-256 Checksum Verification</span>
+            <span>Terminal SHA-256 Verification</span>
           </div>
-          <p className="text-xs text-[#A6B1C2] mb-3 leading-relaxed">
-            Open Terminal on your Mac and run the following command to verify the release signature:
-          </p>
-          <pre className="p-3.5 rounded-xl bg-[#101319] border border-[#1F2C3F] text-xs font-mono text-[#CBD5E1] overflow-x-auto">
-            shasum -a 256 Notutorr-Study-Space-v2.5.0-macOS-Universal.zip
+          <pre className="p-3.5 rounded-xl bg-white border border-[#E7E5DF] text-xs font-mono-code text-[#0B1728] overflow-x-auto">
+            shasum -a 256 {filename}
           </pre>
-          <div className="mt-3 text-[11px] text-[#778397]">
-            Expected Hash: <span className="font-mono text-[#F4F7FC] break-all">{specs.sha256}</span>
+          <div className="text-[11px] text-[#526072]">
+            Expected Hash: <span className="font-mono-code text-[#0B1728] break-all">{expectedHash}</span>
           </div>
         </div>
       </section>

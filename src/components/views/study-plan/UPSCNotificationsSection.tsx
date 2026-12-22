@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileDown, Bell, RefreshCw } from 'lucide-react';
+import { FileDown, Bell, RefreshCw, ExternalLink } from 'lucide-react';
 import { UPSCNotification } from '../../../types/studyPlan';
 import { notificationStorage } from '../../../services/notificationStorage';
 import { adminService } from '../../../services/adminService';
@@ -14,36 +14,30 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
   const [notifications, setNotifications] = useState<UPSCNotification[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const syncFromConfigCache = () => {
+    const adminNotifs = adminService.getConfig().studyPlan?.notifications || [];
+    const activeMapped: UPSCNotification[] = adminNotifs
+      .filter((n) => n.isActive)
+      .map((n, i) => ({
+        id: n.id,
+        serialNumber: i + 1,
+        name: n.title,
+        date: n.date,
+        pdfFileName: `${n.title.slice(0, 40).replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`,
+        pdfFileSize: 380000,
+        pdfDataUrl: n.pdfUrl || '',
+        isPublished: true,
+        createdAt: n.date,
+        updatedAt: n.date,
+      }));
+    setNotifications(activeMapped);
+  };
+
   const fetchPublishedNotifications = async () => {
     setLoading(true);
     try {
-      const data = await notificationStorage.getPublishedNotifications();
-      // Also merge any notifications configured in Admin Panel
-      const adminNotifs = adminService.getConfig().studyPlan.notifications || [];
-      const adminMapped: UPSCNotification[] = adminNotifs
-        .filter((n) => n.isActive)
-        .map((n, i) => ({
-          id: n.id,
-          serialNumber: data.length + i + 1,
-          name: n.title,
-          date: n.date,
-          pdfFileName: `${n.title.slice(0, 30).replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
-          pdfFileSize: 380000,
-          pdfDataUrl: n.pdfUrl,
-          isPublished: true,
-          createdAt: n.date,
-          updatedAt: n.date,
-        }));
-
-      const combined = [...data];
-      adminMapped.forEach((am) => {
-        if (!combined.some((c) => c.id === am.id || c.name === am.name)) {
-          combined.push(am);
-        }
-      });
-
-      combined.sort((a, b) => Number(a.serialNumber) - Number(b.serialNumber));
-      setNotifications(combined);
+      await adminService.hydrateFromServer().catch(() => {});
+      syncFromConfigCache();
     } catch (err) {
       console.error('Failed to load published notifications:', err);
     } finally {
@@ -53,14 +47,39 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
 
   useEffect(() => {
     fetchPublishedNotifications();
+    const stopLiveSync = adminService.startLiveSync();
     const handleAdminUpdate = () => {
-      fetchPublishedNotifications();
+      syncFromConfigCache();
     };
     window.addEventListener('notutorr:admin_updated', handleAdminUpdate);
-    return () => window.removeEventListener('notutorr:admin_updated', handleAdminUpdate);
+    return () => {
+      window.removeEventListener('notutorr:admin_updated', handleAdminUpdate);
+      stopLiveSync();
+    };
   }, []);
 
+  const handleViewPdf = (notif: UPSCNotification) => {
+    const url = notif.pdfDataUrl || '';
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/api/')) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    notificationStorage.downloadNotificationPdf(notif);
+  };
+
   const handleDownload = (notif: UPSCNotification) => {
+    const url = notif.pdfDataUrl || '';
+    if (url.startsWith('/api/') || url.startsWith('http://') || url.startsWith('https://')) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = notif.pdfFileName || `${notif.name.replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return;
+    }
     notificationStorage.downloadNotificationPdf(notif);
   };
 
@@ -101,7 +120,7 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
         </button>
       </div>
 
-      {/* 2. EXACT FOUR-COLUMN TABLE: S.No. | Notification Name | Date | PDF */}
+      {/* 2. EXACT FOUR-COLUMN TABLE: S.No. | Date | Title | PDF & Download */}
       <div className="w-full overflow-x-auto rounded-2xl bg-white border border-[#E8E5DF] shadow-[0_4px_16px_rgba(0,0,0,0.03),inset_0_2px_4px_rgba(255,255,255,0.95)]">
         <table className="w-full min-w-[620px] text-left border-collapse">
           <thead>
@@ -109,13 +128,13 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
               <th scope="col" className="px-5 py-3.5 w-20 text-center">
                 S.No.
               </th>
-              <th scope="col" className="px-5 py-3.5">
-                Notification Name
-              </th>
               <th scope="col" className="px-5 py-3.5 w-36 whitespace-nowrap">
                 Date
               </th>
-              <th scope="col" className="px-5 py-3.5 w-28 text-center whitespace-nowrap">
+              <th scope="col" className="px-5 py-3.5">
+                Title
+              </th>
+              <th scope="col" className="px-5 py-3.5 w-52 text-center whitespace-nowrap">
                 PDF
               </th>
             </tr>
@@ -141,28 +160,39 @@ export const UPSCNotificationsSection: React.FC<UPSCNotificationsSectionProps> =
                     {notif.serialNumber}
                   </td>
 
-                  {/* Column 2: Notification Name */}
-                  <td className="px-5 py-4 text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
-                    {notif.name}
-                  </td>
-
-                  {/* Column 3: Date */}
+                  {/* Column 2: Date */}
                   <td className="px-5 py-4 text-xs font-medium text-slate-600 whitespace-nowrap">
                     {formatDisplayDate(notif.date)}
                   </td>
 
-                  {/* Column 4: PDF Download Link */}
+                  {/* Column 3: Title */}
+                  <td className="px-5 py-4 text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
+                    {notif.name}
+                  </td>
+
+                  {/* Column 4: PDF View + Download Buttons */}
                   <td className="px-5 py-4 text-center whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => handleDownload(notif)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200/80 shadow-2xs hover:shadow-xs active:scale-95 transition-all cursor-pointer"
-                      title={`Download original ${notif.pdfFileName || 'PDF'}`}
-                      aria-label={`Download ${notif.name} PDF`}
-                    >
-                      <FileDown className="w-3.5 h-3.5 text-rose-600" />
-                      <span>Download</span>
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleViewPdf(notif)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-all cursor-pointer"
+                        title="View PDF"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>PDF</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownload(notif)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200/80 shadow-2xs hover:shadow-xs active:scale-95 transition-all cursor-pointer"
+                        title={`Download ${notif.pdfFileName || 'PDF'}`}
+                        aria-label={`Download ${notif.name} PDF`}
+                      >
+                        <FileDown className="w-3.5 h-3.5 text-rose-600" />
+                        <span>Download</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

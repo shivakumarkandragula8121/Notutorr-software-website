@@ -130,3 +130,109 @@ export interface JournalPreferences {
   isUnlocked: boolean;
   autoSaveIntervalSeconds: number;
 }
+
+
+// ============================================================================
+// NOTUTORR PERSONAL DIGITAL JOURNAL (v2 MULTI-JOURNAL LIBRARY)
+// ============================================================================
+
+export type JournalThemeId =
+  | 'warm-ivory'
+  | 'classic-paper'
+  | 'sage-mist'
+  | 'midnight-navy'
+  | 'slate-minimal';
+
+export type JournalPrivacyMode = 'private' | 'pin-locked';
+
+export type JournalTemplateId =
+  | 'blank'
+  | 'daily-reflection'
+  | 'gratitude-log'
+  | 'reading-notes'
+  | 'travel-diary'
+  | 'study-log';
+
+export interface DigitalJournal {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string;
+  icon: string;
+  coverImage: string;
+  theme: JournalThemeId;
+  privacy: JournalPrivacyMode;
+  isFavourite: boolean;
+  isArchived: boolean;
+  isDeleted: boolean;
+  deletedAt?: string;
+  lastOpenedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JournalFolder {
+  id: string;
+  journalId: string;
+  ownerId: string;
+  parentId: string | null;
+  name: string;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JournalAttachment {
+  id: string;
+  entryId: string;
+  fileName: string;
+  fileUrl: string;
+  mimeType: string;
+  fileSize: number;
+  attachmentType: 'image' | 'file';
+  createdAt: string;
+}
+
+export interface ReflectionSectionsData {
+  showReflections?: boolean;
+  gratitude?: string;
+  reflection?: string;
+  learned?: string;
+  memories?: string;
+}
+
+export interface DigitalJournalEntry {
+  id: string;
+  journalId: string;
+  folderId: string | null;
+  ownerId: string;
+  title: string;
+  entryDate: string; // YYYY-MM-DD
+  contentHtml: string;
+  contentText: string;
+  mood: string;
+  reflectionSections: ReflectionSectionsData;
+  tags: string[];
+  attachments: JournalAttachment[];
+  isFavourite: boolean;
+  isArchived: boolean;
+  isDeleted: boolean;
+  deletedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JournalSettings {
+  ownerId: string;
+  isPinLocked: boolean;
+  hasPin: boolean;
+  defaultTheme: JournalThemeId;
+  showReflectionSections: boolean;
+}
+
+export interface JournalBootstrapPayload {
+  journals: DigitalJournal[];
+  folders: JournalFolder[];
+  entries: DigitalJournalEntry[];
+  settings: JournalSettings;
+}

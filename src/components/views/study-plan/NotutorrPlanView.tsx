@@ -4,46 +4,54 @@ import {
   Compass,
   Calendar,
   Clock,
-  Target,
   CheckCircle2,
-  ChevronRight,
-  BookOpen,
   Award,
-  Layers,
+  Trophy,
+  FileCheck2,
   Sparkles,
+  ShieldCheck,
+  ChevronDown,
+  ChevronUp,
+  BookOpen,
 } from 'lucide-react';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
-import { adminService } from '../../../services/adminService';
-import { StudyPlanConfig } from '../../../types/admin';
+import { StudyPlanPageHeader } from './StudyPlanPageHeader';
+import { adminService, buildDefault300DayMasterPlan } from '../../../services/adminService';
+import { StudyPlanConfig, NotutorrMasterPlanConfig } from '../../../types/admin';
 
 interface NotutorrPlanViewProps {
   onBack: () => void;
 }
 
+type PhaseFilter = 'all' | 'Phase 1 (Days 1-100)' | 'Phase 2 (Days 101-200)' | 'Phase 3 (Days 201-300)' | 'milestones';
+
 export const NotutorrPlanView: React.FC<NotutorrPlanViewProps> = ({ onBack }) => {
-  const [studyPlanConfig, setStudyPlanConfig] = useState<StudyPlanConfig>(() => {
+  const getConfig = (): StudyPlanConfig => {
     try {
-      return adminService.getConfig().studyPlan;
-    } catch (e) {
+      const cfg = adminService.getConfig().studyPlan;
       return {
-        planTitle: '365-Day UPSC CSE 2027 Comprehensive Master Plan',
+        ...cfg,
+        masterPlan: cfg.masterPlan || buildDefault300DayMasterPlan(),
+      };
+    } catch {
+      return {
+        planTitle: '300-Day UPSC CSE Comprehensive Master Plan',
         prelimsTargetDate: '2027-05-23',
         mainsTargetDate: '2027-09-17',
         dailyRecommendedHours: 7,
         bannerUrl: '',
         notifications: [],
-      } as StudyPlanConfig;
+        masterPlan: buildDefault300DayMasterPlan(),
+      };
     }
-  });
+  };
 
-  const [activePhase, setActivePhase] = useState<number>(1);
+  const [studyPlanConfig, setStudyPlanConfig] = useState<StudyPlanConfig>(() => getConfig());
+  const [phaseFilter, setPhaseFilter] = useState<PhaseFilter>('all');
+  const [expandedWeekId, setExpandedWeekId] = useState<string | null>('week-1');
 
   useEffect(() => {
-    const handleSync = () => {
-      try {
-        setStudyPlanConfig(adminService.getConfig().studyPlan);
-      } catch (e) {}
-    };
+    const handleSync = () => setStudyPlanConfig(getConfig());
     window.addEventListener('notutorr:admin_updated', handleSync);
     return () => window.removeEventListener('notutorr:admin_updated', handleSync);
   }, []);
@@ -54,74 +62,54 @@ export const NotutorrPlanView: React.FC<NotutorrPlanViewProps> = ({ onBack }) =>
       const now = new Date().getTime();
       const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
       return diff > 0 ? diff : 0;
-    } catch (e) {
+    } catch {
       return 180;
     }
   };
 
   const prelimsDays = calculateDaysRemaining(studyPlanConfig.prelimsTargetDate);
   const mainsDays = calculateDaysRemaining(studyPlanConfig.mainsTargetDate);
+  const masterPlan: NotutorrMasterPlanConfig = studyPlanConfig.masterPlan || buildDefault300DayMasterPlan();
 
-  const roadmapPhases = [
-    {
-      phaseNumber: 1,
-      title: 'Phase 1: Conceptual Foundation & Core GS',
-      duration: 'Months 1 to 4',
-      badge: 'Foundation',
-      status: 'Current Active Phase',
-      focusAreas: [
-        'NCERT Standard Texts (Class 6 to 12 across History, Geography, Polity, Economy)',
-        'Indian Polity - Constitutional Framework, Fundamental Rights & DPSP',
-        'Physical & Human Geography - Geomorphology, Climatology & Indian Geography',
-        'Daily Current Affairs analysis & monthly summary compilations',
-      ],
-      milestones: [
-        'Complete 100% of NCERT foundational summaries',
-        'Attempt 5 Sectional Prelims Mini-Tests',
-        'Establish consistent 7 hrs/day study routine',
-      ],
-    },
-    {
-      phaseNumber: 2,
-      title: 'Phase 2: Mains Answer Writing & Optional Subject',
-      duration: 'Months 5 to 8',
-      badge: 'Core Mains',
-      status: 'Upcoming Milestone',
-      focusAreas: [
-        'Optional Subject Paper 1 & 2 complete syllabus coverage',
-        'Ethics, Integrity & Aptitude (GS-4) Case Study Frameworks',
-        'Economy - Union Budget, Economic Survey & Macroeconomic Stability',
-        'Daily 2 Questions Mains Answer Writing with peer review',
-      ],
-      milestones: [
-        'Solve 15 years of Optional Subject PYQs',
-        'Write 2 Full-length 3-hour Mains mock papers',
-        'Build personal high-yield revision dossiers in Notebook',
-      ],
-    },
-    {
-      phaseNumber: 3,
-      title: 'Phase 3: High-Yield Revision & Full Exam Simulation',
-      duration: 'Months 9 to 12',
-      badge: 'Sprint Simulator',
-      status: 'Final Sprint',
-      focusAreas: [
-        'Full 120-minute Prelims GS Paper 1 simulations with negative marking',
-        'CSAT Paper-2 Quantitative Aptitude & Critical Reading Comprehension',
-        'Targeted revision of Constitutional amendments, environmental reports & maps',
-        '3-hour Mains timed answer sheet upload & AI mentor evaluations',
-      ],
-      milestones: [
-        'Attempt 25+ Full-length Prelims Mock Tests',
-        'Qualify CSAT benchmark (>80 marks safely above 66.7)',
-        'Revise personal formula sheets, case studies & quotes 3 times',
-      ],
-    },
-  ];
+  const filteredWeeks = masterPlan.weeks.filter((w) => {
+    if (phaseFilter === 'all') return true;
+    if (phaseFilter === 'milestones') return w.milestoneType !== 'none';
+    return w.phase === phaseFilter;
+  });
+
+  const getMilestoneBadge = (type: string, label?: string) => {
+    switch (type) {
+      case 'grand_1':
+      case 'grand_2':
+      case 'grand_3':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+            <Trophy className="w-3.5 h-3.5" />
+            {label || 'Grand Test'}
+          </span>
+        );
+      case 'full_test_series':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+            <Sparkles className="w-3.5 h-3.5" />
+            {label || 'Full Test Series Unlocked'}
+          </span>
+        );
+      case 'monthly':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-300">
+            <FileCheck2 className="w-3.5 h-3.5" />
+            {label || 'Monthly Test'}
+          </span>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-in fade-in duration-200 select-none">
-      {/* Top Navigation & Breadcrumb */}
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6 animate-in fade-in duration-200">
+      {/* Top Navigation */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <button
           type="button"
@@ -134,181 +122,259 @@ export const NotutorrPlanView: React.FC<NotutorrPlanViewProps> = ({ onBack }) =>
         </button>
 
         <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-          Academy Master Curriculum
+          {masterPlan.totalDays}-Day Week-Wise Master Blueprint
         </span>
       </div>
 
-      {/* Official Plan Title Header Card */}
-      <div className="p-6 sm:p-7 bg-white rounded-3xl border border-[#E8E5DF] shadow-[0_4px_16px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#0052CC] text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
-            <Compass className="w-6 h-6" />
+      {/* Official Plan Title Header Card (Managed from Study Plan Admin Panel) */}
+      <StudyPlanPageHeader
+        pageKey="notutorr-plan"
+        icon={<Compass className="w-6 h-6" />}
+        iconBgClass="bg-[#0052CC] text-white"
+      />
+
+      {/* Target Exam & Plan KPI Widgets */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0052CC] bg-[#EBF3FF] px-2.5 py-0.5 rounded-full">
-                365-Day Master Roadmap
-              </span>
-              <span className="text-xs text-slate-400">Target Year 2027</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0A2540] mt-1">
-              {studyPlanConfig.planTitle}
-            </h1>
-            <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Curated strategic milestones, daily study quotas, and syllabus phases designed to guide you systematically from foundational clarity to All-India examination readiness.
-            </p>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Prelims Target</span>
+            <div className="text-xl font-black text-slate-900">{prelimsDays} Days</div>
+            <span className="text-[10px] text-slate-400 font-mono">{studyPlanConfig.prelimsTargetDate}</span>
+          </div>
+        </div>
+
+        <div className="p-4 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <Award className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Mains Target</span>
+            <div className="text-xl font-black text-slate-900">{mainsDays} Days</div>
+            <span className="text-[10px] text-slate-400 font-mono">{studyPlanConfig.mainsTargetDate}</span>
+          </div>
+        </div>
+
+        <div className="p-4 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Daily Study Quota</span>
+            <div className="text-xl font-black text-emerald-700">{studyPlanConfig.dailyRecommendedHours} Hrs / Day</div>
+            <span className="text-[10px] text-emerald-600 font-medium">{masterPlan.totalDays}-Day Schedule</span>
+          </div>
+        </div>
+
+        <div className="p-4 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Weekly Tests</span>
+            <div className="text-xl font-black text-purple-700">{masterPlan.weeklyTestMarks} Marks</div>
+            <span className="text-[10px] text-purple-600 font-medium">Full Test Series: Day {masterPlan.fullTestSeriesUnlockDay}+</span>
           </div>
         </div>
       </div>
 
-      {/* Target Exam Countdown Widgets */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Prelims Countdown */}
-        <div className="p-5 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Calendar className="w-6 h-6" />
+      {/* Real Exam Pattern & Assessment Rules */}
+      <div className="p-5 bg-white rounded-3xl border border-[#E8E5DF] shadow-xs space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <ShieldCheck className="w-4 h-4 text-[#0052CC]" />
+          <span>Real UPSC Exam Pattern & Assessment Architecture</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-slate-700 leading-relaxed">
+            <div className="font-bold text-blue-900 mb-1">Weekly & Monthly Tests</div>
+            {masterPlan.weeklyTestRuleSummary}
           </div>
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Prelims Target
-            </span>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span className="text-2xl font-black text-slate-900">{prelimsDays}</span>
-              <span className="text-xs text-slate-500 font-medium">Days Remaining</span>
-            </div>
-            <span className="text-[10px] text-slate-400 font-mono">
-              Exam: {studyPlanConfig.prelimsTargetDate}
-            </span>
+          <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 text-slate-700 leading-relaxed">
+            <div className="font-bold text-amber-900 mb-1">Prelims Pattern</div>
+            {masterPlan.prelimsPatternSummary}
+          </div>
+          <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-slate-700 leading-relaxed">
+            <div className="font-bold text-emerald-900 mb-1">Mains & Day {masterPlan.fullTestSeriesUnlockDay}+ Test Series</div>
+            {masterPlan.mainsPatternSummary}
           </div>
         </div>
 
-        {/* Mains Countdown */}
-        <div className="p-5 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Award className="w-6 h-6" />
+        {/* Major Milestone Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div className="text-[10px] font-bold uppercase text-amber-700">3 Months (Week 13)</div>
+            <div className="text-xs font-extrabold text-amber-950 mt-0.5">Grand Test 1</div>
           </div>
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Mains Target
-            </span>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span className="text-2xl font-black text-slate-900">{mainsDays}</span>
-              <span className="text-xs text-slate-500 font-medium">Days Remaining</span>
-            </div>
-            <span className="text-[10px] text-slate-400 font-mono">
-              Exam: {studyPlanConfig.mainsTargetDate}
-            </span>
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div className="text-[10px] font-bold uppercase text-emerald-700">After Day {masterPlan.fullTestSeriesUnlockDay}</div>
+            <div className="text-xs font-extrabold text-emerald-950 mt-0.5">Full Test Series Unlocked</div>
           </div>
-        </div>
-
-        {/* Recommended Daily Study Hours */}
-        <div className="p-5 bg-white rounded-2xl border border-[#E8E5DF] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Clock className="w-6 h-6" />
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div className="text-[10px] font-bold uppercase text-amber-700">6 Months (Week 26)</div>
+            <div className="text-xs font-extrabold text-amber-950 mt-0.5">Grand Test 2</div>
           </div>
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-              Daily Target Quota
-            </span>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span className="text-2xl font-black text-emerald-700">
-                {studyPlanConfig.dailyRecommendedHours}
-              </span>
-              <span className="text-xs text-slate-500 font-medium">Hours / Day</span>
-            </div>
-            <span className="text-[10px] text-emerald-600 font-medium">
-              Academy Benchmark
-            </span>
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <div className="text-[10px] font-bold uppercase text-amber-700">9 Months (Week 39)</div>
+            <div className="text-xs font-extrabold text-amber-950 mt-0.5">Grand Test 3</div>
           </div>
         </div>
       </div>
 
-      {/* Phase Roadmap Tabs */}
-      <div className="flex border-b border-slate-200 gap-4 sm:gap-8">
-        {roadmapPhases.map((phase) => (
+      {/* Phase / Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            { id: 'all', label: `All Weeks (${masterPlan.weeks.length})` },
+            { id: 'Phase 1 (Days 1-100)', label: 'Phase 1 (Days 1–100)' },
+            { id: 'Phase 2 (Days 101-200)', label: 'Phase 2 (Days 101–200 · Test Series Active)' },
+            { id: 'Phase 3 (Days 201-300)', label: 'Phase 3 (Days 201–300 · Grand Sprint)' },
+            { id: 'milestones', label: 'Monthly & Grand Tests Only' },
+          ] as Array<{ id: PhaseFilter; label: string }>
+        ).map((tab) => (
           <button
-            key={phase.phaseNumber}
+            key={tab.id}
             type="button"
-            onClick={() => setActivePhase(phase.phaseNumber)}
-            className={`pb-3 text-xs sm:text-sm font-bold transition-all relative ${
-              activePhase === phase.phaseNumber
-                ? 'text-[#0052CC]'
-                : 'text-slate-500 hover:text-slate-900'
+            onClick={() => setPhaseFilter(tab.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              phaseFilter === tab.id
+                ? 'bg-[#0052CC] text-white border-[#0052CC] shadow-sm'
+                : 'bg-white text-slate-700 border-[#E8E5DF] hover:bg-slate-50'
             }`}
           >
-            Phase {phase.phaseNumber}: {phase.duration}
-            {activePhase === phase.phaseNumber && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0052CC] rounded-full" />
-            )}
+            {tab.label}
           </button>
         ))}
       </div>
 
-      {/* Active Phase Card */}
-      {(() => {
-        const current = roadmapPhases.find((p) => p.phaseNumber === activePhase) || roadmapPhases[0];
-        return (
-          <div className="bg-white rounded-3xl border border-[#E8E5DF] p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-100 text-blue-800">
-                    {current.badge}
-                  </span>
-                  <span className="text-xs font-semibold text-emerald-600">
-                    ● {current.status}
-                  </span>
-                </div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                  {current.title}
-                </h2>
-                <span className="text-xs text-slate-500">Duration: {current.duration}</span>
-              </div>
-            </div>
+      {/* Week-by-Week Schedule Cards (Click any week to expand day-by-day reading) */}
+      <div className="space-y-3">
+        {filteredWeeks.map((week) => {
+          const isExpanded = expandedWeekId === week.id;
+          const days = week.dailyReadings && week.dailyReadings.length > 0 ? week.dailyReadings : [];
+          return (
+            <div
+              key={week.id}
+              className={`rounded-2xl border transition-all bg-white shadow-2xs overflow-hidden ${
+                week.milestoneType.startsWith('grand_')
+                  ? 'border-amber-300 ring-1 ring-amber-200'
+                  : week.milestoneType === 'full_test_series'
+                  ? 'border-emerald-300 ring-1 ring-emerald-200'
+                  : 'border-[#E8E5DF]'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setExpandedWeekId(isExpanded ? null : week.id)}
+                className="w-full p-5 text-left flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors cursor-pointer"
+              >
+                <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                  <div className="flex flex-col items-center gap-1.5 shrink-0">
+                    <div className="px-3 py-2 rounded-xl bg-[#0A2540] text-white text-center min-w-[84px]">
+                      <div className="text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Week</div>
+                      <div className="text-lg font-black leading-tight">{week.weekNumber}</div>
+                    </div>
+                    <div className="flex items-center gap-1 text-[11px] font-bold text-[#0052CC]">
+                      <span>{isExpanded ? 'Hide Plan' : 'View Daily Plan'}</span>
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </div>
+                  </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Focus Areas */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <BookOpen className="w-4 h-4 text-[#0052CC]" />
-                  <span>Syllabus Coverage Pillars</span>
-                </div>
-                <ul className="space-y-2.5">
-                  {current.focusAreas.map((area, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed bg-[#F8FAFC] p-3 rounded-xl border border-slate-100">
-                      <span className="w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-                        {idx + 1}
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-[#0052CC] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+                        {week.dayRange}
                       </span>
-                      <span>{area}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Milestone Checklist */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <Target className="w-4 h-4 text-emerald-600" />
-                  <span>Phase Deliverables & Checkpoints</span>
+                      <span className="text-[11px] font-semibold text-slate-500">{week.phase}</span>
+                      {getMilestoneBadge(week.milestoneType, week.milestoneLabel)}
+                    </div>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                      {week.subjectsAndTopics}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 pt-0.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span className="font-semibold text-slate-800">{week.weeklyTestTitle}</span>
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">
+                        {week.weeklyTestMarks} Marks
+                      </span>
+                      <span className="text-[11px] text-slate-500">· {week.weeklyTestPattern}</span>
+                    </div>
+                  </div>
                 </div>
-                <ul className="space-y-2.5">
-                  {current.milestones.map((milestone, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed bg-[#F0FDF4]/70 p-3 rounded-xl border border-emerald-100">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span className="font-medium">{milestone}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        );
-      })()}
 
-      {/* Watermark Footer */}
+                {/* Right-side larger square/ad image block */}
+                <div className="w-full sm:w-28 h-28 rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0 self-end md:self-center shadow-2xs">
+                  {week.imageUrl ? (
+                    <img
+                      src={week.imageUrl}
+                      alt={`Week ${week.weekNumber}`}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <BookOpen className="w-7 h-7 text-slate-300" />
+                  )}
+                </div>
+              </button>
+
+              {isExpanded && (
+                <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/60 space-y-2 animate-in fade-in duration-150">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 mb-2">
+                    <BookOpen className="w-3.5 h-3.5 text-[#0052CC]" />
+                    <span>Day-by-Day Reading Schedule ({week.dayRange})</span>
+                  </div>
+                  {days.length === 0 ? (
+                    <div className="text-xs text-slate-500 py-2">
+                      No daily reading breakdown configured for this week yet.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-2">
+                      {days.map((d) => (
+                        <div
+                          key={d.dayNumber}
+                          className="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0052CC] border border-blue-100 text-xs font-extrabold shrink-0">
+                              Day {d.dayNumber}
+                            </span>
+                            <div>
+                              <div className="text-xs font-bold text-slate-900">{d.title}</div>
+                              <div className="text-xs text-slate-600 mt-0.5">{d.readingTask}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+                            {d.hours && (
+                              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
+                                {d.hours} hrs
+                              </span>
+                            )}
+                            <div className="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+                              {d.imageUrl ? (
+                                <img
+                                  src={d.imageUrl}
+                                  alt={`Day ${d.dayNumber}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <BookOpen className="w-4 h-4 text-slate-300" />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
       <NotutorrWatermarkFooter
         className="mt-6"
-        text="Notutorr IAS Academy · Curated 365-Day Master Study Roadmap"
+        text="Notutorr IAS Academy · 300-Day Week-Wise UPSC Master Plan"
       />
     </div>
   );

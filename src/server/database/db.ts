@@ -1,7 +1,10 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import {
-  isPostgresEnabled,
+  isPostgresConfigured,
+  isPostgresReachable,
+  setPostgresReachable,
   loadDatabaseFromPostgres,
   schedulePostgresSync,
 } from './pgAdapter';
@@ -14,11 +17,16 @@ import {
   SoftwareUpdateConfig,
   SoftwareFeedbackItem,
 } from '../../types/admin';
-import { INITIAL_ADMIN_ASPIRANTS } from '../../data/adminAspirantsData';
 
-// Data Directory in the project or Electron UserData
-const DATA_DIR = process.env.NOTUTORR_DATA_DIR || path.resolve(process.cwd(), 'data');
+// Persistent Data Directory: on Hostinger hbuilds, store outside versioned hbuilds dir so deploys never wipe runtime data
+const BUNDLED_DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR =
+  process.env.NOTUTORR_DATA_DIR ||
+  (process.cwd().includes('hbuilds')
+    ? path.join(os.tmpdir(), 'notutorr-data')
+    : BUNDLED_DATA_DIR);
 const DB_FILE = path.join(DATA_DIR, 'notutorr_database.json');
+const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, 'notutorr_database.json');
 
 export interface DatabaseSchema {
   aspirants: AdminAspirantUser[];
@@ -72,12 +80,13 @@ export interface DatabaseSchema {
   notifications: AdminUPSCNotification[];
   softwareUpdateConfig: SoftwareUpdateConfig;
   softwareFeedback: SoftwareFeedbackItem[];
+  adminPlatformConfig?: Record<string, any>;
 }
 
 const DEFAULT_BANNER = 'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1920&q=80';
 
 const INITIAL_DB: DatabaseSchema = {
-  aspirants: [...INITIAL_ADMIN_ASPIRANTS],
+  aspirants: [],
   activeCandidateName: 'Shivakumar Kandragula',
   homeConfig: {
     heroBannerUrl: DEFAULT_BANNER,
@@ -144,26 +153,7 @@ const INITIAL_DB: DatabaseSchema = {
       createdAt: '2026-11-25T08:00:00Z',
     },
   ],
-  pyqs: [
-    {
-      id: 'pyq-2024-pre-gs1-15',
-      year: 2024,
-      category: 'Prelims',
-      prelimsType: 'GS',
-      examType: 'Prelims',
-      paper: 'General Studies Paper 1',
-      subject: 'Indian Polity & Governance',
-      topic: 'Constitutional Bodies & Election Commission',
-      heading: 'UPSC CSE 2024 Prelims GS-1 · Question #15',
-      questionText: 'Consider the following statements regarding the Election Commission of India:\n1. The Chief Election Commissioner and other Election Commissioners enjoy equal powers and receive equal salary.\n2. In case of difference of opinion amongst the Chief Election Commissioner and other Election Commissioners, the matter is decided by the Supreme Court of India.\nWhich of the statements given above is/are correct?',
-      options: ['1 only', '2 only', 'Both 1 and 2', 'Neither 1 nor 2'],
-      correctOptionIndex: 0,
-      correctAnswer: 'A',
-      explanation: 'Statement 1 is correct: As per the EC Act 1991, the CEC and other ECs have equal powers and equal emoluments. Statement 2 is incorrect: Matters of difference of opinion are decided according to the opinion of the majority among themselves, not by the Supreme Court.',
-      modelAnswerEnglish: 'Option A is the correct answer. The CEC and ECs have parity in powers and salaries.',
-      createdAt: '2026-11-25T09:00:00Z',
-    },
-  ],
+  pyqs: [],
   pyqTaxonomy: {
     years: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015],
     prelimsGsPapers: [
@@ -426,9 +416,21 @@ const INITIAL_DB: DatabaseSchema = {
 
 class DatabaseManager {
   private data: DatabaseSchema;
+  private lastLoadedMtimeMs = 0;
 
   constructor() {
     this.data = this.loadDatabase();
+  }
+
+  private mergeWithInitial(parsed: any): DatabaseSchema {
+    return {
+      ...INITIAL_DB,
+      ...parsed,
+      homeConfig: {
+        ...INITIAL_DB.homeConfig,
+        ...(parsed?.homeConfig || {}),
+      },
+    };
   }
 
   private loadDatabase(): DatabaseSchema {
@@ -437,18 +439,21 @@ class DatabaseManager {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
 
+      // First-run migration on Hostinger: seed persistent DB_FILE from bundled data/notutorr_database.json if present
+      if (!fs.existsSync(DB_FILE) && BUNDLED_DB_FILE !== DB_FILE && fs.existsSync(BUNDLED_DB_FILE)) {
+        try {
+          fs.copyFileSync(BUNDLED_DB_FILE, DB_FILE);
+        } catch (copyErr) {
+          console.warn('⚠️ Failed to seed persistent DB from bundled snapshot:', copyErr);
+        }
+      }
+
       if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
+        const stat = fs.statSync(DB_FILE);
+        const raw = fs.readFileSync(DB_FILE, 'utf-8').replace(/^\uFEFF/, '');
         const parsed = JSON.parse(raw);
-        // Deep merge with initial to ensure all schema fields exist
-        return {
-          ...INITIAL_DB,
-          ...parsed,
-          homeConfig: {
-            ...INITIAL_DB.homeConfig,
-            ...(parsed.homeConfig || {}),
-          },
-        };
+        this.lastLoadedMtimeMs = stat.mtimeMs;
+        return this.mergeWithInitial(parsed);
       }
     } catch (err) {
       console.warn('⚠️ Warning: Failed to load existing database file, falling back to initial data.', err);
@@ -459,38 +464,60 @@ class DatabaseManager {
     return INITIAL_DB;
   }
 
+  private reloadIfChangedOnDisk(): void {
+    try {
+      if (!fs.existsSync(DB_FILE)) return;
+      const stat = fs.statSync(DB_FILE);
+      if (stat.mtimeMs > this.lastLoadedMtimeMs) {
+        const raw = fs.readFileSync(DB_FILE, 'utf-8').replace(/^\uFEFF/, '');
+        const parsed = JSON.parse(raw);
+        this.data = this.mergeWithInitial(parsed);
+        this.lastLoadedMtimeMs = stat.mtimeMs;
+      }
+    } catch {
+      // keep current in-memory data if concurrent write is in flight
+    }
+  }
+
   private persist(data: DatabaseSchema) {
     try {
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
-      fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+      const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+      fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf-8');
+      fs.renameSync(tmpFile, DB_FILE);
+      this.lastLoadedMtimeMs = fs.statSync(DB_FILE).mtimeMs;
     } catch (err) {
       console.error('❌ Failed to persist database to disk:', err);
     }
   }
 
   public async init(): Promise<void> {
-    if (isPostgresEnabled()) {
+    if (isPostgresConfigured()) {
       try {
         this.data = await loadDatabaseFromPostgres(this.data);
+        setPostgresReachable(true);
+        this.persist(this.data);
         console.log('🐘 Connected & hydrated from Supabase PostgreSQL.');
       } catch (err) {
-        console.error('⚠️ Failed to hydrate from Supabase PostgreSQL, using local fallback:', err);
+        setPostgresReachable(false);
+        console.warn('⚠️ Supabase PostgreSQL unreachable (using local JSON database fallback):', (err as any)?.message || err);
       }
     }
   }
 
   public get(): DatabaseSchema {
+    this.reloadIfChangedOnDisk();
     return this.data;
   }
 
   public update(updater: (draft: DatabaseSchema) => void): DatabaseSchema {
+    this.reloadIfChangedOnDisk();
     updater(this.data);
-    if (isPostgresEnabled()) {
+    this.persist(this.data);
+    if (isPostgresReachable()) {
       schedulePostgresSync(this.data);
-    } else {
-      this.persist(this.data);
     }
     return this.data;
   }

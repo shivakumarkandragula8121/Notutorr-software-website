@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileText,
   Calculator,
@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { PYQService, CSATQuestion } from '../../../services/pyqService';
+import { adminService } from '../../../services/adminService';
 
 interface CSATDashboardProps {
   selectedYear: number | 'all';
@@ -31,9 +32,18 @@ export const CSATDashboard: React.FC<CSATDashboardProps> = ({
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [userAnswers, setUserAnswers] = useState<Record<string, 'A' | 'B' | 'C' | 'D'>>({});
   const [expandedSolutions, setExpandedSolutions] = useState<Record<string, boolean>>({});
+  const [adminTick, setAdminTick] = useState(0);
+
+  useEffect(() => {
+    const handleUpdate = () => setAdminTick((t) => t + 1);
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
 
   const allCSATQuestions = PYQService.getCSATQuestions(selectedYear);
-  const csatTopicAnalysis = PYQService.getCSATAnalysis(selectedYear);
+  const csatCount = (topicTitle: string) =>
+    allCSATQuestions.filter((q) => q.topic === topicTitle).length;
 
   const filteredQuestions = allCSATQuestions.filter((q) => {
     if (selectedTopic !== 'all' && q.topic !== selectedTopic) return false;
@@ -95,36 +105,31 @@ export const CSATDashboard: React.FC<CSATDashboardProps> = ({
           {
             title: 'Reading Comprehension',
             icon: <FileText className="w-4 h-4 text-blue-600" />,
-            count: 27,
-            weight: '~33%',
+            count: csatCount('Reading Comprehension'),
             bg: 'bg-blue-50/60',
           },
           {
             title: 'Logical Reasoning & Analytical Ability',
             icon: <Brain className="w-4 h-4 text-purple-600" />,
-            count: 22,
-            weight: '~28%',
+            count: csatCount('Logical Reasoning & Analytical Ability'),
             bg: 'bg-purple-50/60',
           },
           {
             title: 'Quantitative Aptitude & Basic Numeracy',
             icon: <Calculator className="w-4 h-4 text-emerald-600" />,
-            count: 25,
-            weight: '~31%',
+            count: csatCount('Quantitative Aptitude & Basic Numeracy'),
             bg: 'bg-emerald-50/60',
           },
           {
             title: 'Data Interpretation',
             icon: <BarChart2 className="w-4 h-4 text-amber-600" />,
-            count: 4,
-            weight: '~5%',
+            count: csatCount('Data Interpretation'),
             bg: 'bg-amber-50/60',
           },
           {
             title: 'Decision Making & Problem Solving',
             icon: <CheckCircle2 className="w-4 h-4 text-teal-600" />,
-            count: 2,
-            weight: '~3%',
+            count: csatCount('Decision Making & Problem Solving'),
             bg: 'bg-teal-50/60',
           },
         ].map((topic) => {
@@ -146,7 +151,7 @@ export const CSATDashboard: React.FC<CSATDashboardProps> = ({
                   {topic.icon}
                 </div>
                 <span className="text-[10px] font-bold text-[#68758B]">
-                  {topic.weight}
+                  {topic.count} Qs
                 </span>
               </div>
               <div>
@@ -154,7 +159,7 @@ export const CSATDashboard: React.FC<CSATDashboardProps> = ({
                   {topic.title}
                 </h4>
                 <p className="text-[10px] text-[#68758B] mt-0.5">
-                  Avg. {topic.count} Questions
+                  {topic.count} Questions
                 </p>
               </div>
             </button>
@@ -186,7 +191,16 @@ export const CSATDashboard: React.FC<CSATDashboardProps> = ({
         </div>
 
         <div className="space-y-4">
-          {filteredQuestions.map((q) => {
+          {filteredQuestions.length === 0 ? (
+            <div className="p-8 sm:p-10 rounded-2xl border border-[#DFE7F3] bg-[#F8FAFC] text-center space-y-2">
+              <Calculator className="w-8 h-8 text-[#145BE8] mx-auto opacity-80" />
+              <h4 className="text-sm font-bold text-[#111B3A]">No CSAT Questions Uploaded Yet</h4>
+              <p className="text-xs text-[#68758B] max-w-md mx-auto">
+                CSAT questions uploaded from the Admin Panel PYQ Manager will appear here immediately.
+              </p>
+            </div>
+          ) : (
+            filteredQuestions.map((q) => {
             const userChoice = userAnswers[q.id];
             const isAnswered = Boolean(userChoice);
             const isExpanded = Boolean(expandedSolutions[q.id]);
@@ -335,7 +349,8 @@ export const CSATDashboard: React.FC<CSATDashboardProps> = ({
                 )}
               </div>
             );
-          })}
+          })
+          )}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileText,
   Calendar,
@@ -14,6 +14,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { PYQService, MainsQuestion } from '../../../services/pyqService';
+import { adminService } from '../../../services/adminService';
 
 interface MainsDashboardViewProps {
   selectedYear: number | 'all';
@@ -38,20 +39,32 @@ export const MainsDashboardView: React.FC<MainsDashboardViewProps> = ({
 }) => {
   const [selectedPaper, setSelectedPaper] = useState<MainsPaper>('All Papers');
   const [activeModelAnswer, setActiveModelAnswer] = useState<MainsQuestion | null>(null);
+  const [adminTick, setAdminTick] = useState(0);
 
-  const mainsQuestions = PYQService.getMainsQuestions({
-    year: selectedYear,
-    paper: selectedPaper === 'All Papers' ? 'all' : selectedPaper,
-  });
+  useEffect(() => {
+    const handleUpdate = () => setAdminTick((t) => t + 1);
+    window.addEventListener('notutorr:admin_updated', handleUpdate);
+    void adminService.syncFromBackend();
+    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+  }, []);
+
+  const allMainsQuestions = PYQService.getMainsQuestions({ year: selectedYear, paper: 'all' });
+  const mainsQuestions =
+    selectedPaper === 'All Papers'
+      ? allMainsQuestions
+      : PYQService.getMainsQuestions({ year: selectedYear, paper: selectedPaper });
+
+  const countForPaper = (paperName: string) =>
+    allMainsQuestions.filter((q) => q.paper.toLowerCase().includes(paperName.toLowerCase())).length;
 
   const papersList: { id: MainsPaper; name: string; syllabus: string; count: number }[] = [
-    { id: 'GS Paper I', name: 'GS Paper I', syllabus: 'Indian Heritage, History & Geography of the World and Society', count: 20 },
-    { id: 'GS Paper II', name: 'GS Paper II', syllabus: 'Governance, Constitution, Polity, Social Justice and IR', count: 20 },
-    { id: 'GS Paper III', name: 'GS Paper III', syllabus: 'Technology, Economic Development, Biodiversity, Security & DM', count: 20 },
-    { id: 'GS Paper IV', name: 'GS Paper IV', syllabus: 'Ethics, Integrity, Aptitude and Case Studies', count: 19 },
-    { id: 'Essay', name: 'Essay', syllabus: 'Section A & Section B Philosophical & Governance Themes', count: 8 },
-    { id: 'Languages', name: 'Languages', syllabus: 'Compulsory English & Scheduled Indian Languages', count: 10 },
-    { id: 'Optional Subjects', name: 'Optional Subjects', syllabus: 'Paper I & Paper II Discipline Specific', count: 32 },
+    { id: 'GS Paper I', name: 'GS Paper I', syllabus: 'Indian Heritage, History & Geography of the World and Society', count: countForPaper('GS Paper I') },
+    { id: 'GS Paper II', name: 'GS Paper II', syllabus: 'Governance, Constitution, Polity, Social Justice and IR', count: countForPaper('GS Paper II') },
+    { id: 'GS Paper III', name: 'GS Paper III', syllabus: 'Technology, Economic Development, Biodiversity, Security & DM', count: countForPaper('GS Paper III') },
+    { id: 'GS Paper IV', name: 'GS Paper IV', syllabus: 'Ethics, Integrity, Aptitude and Case Studies', count: countForPaper('GS Paper IV') },
+    { id: 'Essay', name: 'Essay', syllabus: 'Section A & Section B Philosophical & Governance Themes', count: countForPaper('Essay') },
+    { id: 'Languages', name: 'Languages', syllabus: 'Compulsory English & Scheduled Indian Languages', count: countForPaper('Languages') },
+    { id: 'Optional Subjects', name: 'Optional Subjects', syllabus: 'Paper I & Paper II Discipline Specific', count: countForPaper('Optional') },
   ];
 
   return (
@@ -164,7 +177,16 @@ export const MainsDashboardView: React.FC<MainsDashboardViewProps> = ({
         </div>
 
         <div className="space-y-4">
-          {mainsQuestions.map((q) => (
+          {mainsQuestions.length === 0 ? (
+            <div className="p-8 sm:p-10 rounded-2xl border border-[#DFE7F3] bg-[#F8FAFC] text-center space-y-2">
+              <FileText className="w-8 h-8 text-[#145BE8] mx-auto opacity-80" />
+              <h4 className="text-sm font-bold text-[#111B3A]">No Mains Questions Uploaded Yet</h4>
+              <p className="text-xs text-[#68758B] max-w-md mx-auto">
+                Mains questions uploaded from the Admin Panel PYQ Manager will appear here immediately.
+              </p>
+            </div>
+          ) : (
+            mainsQuestions.map((q) => (
             <div
               key={q.id}
               className="p-5 rounded-2xl border border-[#DFE7F3] bg-white hover:border-[#145BE8]/40 shadow-2xs space-y-4"
@@ -209,7 +231,8 @@ export const MainsDashboardView: React.FC<MainsDashboardViewProps> = ({
                 </button>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
       </div>
 

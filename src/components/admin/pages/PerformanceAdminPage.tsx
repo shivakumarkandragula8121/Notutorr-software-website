@@ -1,22 +1,45 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { adminService } from '../../../services/adminService';
+
+const DEFAULT_BENCHMARKS = {
+  prelimsGeneralCutoff: 88.5,
+  prelimsObcCutoff: 87.0,
+  prelimsScCutoff: 78.5,
+  csatQualifyingScore: 66.7,
+  mainsQualifyingTarget: 745,
+  isLeaderboardPublic: true,
+  anonymizeAspirantRanks: true,
+};
 
 export const PerformanceAdminPage: React.FC = () => {
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
 
-  const [benchmarks, setBenchmarks] = useState({
-    prelimsGeneralCutoff: 88.5,
-    prelimsObcCutoff: 87.0,
-    prelimsScCutoff: 78.5,
-    csatQualifyingScore: 66.7,
-    mainsQualifyingTarget: 745,
-    isLeaderboardPublic: true,
-    anonymizeAspirantRanks: true,
+  const [benchmarks, setBenchmarks] = useState(() => {
+    const saved = (adminService.getConfig() as any)?.performanceBenchmarks;
+    return saved ? { ...DEFAULT_BENCHMARKS, ...saved } : DEFAULT_BENCHMARKS;
   });
+
+  useEffect(() => {
+    const sync = () => {
+      const saved = (adminService.getConfig() as any)?.performanceBenchmarks;
+      if (saved) setBenchmarks({ ...DEFAULT_BENCHMARKS, ...saved });
+    };
+    window.addEventListener('notutorr:admin_updated', sync);
+    return () => window.removeEventListener('notutorr:admin_updated', sync);
+  }, []);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    setSaveStatus('Performance benchmarks and leaderboard rules updated live!');
-    setTimeout(() => setSaveStatus(null), 3000);
+    const cfg = adminService.getConfig() as any;
+    cfg.performanceBenchmarks = benchmarks;
+    adminService.saveConfig(cfg);
+    setJustSaved(true);
+    setSaveStatus('Performance benchmarks and leaderboard rules saved to server!');
+    setTimeout(() => {
+      setSaveStatus(null);
+      setJustSaved(false);
+    }, 3000);
   };
 
   return (
@@ -38,12 +61,14 @@ export const PerformanceAdminPage: React.FC = () => {
 
         <button
           onClick={handleSave}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0052CC] hover:bg-[#0747A6] text-white text-[13px] font-medium rounded-lg shadow-sm transition-all self-start md:self-auto"
+          className={`inline-flex items-center gap-2 px-5 py-2.5 text-white text-[13px] font-medium rounded-lg shadow-sm transition-all self-start md:self-auto cursor-pointer ${
+            justSaved ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#0052CC] hover:bg-[#0747A6]'
+          }`}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
-          Publish Benchmarks
+          {justSaved ? 'Saved ✓' : 'Publish Benchmarks'}
         </button>
       </div>
 

@@ -43,7 +43,14 @@ export interface CurrentAffairsWordDocument {
   keyHighlights: string[];
   detailedAnalysis: CurrentAffairsAnalysisSection[];
   prelimsPointers: CurrentAffairsPrelimsPointer[];
-  mainsPracticeQuestion: CurrentAffairsMainsQuestion;
+  prelimsMcq?: {
+    question: string;
+    options: string[];
+    correctAnswer: string;
+    explanation: string;
+  };
+  mainsPracticeQuestion?: CurrentAffairsMainsQuestion;
+  imageLinks?: Array<{ url: string; caption?: string }>;
   sourcesAttribution: string;
 }
 

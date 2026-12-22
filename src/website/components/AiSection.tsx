@@ -1,144 +1,171 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
-import { Sparkles, MessageSquare, BookOpen, Scale, ArrowRight, ShieldCheck } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Sparkles, Scale, BookOpen, ArrowRight } from 'lucide-react';
 
 interface AiSectionProps {
   onNavigate: (path: string) => void;
   onLaunchApp: () => void;
 }
 
-export const AiSection: React.FC<AiSectionProps> = ({
-  onNavigate,
-  onLaunchApp,
-}) => {
+export const AiSection: React.FC<AiSectionProps> = ({ onNavigate, onLaunchApp }) => {
   return (
-    <section className="py-20 lg:py-28 bg-[#0B1728] text-white select-none relative overflow-hidden">
-      {/* Subtle Glow Accents */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#1677F8]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#008C95]/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section className="py-24 sm:py-32 bg-white border-y border-[#ECEAE3] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Pedagogical Framing */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#172536] border border-[#293A52] text-xs font-mono text-[#3294FF]">
+          {/* Left: Professor Hoot Mascot & Pedagogical Framing */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-5 space-y-6"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-50 border border-violet-200 text-xs font-mono-code font-bold text-[#6D28D9]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>SPECIALIZED MENTORSHIP ENGINE</span>
+              <span>24/7 AI PROFESSOR</span>
             </div>
 
-            <h2 className="font-figtree font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight">
-              An AI Professor trained exclusively on the civil services syllabus.
+            <h2 className="font-editorial font-semibold text-3xl sm:text-5xl text-[#0B1728] tracking-tight leading-[1.1]">
+              Meet Professor Hoot—trained exclusively on the{' '}
+              <span className="text-grad-ai">UPSC rubric.</span>
             </h2>
 
-            <p className="text-base text-slate-400 font-inter leading-relaxed">
-              General AI models hallucinate or write fluffy marketing prose. Notutorr’s AI Professor is conditioned strictly on official UPSC syllabus parameters, standard NCERT foundations, and actual Mains answer scoring guidelines.
+            <p className="text-base text-[#526072] leading-relaxed">
+              Generic AI chatbots hallucinate or write fluffy prose. Notutorr’s AI Professor is conditioned strictly on UPSC CSE syllabus parameters, NCERT foundations, and examiner scoring guidelines.
             </p>
 
-            <div className="space-y-4 pt-2">
-              <div className="p-4 rounded-xl bg-[#141B26] border border-[#293A52] space-y-1">
-                <div className="flex items-center gap-2 text-xs font-bold text-white">
-                  <Scale className="w-4 h-4 text-[#3294FF]" />
+            {/* Mascot Card */}
+            <div className="p-4 rounded-2xl bg-[#FCFBF8] border border-[#E7E5DF] flex items-center gap-4">
+              <img
+                src={getAssetUrl('/assets/website/opt/professor-hoot-hero.webp')}
+                alt="Professor Hoot Mascot"
+                loading="lazy"
+                decoding="async"
+                width={96}
+                height={96}
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-[#E7E5DF] shrink-0 animate-float-slow"
+              />
+              <div className="space-y-1">
+                <div className="font-hand text-xl text-[#6D28D9]">“Ask. Structure. Master.”</div>
+                <div className="text-xs sm:text-sm font-bold text-[#0B1728]">
+                  Instant Doubt Breakdown & Mains Evaluation
+                </div>
+                <p className="text-xs text-[#526072]">
+                  Flags missing constitutional articles, Supreme Court precedents, and 2nd ARC insights.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="p-4 rounded-2xl bg-[#F5F3EE] border border-[#E7E5DF] space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0B1728]">
+                  <Scale className="w-4 h-4 text-[#6D28D9]" />
                   <span>Constitutional & Statutory Precision</span>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Instantly provides article numbers, landmark Supreme Court cases (e.g. Kesavananda Bharati, Puttaswamy), and statutory backing.
+                <p className="text-xs text-[#526072]">
+                  Cites exact Article numbers and landmark judgments like Kesavananda Bharati & Puttaswamy.
                 </p>
               </div>
-
-              <div className="p-4 rounded-xl bg-[#141B26] border border-[#293A52] space-y-1">
-                <div className="flex items-center gap-2 text-xs font-bold text-white">
-                  <BookOpen className="w-4 h-4 text-[#3294FF]" />
-                  <span>Mains Answer Architecture</span>
+              <div className="p-4 rounded-2xl bg-[#F5F3EE] border border-[#E7E5DF] space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0B1728]">
+                  <BookOpen className="w-4 h-4 text-[#007F88]" />
+                  <span>10 & 15-Mark Answer Architecture</span>
                 </div>
-                <p className="text-xs text-slate-400">
-                  Breaks any 15-mark question into a crisp 30-word introduction, multi-dimensional body points (political, social, economic, ethical), and a forward-looking conclusion.
+                <p className="text-xs text-[#526072]">
+                  Structures crisp 30-word introductions, multi-dimensional body dimensions, and forward-looking conclusions.
                 </p>
               </div>
             </div>
 
-            <div className="pt-2 flex items-center gap-4">
+            <div className="pt-1 flex flex-wrap items-center gap-3">
               <button
-                onClick={() => onNavigate('/download')}
-                className="px-5 py-2.5 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-md shadow-blue-500/20"
+                type="button"
+                onClick={onLaunchApp}
+                className="nt-btn-primary px-6 py-3 text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
               >
-                <span>Download Notutorr Desktop</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Ask Professor Hoot</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/features#ai-tutor')}
+                className="px-5 py-3 rounded-full border border-[#D8D4CB] bg-white hover:bg-[#F5F3EE] text-xs sm:text-sm font-bold text-[#0B1728] cursor-pointer"
+              >
+                See AI Capabilities
               </button>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Column: Simulated Chat Conversation Interface */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#293A52] bg-[#141B26] shadow-2xl p-5 sm:p-7 space-y-5">
-              {/* Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-[#293A52]">
+          {/* Right: Clean Light-Editorial Chat Blueprint */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-7"
+          >
+            <div className="rounded-3xl border border-[#E7E5DF] bg-[#FCFBF8] shadow-xl p-5 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E7E5DF]">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#1677F8] flex items-center justify-center text-white font-bold text-sm shadow-xs">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
+                  <img
+                    src={getAssetUrl('/assets/website/opt/professor-hoot-hero.webp')}
+                    alt="Professor Hoot"
+                    loading="lazy"
+                    decoding="async"
+                    width={40}
+                    height={40}
+                    className="w-10 h-10 rounded-full object-cover border border-[#E7E5DF]"
+                  />
                   <div>
-                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <span>Professor Hoot · UPSC CSE Mentor</span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <div className="text-sm font-bold text-[#0B1728] flex items-center gap-2">
+                      <span>Professor Hoot · UPSC Mentor</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     </div>
-                    <div className="text-[11px] text-slate-400 font-mono">
-                      Specialization: GS Papers 1–4, Essay & Answer Structuring
+                    <div className="text-[11px] font-mono-code text-[#64748B]">
+                      GS Papers 1–4 · Essay · Ethics · Optional Rubrics
                     </div>
                   </div>
                 </div>
-
-                <span className="text-[10px] font-mono bg-[#172235] text-[#3294FF] px-2 py-0.5 rounded border border-[#293A52]">
-                  Context: GS-2 Polity
+                <span className="px-2.5 py-1 rounded-full bg-violet-50 border border-violet-200 text-[11px] font-mono-code font-bold text-[#6D28D9]">
+                  GS-2 Polity
                 </span>
               </div>
 
-              {/* Aspirant Prompt Bubble */}
-              <div className="flex items-start gap-3 justify-end">
-                <div className="max-w-md bg-[#1B293D] border border-[#293A52] rounded-2xl rounded-tr-xs p-3.5 text-xs text-white leading-relaxed">
-                  "How should I structure an answer comparing the pardoning power of the President (Article 72) with that of the Governor (Article 161)?"
+              <div className="flex justify-end">
+                <div className="max-w-md bg-[#0B1728] text-white rounded-2xl rounded-tr-xs px-4 py-3 text-xs sm:text-sm leading-relaxed shadow-sm">
+                  “How should I structure an answer comparing the pardoning power of the President (Article 72) and the Governor (Article 161)?”
                 </div>
               </div>
 
-              {/* AI Professor Response Bubble */}
-              <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-full bg-[#1677F8]/20 border border-[#1677F8]/30 flex items-center justify-center shrink-0 text-[#3294FF] text-xs font-bold">
-                  AI
+              <div className="p-5 rounded-2xl bg-white border border-[#E7E5DF] space-y-3 text-xs sm:text-sm text-[#334155] leading-relaxed">
+                <div className="flex items-center justify-between text-xs font-bold text-[#007F88]">
+                  <span>UPSC Answer Blueprint (10 Marks · 150 Words)</span>
+                  <span className="font-mono-code text-[11px] text-[#64748B]">Mains Standard</span>
                 </div>
-                <div className="max-w-xl bg-[#101319] border border-[#293A52] rounded-2xl rounded-tl-xs p-4 text-xs text-slate-300 space-y-2.5 leading-relaxed font-inter">
-                  <div className="font-bold text-[#00C4D0] flex items-center justify-between">
-                    <span>UPSC Answer Blueprint (10 Marks / 150 Words)</span>
-                    <span className="text-[10px] font-mono text-slate-500">Mains Standard</span>
-                  </div>
-
-                  <p>
-                    <strong className="text-white">1. Introduction (25 words):</strong> Define executive clemency under Articles 72 & 161. Note that it is not an act of grace but an executive constitutional safeguard against judicial error (<em>Kehar Singh Case</em>).
-                  </p>
-
-                  <div className="p-2.5 rounded-lg bg-[#172235] border border-[#293A52] space-y-1">
-                    <div className="font-semibold text-white">2. Core Comparison Matrix:</div>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-300">
-                      <li><strong>Court-Martial:</strong> President alone possesses power regarding armed forces court-martial sentences; Governor has none.</li>
-                      <li><strong>Death Sentence:</strong> President can pardon, reprieve, or commute death penalties. Governor can suspend/remit/commute, but cannot pardon death sentences (subject to statutory CrPC provisions).</li>
-                      <li><strong>Territorial Scope:</strong> President covers Union laws; Governor is confined to State executive sphere.</li>
-                    </ul>
-                  </div>
-
-                  <p>
-                    <strong className="text-white">3. Judicial Review & Conclusion (25 words):</strong> Cite <em>Epuru Sudhakar (2006)</em>: clemency is subject to limited judicial review on grounds of arbitrariness, mala fide, or non-application of mind. Conclude that both authorities act strictly on ministerial council advice.
-                  </p>
-
-                  <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-slate-400 border-t border-[#293A52]">
-                    <span>✓ Ready to save directly to GS-2 Binder</span>
-                    <button
-                      onClick={() => onNavigate('/download')}
-                      className="text-[#3294FF] hover:underline cursor-pointer font-bold"
-                    >
-                      Save to Notebook →
-                    </button>
-                  </div>
+                <p>
+                  <strong className="text-[#0B1728]">1. Introduction (25 words):</strong> Executive clemency under Articles 72 &amp; 161 acts as a constitutional safeguard against judicial error (<em>Kehar Singh Case</em>).
+                </p>
+                <div className="p-3.5 rounded-xl bg-[#F5F3EE] border border-[#E7E5DF] space-y-1.5 text-xs">
+                  <div className="font-bold text-[#0B1728]">2. Core Comparison Matrix:</div>
+                  <ul className="list-disc pl-4 space-y-1 text-[#475569]">
+                    <li>
+                      <strong>Court-Martial:</strong> President covers armed forces court-martial sentences; Governor has none.
+                    </li>
+                    <li>
+                      <strong>Death Sentence:</strong> President can pardon death penalties; Governor can suspend, remit, or commute, but cannot pardon death sentences.
+                    </li>
+                    <li>
+                      <strong>Scope:</strong> Union executive domain vs. State executive sphere.
+                    </li>
+                  </ul>
                 </div>
+                <p className="text-xs">
+                  <strong className="text-[#0B1728]">3. Judicial Review &amp; Conclusion:</strong> Cite <em>Epuru Sudhakar (2006)</em>—subject to limited judicial review for arbitrariness, exercised strictly on ministerial advice.
+                </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

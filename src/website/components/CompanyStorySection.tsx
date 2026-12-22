@@ -1,82 +1,98 @@
+import { getAssetUrl } from '../utils/assetUrl';
 import React from 'react';
-import { Compass, Cpu, Feather, Terminal } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Compass, Laptop, Sparkles, Shield } from 'lucide-react';
+import { INVESTOR_METRICS } from '../data/websiteContent';
 
 export const CompanyStorySection: React.FC = () => {
   return (
-    <section className="py-24 bg-[#080C13] border-t border-[#1F2C3F] relative">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-          {/* Left Column: Editorial Narrative */}
-          <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#008C95]/10 border border-[#008C95]/30 text-[#38BDF8] text-xs font-semibold tracking-wider uppercase mb-5">
-              <Compass className="w-3.5 h-3.5" />
-              The Notutorr Story
+    <section className="py-16 sm:py-24 bg-[#FCFBF8]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        {/* Top Vision + Himalayan Sanctuary Artwork */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6">
+            <div className="relative rounded-2xl overflow-hidden border border-[#E7E5DF] shadow-md bg-white">
+              <img
+                src={getAssetUrl('/assets/website/opt/notutorr-sanctuary.webp')}
+                alt="Notutorr Study Environment"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto object-cover"
+              />
+              <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-[#E7E5DF] rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-xs">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-teal-50 text-[#007F88] flex items-center justify-center shrink-0">
+                    <Compass className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-[#0B1728]">Designed for Deep Focus</div>
+                    <div className="text-[11px] text-[#526072]">Built for 8-hour study days without clutter</div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold font-figtree text-[#F4F7FC] tracking-tight leading-tight mb-6">
-              Why we built desktop software instead of another website.
+          </div>
+
+          <div className="lg:col-span-6 space-y-5">
+            <div className="text-xs font-mono-code font-bold uppercase tracking-wider text-[#007F88]">
+              Our Approach
+            </div>
+
+            <h2 className="font-editorial font-semibold text-3xl sm:text-4xl lg:text-5xl text-[#0B1728] tracking-tight leading-[1.12]">
+              Why we built desktop software instead of another noisy website.
             </h2>
-            <div className="space-y-4 text-base text-[#A6B1C2] leading-relaxed">
-              <p>
-                The Union Public Service Commission civil services examination demands hundreds of hours of intense synthesis, critical reflection, and multi-disciplinary answer drafting. Yet modern preparation is trapped in a maze of algorithmic feeds, endless Telegram group forwards, and clunky web portals.
-              </p>
-              <p>
-                Every notification, recommended video, and open browser tab fractures an aspirant’s focus. We believed that India's future administrators deserve a sanctuary — a dedicated, beautiful, offline-capable desktop operating space built strictly for study.
-              </p>
-              <p>
-                Notutorr combines the structured discipline of Notutorr binders, the depth of 15 years of categorized past questions, the daily rigor of national newspaper editorials, and a 24/7 AI mentor tuned specifically to the UPSC syllabus.
-              </p>
-            </div>
 
-            <div className="mt-8 pt-8 border-t border-[#1F2C3F] grid grid-cols-2 gap-6">
-              <div>
-                <div className="text-2xl font-bold font-figtree text-[#F4F7FC]">Built for Depth</div>
-                <p className="text-xs text-[#778397] mt-1">Zero advertisements, zero distractions, zero algorithmic engagement loops.</p>
-              </div>
-              <div>
-                <div className="text-2xl font-bold font-figtree text-[#008C95]">Developed in India</div>
-                <p className="text-xs text-[#778397] mt-1">Tailored expressly to the rigorous demands of civil services scholars.</p>
-              </div>
+            <p className="text-base text-[#526072] leading-relaxed">
+              Every year, lakhs of civil services aspirants juggle browser tabs, cluttered Telegram PDFs, and ad-heavy video apps. Pairing an offline-first desktop app with Web Study Space gives you a fast, reliable desk that stays focused on revision.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 pt-1">
+              {INVESTOR_METRICS.map((m, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E7E5DF] shadow-xs"
+                >
+                  <div className={`font-display font-extrabold text-2xl sm:text-3xl ${m.accent}`}>
+                    {m.value}
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-[#0B1728] mt-1">{m.label}</div>
+                  <div className="text-[11px] text-[#526072] mt-1 leading-snug">{m.detail}</div>
+                </div>
+              ))}
             </div>
           </div>
+        </div>
 
-          {/* Right Column: Architectural Principles Cards */}
-          <div className="space-y-4">
-            <div className="bg-[#101319] border border-[#1F2C3F] p-6 rounded-2xl">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-[#1677F8]/20 flex items-center justify-center text-[#38BDF8]">
-                  <Feather className="w-4 h-4" />
-                </div>
-                <h4 className="text-sm font-semibold text-[#F4F7FC]">Distraction-Free Desktop Architecture</h4>
+        {/* 3 Core Architectural Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: <Laptop className="w-5 h-5 text-[#1677F8]" />,
+              title: 'Fast Desktop Workspace',
+              desc: 'Opens in under 1.2 seconds offline—no ad-tech, no popups, and no browser tab overload.',
+            },
+            {
+              icon: <Sparkles className="w-5 h-5 text-[#6D28D9]" />,
+              title: 'UPSC-Conditioned AI',
+              desc: 'Trained to structure 10/15-mark Mains answers around constitutional articles and standard texts.',
+            },
+            {
+              icon: <Shield className="w-5 h-5 text-[#007F88]" />,
+              title: 'Your Notes Stay Local',
+              desc: 'Local SQLite and Markdown storage keeps your notes fast, private, and exportable anytime.',
+            },
+          ].map((card, i) => (
+            <div
+              key={i}
+              className="p-6 rounded-2xl bg-white border border-[#E7E5DF] shadow-xs space-y-3"
+            >
+              <div className="w-11 h-11 rounded-xl bg-[#F5F3EE] border border-[#E7E5DF] flex items-center justify-center">
+                {card.icon}
               </div>
-              <p className="text-xs text-[#A6B1C2] leading-relaxed">
-                By packaging Notutorr as a native desktop application, you can disconnect Wi-Fi and study in complete isolation. Your notes, past papers, and study schedules remain 100% accessible offline.
-              </p>
+              <h3 className="font-display font-bold text-lg text-[#0B1728]">{card.title}</h3>
+              <p className="text-xs sm:text-sm text-[#526072] leading-relaxed">{card.desc}</p>
             </div>
-
-            <div className="bg-[#101319] border border-[#1F2C3F] p-6 rounded-2xl">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-[#008C95]/20 flex items-center justify-center text-[#38BDF8]">
-                  <Cpu className="w-4 h-4" />
-                </div>
-                <h4 className="text-sm font-semibold text-[#F4F7FC]">Pedagogical AI, Not Generic Chat</h4>
-              </div>
-              <p className="text-xs text-[#A6B1C2] leading-relaxed">
-                Our AI Professor doesn’t just output random text. It evaluates answers against UPSC marking standards, structures essays into Introduction-Body-Conclusion format, and recommends constitutional articles.
-              </p>
-            </div>
-
-            <div className="bg-[#101319] border border-[#1F2C3F] p-6 rounded-2xl">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-[#3294FF]/20 flex items-center justify-center text-[#3294FF]">
-                  <Terminal className="w-4 h-4" />
-                </div>
-                <h4 className="text-sm font-semibold text-[#F4F7FC]">Privacy & Data Sovereignty</h4>
-              </div>
-              <p className="text-xs text-[#A6B1C2] leading-relaxed">
-                Your notes, journals, test scores, and candid self-reflections are stored locally in your own application directory. Your thoughts remain private to you.
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

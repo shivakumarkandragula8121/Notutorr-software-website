@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Trophy,
   CalendarCheck2,
+  Library,
 } from 'lucide-react';
 import { TodayTask } from '../../types';
 import { STUDY_PLAN_BANNER, STUDY_PLAN_BANNER_PUBLIC } from '../../assets';
@@ -16,18 +17,21 @@ import { adminService } from '../../services/adminService';
 import { UPSCNotificationsView } from './study-plan/UPSCNotificationsView';
 import { UPSCSyllabusView } from './study-plan/UPSCSyllabusView';
 import { UPSCStrategyView } from './study-plan/UPSCStrategyView';
-import { NotutorrPlanView } from './study-plan/NotutorrPlanView';
 import { MyPlanView } from './study-plan/MyPlanView';
 import { UPSCToppersView } from './study-plan/UPSCToppersView';
+import { UPSCDownloadsView } from './study-plan/UPSCDownloadsView';
+import { ExamSyllabusView } from './study-plan/ExamSyllabusView';
 import { NotutorrWatermarkFooter } from '../layout/NotutorrWatermarkFooter';
+import { useExam } from '../../context/ExamContext';
+import { isCoreStateExam } from '../../types/examination';
 
 export type StudyPlanRoute =
   | 'upsc-notifications'
   | 'upsc-syllabus'
   | 'upsc-strategy'
-  | 'notutorr-plan'
   | 'my-plan'
-  | 'upsc-toppers';
+  | 'upsc-toppers'
+  | 'upsc-downloads';
 
 interface StudyPlanNavItem {
   id: StudyPlanRoute;
@@ -61,18 +65,11 @@ const studyPlanNavItems: StudyPlanNavItem[] = [
     iconColor: 'text-amber-600',
   },
   {
-    id: 'notutorr-plan',
+    id: 'my-plan',
     name: 'Notutorr Plan',
     icon: Compass,
     iconBg: 'bg-indigo-100',
     iconColor: 'text-indigo-600',
-  },
-  {
-    id: 'my-plan',
-    name: 'My Plan',
-    icon: CalendarDays,
-    iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-600',
   },
   {
     id: 'upsc-toppers',
@@ -80,6 +77,13 @@ const studyPlanNavItems: StudyPlanNavItem[] = [
     icon: Trophy,
     iconBg: 'bg-amber-100',
     iconColor: 'text-amber-600',
+  },
+  {
+    id: 'upsc-downloads',
+    name: 'Digital Library',
+    icon: Library,
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-700',
   },
 ];
 
@@ -92,7 +96,18 @@ interface StudyPlanViewProps {
 }
 
 export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = null }) => {
-  const [activeRoute, setActiveRoute] = useState<StudyPlanRoute | null>(initialRoute);
+  const { activeExam, activeMeta, prepMode, secondaryExam } = useExam();
+  const [activeRoute, setActiveRoute] = useState<StudyPlanRoute | null>(() => {
+    if (initialRoute) return initialRoute;
+    try {
+      const pending = localStorage.getItem('notutorr_study_plan_initial_route') as StudyPlanRoute | null;
+      if (pending) {
+        localStorage.removeItem('notutorr_study_plan_initial_route');
+        return pending;
+      }
+    } catch {}
+    return null;
+  });
   const [bannerUrl, setBannerUrl] = useState<string>(() => {
     try {
       return adminService.getConfig().studyPlan.bannerUrl || STUDY_PLAN_BANNER;
@@ -115,29 +130,33 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
     setActiveRoute(null);
   };
 
-  // Render individual sub-module routes if selected
-  if (activeRoute === 'upsc-notifications') {
-    return <UPSCNotificationsView onBack={handleBackToLanding} />;
-  }
-  if (activeRoute === 'upsc-syllabus') {
-    return <UPSCSyllabusView onBack={handleBackToLanding} />;
-  }
-  if (activeRoute === 'upsc-strategy') {
-    return <UPSCStrategyView onBack={handleBackToLanding} />;
-  }
-  if (activeRoute === 'notutorr-plan') {
-    return <NotutorrPlanView onBack={handleBackToLanding} />;
-  }
-  if (activeRoute === 'my-plan') {
-    return <MyPlanView onBack={handleBackToLanding} />;
-  }
-  if (activeRoute === 'upsc-toppers') {
-    return <UPSCToppersView onBack={handleBackToLanding} />;
-  }
+  const renderSubRoute = () => {
+    if (activeRoute === 'upsc-notifications') return <UPSCNotificationsView onBack={handleBackToLanding} />;
+    if (activeRoute === 'upsc-syllabus') {
+      if (isCoreStateExam(activeExam)) {
+        return <ExamSyllabusView examId={activeExam} onBack={handleBackToLanding} />;
+      }
+      return <UPSCSyllabusView onBack={handleBackToLanding} />;
+    }
+    if (activeRoute === 'upsc-strategy') return <UPSCStrategyView onBack={handleBackToLanding} />;
+    if (activeRoute === 'my-plan') return <MyPlanView onBack={handleBackToLanding} />;
+    if (activeRoute === 'upsc-toppers') return <UPSCToppersView onBack={handleBackToLanding} />;
+    if (activeRoute === 'upsc-downloads') return <UPSCDownloadsView onBack={handleBackToLanding} />;
+    return null;
+  };
 
-  // Default: Study Plan Landing Page
+  const getExamNavTitle = (item: StudyPlanNavItem): string => {
+    if (activeExam === 'UPSC_CSE') return item.name;
+    const code = activeMeta.code;
+    if (item.id === 'upsc-notifications') return `${code} Notifications`;
+    if (item.id === 'upsc-syllabus') return `${code} Syllabus`;
+    if (item.id === 'upsc-strategy') return `${code} Strategy`;
+    if (item.id === 'upsc-toppers') return `${code} Toppers`;
+    return item.name;
+  };
+
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-transparent">
       {/* 1. COMPACT TOP ATTACHED HERO BANNER (REDUCED SLEEK HEIGHT) */}
       <section
         aria-label="Study Plan Header Banner"
@@ -160,7 +179,12 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#141B26]/90 backdrop-blur-md shadow-sm text-[#3294FF] text-[11px] font-bold mb-2 border border-[#293A52]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             <CalendarCheck2 className="w-3 h-3 text-[#3294FF]" />
-            <span>UPSC CSE 2027 · Master Blueprint</span>
+            <span>
+              {activeExam === 'UPSC_CSE'
+                ? 'UPSC CSE 2027 · Master Blueprint'
+                : `${activeMeta.headerBadge} · Master Blueprint`}
+              {prepMode === 'combined' && secondaryExam ? ` (Combined)` : ''}
+            </span>
           </div>
 
           <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-black text-[#F4F7FC] drop-shadow-md tracking-tight">
@@ -173,37 +197,51 @@ export const StudyPlanView: React.FC<StudyPlanViewProps> = ({ initialRoute = nul
         </div>
       </section>
 
-      {/* 2. SIX NAVIGATION BUTTONS (COMPACT, PROFESSIONAL, MORE WHITE SPACE) */}
-      <section
-        aria-label="Study Plan Navigation Modules"
-        className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 lg:pt-12 pb-6 flex-1 flex flex-col justify-start"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {studyPlanNavItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveRoute(item.id)}
-                className="group flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-[14px] bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#3294FF]/60 hover:bg-[#1B293D] hover:scale-[1.015] active:scale-[0.98] transition-all duration-200 cursor-pointer text-left"
-              >
-                <div
-                  className="w-9 h-9 rounded-xl bg-[#141B26] border border-[#293A52] text-[#3294FF] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 group-hover:border-[#1677F8] transition-all duration-200"
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
-                <span className="text-xs sm:text-sm font-bold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors tracking-tight">
-                  {item.name}
-                </span>
-              </button>
-            );
-          })}
+      {activeRoute ? (
+        <div className="w-full flex-1 flex flex-col items-center">
+          {renderSubRoute()}
         </div>
-      </section>
+      ) : (
+        <>
+          {/* 2. SIX NAVIGATION BUTTONS (COMPACT, PROFESSIONAL, MORE WHITE SPACE) */}
+          <section
+            aria-label="Study Plan Navigation Modules"
+            className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 lg:pt-12 pb-6 flex-1 flex flex-col justify-start"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {studyPlanNavItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveRoute(item.id)}
+                    className="group flex items-center gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-[14px] bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#3294FF]/60 hover:bg-[#1B293D] hover:scale-[1.015] active:scale-[0.98] transition-all duration-200 cursor-pointer text-left"
+                  >
+                    <div
+                      className="w-9 h-9 rounded-xl bg-[#141B26] border border-[#293A52] text-[#3294FF] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 group-hover:border-[#1677F8] transition-all duration-200"
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors tracking-tight">
+                      {getExamNavTitle(item)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-      {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
-      <NotutorrWatermarkFooter text="Notutorr IAS Academy · CSE 2027 Master Blueprint Ecosystem" />
+          {/* 3. NOTUTORR ACADEMY WATERMARK FOOTER */}
+          <NotutorrWatermarkFooter
+            text={
+              activeExam === 'UPSC_CSE'
+                ? 'Notutorr IAS Academy · CSE 2027 Master Blueprint Ecosystem'
+                : `Notutorr Academy · ${activeMeta.name} Master Blueprint Ecosystem`
+            }
+          />
+        </>
+      )}
     </div>
   );
 };

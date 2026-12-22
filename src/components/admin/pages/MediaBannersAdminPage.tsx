@@ -29,7 +29,7 @@ const BANNER_DEFINITIONS: BannerDefinition[] = [
     description: 'The primary master visual welcoming students every morning with greeting and quotes.',
     defaultAsset: HOME_BANNER_1920X800,
     presets: [
-      { label: 'Notion Minimal Workspace (Default)', url: HOME_BANNER_1920X800 },
+      { label: 'Notutorr Minimal Workspace (Default)', url: HOME_BANNER_1920X800 },
       { label: 'Academic Classical Desk', url: STUDY_PLAN_BANNER },
       { label: 'Modern Digital Library', url: LEARNING_SPACE_BANNER },
       {

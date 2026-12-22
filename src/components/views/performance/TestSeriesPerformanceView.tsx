@@ -15,12 +15,14 @@ import { TEST_SERIES_PERFORMANCE_STATS, downloadPerformanceReportPDF } from '../
 import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../../assets';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { ReportPeriod } from '../../../types/performance';
+import { useExam } from '../../../context/ExamContext';
 
 interface TestSeriesPerformanceViewProps {
   onBack: () => void;
 }
 
 export const TestSeriesPerformanceView: React.FC<TestSeriesPerformanceViewProps> = ({ onBack }) => {
+  const { activeMeta } = useExam();
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const stats = TEST_SERIES_PERFORMANCE_STATS;
 
@@ -30,7 +32,7 @@ export const TestSeriesPerformanceView: React.FC<TestSeriesPerformanceViewProps>
   };
 
   return (
-    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#FBFBFA]">
+    <div className="w-full min-h-full flex flex-col items-center select-none animate-in fade-in duration-200 bg-[#080C13]">
       {/* 1. TOP ATTACHED HERO BANNER */}
       <section
         aria-label="Test Series Performance Banner"
@@ -71,7 +73,7 @@ export const TestSeriesPerformanceView: React.FC<TestSeriesPerformanceViewProps>
           </h1>
 
           <p className="text-[11px] sm:text-xs text-white/90 font-medium max-w-md mt-1 drop-shadow-xs leading-normal">
-            Real-time mock test score trends, negative deduction audits, and UPSC valuation criteria scores.
+            Real-time mock test score trends, negative deduction audits, and {activeMeta.code} valuation criteria scores.
           </p>
         </div>
       </section>

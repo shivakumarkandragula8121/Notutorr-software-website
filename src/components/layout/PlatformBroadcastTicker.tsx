@@ -20,12 +20,25 @@ export const PlatformBroadcastTicker: React.FC = () => {
       try {
         const cfg = adminService.getConfig();
         const found = cfg.broadcasts.find((b) => b.isActive) || null;
-        setActiveBroadcast(found);
-        setIsDismissed(false);
+        setActiveBroadcast((prev) => {
+          if (
+            prev?.id !== found?.id ||
+            prev?.title !== found?.title ||
+            prev?.message !== found?.message ||
+            prev?.type !== found?.type
+          ) {
+            setIsDismissed(false);
+          }
+          return found;
+        });
       } catch (e) {}
     };
+    const stopLiveSync = adminService.startLiveSync();
     window.addEventListener('notutorr:admin_updated', handleUpdate);
-    return () => window.removeEventListener('notutorr:admin_updated', handleUpdate);
+    return () => {
+      window.removeEventListener('notutorr:admin_updated', handleUpdate);
+      stopLiveSync();
+    };
   }, []);
 
   if (!activeBroadcast || isDismissed) return null;

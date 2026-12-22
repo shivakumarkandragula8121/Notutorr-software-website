@@ -1,10 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Repeat,
+  CheckCircle2,
   Lightbulb,
-  CalendarCheck2,
-  BookMarked,
+  Calendar,
+  BookText,
+  BookOpen,
+  Sparkles,
+  Target,
+  Newspaper,
+  Globe,
+  ArrowRight,
 } from 'lucide-react';
+import { HomeQuickWidget } from '../../types/admin';
 import {
   AspirantProfile,
   TodayTask,
@@ -26,8 +33,11 @@ import { HabitsTrackerModal } from '../home/HabitsTrackerModal';
 import { SkillsManagerModal } from '../home/SkillsManagerModal';
 import { TodaysPlanModal } from '../home/TodaysPlanModal';
 import { PrivateJournalModal } from '../home/PrivateJournalModal';
-import { HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
+import { HOME_HERO_DESK, HOME_BANNER_1920X800, HOME_BANNER_1920X800_PUBLIC } from '../../assets';
 import { adminService } from '../../services/adminService';
+import { getApiBase } from '../../services/apiClient';
+import { SeasonalCelebrationEngine } from '../celebrations/SeasonalCelebrationEngine';
+import type { CelebrationEvent } from '../../types/celebrations';
 
 interface HomeDashboardProps {
   profile?: AspirantProfile;
@@ -123,11 +133,19 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     return initialAdminBanner;
   });
 
+  const resolveHeroBanner = (configuredUrl?: string): string => {
+    const clean = String(configuredUrl || '').trim();
+    if (!clean || clean === HOME_BANNER_1920X800 || clean.includes('home_banner_1920x800')) {
+      return HOME_HERO_DESK;
+    }
+    return clean;
+  };
+
   const [imageSrc, setImageSrc] = useState<string>(() => {
     try {
       const adminCfg = adminService.getConfig();
       if (adminCfg?.homePage?.heroBannerUrl) {
-        return adminCfg.homePage.heroBannerUrl;
+        return resolveHeroBanner(adminCfg.homePage.heroBannerUrl);
       }
     } catch (e) {}
 
@@ -145,7 +163,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         }
       } catch (e) {}
     }
-    return HOME_BANNER_1920X800 || HOME_BANNER_1920X800_PUBLIC;
+    return HOME_HERO_DESK;
   });
 
   // 3. DAILY MOTIVATIONAL QUOTE (Changed from Admin Panel, Bold text only on canvas)
@@ -236,13 +254,61 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     }
   });
 
+  const DEFAULT_WIDGETS: HomeQuickWidget[] = [
+    { id: 'w-habits', label: 'Habits', actionType: 'modal', target: 'habits', iconName: 'Repeat', accentColor: 'teal', isEnabled: true },
+    { id: 'w-skills', label: 'Skills', actionType: 'modal', target: 'skills', iconName: 'Lightbulb', accentColor: 'amber', isEnabled: true },
+    { id: 'w-plan', label: 'Today plan', actionType: 'modal', target: 'plan', iconName: 'CalendarCheck2', accentColor: 'blue', isEnabled: true },
+    { id: 'w-journal', label: 'Journal', actionType: 'modal', target: 'journal', iconName: 'BookMarked', accentColor: 'indigo', isEnabled: true },
+  ];
+
+  const [quickWidgets, setQuickWidgets] = useState<HomeQuickWidget[]>(() => {
+    try {
+      const w = adminService.getConfig().homePage?.quickWidgets;
+      return w && w.length > 0 ? w : DEFAULT_WIDGETS;
+    } catch {
+      return DEFAULT_WIDGETS;
+    }
+  });
+
+  const [activeCelebration, setActiveCelebration] = useState<CelebrationEvent | null>(null);
+
+  // Evaluate published seasonal celebration & subscribe to real-time updates
+  useEffect(() => {
+    let active = true;
+    const fetchActiveCelebration = async () => {
+      try {
+        const res = await fetch(`${getApiBase()}/celebrations/active`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (active && json?.success) {
+          setActiveCelebration(json.data?.activeEvent || null);
+        }
+      } catch {
+        // Offline or unreachable -> gracefully retain default hero desk banner
+      }
+    };
+
+    fetchActiveCelebration();
+    const timer = window.setInterval(fetchActiveCelebration, 60_000);
+    window.addEventListener('notutorr:admin_updated', fetchActiveCelebration);
+    window.addEventListener('notutorr:sync_pulse', fetchActiveCelebration);
+    window.addEventListener('online', fetchActiveCelebration);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('notutorr:admin_updated', fetchActiveCelebration);
+      window.removeEventListener('notutorr:sync_pulse', fetchActiveCelebration);
+      window.removeEventListener('online', fetchActiveCelebration);
+    };
+  }, []);
+
   // Listen for live updates from Academy Admin Panel
   useEffect(() => {
     const handleAdminSync = () => {
       try {
         const adminCfg = adminService.getConfig();
         if (adminCfg?.homePage?.heroBannerUrl) {
-          setImageSrc(adminCfg.homePage.heroBannerUrl);
+          setImageSrc(resolveHeroBanner(adminCfg.homePage.heroBannerUrl));
         }
         if (adminCfg?.homePage?.headline) {
           setHeadlineTemplate(adminCfg.homePage.headline);
@@ -260,6 +326,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             badge: adminCfg.homePage.announcementBadge,
             text: adminCfg.homePage.announcementPillText,
           });
+          if (adminCfg.homePage.quickWidgets) {
+            setQuickWidgets(adminCfg.homePage.quickWidgets);
+          }
         }
       } catch (e) {}
     };
@@ -268,136 +337,122 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   }, []);
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-4rem)] flex flex-col items-center overflow-hidden px-4 select-none animate-in fade-in duration-200">
-      {/* 1. TOP BREATHING ROOM: Creates airy headroom above greeting, moving hero section downward */}
-      <div
-        style={{ flex: '1.3 1 0px', minHeight: '2rem' }}
-        className="w-full shrink-0 pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* 2. HERO STACK: GREETING -> BANNER -> 4 BUTTONS (DIRECTLY UNDER BANNER) */}
-      <div className="w-full max-w-4xl flex flex-col items-center shrink-0">
-        {/* Main Heading in Font Playfair Display */}
-        <section aria-label="Welcome Greeting" className="text-center mb-3 sm:mb-4">
-          {announcement?.isActive && announcement.text && (
-            <div className="mb-2 sm:mb-2.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#172235] border border-[#293A52] text-[#3294FF] text-xs font-semibold shadow-xs animate-in fade-in">
-              <span className="px-1.5 py-0.5 rounded-full bg-[#1677F8] text-white text-[9px] font-bold uppercase tracking-wider">
-                {announcement.badge}
+    <div className="w-full h-full overflow-y-auto overflow-x-hidden select-none animate-in fade-in duration-200">
+      <div className="w-full max-w-[1060px] min-h-full mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col justify-center">
+        {/* 1. COMPACT CLICKABLE ANNOUNCEMENT BANNER (LEFT-ALIGNED) */}
+        {announcement?.isActive && announcement.text && (
+          <div className="w-full flex justify-start mb-4 sm:mb-5">
+            <button
+              type="button"
+              onClick={() => {
+                const lower = announcement.text.toLowerCase();
+                if (lower.includes('test') || lower.includes('mock')) {
+                  onNavigate?.('test-series');
+                } else if (lower.includes('learning') || lower.includes('course')) {
+                  onNavigate?.('notutorr-courses');
+                } else {
+                  onNavigate?.('study-plan');
+                }
+              }}
+              className="group inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#101A2B]/85 backdrop-blur-md border border-white/[0.08] hover:border-[#3478F6]/50 hover:bg-[#142138] transition-all duration-200 max-w-full cursor-pointer shadow-sm"
+            >
+              <span className="px-2.5 py-0.5 rounded-full bg-[#3478F6] text-white text-[10px] font-bold uppercase tracking-wider shrink-0">
+                {announcement.badge || 'NEW BATCH'}
               </span>
-              <span className="truncate max-w-sm sm:max-w-md text-[#F4F7FC]">{announcement.text}</span>
-            </div>
-          )}
+              <span className="truncate text-xs sm:text-[13px] font-medium text-[#E2E8F0] group-hover:text-white transition-colors">
+                {announcement.text}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
+          </div>
+        )}
 
-          <h1 className="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F4F7FC]">
+        {/* 2. PERSONALIZED SERIF GREETING */}
+        <section aria-label="Welcome Greeting" className="w-full text-left mb-5 sm:mb-6">
+          <h1 className="font-playfair text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[#F4F7FC] leading-[1.15]">
             {formatGreeting(headlineTemplate, currentUsername)}
           </h1>
         </section>
 
-        {/* Daily Advertising Banner (Placed under main heading) */}
-        <section
-          aria-label="Daily Advertising Banner"
-          className="w-full"
-        >
-          <div className="w-full max-h-[220px] sm:max-h-[250px] lg:max-h-[275px] aspect-[21/9] sm:aspect-[2.4/1] rounded-[16px] overflow-hidden border border-[#293A52] shadow-2xl bg-[#141B26] transition-all duration-300">
-            <img
-              src={imageSrc}
-              onError={() => setImageSrc(HOME_BANNER_1920X800_PUBLIC)}
-              alt="Daily Advertising Banner"
-              className="w-full h-full object-cover object-center"
-              width={1920}
-              height={800}
-              loading="eager"
-            />
+        {/* 3. MAIN HERO BANNER (~16:5, AUTOMATIC SEASONAL CELEBRATION ENGINE OR SERENE STUDY DESK) */}
+        <section aria-label={activeCelebration ? activeCelebration.eventName : 'Main Hero Study Desk Banner'} className="w-full">
+          <div className="w-full aspect-[16/6] sm:aspect-[16/5] min-h-[168px] max-h-[340px] rounded-[18px] overflow-hidden border border-white/[0.09] bg-[#101A2B] shadow-[0_18px_45px_-16px_rgba(2,8,22,0.75)] transition-all duration-300 relative">
+            {activeCelebration && activeCelebration.isHomepageEnabled ? (
+              <SeasonalCelebrationEngine event={activeCelebration} mode="live" />
+            ) : (
+              <img
+                src={imageSrc}
+                onError={() => {
+                  if (imageSrc !== HOME_HERO_DESK) {
+                    setImageSrc(HOME_HERO_DESK);
+                  } else {
+                    setImageSrc(HOME_BANNER_1920X800_PUBLIC);
+                  }
+                }}
+                alt="Peaceful sunlit wooden study desk"
+                className="w-full h-full object-cover object-center"
+                width={1600}
+                height={621}
+                loading="eager"
+              />
+            )}
           </div>
         </section>
 
-        {/* 4 BUTTONS DIRECTLY UNDER BANNER */}
-        <section aria-label="Quick Actions" className="w-full shrink-0 pt-3.5 sm:pt-4.5">
-          <div className="flex items-center justify-center gap-2.5 sm:gap-4 flex-wrap">
-            {/* ICON 1: HABITS */}
-            <button
-              type="button"
-              onClick={() => setActiveModal('habits')}
-              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#008C95] hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-              title="1. Track daily UPSC habits"
-            >
-              <div className="w-7 h-7 rounded-full bg-[#12282B] text-[#00C4D0] border border-[#008C95]/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
-                <Repeat className="w-4 h-4" />
-              </div>
-              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-[#00C4D0] transition-colors">
-                Habits
-              </span>
-            </button>
-
-            {/* ICON 2: SKILLS */}
-            <button
-              type="button"
-              onClick={() => setActiveModal('skills')}
-              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-amber-400 hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-              title="2. Manage UPSC skills & answer writing"
-            >
-              <div className="w-7 h-7 rounded-full bg-[#282116] text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
-                <Lightbulb className="w-4 h-4" />
-              </div>
-              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-amber-400 transition-colors">
-                Skills
-              </span>
-            </button>
-
-            {/* ICON 3: TODAY PLAN */}
-            <button
-              type="button"
-              onClick={() => setActiveModal('plan')}
-              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-[#3294FF] hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-              title="3. View and organize today's study plan"
-            >
-              <div className="w-7 h-7 rounded-full bg-[#141B26] text-[#3294FF] border border-[#1677F8]/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
-                <CalendarCheck2 className="w-4 h-4" />
-              </div>
-              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-[#3294FF] transition-colors">
-                Today plan
-              </span>
-            </button>
-
-            {/* ICON 4: JOURNAL */}
-            <button
-              type="button"
-              onClick={() => setActiveModal('journal')}
-              className="group flex items-center gap-2.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#172235] border border-[#293A52] shadow-sm hover:border-indigo-400 hover:bg-[#1B293D] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-              title="4. Private encrypted student reflection journal"
-            >
-              <div className="w-7 h-7 rounded-full bg-[#162438] text-indigo-300 border border-indigo-500/40 flex items-center justify-center shrink-0 shadow-xs group-hover:rotate-12 transition-transform">
-                <BookMarked className="w-4 h-4" />
-              </div>
-              <span className="text-xs sm:text-sm font-semibold text-[#F4F7FC] group-hover:text-indigo-300 transition-colors">
-                Journal
-              </span>
-            </button>
+        {/* 4. FOUR EQUAL-WIDTH QUICK ACCESS MODULES */}
+        <section aria-label="Quick Actions" className="w-full mt-5 sm:mt-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+            {quickWidgets
+              .filter((w) => w.isEnabled)
+              .map((w) => {
+                const iconMap: Record<HomeQuickWidget['iconName'], React.ReactNode> = {
+                  Repeat: <CheckCircle2 className="w-4 h-4 shrink-0" />,
+                  Lightbulb: <Lightbulb className="w-4 h-4 shrink-0" />,
+                  CalendarCheck2: <Calendar className="w-4 h-4 shrink-0" />,
+                  BookMarked: <BookText className="w-4 h-4 shrink-0" />,
+                  BookOpen: <BookOpen className="w-4 h-4 shrink-0" />,
+                  Sparkles: <Sparkles className="w-4 h-4 shrink-0" />,
+                  Target: <Target className="w-4 h-4 shrink-0" />,
+                  Newspaper: <Newspaper className="w-4 h-4 shrink-0" />,
+                  Globe: <Globe className="w-4 h-4 shrink-0" />,
+                };
+                const isActive = activeModal !== null && w.actionType === 'modal' && activeModal === w.target;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => {
+                      if (w.actionType === 'modal') {
+                        setActiveModal(w.target as any);
+                      } else if (w.actionType === 'module') {
+                        onNavigate?.(w.target as NavigationModuleId);
+                      } else if (w.actionType === 'url' && w.target) {
+                        window.open(w.target, '_blank', 'noopener,noreferrer');
+                      }
+                    }}
+                    className={`group w-full h-[50px] sm:h-[52px] px-4 rounded-[14px] backdrop-blur-md border flex items-center justify-center gap-2.5 text-[13px] sm:text-sm font-medium transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                      isActive
+                        ? 'bg-[#172844] border-[#3478F6] text-white shadow-[0_6px_22px_-8px_rgba(52,120,246,0.5)]'
+                        : 'bg-[#101A2B]/80 border-white/[0.08] text-[#E2E8F0] hover:bg-[#15243C]/95 hover:border-[#3478F6]/55 hover:text-white hover:shadow-[0_6px_22px_-8px_rgba(52,120,246,0.35)]'
+                    }`}
+                  >
+                    <span className="text-[#E2E8F0] group-hover:text-white transition-colors flex items-center justify-center">
+                      {iconMap[w.iconName] || <Sparkles className="w-4 h-4 shrink-0" />}
+                    </span>
+                    <span className="truncate">{w.label}</span>
+                  </button>
+                );
+              })}
           </div>
+        </section>
+
+        {/* 5. INSPIRATIONAL QUOTE (CENTERED ITALIC SERIF, MUTED BLUE-GREY, NO CARD) */}
+        <section aria-label="Motivational Quote" className="w-full text-center mt-8 sm:mt-10 pt-1 px-2">
+          <p className="font-playfair italic text-sm sm:text-base md:text-[17px] text-[#8E9FB9] tracking-normal max-w-2xl mx-auto leading-relaxed">
+            &ldquo;{quotation.quote}&rdquo;
+          </p>
         </section>
       </div>
-
-      {/* 3. BALANCED MIDDLE SPACE */}
-      <div
-        style={{ flex: '1.7 1 0px', minHeight: '2rem' }}
-        className="w-full shrink-0 pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* 4. MOTIVATIONAL QUOTE */}
-      <section aria-label="Motivational Quote" className="w-full shrink-0 text-center px-4">
-        <p className="text-base sm:text-lg md:text-xl font-bold text-[#F4F7FC] tracking-tight max-w-3xl mx-auto leading-relaxed">
-          &ldquo;{quotation.quote}&rdquo;
-        </p>
-      </section>
-
-      {/* 5. BALANCED BOTTOM SPACE: Keeps quote beautifully elevated from screen bottom */}
-      <div
-        style={{ flex: '1.2 1 0px', minHeight: '1.5rem' }}
-        className="w-full shrink-0 pointer-events-none"
-        aria-hidden="true"
-      />
 
       {/* ========================================================================= */}
       {/* MODALS: HABITS, SKILLS, PLAN, JOURNAL, AND ADMIN BANNER/QUOTE EDITOR     */}

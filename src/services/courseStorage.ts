@@ -10,6 +10,7 @@ import {
   StudentCourseProgress,
   AnswerSubmission,
 } from '../types/courses';
+import { apiClient } from './apiClient';
 
 const STORAGE_KEY_PAPERS = 'notutorr_courses_papers';
 const STORAGE_KEY_SUBJECTS = 'notutorr_courses_subjects';
@@ -900,6 +901,79 @@ export const INITIAL_PROGRESS: StudentCourseProgress = {
 // COURSE SERVICE IMPLEMENTATION
 // ==========================================
 export class CourseStorageService {
+  private static syncTimer: ReturnType<typeof setTimeout> | null = null;
+  private static progressTimer: ReturnType<typeof setTimeout> | null = null;
+
+  public static async hydrateFromBackend(): Promise<void> {
+    try {
+      const res = await apiClient.get<{ success: boolean; data: any }>('/courses/bundle');
+      const data = res?.data;
+      if (!data) return;
+      if (Array.isArray(data.papers) && data.papers.length > 0) {
+        localStorage.setItem(STORAGE_KEY_PAPERS, JSON.stringify(data.papers));
+      }
+      if (Array.isArray(data.subjects) && data.subjects.length > 0) {
+        localStorage.setItem(STORAGE_KEY_SUBJECTS, JSON.stringify(data.subjects));
+      }
+      if (Array.isArray(data.topics) && data.topics.length > 0) {
+        localStorage.setItem(STORAGE_KEY_TOPICS, JSON.stringify(data.topics));
+      }
+      if (Array.isArray(data.lessons) && data.lessons.length > 0) {
+        localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(data.lessons));
+      }
+      if (data.materials && Object.keys(data.materials).length > 0) {
+        localStorage.setItem(STORAGE_KEY_MATERIALS, JSON.stringify(data.materials));
+      }
+      if (data.revisionNotes && Object.keys(data.revisionNotes).length > 0) {
+        localStorage.setItem(STORAGE_KEY_REVISION_NOTES, JSON.stringify(data.revisionNotes));
+      }
+      if (Array.isArray(data.questions) && data.questions.length > 0) {
+        localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(data.questions));
+      }
+      if (data.progress) {
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(data.progress));
+      }
+    } catch {
+      // Backend optional in offline/local mode
+    }
+  }
+
+  private static scheduleCourseSync(): void {
+    if (this.syncTimer) clearTimeout(this.syncTimer);
+    this.syncTimer = setTimeout(() => {
+      const readJson = (key: string, fallback: any) => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      };
+      apiClient
+        .put('/courses/sync', {
+          papers: this.getPapers(),
+          subjects: this.getSubjects(),
+          topics: this.getTopics(),
+          lessons: this.getLessons(),
+          materials: readJson(STORAGE_KEY_MATERIALS, SEED_STUDY_MATERIALS),
+          revisionNotes: readJson(STORAGE_KEY_REVISION_NOTES, SEED_REVISION_NOTES),
+          questions: this.getQuestions(),
+        })
+        .catch(() => {});
+    }, 500);
+  }
+
+  private static scheduleProgressSync(): void {
+    if (this.progressTimer) clearTimeout(this.progressTimer);
+    this.progressTimer = setTimeout(() => {
+      apiClient
+        .put('/courses/progress', {
+          progress: this.getStudentProgress(),
+        })
+        .catch(() => {});
+    }, 500);
+  }
+
   // --- PAPERS ---
   public static getPapers(): CoursePaper[] {
     const raw = localStorage.getItem(STORAGE_KEY_PAPERS);
@@ -916,6 +990,7 @@ export class CourseStorageService {
 
   public static savePapers(papers: CoursePaper[]): void {
     localStorage.setItem(STORAGE_KEY_PAPERS, JSON.stringify(papers));
+    this.scheduleCourseSync();
   }
 
   public static getPaperById(id: string): CoursePaper | undefined {
@@ -949,6 +1024,7 @@ export class CourseStorageService {
 
   public static saveSubjects(subjects: CourseSubject[]): void {
     localStorage.setItem(STORAGE_KEY_SUBJECTS, JSON.stringify(subjects));
+    this.scheduleCourseSync();
   }
 
   public static getSubjectsByPaper(paperId: string): CourseSubject[] {
@@ -986,6 +1062,7 @@ export class CourseStorageService {
 
   public static saveTopics(topics: CourseTopic[]): void {
     localStorage.setItem(STORAGE_KEY_TOPICS, JSON.stringify(topics));
+    this.scheduleCourseSync();
   }
 
   public static getTopicsBySubject(subjectId: string): CourseTopic[] {
@@ -1021,6 +1098,7 @@ export class CourseStorageService {
 
   public static saveLessons(lessons: CourseLesson[]): void {
     localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(lessons));
+    this.scheduleCourseSync();
   }
 
   public static getLessonsByTopic(topicId: string): CourseLesson[] {
@@ -1072,6 +1150,7 @@ export class CourseStorageService {
     }
     map[material.lessonId] = material;
     localStorage.setItem(STORAGE_KEY_MATERIALS, JSON.stringify(map));
+    this.scheduleCourseSync();
   }
 
   // --- REVISION NOTES ---
@@ -1096,6 +1175,7 @@ export class CourseStorageService {
     }
     map[notes.lessonId] = notes;
     localStorage.setItem(STORAGE_KEY_REVISION_NOTES, JSON.stringify(map));
+    this.scheduleCourseSync();
   }
 
   // --- QUESTIONS (PYQs & MCQs) ---
@@ -1118,6 +1198,7 @@ export class CourseStorageService {
 
   public static saveQuestions(questions: CourseQuestion[]): void {
     localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questions));
+    this.scheduleCourseSync();
   }
 
   // --- STUDENT PROGRESS & SUBMISSIONS ---
@@ -1136,6 +1217,7 @@ export class CourseStorageService {
 
   public static saveStudentProgress(progress: StudentCourseProgress): void {
     localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+    this.scheduleProgressSync();
   }
 
   public static toggleLessonCompleted(lessonId: string): boolean {
