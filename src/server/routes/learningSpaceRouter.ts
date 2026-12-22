@@ -545,12 +545,16 @@ learningSpaceRouter.get('/chapters/:chapterId/resources/:resourceType', async (r
       );
       if (rRes.rows[0]) {
         const rn = rRes.rows[0];
+        const revDocUrl = row?.payload?.pdfDataUrl || row?.payload?.fileUrl || undefined;
         cmsPayload = {
           title: rn.title,
           subtitle: rn.summary,
           readTime: '5 min quick glance',
           lastUpdated: new Date(rn.updated_at).toLocaleDateString(),
-          pdfFileName: `${rn.title.replace(/\s+/g, '_')}_Revision.pdf`,
+          pdfFileName: row?.payload?.pdfFileName || `${rn.title.replace(/\s+/g, '_')}_Revision.pdf`,
+          pdfDataUrl: revDocUrl,
+          fileUrl: revDocUrl,
+          fileType: revDocUrl && String(revDocUrl).toLowerCase().endsWith('.pdf') ? 'pdf' : undefined,
           htmlContent: rn.html_content,
           sections: Array.isArray(rn.sections_json) && rn.sections_json.length > 0 ? rn.sections_json : row?.payload?.sections || [],
         };
@@ -605,18 +609,26 @@ learningSpaceRouter.get('/chapters/:chapterId/resources/:resourceType', async (r
             correctOption: Number(q.correct_option || 0),
             explanation: q.explanation,
           }));
-        const mainsFirst = mRes.rows.find((q) => q.exam_stage === 'mains');
+        const mainsRows = mRes.rows.filter((q) => q.exam_stage === 'mains');
+        const mainsQuestions = mainsRows.map((q) => {
+          const meta = (q.option_explanations_json && typeof q.option_explanations_json === 'object' && !Array.isArray(q.option_explanations_json))
+            ? q.option_explanations_json
+            : {};
+          return {
+            id: q.id,
+            marks: meta.marks || '15 Marks',
+            wordLimit: meta.wordLimit || '250 Words',
+            question: q.statement,
+            directive: meta.directive,
+            demandOfQuestion: q.explanation,
+            evaluationCriteria: Array.isArray(meta.evaluationCriteria) ? meta.evaluationCriteria : undefined,
+            modelFramework: meta.modelFramework || undefined,
+          };
+        });
         cmsPayload = {
           prelimsQuestions,
-          mainsPractice: mainsFirst
-            ? {
-                id: mainsFirst.id,
-                marks: '15 Marks',
-                wordLimit: '250 Words',
-                question: mainsFirst.statement,
-                demandOfQuestion: mainsFirst.explanation,
-              }
-            : row?.payload?.mainsPractice || null,
+          mainsPractice: mainsQuestions[0] || row?.payload?.mainsPractice || null,
+          mainsQuestions: mainsQuestions.length > 0 ? mainsQuestions : (row?.payload?.mainsQuestions || (row?.payload?.mainsPractice ? [row.payload.mainsPractice] : [])),
         };
       }
     }

@@ -26,11 +26,17 @@ export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic, onMcqCo
   const prelimsQuestions = Array.isArray(topic.mcqs?.prelimsQuestions)
     ? topic.mcqs!.prelimsQuestions
     : [];
-  const mainsPractice =
+  const rawMainsList = Array.isArray((topic.mcqs as any)?.mainsQuestions)
+    ? ((topic.mcqs as any).mainsQuestions as any[]).filter((q) => q && String(q.question || '').trim())
+    : [];
+  const fallbackSingleMains =
     topic.mcqs?.mainsPractice && String(topic.mcqs.mainsPractice.question || '').trim()
-      ? topic.mcqs.mainsPractice
-      : null;
-  const hasAnyMCQs = prelimsQuestions.length > 0 || Boolean(mainsPractice);
+      ? [topic.mcqs.mainsPractice]
+      : [];
+  const mainsList = rawMainsList.length > 0 ? rawMainsList : fallbackSingleMains;
+  const [selectedMainsIdx, setSelectedMainsIdx] = useState<number>(0);
+  const mainsPractice = mainsList[selectedMainsIdx] || mainsList[0] || null;
+  const hasAnyMCQs = prelimsQuestions.length > 0 || mainsList.length > 0;
 
   const [activeTab, setActiveTab] = useState<'prelims' | 'mains'>(
     prelimsQuestions.length > 0 || !mainsPractice ? 'prelims' : 'mains'
@@ -464,12 +470,35 @@ export const TopicMCQsDrawer: React.FC<TopicMCQsDrawerProps> = ({ topic, onMcqCo
             />
           ) : (
             <div className="space-y-4">
+              {/* Multi-Question Selector for 3 Mains Model Questions */}
+              {mainsList.length > 1 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {mainsList.map((mq: any, idx: number) => (
+                    <button
+                      key={mq.id || idx}
+                      type="button"
+                      onClick={() => {
+                        setSelectedMainsIdx(idx);
+                        setUserDraftAnswer('');
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                        selectedMainsIdx === idx
+                          ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                          : 'bg-white text-purple-900 border-purple-200 hover:bg-purple-50'
+                      }`}
+                    >
+                      Mains Model Q{idx + 1} ({mq.marks || '15 Marks'})
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Prompt Card */}
               <div className="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-200/80 text-purple-900 text-xs font-bold">
                     <PenTool className="w-3.5 h-3.5" />
-                    <span>UPSC Mains Model Practice Prompt</span>
+                    <span>UPSC Mains Model Practice Prompt {mainsList.length > 1 ? `(${selectedMainsIdx + 1} of ${mainsList.length})` : ''}</span>
                   </div>
 
                   <span className="text-xs font-bold text-purple-900 bg-purple-100 px-2.5 py-1 rounded-lg border border-purple-300">
