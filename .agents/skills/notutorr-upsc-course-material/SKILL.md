@@ -3,10 +3,10 @@ name: notutorr-upsc-course-material
 description: Locked Gold-Standard skill for authoring Notutorr UPSC CSE Course Material — Vision-style Contents, full explanatory textbook Study Material (with diagrams, images, tables, mindmaps), crisp visual Quick Revision Notes, complete 2015–2026 Prelims & Mains PYQs, and UPSC-caliber Model Prelims MCQs & Mains Questions.
 ---
 
-# Notutorr UPSC CSE Course Material — LOCKED Gold-Standard Skill (11 Skills — Frozen Across All 19 Subjects)
+# Notutorr UPSC CSE Course Material — LOCKED Gold-Standard Skill (12 Skills — Frozen Across All 19 Subjects)
 
-**STATUS: PERMANENTLY LOCKED BY ADMIN (22 Dec 2026) — DO NOT MODIFY OR RELAX UNTIL ALL 19 SUBJECTS ARE COMPLETED.**
-**MANDATORY RULE:** Every chapter authored for Notutorr Learning Space (across all 19 UPSC subjects and all modules) MUST strictly obey all 11 locked skills below and pass `node scripts/audit_chapter.mjs`. Never enter "task-completion mode" or compress Study Material into short bulleted summaries.
+**STATUS: PERMANENTLY LOCKED BY ADMIN (23 Dec 2026) — DO NOT MODIFY OR RELAX UNTIL ALL 19 SUBJECTS ARE COMPLETED.**
+**MANDATORY RULE:** Every chapter authored for Notutorr Learning Space (across all 19 UPSC subjects and all modules) MUST strictly obey all 12 locked skills below and pass `node scripts/audit_chapter.mjs`. Never enter "task-completion mode" or compress Study Material into short bulleted summaries.
 
 ---
 
@@ -116,3 +116,12 @@ Great textbook notes do not overwhelm with walls of text — they actively engin
 ## Skill 11: Visual Storytelling Pedagogy (Zero Decorative Filler)
 - Every image, map, flowchart, or mindmap must **teach a mechanism, relationship, or evolution faster than prose alone** — never drop generic photos just to hit a count.
 - Pair every visual with a **1–2 sentence exam-takeaway caption** explaining *what* the aspirant should remember from that visual for Prelims or Mains.
+
+---
+
+## Skill 12: NCERT-Style Contextual Visual Integration & Side-by-Side Layout
+Modeled directly on NCERT *Themes in Indian History* (`lehs101.pdf`, `lehs203.pdf`), visuals must never sit isolated at the bottom or far away from the concept they illustrate:
+1. **Immediate Text-to-Visual Anchoring (Zero Orphaned Visuals):** Place every photo, map, or artefact diagram **immediately beside or directly below the exact paragraph** that discusses it, and explicitly cross-reference it inside the prose (e.g., *"(see Plate 1.1)"* or *"as shown in Figure 1.2"*).
+2. **Side-by-Side / Wrapped Contextual Layout:** For compact photographs, artefact plates, and primary-source excerpts, use clean **two-column flex/grid side-by-side blocks** (text on left + compact visual on right, or visual on left + explanatory prose/source box on right) just like NCERT textbooks—saving vertical page space while keeping eye-to-concept proximity tight. Reserve full-width blocks for wide maps, multi-column comparison tables, and multi-stage timelines.
+3. **Active Observation Prompts inside Captions:** Every figure caption (`Plate X.Y` / `Figure X.Y`) must pair identification with a crisp **observation cue or micro-question** (e.g., *"Note the corbelled vs. true-arch masonry"*, *"Observe how the riverfront terrace modifies the standard Charbagh"*) so aspirants actively inspect the visual rather than skimming past it.
+4. **Source-Paired Visuals:** Whenever quoting a primary historical source, traveller's account, or constitutional excerpt, pair it directly beside the matching physical artefact, monument, or spatial map whenever possible.
