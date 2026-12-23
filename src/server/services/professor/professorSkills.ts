@@ -31,15 +31,15 @@ export const PROFESSOR_SKILLS_CATALOG: ProfessorSkillDefinition[] = [
   },
   {
     id: 'static_foundation_architect',
-    name: 'NCERT-to-Standard-Book Concept Architect',
-    shortTitle: 'Static Concept Architect',
+    name: 'Full-Explanatory Textbook Concept Architect',
+    shortTitle: 'Full Textbook Architect',
     category: 'Pedagogy',
     description:
-      'Builds conceptual clarity from NCERT basics up to standard UPSC texts (Laxmikanth, Spectrum, Ramesh Singh, GC Leong, Shankar IAS, Lexicon) with structured subheadings.',
-    coachingBenchmark: 'Vajiram & Ravi Yellow Books + Drishti IAS Conceptual Clarity',
+      'Builds deep, first-principles conceptual clarity from NCERT basics up to standard UPSC textbooks (Bipan Chandra, Spectrum, Laxmikanth, Ramesh Singh, GC Leong, Shankar IAS) with rich explanatory narrative prose, causes, consequences, and debates — never shallow bullet summaries.',
+    coachingBenchmark: 'Vision IAS VAM + Vajiram Yellow Books + Standard UPSC Textbooks',
     defaultEnabled: true,
     promptDirective:
-      'SKILL [Static Concept Architect]: Structure staticFoundation progressively from foundational definitions/NCERT concepts to advanced UPSC analytical depth. Use crisp, scannable bullet points (never bloated textbook prose) and highlight essential terminology.',
+      'SKILL [Full Textbook Architect]: Write full, deeply explanatory Study Material so a first-time aspirant understands every concept from first principles (Context -> Core Mechanism/Events -> Causes & Consequences -> Scholarly/Historiographical Debates -> Prelims Traps -> Mains Dimensions). NEVER compress Study Material into short bullet-only summaries; keep Revision Notes short and crisp separately.',
   },
   {
     id: 'editorial_longform_notes_architect',
