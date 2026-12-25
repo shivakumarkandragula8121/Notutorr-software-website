@@ -139,6 +139,20 @@ const CHAPTER_RULES = {
   'physical-geography-m1-ch-10': [[/\b(k[oö]ppen|equatorial climate|selvas|savanna|sudan climate|mediterranean climate|chaparral|maquis|steppe|prairie|pampas|veld|downs|china type|british type|taiga|boreal forest|coniferous forest|siberian climate|laurentian|tundra|permafrost|climatic region|world climate|desert vegetation|xerophyte|lumbering|viticulture)\b/i, 4]],
   'physical-geography-m1-ch-11': [[/\b(andes|rockies|alps|caucasus|ural|atlas mountain|drakensberg|kilimanjaro|tibetan plateau|patagonia|sahara|atacama|namib|kalahari|gobi|taklamakan|rub'? al khali|nile river|congo river|amazon river|danube|rhine|volga|yangtze|mekong|tigris|euphrates|murray-darling|caspian sea|black sea|red sea|mediterranean sea|persian gulf|baltic sea|strait of hormuz|bab-el-mandeb|strait of malacca|gibraltar|bosphorus|dardanelles|bering strait|suez canal|panama canal|kiel canal|levant|golan heights|sinai|horn of africa|sahel)\b/i, 4]],
   'physical-geography-m1-ch-12': [[/\b(iron ore|pilbara|mesabi|bauxite|copperbelt|katanga|lithium triangle|lithium|cobalt|rare earth|uranium|kazakhstan|athabasca|ruhr|appalachian|permian basin|shale gas|north sea oil|opec|industrial location|weber|footloose|iron and steel industry|cotton textile|petrochemical|semiconductor|silicon valley|industrial region|critical mineral|green hydrogen|solar belt|geothermal)\b/i, 4]],
+
+  // ======================== INDIAN GEOGRAPHY ========================
+  'indian-geography-m1-ch-01': [[/\b(tropic of cancer|standard meridian|82\.5|ist|indian standard time|radcliffe|mcmahon|lac|sir creek|durand line|palk strait|indira point|indira col|kibithu|guhar moti|dharwar|cuddapah|vindhyan|gondwana rock|deccan trap|archaean|rock system of india|land border|coastline of india|maritime border)\b/i, 4]],
+  'indian-geography-m1-ch-02': [[/\b(himalaya|karakoram|ladakh range|zaskar|pir panjal|dhauladhar|shiwalik|purvanchal|patkai|naga hills|mizo hills|karewa|saffron|dun|duar|siachen|zoji la|banihal|rohtang|shipki la|lipulekh|nathu la|jelep la|sela pass|bomdi la|bhabar|terai|bhangar|khadar|doab|northern plains|indo-gangetic|kanchenjunga|nanda devi|namcha barwa|nanga parbat)\b/i, 4]],
+  'indian-geography-m1-ch-03': [[/\b(peninsular plateau|aravalli|malwa plateau|bundelkhand|vindhya|satpura|chotanagpur|deccan plateau|western ghats|sahyadri|eastern ghats|nilgiri|anaimalai|anamudi|doda betta|cardamom hills|mahendragiri|thal ghat|bhor ghat|pal ghat|palakkad|meghalaya plateau|garo|khasi|jaintia|malda gap|thar desert|konkan|malabar|coromandel|northern circars|utkal|kayal|vembanad|andaman|nicobar|barren island|narcondam|ten degree|10 degree|lakshadweep|minicoy|eight degree|nine degree|duncan passage)\b/i, 4]],
+  'indian-geography-m1-ch-04': [[/\b(indus river|jhelum|chenab|ravi river|beas river|sutlej|satluj|indus waters treaty|wular lake|ganga river|bhagirathi|alaknanda|panch prayag|devprayag|rudraprayag|yamuna|chambal|betwa|ken river|ramganga|gomti|ghaghara|gandak|kosi|son river|damodar|hooghly|farakka|brahmaputra|tsangpo|siang|dihang|subansiri|kameng|manas river|teesta|lohit|majuli|barak river|himalayan river)\b/i, 4]],
+  'indian-geography-m1-ch-05': [[/\b(peninsular river|mahanadi|hirakud|godavari|indravati|pranhita|manjira|wainganga|krishna river|tungabhadra|bhima|koyna|kaveri|cauvery|kabini|bhavani|narmada|tapi|tapti|mahi river|sabarmati|luni river|periyar|sharavathi|mandovi|zuari|subarnarekha|brahmani|pennar|vaigai|chilika|pulicat|kolleru|lonar|sambhar|loktak|interlinking of rivers|ken-betwa|river water dispute|groundwater|rainwater harvesting|atal bhujal|johad|khadin|bamboo drip)\b/i, 4]],
+  'indian-geography-m1-ch-06': [[/\b(indian monsoon|southwest monsoon|south-west monsoon|northeast monsoon|retreating monsoon|burst of monsoon|break in monsoon|monsoon trough|tibetan plateau|tropical easterly jet|mascarene high|somali jet|western disturbance|mango shower|blossom shower|kalbaisakhi|nor'?wester|october heat|mawsynram|cherrapunji|tamil nadu winter rain|coromandel.*rain|k[oö]ppen.*india|amw|cwg|bshw|cloudburst|urban flood)\b/i, 4]],
+  'indian-geography-m1-ch-07': [[/\b(natural vegetation of india|tropical evergreen|moist deciduous|dry deciduous|teak|sal|shola forest|thorn forest|mangrove|sundarbans|bhitarkanika|pichavaram|coringa|mishti|isfr|forest cover|alluvial soil|black soil|regur|self-ploughing|red soil|laterite soil|leaching|arid soil|saline soil|usara|kallar|gypsum|peaty soil|kari soil|soil erosion|gully erosion|chambal ravine|soil health card|aravalli green wall)\b/i, 4]],
+  'indian-geography-m1-ch-08': [[/\b(indian agriculture|cropping pattern|cropping intensity|kharif|rabi|zaid|aus|aman|boro|rice cultivation|direct seeded rice|wheat cultivation|millet|shree anna|jowar|bajra|ragi|pulses|sugarcane|cotton cultivation|bt cotton|jute|tea cultivation|coffee cultivation|baba budan|rubber cultivation|oil palm|nmeo-op|agro-climatic|green revolution|evergreen revolution|dryland farming|zero budget natural farming|zbnf|organic farming|sikkim|micro-irrigation|pmksy|drip irrigation|jhum|podu|shifting cultivation)\b/i, 4]],
+  'indian-geography-m1-ch-09': [[/\b(mineral belt|chotanagpur.*mineral|bailadila|kudremukh|mayurbhanj|singhbhum|keonjhar|balaghat|kalahandi|panchpatmali|khetri|malanjkhand|sukinda|zawar|kolar|nellore.*mica|koderma|panna.*diamond|reasi.*lithium|monazite|jaduguda|tummalapalle|thorium|gondwana coal|jharia|raniganj|talcher|korba|singrauli|singareni|neyveli lignite|digboi|ankleshwar|mumbai high|bombay high|kg basin|barmer|tarapur|kalpakkam|kudankulam|kakrapar|kaiga|rawatbhata|narora|bhadla|pavagada|puga valley|manikaran|mmdr|national critical mineral)\b/i, 4]],
+  'indian-geography-m1-ch-10': [[/\b(iron and steel.*india|tisco|jamshedpur|rourkela|bhilai|durgapur|bokaro|visakhapatnam steel|vijayanagar|salem steel|cotton textile.*india|mumbai.*cotton|ahmedabad.*textile|coimbatore|jute.*hooghly|sugar industry.*south|peninsular.*sugar|aluminium.*india|korba|renukoot|hirakud|hvj.*fertilizer|jamnagar|pharmaceutical.*hyderabad|semiconductor.*dholera|sanand|industrial region of india|mumbai-pune|hugli industrial|bengaluru-tamil nadu|dmic|cbic|vcic|pm mitra|pli scheme|freight equalization)\b/i, 4]],
+  'indian-geography-m1-ch-11': [[/\b(golden quadrilateral|north-south.*corridor|east-west.*corridor|nh 44|nh 27|bharatmala|atal tunnel|sela tunnel|zoji la tunnel|umling la|konkan railway|dedicated freight corridor|edfc|wdfc|chenab bridge|usbrl|mahsr|bullet train|national waterway|nw-1|nw-2|nw-3|nw-4|nw-5|iwai|major port|kandla|deendayal|jnpt|nhava sheva|mormugao|new mangalore|kochi port|haldia|paradip|visakhapatnam port|ennore|kamarajar|tuticorin|vizhinjam|vadhavan|sagarmala|hvj pipeline|urja ganga|udan|bharatnet|pm gati shakti|imec|instc|kaladan)\b/i, 4]],
+  'indian-geography-m1-ch-12': [[/\b(census 2011|nfhs-5|population density.*india|year of great divide|1921.*population|demographic dividend|total fertility rate|tfr|sex ratio|scheduled tribe|pvgt|pm-janman|gond|bhil|santhal|toda|jarawa|shompen|internal migration|feminization of agriculture|rural settlement|clustered settlement|hamleted|dispersed settlement|census town|urbanization.*india|smart cities|amrut|seismic zone|zone v|joshimath|wayanad.*landslide|south lhonak|glof|rashtriya barh|drought prone|ndma|cyclone.*odisha)\b/i, 4]],
 };
 
 const SUBJECT_POOLS = {
@@ -147,6 +161,7 @@ const SUBJECT_POOLS = {
   'environment-and-ecology': ['Environment, Ecology & Climate Change', 'Environment & Ecology'],
   'polity-and-governance': ['Indian Polity & Governance', 'Indian Polity', 'Governance', 'Social Justice'],
   'physical-geography': ['Physical Geography', 'World Geography', 'Indian & World Geography'],
+  'indian-geography': ['Indian Geography', 'Indian & World Geography'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -177,12 +192,12 @@ function scoreText(text, rules) {
 }
 
 async function run() {
-  // 1. Load all chapters for our 5 subjects
+  // 1. Load all chapters for our 6 subjects
   const chRes = await pool.query(`
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -213,8 +228,8 @@ async function run() {
 
       // For art-and-culture pulling from general History, only allow if strongly art/culture matched
       const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
-      // Exclude generic subject-level topic strings (e.g. 'Environment & Ecology', 'Indian Polity', 'Physical Geography') so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography']);
+      // Exclude generic subject-level topic strings (e.g. 'Environment & Ecology', 'Indian Polity', 'Physical Geography', 'Indian Geography') so classification uses actual question text
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -236,13 +251,13 @@ async function run() {
     }
   }
 
-  // 4. Replace ls_pyq_questions cleanly for all 5 subjects
+  // 4. Replace ls_pyq_questions cleanly for all 6 subjects
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography')
     `);
 
     let totalInserted = 0;
