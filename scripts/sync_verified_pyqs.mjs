@@ -125,6 +125,20 @@ const CHAPTER_RULES = {
   'polity-and-governance-m6-ch-02': [[/\b(vulnerable section|women|children|posh|pocso|juvenile justice|pm poshan|mid-day meal|icds|sc\/st|atrocities act|manual scavenging|pvgt|pv-janman|pm-janman|sachar|minority|rpwd|disabilit|senior citizen|transgender|gender budgeting|welfare scheme)\b/i, 4]],
   'polity-and-governance-m6-ch-03': [[/\b(central secretariat|cabinet secretariat|pmo|chief secretary|state secretariat|directorate|district collector|district magistrate|financial administration|outcome budget|zero-based|frbm|pfms|control over administration)\b/i, 4]],
   'polity-and-governance-m6-ch-04': [[/\b(separation of powers|checks and balances|judicial overreach|delegated legislation|mplads|pressure group|corporate governance|kotak committee|independent director|public sector reform|disinvestment|public service delivery)\b/i, 4]],
+
+  // ======================== PHYSICAL & WORLD GEOGRAPHY ========================
+  'physical-geography-m1-ch-01': [[/\b(plate tectonic|continental drift|wegener|seafloor spreading|earthquake|seismic|p-wave|s-wave|shadow zone|volcan|vulcanism|ring of fire|caldera|batholith|laccolith|fold mountain|block mountain|rift valley|lithosphere|asthenosphere|moho|gutenberg|tsunami|rock cycle|igneous|metamorphic|sedimentary|magma|lava|hot spring|geyser|subduction|mid-oceanic ridge)\b/i, 4]],
+  'physical-geography-m1-ch-02': [[/\b(weathering|exfoliation|mass movement|landslide|solifluction|fluvial|meander|ox-bow|oxbow|waterfall|gorge|canyon|alluvial fan|floodplain|levee|delta|braided|peneplain|groundwater|aquifer|artesian|water table|soil erosion|gully erosion|badland)\b/i, 4]],
+  'physical-geography-m1-ch-03': [[/\b(glacier|glacial|cirque|ar[eê]te|horn|moraine|drumlin|esker|fjord|fiord|u-shaped valley|hanging valley|glacial lake|glof|permafrost|barchan|seif|loess|yardang|zeugen|inselberg|playa|mushroom rock|karst|limestone|stalactite|stalagmite|sinkhole|dolines|polje|coastal landform|sea stack|sea arch|spit|tombolo|lagoon|ria coast|dalmatian coast)\b/i, 4]],
+  'physical-geography-m1-ch-04': [[/\b(continental shelf|continental slope|abyssal plain|ocean trench|mariana trench|seamount|guyot|submarine canyon|thermocline|halocline|pycnocline|ocean salinity|ocean temperature|dead sea|lake van|lake baikal|lake victoria|aral sea|tanganyika|great lakes|caspian|ocean bottom relief)\b/i, 4]],
+  'physical-geography-m1-ch-05': [[/\b(ocean current|gulf stream|north atlantic drift|kuroshio|oyashio|labrador current|canary current|benguela|peru current|humboldt|agulhas|somali current|amoc|thermohaline|sargasso sea|gyre|upwelling|spring tide|neap tide|tidal bore|bay of fundy|coral reef|coral bleaching|zooxanthellae|atoll|fringing reef|barrier reef|great barrier reef)\b/i, 4]],
+  'physical-geography-m1-ch-06': [[/\b(unclos|exclusive economic zone|eez|territorial sea|contiguous zone|high seas|bbnj|polymetallic nodule|manganese nodule|polymetallic sulphide|cobalt crust|gas hydrate|methane hydrate|clathrate|otec|deep ocean mission|samudrayaan|matsya 6000|international seabed authority|blue economy|marine resource|south china sea|spratly|paracel|fishing ground|grand banks|dogger bank)\b/i, 4]],
+  'physical-geography-m1-ch-07': [[/\b(latitude|longitude|prime meridian|international date line|time zone|solstice|equinox|perihelion|aphelion|axial tilt|circle of illumination|troposphere|stratosphere|mesosphere|thermosphere|ionosphere|exosphere|tropopause|ozone layer|aurora|insolation|albedo|heat budget|terrestrial radiation|temperature inversion|isotherm|urban heat island|lapse rate)\b/i, 4]],
+  'physical-geography-m1-ch-08': [[/\b(pressure belt|itcz|doldrums|horse latitude|coriolis|geostrophic|hadley cell|ferrel cell|polar cell|trade wind|westerlies|roaring forties|chinook|foehn|mistral|bora|sirocco|harmattan|santa ana|loo wind|relative humidity|dew point|adiabatic|condensation|dew|frost|fog|smog|cirrus|cumulus|cumulonimbus|nimbostratus|orographic rain|rain shadow|convectional rain|cloudburst|cloud seeding)\b/i, 4]],
+  'physical-geography-m1-ch-09': [[/\b(jet stream|rossby wave|polar vortex|western disturbance|tropical easterly jet|air mass|warm front|cold front|occluded front|tropical cyclone|temperate cyclone|extra-tropical cyclone|extratropical|eyewall|hurricane|typhoon|tornado|fujiwhara|bomb cyclone|el ni[nñ]o|la ni[nñ]a|enso|walker circulation|indian ocean dipole|iod|madden-julian|mjo|arabian sea cyclone|bay of bengal cyclone)\b/i, 4]],
+  'physical-geography-m1-ch-10': [[/\b(k[oö]ppen|equatorial climate|selvas|savanna|sudan climate|mediterranean climate|chaparral|maquis|steppe|prairie|pampas|veld|downs|china type|british type|taiga|boreal forest|coniferous forest|siberian climate|laurentian|tundra|permafrost|climatic region|world climate|desert vegetation|xerophyte|lumbering|viticulture)\b/i, 4]],
+  'physical-geography-m1-ch-11': [[/\b(andes|rockies|alps|caucasus|ural|atlas mountain|drakensberg|kilimanjaro|tibetan plateau|patagonia|sahara|atacama|namib|kalahari|gobi|taklamakan|rub'? al khali|nile river|congo river|amazon river|danube|rhine|volga|yangtze|mekong|tigris|euphrates|murray-darling|caspian sea|black sea|red sea|mediterranean sea|persian gulf|baltic sea|strait of hormuz|bab-el-mandeb|strait of malacca|gibraltar|bosphorus|dardanelles|bering strait|suez canal|panama canal|kiel canal|levant|golan heights|sinai|horn of africa|sahel)\b/i, 4]],
+  'physical-geography-m1-ch-12': [[/\b(iron ore|pilbara|mesabi|bauxite|copperbelt|katanga|lithium triangle|lithium|cobalt|rare earth|uranium|kazakhstan|athabasca|ruhr|appalachian|permian basin|shale gas|north sea oil|opec|industrial location|weber|footloose|iron and steel industry|cotton textile|petrochemical|semiconductor|silicon valley|industrial region|critical mineral|green hydrogen|solar belt|geothermal)\b/i, 4]],
 };
 
 const SUBJECT_POOLS = {
@@ -132,6 +146,7 @@ const SUBJECT_POOLS = {
   'art-and-culture': ['Art & Culture', 'History of India & Indian National Movement'],
   'environment-and-ecology': ['Environment, Ecology & Climate Change', 'Environment & Ecology'],
   'polity-and-governance': ['Indian Polity & Governance', 'Indian Polity', 'Governance', 'Social Justice'],
+  'physical-geography': ['Physical Geography', 'World Geography', 'Indian & World Geography'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -162,12 +177,12 @@ function scoreText(text, rules) {
 }
 
 async function run() {
-  // 1. Load all chapters for our 4 subjects
+  // 1. Load all chapters for our 5 subjects
   const chRes = await pool.query(`
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -198,7 +213,10 @@ async function run() {
 
       // For art-and-culture pulling from general History, only allow if strongly art/culture matched
       const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
-      const searchBlob = `${q.topic || ''} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 300)}`;
+      // Exclude generic subject-level topic strings (e.g. 'Environment & Ecology', 'Indian Polity', 'Physical Geography') so classification uses actual question text
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography']);
+      const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
+      const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
       let bestCh = null;
       let bestScore = 0;
@@ -218,13 +236,13 @@ async function run() {
     }
   }
 
-  // 4. Replace ls_pyq_questions cleanly for all 4 subjects
+  // 4. Replace ls_pyq_questions cleanly for all 5 subjects
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography')
     `);
 
     let totalInserted = 0;
