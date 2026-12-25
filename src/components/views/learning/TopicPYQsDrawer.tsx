@@ -47,8 +47,8 @@ export const TopicPYQsDrawer: React.FC<TopicPYQsDrawerProps> = ({
     return (
       <TopicResourceEmptyState
         icon={History}
-        title="No Result"
-        description="No Prelims or Mains PYQs have been uploaded for this chapter yet."
+        title="No UPSC PYQs (2015–2026) on This Chapter"
+        description="No direct UPSC CSE Prelims or Mains questions (2015–2026) were asked from this chapter. Use the Prelims & Mains Practice MCQs tab to test your mastery."
       />
     );
   }

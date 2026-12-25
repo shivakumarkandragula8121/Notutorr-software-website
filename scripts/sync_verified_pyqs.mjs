@@ -1,0 +1,313 @@
+#!/usr/bin/env node
+/**
+ * Notutorr Verified 2015-2026 UPSC PYQ Sync Engine (Skill 13)
+ * Pulls 100% verbatim official UPSC Prelims & Mains PYQs (2015-2026) from `pyqs`
+ * and maps them strictly to matching chapters in `ls_pyq_questions`.
+ * Zero fabrication: chapters with no matching 2015-2026 UPSC PYQ receive 0 rows.
+ */
+import 'dotenv/config';
+import pg from 'pg';
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+});
+
+// High-precision domain rules per chapterId: array of [regex, weight]
+const CHAPTER_RULES = {
+  // ======================== INDIAN HISTORY ========================
+  'ih-mod1-ch-01': [[/\b(historiography|epigraphy|numismatics|inscription|prashasti|archaeolog|james prinsep|megasthenes|fa-hien|faxian|hiuen tsang|xuanzang|al-biruni)\b/i, 3]],
+  'ih-mod1-ch-02': [[/\b(palaeolithic|mesolithic|neolithic|chalcolithic|megalithic|burzahom|mehrgarh|bhimbetka|chirand|jorwe|stone age|microlith)\b/i, 4]],
+  'ih-mod1-ch-03': [[/\b(harappa|harappan|indus valley|mohenjo-daro|dholavira|lothal|kalibangan|rakhigarhi|banawali|chanhudaro|kot diji|desalpur|sohgaura|great bath|dancing girl|steatite seal)\b/i, 4]],
+  'ih-mod1-ch-04': [[/\b(rig\s?veda|rigvedic|vedic|upanishad|brahmana|aranyaka|sama\s?veda|yajur\s?veda|atharva\s?veda|sabha|samiti|vidatha|dasarajna|ashrama|varna|purusha sukta|satyameva jayate)\b/i, 4]],
+  'ih-mod1-ch-05': [[/\b(mahajanapada|magadha|haryanka|bimbisara|ajatashatru|shishunaga|nanda|gana-sangha|vajji|avanti|kosala|alexander|achaemenid|darius)\b/i, 4]],
+  'ih-mod1-ch-06': [[/\b(buddhis|buddha|bodhisattva|mahayana|hinayana|theravada|sthaviravada|mahasanghika|lokottaravada|sautrantika|sammitiya|jain|tirthankara|mahavira|anekantavada|syadvada|ajivika|charvaka|shramana|parivrajaka|stupa|vihara|chaitya|tripitaka|dipavamsa|milindapanha)\b/i, 4]],
+  'ih-mod1-ch-07': [[/\b(maurya|mauryan|ashoka|ashokan|chandragupta maurya|kautilya|arthashastra|kalinga|dhamma|rock edict|pillar edict|erragudi|dhauligiri|jaugada|kalsi|sannati|barabar|pataliputra)\b/i, 4]],
+  'ih-mod1-ch-08': [[/\b(post-mauryan|shunga|kanva|satavahana|kushana|kanishka|indo-greek|shaka|parthian|kharavela|gandhara|mathura|amaravati|shreni|guild|periplus|indo-roman|yavana)\b/i, 4]],
+  'ih-mod1-ch-09': [[/\b(sangam|tolkappiyam|silappadikaram|manimekalai|tirukkural|ettuthokai|pattupattu|tinai|chera|pandya|muziris|poompuhar|korkai|vattakirutal|early chola)\b/i, 4]],
+  'ih-mod1-ch-10': [[/\b(gupta|samudragupta|chandragupta ii|vikramaditya|kumaragupta|skandagupta|kalidasa|aryabhata|varahamihira|agrahara|vishti|forced labour|nalanda|deogarh|mehrauli|kulyavapa|dronavapa|ghantasala|kadura|chaul)\b/i, 4]],
+  'ih-mod1-ch-11': [[/\b(harshavardhana|harsha|pushyabhuti|kannauj|banabhatta|harshacharita|maitraka|valabhi|gauda|shashanka|maukhari|huna)\b/i, 4]],
+  'ih-mod1-ch-12': [[/\b(pallava|chalukya|pulakeshin|badami|mahabalipuram|mamallapuram|kanchipuram|narasimhavarman|mahendravarman|aihole|pattadakal|rashtrakuta|ellora|kailasa)\b/i, 4]],
+  'ih-mod2-ch-01': [[/\b(tripartite struggle|pala|pratihara|chola|rajaraja|rajendra|uttaramerur|sabha|ur|nagaram|rajput|paramara|chandela|hoysala|kakatiya|yadava|early medieval)\b/i, 4]],
+  'ih-mod2-ch-02': [[/\b(ghazni|ghori|tarain|delhi sultanate|mamluk|slave dynasty|qutb|iltutmish|razia|balban|iqta|chahalgani|turkish invasion)\b/i, 4]],
+  'ih-mod2-ch-03': [[/\b(khalji|alauddin|tughlaq|muhammad bin tughlaq|firuz shah|diwan-i-kohi|token currency|daulatabad|market control|chengiz khan|mongol)\b/i, 4]],
+  'ih-mod2-ch-04': [[/\b(sayyid|lodi|sikandar lodi|ibrahim lodi|sultanate administration|diwan-i-arz|diwan-i-insha|diwan-i-wizarat|barid|amil|pargana|shiq|sarkar|jizya|kharaj)\b/i, 4]],
+  'ih-mod2-ch-05': [[/\b(vijayanagara|krishnadevaraya|harihara|bukka|hampi|amara-nayaka|nayankara|bahmani|mahmud gawan|deccan sultanate|bijapur|golconda|ahmednagar|abdur razzaq|domingo paes|fernao nuniz|niccolo conti|tallikota)\b/i, 4]],
+  'ih-mod2-ch-06': [[/\b(bhakti|sufi|kabir|nanak|chaitanya|mirabai|tulsidas|surdas|ramananda|ramanuja|madhva|basavanna|virashaiva|lingayat|alvar|nayanar|chishti|suhrawardi|naqshbandi|qadiri|nizamuddin|moinuddin|khanqah|silsila|shankara|advaita)\b/i, 4]],
+  'ih-mod2-ch-07': [[/\b(babur|humayun|sher shah|suri|panipat|khanwa|chausa|kannauj|grand trunk|rupaiya|patta|qabuliyat|tuzuk-i-baburi)\b/i, 4]],
+  'ih-mod2-ch-08': [[/\b(akbar|mansabdari|zabti|dahsala|todar mal|sulh-i-kul|din-i-ilahi|ibadat khana|fatehpur sikri|abdul fazl|ain-i-akbari|akbarnama|bairam khan|haldighati|mahzar)\b/i, 4]],
+  'ih-mod2-ch-09': [[/\b(jahangir|nur jahan|shah jahan|aurangzeb|dara shikoh|taj mahal|peacock throne|zanjir-i-adl|sir thomas roe|william hawkins|bernier|tavernier|manucci)\b/i, 4]],
+  'ih-mod2-ch-10': [[/\b(mughal administration|jagirdari|zamindari|khalisa|madad-i-maash|subah|faujdar|kotwal|mir bakshi|sadr|qazi|hundi|sarraf|karkhana|banjara|mughal economy)\b/i, 4]],
+  'ih-mod2-ch-11': [[/\b(indo-islamic|pietra dura|charbagh|mughal painting|miniature|tansen|amir khusrau|qawwali|persian literature|razmnama|hamzanama|padshahnama)\b/i, 4]],
+  'ih-mod2-ch-12': [[/\b(maratha|shivaji|ashtapradhan|chauth|sardeshmukhi|peshwa|baji rao|ahom|lachit|paik|sikh|khalsa|guru gobind|ranjit singh|jat|suraj mal)\b/i, 4]],
+  'ih-mod3-ch-01': [[/\b(decline of mughal|later mughal|18th century|nadir shah|ahmad shah abdali|third battle of panipat|awadh|bengal nawab|hyderabad nizam|mysore|haider ali|tipu sultan)\b/i, 4]],
+  'ih-mod3-ch-02': [[/\b(advent of europeans|portuguese|vasco da gama|albuquerque|dutch east india|french east india|dupleix|carnatic war|english east india company|factory|surat|masulipatnam|farrukhsiyar|farman|st\.? thome)\b/i, 4]],
+  'ih-mod3-ch-03': [[/\b(plassey|buxar|robert clive|dual government|subsidiary alliance|wellesley|doctrine of lapse|dalhousie|anglo-mysore|anglo-maratha|anglo-sikh|treaty of salbai|treaty of srirangapatna|treaty of bassein|treaty of amritsar|british expansion)\b/i, 4]],
+  'ih-mod3-ch-04': [[/\b(regulating act|pitt's india|charter act|1773|1784|1813|1833|1853|cornwallis|civil services|indian councils act|1861|1892|1909|morley-minto|montagu-chelmsford|1919|dyarchy|government of india act 1935|ilbert bill|local self-government|ripon)\b/i, 4]],
+  'ih-mod3-ch-05': [[/\b(permanent settlement|ryotwari|mahalwari|drain of wealth|dadabhai naoroji|deindustrialisation|de-industrialization|commercialisation of agriculture|indigo|famine|railways|economic impact of british|thomas munro|alexander read|holt mackenzie)\b/i, 4]],
+  'ih-mod3-ch-06': [[/\b(santhal|munda|birsa|ulgulan|kol|khond|paika|velu thampi|kittur|ramos|sanyasi|fakir|indigo revolt|pabna|deccan riots|tebhaga|bardoli|ekka|moplah|mappila|kisan sabha|aituc|working class|trade union|n\.?m\.? joshi|tribal revolt|peasant movement)\b/i, 4]],
+  'ih-mod3-ch-07': [[/\b(revolt of 1857|1857|sepoy mutiny|mangal pandey|rani lakshmibai|kunwar singh|nana sahib|tantia tope|begum hazrat mahal|queen's proclamation|1858)\b/i, 4]],
+  'ih-mod3-ch-08': [[/\b(brahmo samaj|raja ram mohan roy|arya samaj|dayananda|prarthana samaj|satyashodhak|jyotirao phule|savitribai|vidyasagar|ramakrishna|vivekananda|theosophical|aligarh|syed ahmad khan|deoband|vahabi|narayana guru|self-respect|periyar|vaikom|temple entry|sati|widow remarriage|age of consent|rakhmabai|socio-religious reform|dharma sabha|tattvabodhini|young bengal|derozio)\b/i, 4]],
+  'ih-mod3-ch-09': [[/\b(wood's despatch|macaulay|orientalist|anglicist|hunter commission|raleigh|sadler|hartog|wardha|sergeant|vernacular press act|metcalfe|licensing act|indian press|kesari|maratha|amrita bazar|hindu patriot|somprakash|modern education|fort william college|sanskrit college)\b/i, 4]],
+  'ih-mod3-ch-10': [[/\b(indian national congress|1885|moderate|safety valve|a\.?o\.? hume|surendranath banerjea|gokhale|pherozeshah mehta|indian association|poona sarvajanik|madras mahajana|bombay presidency|landholders society|british indian association|east india association)\b/i, 4]],
+  'ih-mod3-ch-11': [[/\b(partition of bengal|1905|swadeshi|boycott|surat split|1907|extremist|lal bal pal|tilak|bipin chandra pal|lala lajpat rai|aurobindo|ghadar|home rule|annie besant|lucknow pact|1916|anushilan|jugantar|abhinav bharat|savarkar|revolutionary)\b/i, 4]],
+  'ih-mod3-ch-12': [[/\b(gandhi|champaran|kheda|ahmedabad mill|rowlatt|jallianwala|khilafat|non-cooperation|chauri chaura|swaraj party|simon commission|nehru report|lahore session|purna swaraj|civil disobedience|dandi|salt satyagraha|gandhi-irwin|round table|poona pact|communal award|harijan|bhagat singh|hsra|congress socialist|haripura|tripuri|subhas chandra bose)\b/i, 4]],
+  'ih-mod3-ch-13': [[/\b(august offer|individual satyagraha|cripps mission|quit india|1942|ina|indian national army|azad hind|rajagopalachari formula|wavell plan|shimla conference|rin mutiny|cabinet mission|direct action|mountbatten|indian independence act|partition|radcliffe|1947)\b/i, 4]],
+  'ih-mod3-ch-14': [[/\b(princely state|butler committee|chamber of princes|praja mandal|all india states peoples|instrument of accession|integration of princely|junagadh|hyderabad|kashmir|nationalist foreign policy|panchsheel|non-aligned)\b/i, 4]],
+
+  // ======================== ART AND CULTURE ========================
+  'ac-m1-ch-01': [[/\b(harappa|indus valley|mohenjo|dholavira|lothal|dancing girl|bearded priest|mother goddess|terracotta|prehistoric|palaeolithic|mesolithic|neolithic|chalcolithic|pottery|pgw|nbpw|ochre coloured)\b/i, 4]],
+  'ac-m1-ch-02': [[/\b(mauryan|ashokan pillar|sarnath|lion capital|rampurva|lauriya|stupa|barabar|nagarjuni|didarganj yakshi|chunar sandstone|court art)\b/i, 4]],
+  'ac-m1-ch-03': [[/\b(bharhut|sanchi|torana|gandhara|mathura|amaravati|vengi|bhaja|karla|kanheri|chaitya|vihara|post-mauryan|bodhisattva|greco-buddhist)\b/i, 4]],
+  'ac-m1-ch-04': [[/\b(ajanta|ellora|elephanta|kailasa|udayagiri|khandagiri|bagh cave|undavalli|badami cave|junagadh|mandapeshwar|rock-cut cave|sittanavasal|barabar)\b/i, 4]],
+  'ac-m1-ch-05': [[/\b(gupta temple|nagara|shikhara|garbhagriha|amalaka|kalasha|deogarh|dashavatara|bhitargaon|khajuraho|chandela|kalinga|odisha temple|konark|lingaraja|jagannath|solanki|modhera|dilwara|maru-gurjara|panchayatana)\b/i, 4]],
+  'ac-m1-ch-06': [[/\b(dravida|vesara|pallava|mahabalipuram|pancha ratha|shore temple|chola|brihadisvara|gangaikondacholapuram|airavatesvara|nataraja bronze|hoysala|belur|halebidu|somanathapura|vijayanagara|hampi|vitthala|nayaka|meenakshi|gopuram|vimana|pattadakal|kakatiya|ramappa)\b/i, 4]],
+  'ac-m1-ch-07': [[/\b(indo-islamic|arcuate|trabeate|qutb|alai darwaza|tughlaq|lodi|double dome|pietra dura|charbagh|humayun's tomb|taj mahal|fatehpur sikri|gol gumbaz|buland darwaza|indo-saracenic|victoria memorial|lutyens|le corbusier|colonial architecture)\b/i, 4]],
+  'ac-m1-ch-08': [[/\b(edict|inscription|rock edict|pillar edict|allahabad prashasti|junagadh inscription|hatigumpha|aihole inscription|uttaramerur|coinage|numismatics|punch-marked|dinara|virakkal|hero stone|cultural cit|seven cities of delhi)\b/i, 4]],
+  'ac-m2-ch-01': [[/\b(shadanga|chitrasutra|vishnudharmottara|rock painting|bhimbetka|mural|fresco|tempera|ajanta painting|padmapani|vajrapani|lepakshi|sittanavasal|armamalai|ravan chhaya|bagh mural)\b/i, 4]],
+  'ac-m2-ch-02': [[/\b(miniature|pala school|apabhramsa|kalpasutra|nimatnama|mughal painting|taswir khana|akbarnama|hamzanama|tutinaama|jahangir|ustad mansur|bishandas|muraqqa|daswant|basawan)\b/i, 4]],
+  'ac-m2-ch-03': [[/\b(rajasthani painting|mewar|bundi|kota|kishangarh|bani thani|marwar|pahari|basohli|kangra|deccani painting|company school|raja ravi varma|bengal school|abanindranath|nandalal bose|amrita sher-gil)\b/i, 4]],
+  'ac-m2-ch-04': [[/\b(madhubani|mithila|warli|pattachitra|kalamkari|phad|kalighat|thangka|gond|pithora|kolam|rangoli|handicraft|bidri|dhokra|patola|ikat|kancheepuram|banarasi|chanderi|pashmina|channapatna|gi tag|geographical indication)\b/i, 4]],
+  'ac-m3-ch-01': [[/\b(hindustani|carnatic|raga|tala|swara|shruti|thaat|dhrupad|khayal|thumri|tappa|tarana|gharana|tyagaraja|muthuswami|syama sastri|sangeet ratnakara|natyashastra|sitar|veena|tabla|mridangam|santoor|shehnai|folk music|baul|lavani|pandavani)\b/i, 4]],
+  'ac-m3-ch-02': [[/\b(classical dance|bharatanatyam|kuchipudi|kathakali|mohiniyattam|odissi|manipuri|kathak|sattriya|abhinaya darpana|tandava|lasya|mudra|navarasa|sankardeva)\b/i, 4]],
+  'ac-m3-ch-03': [[/\b(folk dance|chhau|garba|bihu|kalbelia|ghoomar|bhangra|rouf|theatre|koodiyattam|kutiyattam|yakshagana|jatra|bhavai|tamasha|nautanki|ramman|mudiyettu|bhand pather|puppetry|kathputli|tholu bommalata|ravanchhaya|kundhei|pavakoothu|circus)\b/i, 4]],
+  'ac-m3-ch-04': [[/\b(martial art|kalaripayattu|silambam|thang-ta|mallakhamb|gatka|pari-khanda|musti yuddha|cinema|dadasaheb phalke|cinematograph|festival|hornbill|kumbh mela|ambubachi|chapchar kut|wangala|losar|bathukamma|pongal|onam|nuakhai|pushkar|sonepur)\b/i, 4]],
+  'ac-m4-ch-01': [[/\b(classical language|eighth schedule|script|brahmi|kharosthi|sharada|grantha|modi|ol chiki|sanskrit literature|kalidasa|bhasa|shudraka|vishakhadatta|banabhatta|kalhana|rajatarangini|panini|patanjali|sangam literature|pali|prakrit|therigatha|mitakshara|dayabhaga|urdu|gita govinda|tomb of sand)\b/i, 4]],
+  'ac-m4-ch-02': [[/\b(philosophy|darshana|samkhya|yoga|nyaya|vaisheshika|mimamsa|vedanta|advaita|vishishtadvaita|dvaita|shuddhadvaita|charvaka|lokayata|ajivika|pramana|kapila|patanjali|gautama|kanada|jaimini|badarayana|shankara|ramanuja|madhva|vallabha)\b/i, 4]],
+  'ac-m4-ch-03': [[/\b(buddhism|buddha|jainism|tirthankara|mahavira|bodhisattva|sthaviravada|mahasanghika|sautrantika|bhakti|sufi|alvar|nayanar|lingayat|basavanna|kabir|nanak|chaitanya|chishti|suhrawardi|naqshbandi|zoroastrian|parsi|sikhism|judaism)\b/i, 4]],
+  'ac-m4-ch-04': [[/\b(nalanda|takshashila|vikramashila|valabhi|aryabhata|brahmagupta|bhaskara|varahamihira|charaka|sushruta|ayurveda|shulbasutra|madhava|kerala school|saka era|vikram samvat|calendar|jantar mantar|megasthenes|fa-hien|hiuen tsang|al-biruni|ibn battuta|marco polo|abdur razzaq|paes|bernier|tavernier)\b/i, 4]],
+  'ac-m4-ch-05': [[/\b(unesco|world heritage|intangible cultural|moidams|santiniketan|hoysala|dholavira|ramappa|maratha military|khangchendzonga|asi|archaeological survey|sahitya akademi|sangeet natak|lalit kala|ccrt|ignca|iccr|bharat ratna|jnanpith|padma|article 29|article 49|51a\(f\)|amasr)\b/i, 4]],
+
+  // ======================== ENVIRONMENT AND ECOLOGY ========================
+  'environment-and-ecology-m1-ch-01': [[/\b(ecology|ecosystem|trophic|food chain|food web|10%|ecological pyramid|niche|ecotone|edge effect|succession|lichen|mycorrhiza|mutualism|commensalism|amensalism|biomagnification|bioaccumulation|biogeochemical|nitrogen cycle|phosphorus cycle|sulphur cycle|carbon cycle|detritus|carrying capacity)\b/i, 4]],
+  'environment-and-ecology-m1-ch-02': [[/\b(biome|tundra|taiga|savanna|grassland|desert|wetland|estuary|mangrove|sundarbans|bhitarkanika|pichavaram|mishti|coral reef|coral bleaching|zooxanthellae|biorock|amrit dharohar|oligotrophic|eutrophic|photic|lentic|lotic)\b/i, 4]],
+  'environment-and-ecology-m1-ch-03': [[/\b(forest type|evergreen|deciduous|teak|sal|shola|montane|isfr|forest survey|forest cover|recorded forest|canopy density|national forest policy|social forestry|agroforestry|joint forest|campa|green india mission|green credit|miyawaki|bamboo|forest fire)\b/i, 4]],
+  'environment-and-ecology-m1-ch-04': [[/\b(sustainable agriculture|zero tillage|mulching|zbnf|natural farming|organic farming|permaculture|hydroponics|aquaponics|sri|system of rice intensification|direct seeded rice|integrated pest|ipm|soil health card|pkvy|nmsa|pm-pranam|neem-coated|fertigation|climate-smart agriculture|millet|shree anna)\b/i, 4]],
+  'environment-and-ecology-m2-ch-01': [[/\b(biodiversity|species richness|alpha|beta|gamma|biogeographic zone|hotspot|western ghats|eastern himalaya|indo-burma|sundaland|endemism|mega-diverse|rivet popper|species-area|biopiracy|bioprospecting)\b/i, 4]],
+  'environment-and-ecology-m2-ch-02': [[/\b(iucn|red list|critically endangered|great indian bustard|gharial|hangul|dugong|dolphin|pygmy hog|lion-tailed macaque|sangai|rhino|red panda|olive ridley|nepenthes|pitcher plant|insectivorous|red sanders|neelakurinji|seagrass|phytoplankton|invasive alien|lantana|prosopis|parthenium|water hyacinth|senna spectabilis|orangutan|marsupial|monotreme|indian squirrel|indian elephant|wild ass|chiru|pangolin|vulture|hornbill|mahseer|golden langur|cheetah|snow leopard|amur falcon|spoon-billed|koel|civet|macaque|porpoise|otter|sloth bear)\b/i, 4]],
+  'environment-and-ecology-m2-ch-03': [[/\b(protected area|national park|wildlife sanctuary|biosphere reserve|mab|conservation reserve|community reserve|eco-sensitive zone|esz|ramsar|montreux record|chilika|loktak|keoladeo|kaziranga|manas|nilgiri|agastyamala|panna|simlipal|nokrek|pachmarhi|nandadevi|sacred grove|in-situ|ex-situ|cryopreservation|corbett|kanha|bandipur|nagarhole|mudumalai|silent valley|desert national|gulf of mannar|keibul lamjao|namdapha|pakke|papikonda|sathyamangalam|wayanad)\b/i, 4]],
+  'environment-and-ecology-m2-ch-04': [[/\b(project tiger|ntca|tiger reserve|m-stripes|ibca|project elephant|mike|elephant corridor|project cheetah|kuno|project lion|project snow leopard|vulture action|diclofenac|project dolphin|human-wildlife conflict|wccb|cbd|nagoya|cartagena|kunming-montreal|30x30|cites|cms|bonn convention|ipbes|gbff|aichi)\b/i, 4]],
+  'environment-and-ecology-m3-ch-01': [[/\b(air pollution|pm2\.?5|pm10|smog|acid rain|fly ash|indoor air|naaqs|aqi|air quality index|ncap|caqm|grap|bs-vi|stubble burning|noise pollution|benzene|so2|nox|tropospheric ozone|black carbon|sulphur dioxide|coal-fired|thermal power)\b/i, 4]],
+  'environment-and-ecology-m3-ch-02': [[/\b(water pollution|bod|cod|dissolved oxygen|eutrophication|algal bloom|arsenic|fluoride|nitrate|uranium|minamata|itai-itai|oil spill|oilzapper|bioremediation|marine pollution|ballast water|marpol|thermal pollution|radiation pollution|namami gange|jal shakti|atal bhujal|watershed|rainwater harvesting|groundwater)\b/i, 4]],
+  'environment-and-ecology-m3-ch-03': [[/\b(solid waste|plastic waste|single-use plastic|epr|extended producer|microplastic|microbead|pet|e-waste|bio-medical waste|battery waste|hazardous waste|waste-to-energy|pyrolysis|gasification|biomethanation|basel convention|rotterdam convention|stockholm convention|pops|minamata convention|plastics treaty|mercury)\b/i, 4]],
+  'environment-and-ecology-m3-ch-04': [[/\b(eia|environmental impact assessment|parivesh|public hearing|strategic environmental|land degradation|desertification|unccd|ldn|bonn challenge|aravalli green wall|silicosis|asbestosis|environmental health|one health|endosulfan|lead in paint)\b/i, 4]],
+  'environment-and-ecology-m4-ch-01': [[/\b(greenhouse gas|ghg|global warming potential|gwp|methane|nitrous oxide|hfc|pfc|sf6|albedo|tipping point|ocean acidification|ozone depletion|dobson|cfc|polar stratospheric|vienna convention|montreal protocol|kigali amendment|radiative forcing)\b/i, 4]],
+  'environment-and-ecology-m4-ch-02': [[/\b(glof|glacial lake|himalayan glacier|heatwave|wet-bulb|urban heat island|sea-level rise|coastal erosion|carbon sequestration|blue carbon|biochar|ccus|carbon capture|geo-engineering|stratospheric aerosol|cirrus cloud|ocean iron|carbon tax|cap-and-trade|carbon credit|carbon offset|cbam)\b/i, 4]],
+  'environment-and-ecology-m4-ch-03': [[/\b(napcc|national solar mission|nmeee|pat scheme|bee|griha|ecbc|sapcc|panchamrit|ndc|net-zero 2070|ccts|green hydrogen|pm-kusum|fame|ethanol blending|isa|international solar alliance|cdri|global biofuels|mission life|perform, achieve)\b/i, 4]],
+  'environment-and-ecology-m4-ch-04': [[/\b(unfccc|cbdr|kyoto protocol|cdm|clean development|joint implementation|paris agreement|article 6|global stocktake|redd\+|ipcc|cop26|cop27|cop28|cop29|cop30|loss and damage|ncqg|gef|global environment facility|green climate fund|gcf|adaptation fund|climate finance|climate action tracker|climate group|ep100)\b/i, 4]],
+  'environment-and-ecology-m5-ch-01': [[/\b(wildlife protection act|wpa 1972|schedule i|vermin|environment protection act|epa 1986|forest conservation act|fca 1980|biological diversity act|bda 2002|forest rights act|fra 2006|crz|coastal regulation|ngt|national green tribunal|article 48a|51a\(g\)|jan vishwas|water act 1974|air act 1981|compensatory afforestation)\b/i, 4]],
+  'environment-and-ecology-m5-ch-02': [[/\b(cpcb|spcb|nba|national biodiversity authority|wccb|cza|central zoo|awbi|animal welfare board|nbwl|geac|genetic engineering appraisal|national ganga|bsi|zsi|fsi|wii|bnhs|neeri|chipko|appiko|silent valley|narmada bachao|public trust doctrine|polluter pays|precautionary principle)\b/i, 4]],
+  'environment-and-ecology-m5-ch-03': [[/\b(unep|iucn|wwf|traffic|birdlife|wetlands international|global tiger forum|unff|itto|international whaling|giahs|antarctic treaty|madrid protocol|arctic council|bbnj|high seas|unclos|new york declaration on forests|r2 code|forest stewardship)\b/i, 4]],
+  'environment-and-ecology-m5-ch-04': [[/\b(sustainable development|brundtland|rio earth summit|agenda 21|rio\+20|mdg|sdg|green gdp|natural capital|seea|teeb|circular economy|sovereign green bond|esg|brsr|greenwashing|gandhian environmental|environmental ethics|ecological footprint)\b/i, 4]],
+
+  // ======================== POLITY AND GOVERNANCE ========================
+  'polity-and-governance-m1-ch-01': [[/\b(regulating act|charter act|government of india act|constituent assembly|drafting committee|objectives resolution|salient features|borrowed features|schedule|article 393|article 394|article 395|constitutionalism|constitutional government)\b/i, 4]],
+  'polity-and-governance-m1-ch-02': [[/\b(preamble|sovereign|socialist|secular|republic|berubari|union of states|article 1|article 2|article 3|article 4|reorganisation of states|citizenship|caa|oci|single citizenship|article 368|constitutional amendment|24th amendment|100th amendment)\b/i, 4]],
+  'polity-and-governance-m1-ch-03': [[/\b(fundamental right|article 12|article 13|article 14|article 15|article 16|article 17|article 18|article 19|article 20|article 21|article 22|article 23|article 24|article 25|article 26|article 29|article 30|article 32|writ|habeas corpus|mandamus|prohibition|certiorari|quo-warranto|right to privacy|puttaswamy|maneka gandhi|due process|procedure established|preventive detention|right to property|300a|ews|103rd amendment|untouchability|freedom of speech|liberty)\b/i, 4]],
+  'polity-and-governance-m1-ch-04': [[/\b(directive principle|dpsp|article 36|article 37|article 38|article 39|article 40|article 43|article 44|uniform civil code|article 48|article 50|article 51|fundamental dut|51a|swaran singh|verma committee|basic structure|kesavananda|minerva mills|golaknath|ninth schedule|i\.?r\.? coelho|welfare state)\b/i, 4]],
+  'polity-and-governance-m2-ch-01': [[/\b(parliamentary system|presidential system|federalism|federal feature|quasi-federal|centre-state|seventh schedule|union list|state list|concurrent list|residuary|article 249|article 256|article 262|inter-state water|article 263|inter-state council|zonal council|sarkaria|punchhi|gst council|279a|fiscal federalism|cooperative federalism)\b/i, 4]],
+  'polity-and-governance-m2-ch-02': [[/\b(emergency|article 352|article 355|article 356|president's rule|article 358|article 359|article 360|financial emergency|44th amendment|s\.?r\.? bommai|article 370|article 371|special provision)\b/i, 4]],
+  'polity-and-governance-m2-ch-03': [[/\b(president of india|presidential election|electoral college|impeachment|article 61|veto|ordinance|article 123|pardoning|article 72|vice-president|prime minister|council of ministers|article 74|article 75|91st amendment|collective responsibility|cabinet committee|kitchen cabinet)\b/i, 4]],
+  'polity-and-governance-m2-ch-04': [[/\b(governor|article 153|article 161|article 163|article 200|article 201|article 213|chief minister|state council of ministers|union territor|article 239aa|delhi|lieutenant governor|fifth schedule|sixth schedule|tribal area|scheduled area|autonomous district council|tribes advisory)\b/i, 4]],
+  'polity-and-governance-m3-ch-01': [[/\b(parliament|lok sabha|rajya sabha|speaker|deputy speaker|money bill|article 110|finance bill|financial bill|joint sitting|article 108|budget|article 112|consolidated fund|contingency fund|public account|cut motion|no-confidence|adjournment|prorogation|dissolution|lapsing|parliamentary privilege|article 105|parliamentary committee|public accounts committee|estimates committee|drsc|state legislature|legislative council|vidhan parishad|106th amendment|women's reservation|zero hour|question hour)\b/i, 4]],
+  'polity-and-governance-m3-ch-02': [[/\b(supreme court|high court|collegium|njac|impeachment of judge|judges enquiry|article 124|article 129|article 131|article 136|article 142|article 143|article 226|judicial review|judicial activism|judicial restraint|pil|public interest litigation|contempt of court|curative petition|tribunal|323a|323b|l\.? chandra kumar|subordinate court|nalsa|lok adalat|gram nyayalaya|family court|bar council)\b/i, 4]],
+  'polity-and-governance-m3-ch-03': [[/\b(panchayati raj|73rd amendment|gram sabha|11th schedule|pesa|balwant rai|ashok mehta|l\.?m\.? singhvi|state finance commission|state election commission|municipality|74th amendment|12th schedule|district planning committee|metropolitan planning|cantonment board|urban local|co-operative societ|97th amendment|part ixb|rajendra shah)\b/i, 4]],
+  'polity-and-governance-m3-ch-04': [[/\b(election|rpa 1950|rpa 1951|representation of the people|delimitation|anti-defection|tenth schedule|52nd amendment|kihoto hollohan|electoral bond|vvpat|evm|nota|one nation one election|political party|national party|regional party|official language|eighth schedule|article 311|all india service|sovereign immunity|british constitution|american constitution|french constitution|comparison of.*constitution)\b/i, 4]],
+  'polity-and-governance-m4-ch-01': [[/\b(election commission|article 324|chief election commissioner|upsc|spsc|article 315|finance commission|article 280|15th finance|16th finance|cag|comptroller and auditor general|article 148|gst council)\b/i, 4]],
+  'polity-and-governance-m4-ch-02': [[/\b(ncsc|ncst|ncbc|article 338|338a|338b|102nd amendment|105th amendment|sub-classification|linguistic minorities|article 350b|attorney general|article 76|solicitor general|advocate general|article 165)\b/i, 4]],
+  'polity-and-governance-m4-ch-03': [[/\b(nhrc|shrc|human rights commission|cic|central information commission|cvc|central vigilance|cbi|central bureau of investigation|dspe|lokpal|lokayukta|nia|national investigation agency|ndma|disaster management authority|whistleblower)\b/i, 4]],
+  'polity-and-governance-m4-ch-04': [[/\b(niti aayog|planning commission|quasi-judicial|natural justice|sebi|trai|cci|competition commission|irdai|pfrda|fsdc|nclt|nclat|tdsat|law commission|national commission for women|ncpcr|regulatory bod)\b/i, 4]],
+  'polity-and-governance-m5-ch-01': [[/\b(good governance|citizen'?s? charter|sevottam|citizen-centric|cpgrams|pragati|right to public service|social capital|minimum government|participatory governance|2nd arc)\b/i, 4]],
+  'polity-and-governance-m5-ch-02': [[/\b(right to information|rti act|section 4|section 8|official secrets|social audit|jan sunwai|whistleblower|transparency|accountability|grievance redressal)\b/i, 4]],
+  'polity-and-governance-m5-ch-03': [[/\b(e-governance|digital public infrastructure|dpi|india stack|aadhaar|upi|digilocker|umang|bhoomi|e-biz|gem|jam trinity|dbt|direct benefit transfer|it act|66a|69a|dpdp|data protection|digital divide|e-kranti|digital india)\b/i, 4]],
+  'polity-and-governance-m5-ch-04': [[/\b(civil service|bureaucracy|lateral entry|mission karmayogi|security of tenure|hota committee|police reform|prakash singh|ethics in governance|nolan|prevention of corruption|code of conduct|code of ethics|generalist|specialist)\b/i, 4]],
+  'polity-and-governance-m6-ch-01': [[/\b(ngo|non-governmental|self-help group|shg|microfinance|nabard|nrlm|lakhpati didi|kudumbashree|sewa|fcra|csr|corporate social responsibility|civil society|4p|mgnrega|aspirational district)\b/i, 4]],
+  'polity-and-governance-m6-ch-02': [[/\b(vulnerable section|women|children|posh|pocso|juvenile justice|pm poshan|mid-day meal|icds|sc\/st|atrocities act|manual scavenging|pvgt|pv-janman|pm-janman|sachar|minority|rpwd|disabilit|senior citizen|transgender|gender budgeting|welfare scheme)\b/i, 4]],
+  'polity-and-governance-m6-ch-03': [[/\b(central secretariat|cabinet secretariat|pmo|chief secretary|state secretariat|directorate|district collector|district magistrate|financial administration|outcome budget|zero-based|frbm|pfms|control over administration)\b/i, 4]],
+  'polity-and-governance-m6-ch-04': [[/\b(separation of powers|checks and balances|judicial overreach|delegated legislation|mplads|pressure group|corporate governance|kotak committee|independent director|public sector reform|disinvestment|public service delivery)\b/i, 4]],
+};
+
+const SUBJECT_POOLS = {
+  'indian-history': ['History of India & Indian National Movement', 'Modern History', 'Post Independence History'],
+  'art-and-culture': ['Art & Culture', 'History of India & Indian National Movement'],
+  'environment-and-ecology': ['Environment, Ecology & Climate Change', 'Environment & Ecology'],
+  'polity-and-governance': ['Indian Polity & Governance', 'Indian Polity', 'Governance', 'Social Justice'],
+};
+
+function formatMainsModelAnswer(p) {
+  if (p.modelAnswerEnglish && String(p.modelAnswerEnglish).trim().length > 40) {
+    return String(p.modelAnswerEnglish).trim();
+  }
+  const parts = [];
+  if (p.introduction) parts.push(`**Introduction:**\n${p.introduction}`);
+  if (Array.isArray(p.mainBody)) {
+    for (const sec of p.mainBody) {
+      if (sec.heading) parts.push(`\n**${sec.heading}:**`);
+      if (Array.isArray(sec.points)) {
+        for (const pt of sec.points) parts.push(`- ${pt}`);
+      }
+    }
+  }
+  if (p.conclusion) parts.push(`\n**Conclusion:**\n${p.conclusion}`);
+  return parts.join('\n').trim() || 'Refer to standard UPSC Mains framework (Introduction → Multi-Dimensional Body → Way Forward).';
+}
+
+function scoreText(text, rules) {
+  let score = 0;
+  for (const [rx, w] of rules) {
+    const matches = text.match(new RegExp(rx.source, 'gi'));
+    if (matches) score += Math.min(matches.length, 3) * w;
+  }
+  return score;
+}
+
+async function run() {
+  // 1. Load all chapters for our 4 subjects
+  const chRes = await pool.query(`
+    SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
+    FROM ls_chapters c
+    JOIN ls_modules m ON m.id = c.module_id
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance')
+      AND c.chapter_number > 0
+    ORDER BY c.subject_id, m.module_number, c.chapter_number
+  `);
+  const chapters = chRes.rows;
+
+  // 2. Load all official 2015-2026 PYQs from `pyqs`
+  const pyqRes = await pool.query(`
+    SELECT id, year, category, prelims_type, paper, subject, topic, payload
+    FROM pyqs
+    WHERE year BETWEEN 2015 AND 2026
+    ORDER BY year DESC, id ASC
+  `);
+  const allPyqs = pyqRes.rows;
+  console.log(`Loaded ${allPyqs.length} official 2015-2026 PYQs from 'pyqs' table.`);
+
+  const mappedByChapter = new Map();
+  for (const ch of chapters) mappedByChapter.set(ch.id, []);
+
+  // 3. Map PYQs strictly per subject to their single best chapter (minimum score >= 4)
+  for (const [subjectId, allowedPyqSubjects] of Object.entries(SUBJECT_POOLS)) {
+    const subChapters = chapters.filter((c) => c.subject_id === subjectId);
+    const candidatePyqs = allPyqs.filter((q) => allowedPyqSubjects.includes(q.subject));
+
+    for (const q of candidatePyqs) {
+      const p = q.payload || {};
+      const qText = String(p.questionText || '').trim();
+      if (qText.length < 15) continue;
+
+      // For art-and-culture pulling from general History, only allow if strongly art/culture matched
+      const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
+      const searchBlob = `${q.topic || ''} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 300)}`;
+
+      let bestCh = null;
+      let bestScore = 0;
+      for (const ch of subChapters) {
+        const rules = CHAPTER_RULES[ch.id];
+        if (!rules) continue;
+        const sc = scoreText(searchBlob, rules);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestCh = ch;
+        }
+      }
+
+      if (bestCh && bestScore >= minThreshold) {
+        mappedByChapter.get(bestCh.id).push(q);
+      }
+    }
+  }
+
+  // 4. Replace ls_pyq_questions cleanly for all 4 subjects
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`
+      DELETE FROM ls_pyq_questions
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance')
+    `);
+
+    let totalInserted = 0;
+    const summaryBySubject = {};
+
+    for (const ch of chapters) {
+      const list = mappedByChapter.get(ch.id) || [];
+      // Sort descending by year
+      list.sort((a, b) => b.year - a.year);
+
+      let prelimsCount = 0;
+      let mainsCount = 0;
+      for (let i = 0; i < list.length; i++) {
+        const q = list[i];
+        const p = q.payload || {};
+        const isPrelims = String(q.category).toLowerCase() === 'prelims';
+        if (isPrelims) prelimsCount++;
+        else mainsCount++;
+
+        const rowId = `${ch.id}-vpyq-${String(i + 1).padStart(2, '0')}`;
+        const stage = isPrelims ? 'prelims' : 'mains';
+        const qType = isPrelims ? 'objective' : 'descriptive';
+        const optionsJson = isPrelims && Array.isArray(p.options) ? JSON.stringify(p.options) : JSON.stringify([]);
+        const correctOpt = isPrelims ? (Number.isInteger(p.correctOptionIndex) ? p.correctOptionIndex : 0) : null;
+        const explanation = isPrelims ? String(p.explanation || '') : '';
+        const modelAnswer = !isPrelims ? formatMainsModelAnswer(p) : '';
+        const marks = !isPrelims ? Number(p.marks || 10) : 2;
+        const wordLimit = !isPrelims ? Number(p.wordLimit || (marks === 15 ? 250 : 150)) : null;
+        const difficulty = String(p.difficulty || 'Moderate');
+        const tags = JSON.stringify([q.subject, q.topic, `Verified:${q.id}`].filter(Boolean));
+
+        await client.query(
+          `INSERT INTO ls_pyq_questions (
+            id, subject_id, module_id, chapter_id, paper, exam_year, exam_stage,
+            question_type, statement, options_json, correct_option, explanation,
+            model_answer, marks, word_limit, difficulty, tags_json, sort_order,
+            status, allowed_plans, updated_at
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, $9, $10::jsonb, $11, $12,
+            $13, $14, $15, $16, $17::jsonb, $18,
+            'published', '["free","pro","elite"]'::jsonb, NOW()
+          )`,
+          [
+            rowId, ch.subject_id, ch.module_id, ch.id, q.paper || 'UPSC CSE', q.year, stage,
+            qType, String(p.questionText || '').trim(), optionsJson, correctOpt, explanation,
+            modelAnswer, marks, wordLimit, difficulty, tags, i + 1,
+          ]
+        );
+        totalInserted++;
+      }
+
+      if (!summaryBySubject[ch.subject_id]) {
+        summaryBySubject[ch.subject_id] = { chapters: 0, withPyqs: 0, zeroPyqs: 0, prelims: 0, mains: 0 };
+      }
+      const s = summaryBySubject[ch.subject_id];
+      s.chapters++;
+      if (list.length > 0) s.withPyqs++;
+      else s.zeroPyqs++;
+      s.prelims += prelimsCount;
+      s.mains += mainsCount;
+    }
+
+    await client.query('COMMIT');
+    console.log('\n=== VERIFIED 2015-2026 PYQ SYNC COMPLETE ===');
+    console.log('TOTAL_VERIFIED_PYQS_INSERTED:', totalInserted);
+    console.table(summaryBySubject);
+
+    const zeroChapters = chapters.filter((c) => (mappedByChapter.get(c.id) || []).length === 0);
+    console.log(`\nCHAPTERS WITH 0 VERIFIED 2015-2026 PYQs (${zeroChapters.length}):`);
+    for (const c of zeroChapters) {
+      console.log(`  - ${c.subject_id} | M${c.module_number} C${String(c.chapter_number).padStart(2, '0')} | ${c.title}`);
+    }
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+}
+
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

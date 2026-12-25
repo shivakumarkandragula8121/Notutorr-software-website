@@ -3,10 +3,10 @@ name: notutorr-upsc-course-material
 description: Locked Gold-Standard skill for authoring Notutorr UPSC CSE Course Material — Vision-style Contents, full explanatory textbook Study Material (with diagrams, images, tables, mindmaps), crisp visual Quick Revision Notes, complete 2015–2026 Prelims & Mains PYQs, and UPSC-caliber Model Prelims MCQs & Mains Questions.
 ---
 
-# Notutorr UPSC CSE Course Material — LOCKED Gold-Standard Skill (12 Skills — Frozen Across All 19 Subjects)
+# Notutorr UPSC CSE Course Material — LOCKED Gold-Standard Skill (13 Skills — Frozen Across All 19 Subjects)
 
-**STATUS: PERMANENTLY LOCKED BY ADMIN (23 Dec 2026) — DO NOT MODIFY OR RELAX UNTIL ALL 19 SUBJECTS ARE COMPLETED.**
-**MANDATORY RULE:** Every chapter authored for Notutorr Learning Space (across all 19 UPSC subjects and all modules) MUST strictly obey all 12 locked skills below and pass `node scripts/audit_chapter.mjs`. Never enter "task-completion mode" or compress Study Material into short bulleted summaries.
+**STATUS: PERMANENTLY LOCKED BY ADMIN (25 Dec 2026) — DO NOT MODIFY OR RELAX UNTIL ALL 19 SUBJECTS ARE COMPLETED.**
+**MANDATORY RULE:** Every chapter authored for Notutorr Learning Space (across all 19 UPSC subjects and all modules) MUST strictly obey all 13 locked skills below and pass `node scripts/audit_chapter.mjs`. Never enter "task-completion mode" or compress Study Material into short bulleted summaries.
 
 ---
 
@@ -51,12 +51,12 @@ Unlike the exhaustive Study Material, Quick Revision Notes are strictly **short,
 
 ---
 
-## Skill 5: Complete 2015–2026 UPSC PYQs (Prelims & Mains)
-- Map **all authentic, verified UPSC CSE Prelims & Mains PYQs (2015–2026)** relevant to the chapter (typically **4–10+ PYQs** for high-weightage chapters, never just 1–2 token items when more exist).
-- **Zero Fabrication Rule:** Never invent a fake UPSC year or question. Verify authenticity before insertion.
+## Skill 5: Authentic 2015–2026 UPSC PYQs Only (Prelims & Mains — Zero Fabrication)
+- Map **ONLY authentic, verbatim UPSC CSE Prelims & Mains PYQs (2015–2026)** directly from the software's verified `pyqs` database table (`3,201` official 2015–2026 questions) and `Learning Space\Pyqs\` official UPSC question papers (cross-checkable with SuperKalam).
+- **Zero Fabrication & Honest Empty-State Rule:** **NEVER invent, paraphrase from memory, or force a PYQ onto a chapter.** If UPSC has asked genuine 2015–2026 Prelims or Mains questions on that chapter, include **all** of them verbatim with accurate explanations/model answers. If **zero** 2015–2026 UPSC PYQs were asked on that chapter, leave `ls_pyq_questions` empty (`0` rows) so the UI honestly displays *"No UPSC PYQs (2015–2026) on this chapter"* — practice is always provided by the 10 Prelims MCQs + 3 Mains Model Questions.
 - **Schema Compliance (`ls_pyq_questions`):**
-  - Prelims PYQs: `exam_stage = 'prelims'`, `question_type = 'objective'`, full `options_json`, exact `correct_option` (0-indexed), and option-by-option elimination `explanation`.
-  - Mains PYQs: `exam_stage = 'mains'`, `question_type = 'descriptive'`, `marks` (10 or 15), `word_limit` (150 or 250), and a complete structured `model_answer` (Intro → Multi-Dimensional Body → Conclusion).
+  - Prelims PYQs: `exam_stage = 'prelims'`, `question_type = 'objective'`, `year` strictly `2015–2026`, verbatim `question_text`, full `options_json`, exact `correct_option` (0-indexed), and option-by-option `explanation`.
+  - Mains PYQs: `exam_stage = 'mains'`, `question_type = 'descriptive'`, `year` strictly `2015–2026`, verbatim `question_text`, `marks` (10 or 15), `word_limit` (150 or 250), and structured `model_answer`.
 
 ---
 
@@ -125,3 +125,11 @@ Modeled directly on NCERT *Themes in Indian History* (`lehs101.pdf`, `lehs203.pd
 2. **Side-by-Side / Wrapped Contextual Layout:** For compact photographs, artefact plates, and primary-source excerpts, use clean **two-column flex/grid side-by-side blocks** (text on left + compact visual on right, or visual on left + explanatory prose/source box on right) just like NCERT textbooks—saving vertical page space while keeping eye-to-concept proximity tight. Reserve full-width blocks for wide maps, multi-column comparison tables, and multi-stage timelines.
 3. **Active Observation Prompts inside Captions:** Every figure caption (`Plate X.Y` / `Figure X.Y`) must pair identification with a crisp **observation cue or micro-question** (e.g., *"Note the corbelled vs. true-arch masonry"*, *"Observe how the riverfront terrace modifies the standard Charbagh"*) so aspirants actively inspect the visual rather than skimming past it.
 4. **Source-Paired Visuals:** Whenever quoting a primary historical source, traveller's account, or constitutional excerpt, pair it directly beside the matching physical artefact, monument, or spatial map whenever possible.
+
+---
+
+## Skill 13: Verified Official PYQ Sourcing & Credibility Gate (2015–2026 Only)
+To protect 100% aspirant trust and platform credibility:
+1. **Single Source of Truth for PYQs:** Every PYQ placed into `ls_pyq_questions` MUST be sourced verbatim from the software's official `pyqs` table (2015–2026 Prelims & Mains) or the official UPSC PDFs in `Learning Space\Pyqs\` (cross-verified with official UPSC answer keys / SuperKalam).
+2. **Strict 2015–2026 Year Window:** Never include pre-2015 questions or unverified dates. Any PYQ outside `2015–2026` fails `audit_chapter.mjs`.
+3. **All Relevant PYQs Shown — Zero Padding When None Exist:** Show **every** authentic 2015–2026 UPSC PYQ that genuinely belongs to the chapter. When a chapter has **no** 2015–2026 UPSC PYQ, show `0` PYQs honestly — never fabricate or shoehorn unrelated questions to fill a quota. Practice is served by Skill 6 (10 Prelims MCQs + 3 Mains Model Questions).

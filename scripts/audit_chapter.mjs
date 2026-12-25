@@ -77,9 +77,17 @@ if (prohibited.test(studyHtml) || prohibited.test(revHtml)) {
   failures.push('Prohibited AI/agent branding text detected in notes');
 }
 
-// Verify PYQ/MCQ counts if bundled
-if (Array.isArray(data.pyqs) && data.pyqs.length < 3) {
-  failures.push(`PYQ count (${data.pyqs.length}) < 3 verified 2015-2026 UPSC PYQs`);
+// Verify PYQ authenticity (Skill 13: 2015-2026 ONLY; 0 PYQs allowed if chapter has none)
+if (Array.isArray(data.pyqs)) {
+  for (const [idx, q] of data.pyqs.entries()) {
+    const yr = Number(q.year);
+    if (!Number.isInteger(yr) || yr < 2015 || yr > 2026) {
+      failures.push(`PYQ #${idx + 1} has invalid year (${q.year}) — strictly 2015-2026 official UPSC PYQs only`);
+    }
+    if (!q.questionText || String(q.questionText).trim().length < 20) {
+      failures.push(`PYQ #${idx + 1} has empty/too-short questionText`);
+    }
+  }
 }
 if (Array.isArray(data.prelimsMcqs) && data.prelimsMcqs.length !== 10) {
   failures.push(`Prelims MCQs (${data.prelimsMcqs.length}) != 10`);
