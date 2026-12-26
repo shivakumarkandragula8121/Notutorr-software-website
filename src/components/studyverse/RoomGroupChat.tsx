@@ -174,7 +174,7 @@ export const RoomGroupChat: React.FC<RoomGroupChatProps> = ({
   return (
     <div
       className={`bg-white border border-slate-200 flex flex-col overflow-hidden ${
-        isModal ? 'rounded-2xl shadow-2xl w-full max-w-2xl h-[82vh]' : 'rounded-2xl shadow-sm h-[520px]'
+        isModal ? 'rounded-2xl shadow-2xl w-full max-w-2xl h-[82vh]' : 'rounded-2xl shadow-sm h-[480px] lg:h-full'
       }`}
     >
       {/* Chat Header */}

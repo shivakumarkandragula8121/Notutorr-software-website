@@ -1443,6 +1443,8 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
                   className={`relative z-10 w-full flex flex-col ${
                     activeModule === 'home' || activeModule === 'group-discussions' || activeModule === 'help-desk' || activeModule === 'journal' || activeModule === 'notebook' || activeModule === 'ask-ai-tutor'
                       ? 'h-full overflow-hidden'
+                      : activeModule === 'studyverse' || activeModule === 'the-5am-club'
+                      ? 'h-full overflow-y-auto lg:overflow-hidden'
                       : 'h-full overflow-y-auto'
                   }`}
                 >
@@ -1621,8 +1623,8 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
         profile={profile}
       />
 
-      {/* Floating Notutorr Mentor Assistant Button (Desktop/Tablet; Mobile uses bottom Mentor tab) */}
-      {activeModule !== 'ask-ai-tutor' && !isMobileShell && (
+      {/* Floating Notutorr Mentor Assistant Button (hidden on Ask AI, Mobile bottom dock & StudyVerse so chat/inputs stay unobstructed) */}
+      {activeModule !== 'ask-ai-tutor' && activeModule !== 'studyverse' && activeModule !== 'the-5am-club' && !isMobileShell && (
         <button
           type="button"
           onClick={() => handleSelectModule('ask-ai-tutor')}

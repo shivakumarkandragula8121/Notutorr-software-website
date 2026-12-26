@@ -231,9 +231,9 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
     : null;
 
   return (
-    <div className="keep-paper-white w-full min-h-full bg-[#F6F9FC] text-[#14234D]">
+    <div className="keep-paper-white w-full min-h-full lg:h-full lg:flex lg:flex-col lg:overflow-hidden bg-[#F6F9FC] text-[#14234D]">
       {/* StudyVerse Sub-Navigation Header */}
-      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-3 sm:px-6 py-2.5">
+      <div className="sticky top-0 z-20 shrink-0 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-3 sm:px-5 py-2">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
           {/* Brand Chip */}
           <div className="flex items-center gap-2.5">
@@ -291,7 +291,7 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
       </div>
 
       {/* Main Content Container */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 py-5">
+      <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 lg:py-3 lg:flex-1 lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
         {errorMsg && (
           <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-700 flex items-center justify-between">
             <span>{errorMsg}</span>
@@ -319,7 +319,9 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
             }}
           />
         ) : showJourneySubView ? (
-          <MyStudyJourneyView />
+          <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto pr-0.5">
+            <MyStudyJourneyView />
+          </div>
         ) : overview ? (
           <>
             {activeTab === 'dashboard' && (
@@ -357,7 +359,7 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
             )}
 
             {activeTab === 'my-routine' && (
-              <div className="space-y-5">
+              <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto space-y-4">
                 {clubLoading ? (
                   <div className="bg-white rounded-2xl border border-slate-200 p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
                     <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Loading your daily &amp; weekly routine...
@@ -375,7 +377,7 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
             )}
 
             {activeTab === 'revision-studio' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-2 sm:p-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-2 sm:p-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
                 {clubLoading ? (
                   <div className="p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
                     <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Opening Revision Studio...
@@ -405,7 +407,7 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
             {activeTab === 'hall-of-heroes' && <HallOfHeroesView />}
 
             {activeTab === 'wellness' && (
-              <div className="max-w-3xl mx-auto">
+              <div className="max-w-3xl w-full mx-auto lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
                 {clubLoading ? (
                   <div className="bg-white rounded-2xl border border-slate-200 p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
                     <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Loading Wellness Companion...

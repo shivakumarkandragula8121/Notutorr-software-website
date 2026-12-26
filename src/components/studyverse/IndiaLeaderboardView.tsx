@@ -48,13 +48,13 @@ export const IndiaLeaderboardView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="lg:h-full lg:min-h-0 flex flex-col gap-3.5">
+      <div className="shrink-0 bg-white rounded-2xl border border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#14234D] flex items-center gap-2">
+          <h2 className="text-base sm:text-lg font-extrabold text-[#14234D] flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-500" /> India Study Leaderboard
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500">
             Recognising consistency &amp; verified sessions (all hours capped &amp; server-validated).
           </p>
         </div>
@@ -74,8 +74,8 @@ export const IndiaLeaderboardView: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5">
+      <div className="lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 flex flex-col lg:min-h-0 overflow-hidden">
           {loading ? (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-500">
               <Loader2 className="w-4 h-4 animate-spin text-sky-600" /> Loading rankings...
@@ -86,7 +86,7 @@ export const IndiaLeaderboardView: React.FC = () => {
               <p>Complete a Study Room session to appear on the India Leaderboard.</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 overflow-y-auto flex-1 min-h-0 pr-1">
               {data.entries.map((e) => (
                 <div
                   key={e.studentId}

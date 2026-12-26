@@ -66,7 +66,7 @@ export const StudyRoomsAndStatsView: React.FC<StudyRoomsAndStatsViewProps> = ({
   if (statsRoomId) {
     const fallbackRoom = rooms.find((r) => r.id === statsRoomId);
     return (
-      <div className="space-y-5">
+      <div className="lg:h-full lg:min-h-0 flex flex-col gap-3 lg:overflow-y-auto pr-0.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -241,71 +241,73 @@ export const StudyRoomsAndStatsView: React.FC<StudyRoomsAndStatsViewProps> = ({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="lg:h-full lg:min-h-0 flex flex-col gap-3">
+      <div className="shrink-0 bg-white rounded-2xl border border-slate-200 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold text-[#14234D]">Permanent Study Rooms Schedule (IST)</h2>
+          <h2 className="text-base sm:text-lg font-extrabold text-[#14234D]">Permanent Study Rooms Schedule (IST)</h2>
           <p className="text-xs text-slate-500">
-            Browse all 8 scheduled virtual reading cohorts, view analytics, or join any session.
+            Browse all {rooms.length} scheduled virtual reading cohorts, view analytics, or enter immediately.
           </p>
         </div>
-        <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 self-start sm:self-center">
+        <span className="text-xs font-bold px-3 py-1 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 self-start sm:self-center">
           {rooms.length} Active Rooms
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="lg:flex-1 lg:min-h-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 content-stretch">
         {rooms.map((room) => (
           <div
             key={room.id}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 flex flex-col justify-between gap-3.5 hover:border-sky-300 transition-colors"
+            className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-3.5 flex flex-col justify-between gap-2.5 hover:border-sky-300 transition-colors"
           >
-            <div className="flex items-start gap-3.5">
-              <img
-                src={room.artworkUrl}
-                alt={room.name}
-                className="w-20 h-16 rounded-xl object-cover border border-slate-200 shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#14234D] truncate">
-                    {getRoomIcon(room.iconName, 'w-4 h-4 text-sky-600 shrink-0')}
-                    <span className="truncate">{room.name}</span>
-                  </span>
-                  <StatusBadge status={room.status} />
-                </div>
-                <p className="text-xs font-semibold text-sky-700 mt-1 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> {room.scheduleLabel}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <img
+                  src={room.artworkUrl}
+                  alt={room.name}
+                  className="w-16 h-11 rounded-lg object-cover border border-slate-200 shrink-0"
+                />
+                <StatusBadge status={room.status} />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#14234D] leading-tight">
+                  {getRoomIcon(room.iconName, 'w-3.5 h-3.5 text-sky-600 shrink-0')}
+                  <span className="line-clamp-1">{room.name}</span>
+                </span>
+                <p className="text-[11px] font-semibold text-sky-700 mt-0.5 flex items-center gap-1">
+                  <Clock className="w-3 h-3 shrink-0" /> {room.scheduleLabel}
                 </p>
-                <p className="text-xs text-slate-500 mt-1 line-clamp-2">{room.description}</p>
+                <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">{room.description}</p>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-700">
-                <Users className="w-3.5 h-3.5" /> {room.liveParticipantCount} studying now
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700">
+                <Users className="w-3 h-3" /> {room.liveParticipantCount}
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => onEnterRoom(room)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#14234D] hover:bg-sky-700 text-white text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#14234D] hover:bg-sky-700 text-white text-[11px] font-bold transition-colors"
                 >
-                  <LogIn className="w-3.5 h-3.5" /> Enter
+                  <LogIn className="w-3 h-3" /> Enter
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenGroupChat(room)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  title="Group Chat"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-sky-600" /> Chat
+                  <MessageSquare className="w-3.5 h-3.5 text-sky-600" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setStatsRoomId(room.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  title="Room Statistics"
                 >
-                  <BarChart3 className="w-3.5 h-3.5 text-indigo-600" /> Stats
+                  <BarChart3 className="w-3.5 h-3.5 text-indigo-600" />
                 </button>
               </div>
             </div>
