@@ -11,13 +11,6 @@ import {
   CheckCircle2,
   Circle,
   Play,
-  Layers,
-  CreditCard,
-  Brain,
-  CalendarClock,
-  BarChart3,
-  Trophy,
-  Sparkles,
 } from 'lucide-react';
 import type { ClubDashboardPayload, ClubSquad } from '../../types/fiveAmClub';
 
@@ -395,88 +388,6 @@ export const ClubDashboardView: React.FC<ClubDashboardViewProps> = ({
         )}
       </div>
 
-      {/* E & F. QUICK REVISION + HERO PROJECT BANNER */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
-        {sections.quickRevision && (
-          <section className="lg:col-span-8 five-am-club-card p-3">
-            <div className="flex items-center gap-1.5 mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#FFB52E]" />
-              <h2 className="text-xs sm:text-sm font-bold text-[#14234D]">Quick Revision</h2>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {[
-                {
-                  label: 'Revision Studio',
-                  mode: 'notes' as RevisionQuickMode,
-                  icon: <Layers className="w-4 h-4 text-[#5736D9]" />,
-                  bg: 'bg-[#F0F2FF]',
-                },
-                {
-                  label: 'Flashcards',
-                  mode: 'flashcards' as RevisionQuickMode,
-                  icon: <CreditCard className="w-4 h-4 text-[#EC4899]" />,
-                  bg: 'bg-pink-50',
-                },
-                {
-                  label: 'Techniques',
-                  mode: 'techniques' as RevisionQuickMode,
-                  icon: <Brain className="w-4 h-4 text-[#F59E0B]" />,
-                  bg: 'bg-amber-50',
-                },
-                {
-                  label: 'Spaced Revision',
-                  mode: 'spaced' as RevisionQuickMode,
-                  icon: <CalendarClock className="w-4 h-4 text-[#2563EB]" />,
-                  bg: 'bg-blue-50',
-                },
-                {
-                  label: 'My Progress',
-                  mode: 'analytics' as RevisionQuickMode,
-                  icon: <BarChart3 className="w-4 h-4 text-[#16B978]" />,
-                  bg: 'bg-emerald-50',
-                },
-              ].map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => onNavigate('revision-studio', item.mode)}
-                  className="p-2 rounded-xl border border-[#E3E8F5] fac-light-surface hover:border-[#8B65F5] hover:shadow-xs transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer"
-                >
-                  <div className={`w-7 h-7 rounded-lg ${item.bg} flex items-center justify-center`}>
-                    {item.icon}
-                  </div>
-                  <span className="text-[11px] font-bold text-[#14234D] leading-tight">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {sections.heroProjectBanner && (
-          <section
-            className="lg:col-span-4 rounded-2xl p-3 text-white flex flex-col justify-between shadow-sm cursor-pointer relative overflow-hidden"
-            style={{
-              background: 'linear-gradient(135deg, #5736D9 0%, #8B65F5 60%, #FFB52E 140%)',
-            }}
-            onClick={() => onNavigate('hero-project')}
-          >
-            <div>
-              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold mb-1">
-                <Trophy className="w-3 h-3 text-[#FFB52E]" />
-                <span>365 Days Challenge</span>
-              </div>
-              <h3 className="text-sm font-extrabold leading-tight">Hero Project</h3>
-              <p className="text-[11px] text-white/85 mt-0.5">
-                {heroProgress.totalValidDays} / 365 days completed &bull; Next: {nextMilestone?.stageTitle}
-              </p>
-            </div>
-            <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#FFB52E]">
-              <span>View Journey</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </div>
-          </section>
-        )}
-      </div>
     </div>
   );
 };
