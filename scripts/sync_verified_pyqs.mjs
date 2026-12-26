@@ -153,6 +153,28 @@ const CHAPTER_RULES = {
   'indian-geography-m1-ch-10': [[/\b(iron and steel.*india|tisco|jamshedpur|rourkela|bhilai|durgapur|bokaro|visakhapatnam steel|vijayanagar|salem steel|cotton textile.*india|mumbai.*cotton|ahmedabad.*textile|coimbatore|jute.*hooghly|sugar industry.*south|peninsular.*sugar|aluminium.*india|korba|renukoot|hirakud|hvj.*fertilizer|jamnagar|pharmaceutical.*hyderabad|semiconductor.*dholera|sanand|industrial region of india|mumbai-pune|hugli industrial|bengaluru-tamil nadu|dmic|cbic|vcic|pm mitra|pli scheme|freight equalization)\b/i, 4]],
   'indian-geography-m1-ch-11': [[/\b(golden quadrilateral|north-south.*corridor|east-west.*corridor|nh 44|nh 27|bharatmala|atal tunnel|sela tunnel|zoji la tunnel|umling la|konkan railway|dedicated freight corridor|edfc|wdfc|chenab bridge|usbrl|mahsr|bullet train|national waterway|nw-1|nw-2|nw-3|nw-4|nw-5|iwai|major port|kandla|deendayal|jnpt|nhava sheva|mormugao|new mangalore|kochi port|haldia|paradip|visakhapatnam port|ennore|kamarajar|tuticorin|vizhinjam|vadhavan|sagarmala|hvj pipeline|urja ganga|udan|bharatnet|pm gati shakti|imec|instc|kaladan)\b/i, 4]],
   'indian-geography-m1-ch-12': [[/\b(census 2011|nfhs-5|population density.*india|year of great divide|1921.*population|demographic dividend|total fertility rate|tfr|sex ratio|scheduled tribe|pvgt|pm-janman|gond|bhil|santhal|toda|jarawa|shompen|internal migration|feminization of agriculture|rural settlement|clustered settlement|hamleted|dispersed settlement|census town|urbanization.*india|smart cities|amrut|seismic zone|zone v|joshimath|wayanad.*landslide|south lhonak|glof|rashtriya barh|drought prone|ndma|cyclone.*odisha)\b/i, 4]],
+
+  // ======================== INDIAN ECONOMY ========================
+  'economy-m1-ch-01': [[/\b(national income|gdp|gnp|ndp|nnp|gva|gross value added|gdp deflator|nominal gdp|real gdp|potential gdp|green gdp|icor|capital-output|opportunity cost|production possibility|giffen good|veblen good|inferior good|normal good|public good|elasticity of demand|monopoly|oligopoly|monopsony|circular flow|paradox of thrift|investment multiplier|purchasing power parity|base year 2011)\b/i, 4]],
+  'economy-m1-ch-02': [[/\b(inclusive growth|economic development|human development index|hdi|ihdi|gender inequality index|gini coefficient|lorenz curve|kuznets curve|palma ratio|multidimensional poverty|mpi|gross national happiness|world happiness|backwash effect|spread effect|capability approach|k-shaped recovery|trickle-down|jobless growth)\b/i, 4]],
+  'economy-m1-ch-03': [[/\b(eve of independence|colonial economy|mixed economy|industrial policy resolution|ipr 1956|ipr 1948|import substitution|license raj|prime mover|sectoral composition|services leapfrog|hindu rate of growth|middle-income trap|india.*china.*pakistan)\b/i, 4]],
+  'economy-m1-ch-04': [[/\b(five-year plan|five year plan|planning commission|niti aayog|national development council|ndc|mahalanobis|harrod-domar|rolling plan|indicative planning|imperative planning|bombay plan|gandhian plan|people's plan|sarvodaya plan|aspirational district|atal innovation mission|gadgil formula|viksit bharat)\b/i, 4]],
+  'economy-m1-ch-05': [[/\b(1991.*reform|lpg reform|new economic policy 1991|liberalisation|privatisation|globalisation|disinvestment|strategic sale|dipam|maharatna|navratna|miniratna|washington consensus|structural adjustment|new pse policy|jan vishwas|factor market reform)\b/i, 4]],
+  'economy-m1-ch-06': [[/\b(inflation|cpi|consumer price index|wpi|wholesale price index|iip|index of industrial production|eight core industries|core inflation|headline inflation|stagflation|skewflation|deflation|disinflation|reflation|phillips curve|inflation targeting|base effect|inflation tax|business cycle|recession|demand-pull|cost-push)\b/i, 4]],
+  'economy-m1-ch-07': [[/\b(land reform|tenancy reform|land ceiling|svamitva|ulpin|dilrmp|cropping pattern|crop diversification|irrigation|pmksy|micro-irrigation|drip irrigation|e-technology.*farmer|agristack|kisan drone|kisan credit card|kcc|pmfby|fasal bima|animal rearing|livestock|dairy|operation flood|white revolution|rashtriya gokul|pmmsy|fisheries|natural farming|zbnf|ashok dalwai)\b/i, 4]],
+  'economy-m1-ch-08': [[/\b(minimum support price|msp|cacp|a2\+fl|fair and remunerative price|frp|pm-aasha|farm subsid|fertilizer subsid|nutrient-based subsidy|food corporation of india|fci|buffer stock|public distribution system|pds|nfsa|national food security|onorc|one nation one ration|shanta kumar|apmc|e-nam|fpo|farmer producer|warehouse receipt|food processing|mega food park|sampada|pmfme|operation greens|cold chain)\b/i, 4]],
+  'economy-m1-ch-09': [[/\b(msme|udyam|treds|make in india|pli scheme|production linked incentive|start-up india|ease of doing business|infrastructure|discom|uday|rdss|national infrastructure pipeline|nip|national monetisation pipeline|nmp|nabfid|niif|invit|investment model|public-private partnership|ppp|bot|boot|ham|hybrid annuity|epc|toll-operate-transfer|viability gap funding|vgf|kelkar committee|pm gati shakti|national logistics policy)\b/i, 4]],
+  'economy-m1-ch-10': [[/\b(services sector|it-bpm|global capability centre|gcc|digital public infrastructure|dpi|india stack|ondc|fintech|tourism|medical value travel|champion services|pmi services|gats|mode 1|mode 4|services export|in-space|rera)\b/i, 4]],
+  'economy-m1-ch-11': [[/\b(money market|call money|notice money|treasury bill|t-bill|cash management bill|cmb|ways and means advances|wma|commercial paper|certificate of deposit|tri-party repo|treps|fsdc|financial stability and development council|ccil|npci|rtgs|neft|imps|retail direct|chit fund|unregulated deposit)\b/i, 4]],
+  'economy-m1-ch-12': [[/\b(reserve bank of india|rbi|monetary policy|mpc|monetary policy committee|repo rate|reverse repo|standing deposit facility|sdf|marginal standing facility|msf|bank rate|crr|cash reserve ratio|slr|statutory liquidity ratio|open market operation|omo|market stabilisation scheme|mss|ltro|operation twist|money supply|m0|m1|m3|money multiplier|high-powered money|liquidity trap|mclr|eblr|cbdc|e-rupee|priority sector lending|psl|ridf|small finance bank|payments bank|nbfc|nabard|sidbi|npa|non-performing asset|twin balance sheet|sarfaesi|ibc|insolvency and bankruptcy|narcl|bad bank|pca|prompt corrective action|basel iii|capital adequacy|d-sib|dicgc|pmjdy|mudra|upi|financial inclusion)\b/i, 4]],
+  'economy-m1-ch-13': [[/\b(insurance|irdai|lic|reinsurance|gic re|malhotra committee|insurance penetration|insurance density|bima sugam|bima vistaar|bima vahak|surety bond|parametric insurance|pmjjby|pmsby|esic|ecgc|pension|pfrda|epfo|national pension system|nps|atal pension yojana|apy|pm-sym|old pension scheme|ops|unified pension scheme|ups)\b/i, 4]],
+  'economy-m1-ch-14': [[/\b(capital market|sebi|stock exchange|bse|nse|sensex|nifty|ipo|fpo|rights issue|offer for sale|qip|angel investor|venture capital|demat|nsdl|cdsl|t\+1|social stock exchange|equity share|debenture|bond yield|yield curve|g-sec|government securities|state development loan|sovereign green bond|sovereign gold bond|masala bond|zero-coupon bond|municipal bond|electoral bond|mutual fund|etf|reit|alternative investment fund|aif|derivative|futures|options|adr|gdr|participatory note|p-note|credit rating|gift city|ifsca)\b/i, 4]],
+  'economy-m1-ch-15': [[/\b(balance of payments|bop|current account|capital account|current account deficit|cad|twin deficit|balance of trade|invisibles|remittance|exchange rate|managed float|devaluation|depreciation|appreciation|marshall-lerner|j-curve|neer|reer|rupee convertibility|tarapore committee|foreign exchange reserve|forex reserve|foreign currency asset|reserve tranche|fera|fema|external debt|vostro|internationalisation of rupee|fdi|foreign direct investment|fpi|foreign portfolio investment|ecb|external commercial borrowing|nri deposit|round-tripping|foreign trade policy|rodtep|sez|baba kalyani)\b/i, 4]],
+  'economy-m1-ch-16': [[/\b(imf|international monetary fund|special drawing rights|sdr|imf quota|world bank|ibrd|ida|ifc|miga|icsid|world economic outlook|adb|asian development bank|aiib|new development bank|ndb|brics bank|wto|world trade organization|mfn|most-favoured-nation|agreement on agriculture|amber box|blue box|green box|de minimis|peace clause|public stockholding|trips|trims|compulsory licensing|trade facilitation agreement|appellate body|regional trade agreement|pta|fta|customs union|common market|cepa|ceca|rcep|efta|ipef)\b/i, 4]],
+  'economy-m1-ch-17': [[/\b(direct tax|indirect tax|ad valorem|progressive tax|regressive tax|tax buoyancy|tax elasticity|laffer curve|tax-to-gdp|cess|surcharge|income tax|corporate tax|mat|minimum alternate tax|capital gains tax|angel tax|gaar|dtaa|beps|global minimum tax|pillar two|equalisation levy|windfall tax|tobin tax|pigouvian tax|gst|goods and services tax|101st amendment|gst council|279a|input tax credit|cascading|inverted duty|e-way bill|fiscal federalism|finance commission|15th finance|16th finance|divisible pool)\b/i, 4]],
+  'economy-m1-ch-18': [[/\b(union budget|annual financial statement|article 112|consolidated fund|public account|contingency fund|revenue receipt|capital receipt|revenue expenditure|capital expenditure|capex|revenue deficit|effective revenue deficit|fiscal deficit|primary deficit|monetized deficit|fiscal policy|counter-cyclical|crowding out|crowding in|fiscal drag|ricardian equivalence|frbm|n\.?k\.? singh committee|escape clause|off-budget|public debt|zero-based budgeting|outcome budget|gender budget|vote on account|interim budget)\b/i, 4]],
+  'economy-m1-ch-19': [[/\b(sustainable development|sdg|green economy|circular economy|natural capital|seea|environmental kuznets|carbon pricing|carbon tax|cap-and-trade|carbon credit|ccts|green credit programme|cbam|carbon border adjustment|climate finance|cbdr|ncqg|loss and damage|green climate fund|gcf|blended finance|debt-for-nature|brsr|esg|greenwashing|panchamrit|net-zero 2070|green hydrogen|just transition)\b/i, 4]],
+  'economy-m1-ch-20': [[/\b(poverty line|head count ratio|alagh committee|lakdawala|tendulkar committee|rangarajan committee|hces|universal basic income|ubi|unemployment|disguised unemployment|structural unemployment|frictional unemployment|plfs|periodic labour force|usual status|lfpr|female labour|informalisation|labour code|e-shram|gig economy|gig worker|mgnrega|skill india|human capital|demographic dividend|nep 2020|ayushman bharat|out-of-pocket|black money|pmla|benami|care economy|consumer protection act|copra|ccpa)\b/i, 4]],
 };
 
 const SUBJECT_POOLS = {
@@ -162,6 +184,7 @@ const SUBJECT_POOLS = {
   'polity-and-governance': ['Indian Polity & Governance', 'Indian Polity', 'Governance', 'Social Justice'],
   'physical-geography': ['Physical Geography', 'World Geography', 'Indian & World Geography'],
   'indian-geography': ['Indian Geography', 'Indian & World Geography'],
+  'economy': ['Economy & Social Development', 'Economy'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -192,12 +215,12 @@ function scoreText(text, rules) {
 }
 
 async function run() {
-  // 1. Load all chapters for our 6 subjects
+  // 1. Load all chapters for our 7 subjects
   const chRes = await pool.query(`
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -228,8 +251,8 @@ async function run() {
 
       // For art-and-culture pulling from general History, only allow if strongly art/culture matched
       const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
-      // Exclude generic subject-level topic strings (e.g. 'Environment & Ecology', 'Indian Polity', 'Physical Geography', 'Indian Geography') so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography']);
+      // Exclude generic subject-level topic strings so classification uses actual question text
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -251,13 +274,13 @@ async function run() {
     }
   }
 
-  // 4. Replace ls_pyq_questions cleanly for all 6 subjects
+  // 4. Replace ls_pyq_questions cleanly for all 7 subjects
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy')
     `);
 
     let totalInserted = 0;

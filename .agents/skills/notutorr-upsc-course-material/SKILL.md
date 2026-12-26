@@ -33,10 +33,11 @@ Study Material is for **complete conceptual mastery by a first-time aspirant** �
 
 ---
 
-## Skill 3: Rich Visuals — Photos, Maps, Flowcharts, Mindmaps & Comparison Tables
+## Skill 3: Rich Visuals — Maps First, Photos, Flowcharts, Mindmaps & Comparison Tables
 **NEVER add 2–3 token images just for namesake.** Every major section must have a purposeful visual that elevates conceptual understanding:
-- **Target Visual Density:** **6 to 10 compact visuals per chapter**, combining:
-  - **2–4 Curated Authentic Photographs / Historical Illustrations** (hosted locally in `public/learning-space/<module-slug>/images/`, compact `max-height: 132px` single / `110px` side-by-side, with informative captions).
+- **Map-First Mandate (Every Chapter):** Whenever a chapter involves locations, regions, borders, corridors, rivers, basins, crops, minerals, industries, wars/campaigns, geopolitics, or hazard zones (Geography, History, IR, Economy, Disaster Management, Internal Security), **embed real, high-resolution NCERT / thematic / political-physical maps in EVERY chapter** right beside the relevant explanation — do not restrict to 2–3 images; use as many maps/diagrams as conceptual clarity demands (typically **6–9+ maps/images per chapter**).
+- **Target Visual Density:** **6 to 12+ compact visuals per chapter**, combining:
+  - **4–9 Curated Authentic Maps, NCERT Diagrams & Photographs** (hosted locally in `public/learning-space/<module-slug>/images/`, visually inspected for upright orientation, with informative exam-takeaway captions).
   - **2–4 Bespoke Inline SVG Diagrams:** Territorial/route maps, chronological timelines, cause-and-effect flowcharts, institutional architecture diagrams, and hub-and-spoke mindmaps.
   - **2–4 Structured Comparison Tables:** Crisp HTML tables comparing Acts, Systems, Leaders, Battles, Committees, Schemes, or Constitutional Provisions.
 
