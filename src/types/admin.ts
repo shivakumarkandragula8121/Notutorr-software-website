@@ -18,6 +18,7 @@ export type AdminPageId =
   | 'aspirants-performance'
   | 'group-discussions'
   | 'officers-space'
+  | 'studyverse'
   | 'the-5am-club'
   | 'help-desk'
   | 'ask-ai-tutor'

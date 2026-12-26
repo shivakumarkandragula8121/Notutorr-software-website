@@ -79,6 +79,7 @@ const ALL_MODULES_DRAWER: Array<{
   { id: 'upsc-downloads', label: 'Library', icon: Download, color: 'text-[#EA580C]', bg: 'bg-[#FFF7ED]' },
   { id: 'notebook', label: 'Notebook', icon: FileText, color: 'text-[#0284C7]', bg: 'bg-[#F0F9FF]' },
   { id: 'group-discussions', label: "Officers'", icon: Users, color: 'text-[#2563EB]', bg: 'bg-[#EFF6FF]' },
+  { id: 'studyverse', label: 'StudyVerse', icon: Compass, color: 'text-[#0D9488]', bg: 'bg-[#F0FDFA]' },
   { id: 'habits', label: 'Habits', icon: CheckSquare, color: 'text-[#16A34A]', bg: 'bg-[#F0FDF4]' },
   { id: 'skills', label: 'Skills', icon: Compass, color: 'text-[#0284C7]', bg: 'bg-[#F0F9FF]' },
   { id: 'journal', label: 'Journal', icon: BookMarked, color: 'text-[#DB2777]', bg: 'bg-[#FDF2F8]' },

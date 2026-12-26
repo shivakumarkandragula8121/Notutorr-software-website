@@ -26,6 +26,7 @@ import { AllIndiaLiveTestsAdminPage } from './pages/AllIndiaLiveTestsAdminPage';
 import { PerformanceAdminPage } from './pages/PerformanceAdminPage';
 import { OfficersSpaceAdminPage } from './pages/OfficersSpaceAdminPage';
 import { FiveAmClubAdminPage } from './pages/FiveAmClubAdminPage';
+import { StudyVerseAdminPage } from './pages/StudyVerseAdminPage';
 import { HelpDeskAdminPage } from './pages/HelpDeskAdminPage';
 import { NotutorrAiManagementPage } from './pages/NotutorrAiManagementPage';
 import { NotutorrAgentsAdminPage } from './pages/NotutorrAgentsAdminPage';
@@ -433,15 +434,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
       description: 'Discussion forums, pinned mentor alerts, lock status',
     },
     {
-      id: 'the-5am-club',
-      label: '5 AM Club',
-      badge: 'New',
+      id: 'studyverse',
+      label: 'StudyVerse',
+      badge: 'Live',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 6.5l-2 5-5 2 2-5 5-2z" />
         </svg>
       ),
-      description: 'Morning squads, hero banners, wellness, revision studio & 365-day gifts',
+      description: 'IST Study Rooms, Live Chat, Daily Motivation, Leaderboard & Subscription Rules',
     },
     {
       id: 'broadcasts',
@@ -544,6 +545,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
       case 'group-discussions':
       case 'officers-space':
         return <OfficersSpaceAdminPage />;
+      case 'studyverse':
+        return <StudyVerseAdminPage />;
       case 'the-5am-club':
         return <FiveAmClubAdminPage />;
       case 'broadcasts':

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="220" rx="20" fill="url(#bg)"/>
+  <path d="M0 55 H480 M0 110 H480 M0 165 H480 M120 0 V220 M240 0 V220 M360 0 V220" stroke="rgba(20,35,77,0.06)" stroke-width="1"/>
+  <circle cx="72" cy="54" r="28" fill="#2563EB" opacity="0.1"/>
+  <circle cx="412" cy="170" r="36" fill="#06B6D4" opacity="0.12"/>
+  
+        <rect x="172" y="48" width="136" height="124" rx="22" fill="#FFFFFF" stroke="#2563EB" stroke-width="3.5"/>
+        <circle cx="240" cy="110" r="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="4"/>
+        <circle cx="240" cy="110" r="17" fill="#06B6D4" opacity="0.85"/>
+        <path d="M120 82 H172 M120 138 H172 M308 82 H360 M308 138 H360" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="120" cy="82" r="5" fill="#06B6D4"/><circle cx="360" cy="138" r="5" fill="#06B6D4"/>
+</svg>

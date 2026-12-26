@@ -25,6 +25,7 @@ import { downloadsRouter } from './routes/downloadsRouter';
 import { toppersRouter } from './routes/toppersRouter';
 import { officersSpaceRouter } from './routes/officersSpaceRouter';
 import { fiveAmClubRouter } from './routes/fiveAmClubRouter';
+import { studyverseRouter } from './routes/studyverseRouter';
 import { learningSpaceRouter } from './routes/learningSpaceRouter';
 import { learningSpaceCmsRouter } from './routes/learningSpaceCmsRouter';
 import { journalRouter } from './routes/journalRouter';
@@ -193,6 +194,7 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
       fullPath.startsWith('/api/notebook-system/admin') ||
       fullPath.startsWith('/api/officers-space/admin') ||
       fullPath.startsWith('/api/five-am-club/admin') ||
+      fullPath.startsWith('/api/studyverse/admin') ||
       fullPath.startsWith('/api/help-desk/admin') ||
       fullPath.startsWith('/api/practice-cms/admin') ||
       fullPath.startsWith('/api/ai-tutor/admin') ||
@@ -217,6 +219,7 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
     (fullPath.startsWith('/api/notebook-system') && !fullPath.startsWith('/api/notebook-system/admin')) ||
     (fullPath.startsWith('/api/officers-space') && !fullPath.startsWith('/api/officers-space/admin')) ||
     (fullPath.startsWith('/api/five-am-club') && !fullPath.startsWith('/api/five-am-club/admin')) ||
+    (fullPath.startsWith('/api/studyverse') && !fullPath.startsWith('/api/studyverse/admin')) ||
     fullPath.startsWith('/api/journal') ||
     fullPath.startsWith('/api/skills') ||
     fullPath.startsWith('/api/habits') ||
@@ -242,6 +245,7 @@ app.use('/api/notebooks', notebooksRouter);
 app.use('/api/notebook-system', notebookSystemRouter);
 app.use('/api/officers-space', officersSpaceRouter);
 app.use('/api/five-am-club', fiveAmClubRouter);
+app.use('/api/studyverse', studyverseRouter);
 app.use('/api/journal', journalRouter);
 app.use('/api/skills', skillsRouter);
 app.use('/api/habits', habitsRouter);

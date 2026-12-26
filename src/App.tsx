@@ -75,6 +75,7 @@ import { SettingsView } from './components/views/SettingsView';
 import { HabitTrackerView } from './components/views/HabitTrackerView';
 import { SkillMatrixView } from './components/views/SkillMatrixView';
 import { PrivateJournalView } from './components/views/PrivateJournalView';
+import { StudyVerseModule } from './components/studyverse/StudyVerseModule';
 import { FiveAmClubModule } from './components/five-am-club/FiveAmClubModule';
 import { PlanAccessGate } from './components/common/PlanAccessGate';
 import { courseService } from './services/courseService';
@@ -1013,8 +1014,9 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
         return 'Practice & Assessment';
       case 'group-discussions':
         return 'Officers Space';
+      case 'studyverse':
       case 'the-5am-club':
-        return 'The 5 AM Club';
+        return 'StudyVerse';
       case 'help-desk':
         return 'Help Desk';
       case 'ask-ai-tutor':
@@ -1036,7 +1038,7 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
 
   // Content width classes
   const getContentContainerClass = () => {
-    if (activeModule === 'notebook' || activeModule === 'the-5am-club') {
+    if (activeModule === 'notebook' || activeModule === 'studyverse' || activeModule === 'the-5am-club') {
       return 'w-full h-full';
     }
     if (activeModule === 'home') {
@@ -1238,10 +1240,12 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
                   />
                 ))}
 
-              {activeModule === 'the-5am-club' && (
-                <FiveAmClubModule
+              {(activeModule === 'studyverse' || activeModule === 'the-5am-club') && (
+                <StudyVerseModule
                   studentName={profile.name}
+                  studentId={profile.id}
                   activeExamId={profile.examPreferences?.activeExam || 'UPSC'}
+                  stateName={profile.state || ''}
                 />
               )}
 
@@ -1617,8 +1621,8 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
         profile={profile}
       />
 
-      {/* Floating Notutorr Mentor Assistant Button */}
-      {activeModule !== 'ask-ai-tutor' && (
+      {/* Floating Notutorr Mentor Assistant Button (Desktop/Tablet; Mobile uses bottom Mentor tab) */}
+      {activeModule !== 'ask-ai-tutor' && !isMobileShell && (
         <button
           type="button"
           onClick={() => handleSelectModule('ask-ai-tutor')}

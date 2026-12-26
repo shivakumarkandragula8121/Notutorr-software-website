@@ -12,6 +12,7 @@ export type NavigationModuleId =
   | 'aspirants-performance'
   | 'practice-assessment'
   | 'group-discussions'
+  | 'studyverse'
   | 'the-5am-club'
   | 'help-desk'
   | 'ask-ai-tutor'

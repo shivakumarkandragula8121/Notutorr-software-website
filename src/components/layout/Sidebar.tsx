@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   Users2,
   Sun,
+  Compass,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
@@ -131,12 +132,12 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
     activeColor: 'text-white',
   },
   {
-    id: 'the-5am-club',
-    label: 'The 5 AM Club',
-    iconName: 'Sun',
-    badge: 'New',
-    bubbleColor: 'bg-amber-100 text-amber-600',
-    activeBg: 'bg-gradient-to-r from-[#5736D9] to-[#8B65F5] text-white shadow-md shadow-purple-500/25',
+    id: 'studyverse',
+    label: 'StudyVerse',
+    iconName: 'Compass',
+    badge: 'Live',
+    bubbleColor: 'bg-sky-100 text-sky-600',
+    activeBg: 'bg-gradient-to-r from-[#0284C7] to-[#0D9488] text-white shadow-md shadow-sky-500/25',
     activeColor: 'text-white',
   },
 ];
@@ -170,6 +171,8 @@ export const getPixarNavIcon = (iconName: string) => {
       return <Users2 {...iconProps} />;
     case 'Sun':
       return <Sun {...iconProps} />;
+    case 'Compass':
+      return <Compass {...iconProps} />;
     default:
       return <Home {...iconProps} />;
   }
