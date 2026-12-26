@@ -189,6 +189,20 @@ const CHAPTER_RULES = {
   'world-history-m1-ch-10': [[/\b(russian revolution|bolshevik|lenin|stalin|stalinism|karl marx|marxism|chinese communism|mao zedong|cultural revolution|great leap forward|collectivization)\b/i, 4]],
   'world-history-m1-ch-11': [[/\b(fascism|nazism|mussolini|hitler|weimar republic|franco|democratic state system between the two world wars|totalitarian)\b/i, 6]],
   'world-history-m1-ch-12': [[/\b(cold war|decolonization|decolonisation|malay peninsula|west africa|anti-colonial struggles|suez crisis|apartheid|european union|non-aligned|berlin wall|cuban missile|vietnam war)\b/i, 5]],
+
+  // ======================== SOCIETY & SOCIAL JUSTICE ========================
+  'society-and-issues-m1-ch-01': [[/\b(indian society|diversity of india|unity in diversity|joint family|nuclear family|kinship|marriage.*india|sanskritisation|westernisation|modernisation|cultural pluralism|composite culture|linguistic diversity|village studies|social disorganisation|cultural lag)\b/i, 4]],
+  'society-and-issues-m1-ch-02': [[/\b(women'?s? organisation|women empowerment|patriarchy|violence against women|dowry|domestic violence|posh|female labour|care economy|gender pay|feminisation of agriculture|widow|106th amendment|women'?s? reservation|self-help group.*women|sewa|kudumbashree|sexism|gender inequality|maternal)\b/i, 4]],
+  'society-and-issues-m1-ch-03': [[/\b(population explosion|population growth|demographic dividend|demographic transition|fertility rate|tfr|sex ratio|missing women|migration|internal migration|reverse migration|ageing population|national population policy)\b/i, 4]],
+  'society-and-issues-m1-ch-04': [[/\b(poverty|hunger|malnutrition|stunting|wasting|anaemia|hidden hunger|global hunger index|poshan|mid-day meal|food security|nfsa|mgnrega|unemployment|rural distress|feminisation of poverty|multidimensional poverty|mpi)\b/i, 4]],
+  'society-and-issues-m1-ch-05': [[/\b(urbanization|urbanisation|urbanism|slum|dharavi|ghettoization|smart cities|urban planning|urban flood|urban heat island|peri-urban|74th amendment|housing.*urban|pmay-u|amrut|street vendor)\b/i, 4]],
+  'society-and-issues-m1-ch-06': [[/\b(globalization|globalisation|glocalization|homogenisation|mcdonaldisation|consumer culture|digital divide|gig economy|cultural revivalism|impact of globali[sz]ation on indian society)\b/i, 5]],
+  'society-and-issues-m1-ch-07': [[/\b(caste system|caste.*india|scheduled caste|scheduled tribe|tribal|adivasi|pvgt|xaxa committee|backward class|obc|reservation policy|protective discrimination|manual scavenging|sub-classification|dominant caste|forest rights act|pesa|fifth schedule|sixth schedule|ews|caste census)\b/i, 4]],
+  'society-and-issues-m1-ch-08': [[/\b(communalism|communal violence|regionalism|sons of the soil|secularism|indian secularism|western secularism|uniform civil code|ucc|religious tolerance|mob lynching|statehood demand|linguistic state)\b/i, 5]],
+  'society-and-issues-m1-ch-09': [[/\b(child labour|child abuse|child marriage|pocso|juvenile delinquency|juvenile justice|youth unrest|student suicide|child trafficking|ncpcr|mission vatsalya|youth empowerment)\b/i, 4]],
+  'society-and-issues-m1-ch-10': [[/\b(vulnerable section|senior citizen|elderly|silver economy|persons with disabilit|rpwd|divyangjan|accessible india|minorities|sachar committee|transgender|lgbtq|nalsa|navtej|ngo|non-governmental|self-help group|shg|civil society|csr|welfare scheme)\b/i, 4]],
+  'society-and-issues-m1-ch-11': [[/\b(illiteracy|literacy|education.*india|rte act|nep 2020|aser|learning outcome|higher education|healthcare|health.*india|ayushman bharat|pm-jay|out-of-pocket|mental health|universal health coverage|nhm|tele-manas)\b/i, 4]],
+  'society-and-issues-m1-ch-12': [[/\b(crime|cybercrime|bharatiya nyaya sanhita|undertrial|alcoholism|prohibition|drug abuse|drug addiction|golden crescent|golden triangle|ndps|nasha mukt|terrorism|radicalisation|black money|corruption|lokpal|pmla)\b/i, 4]],
 };
 
 const SUBJECT_POOLS = {
@@ -200,6 +214,7 @@ const SUBJECT_POOLS = {
   'indian-geography': ['Indian Geography', 'Indian & World Geography'],
   'economy': ['Economy & Social Development', 'Economy'],
   'world-history': ['World History'],
+  'society-and-issues': ['Indian Society', 'Social Justice'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -230,12 +245,12 @@ function scoreText(text, rules) {
 }
 
 async function run() {
-  // 1. Load all chapters for our 8 subjects
+  // 1. Load all chapters for our 9 subjects
   const chRes = await pool.query(`
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -267,7 +282,7 @@ async function run() {
       // For art-and-culture pulling from general History, only allow if strongly art/culture matched
       const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -289,13 +304,13 @@ async function run() {
     }
   }
 
-  // 4. Replace ls_pyq_questions cleanly for all 8 subjects
+  // 4. Replace ls_pyq_questions cleanly for all 9 subjects
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues')
     `);
 
     let totalInserted = 0;
