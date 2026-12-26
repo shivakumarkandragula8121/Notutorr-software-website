@@ -14,7 +14,7 @@ import {
   Save,
   Upload,
 } from 'lucide-react';
-import { fiveAmClubService } from '../../../services/fiveAmClubService';
+import { fiveAmClubService, getFiveAmAdminHeaders } from '../../../services/fiveAmClubService';
 import { resolveApiUrl } from '../../../services/apiClient';
 
 type AdminTab =
@@ -36,6 +36,7 @@ export const FiveAmClubAdminPage: React.FC = () => {
   const [revisionData, setRevisionData] = useState<any>(null);
   const [rolesData, setRolesData] = useState<any>(null);
   const [msg, setMsg] = useState<string>('');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Forms
@@ -50,6 +51,7 @@ export const FiveAmClubAdminPage: React.FC = () => {
 
   const loadAll = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [ov, ms, wl, rv, rl] = await Promise.all([
         fiveAmClubService.adminGetOverview(),
@@ -79,6 +81,8 @@ export const FiveAmClubAdminPage: React.FC = () => {
           });
         }
       }
+    } catch (err: any) {
+      setLoadError(err?.message || 'Failed to load 5 AM Club Admin data.');
     } finally {
       setLoading(false);
     }
@@ -105,8 +109,46 @@ export const FiveAmClubAdminPage: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  if (loading || !overview) {
+  const handleExportCsv = async () => {
+    try {
+      const res = await fetch(resolveApiUrl('/api/five-am-club/admin/analytics/export'), {
+        credentials: 'include',
+        headers: getFiveAmAdminHeaders(),
+      });
+      if (!res.ok) {
+        throw new Error(`Export failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'notutorr-5am-club-analytics.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      flash(err?.message || 'Unable to export analytics CSV.');
+    }
+  };
+
+  if (loading) {
     return <div className="p-6 text-sm text-[#A6B1C2]">Loading 5 AM Club Admin Management...</div>;
+  }
+
+  if (loadError || !overview) {
+    return (
+      <div className="p-6 rounded-2xl bg-[#141B26] border border-rose-500/40 text-sm space-y-3">
+        <div className="font-bold text-rose-300">{loadError || 'Unable to load 5 AM Club Admin Management.'}</div>
+        <button
+          type="button"
+          onClick={loadAll}
+          className="px-4 py-2 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-bold cursor-pointer"
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   const settings = overview.settings;
@@ -126,15 +168,14 @@ export const FiveAmClubAdminPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <a
-          href={resolveApiUrl('/api/five-am-club/admin/analytics/export')}
-          target="_blank"
-          rel="noreferrer"
-          className="px-3.5 py-2 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-bold inline-flex items-center gap-1.5"
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="px-3.5 py-2 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           Export Analytics CSV
-        </a>
+        </button>
       </div>
 
       {msg && (

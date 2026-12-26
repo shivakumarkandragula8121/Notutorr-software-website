@@ -12,6 +12,7 @@ import {
 } from '../services/notificationMailer';
 import { sendRegistrationWhatsAppNotifications } from '../services/whatsappService';
 import { examManagementStore } from '../services/examManagementStore';
+import { getHostStudentSigningSecret } from '../utils/tokenSecrets';
 
 export const studentAuthRouter = Router();
 
@@ -19,13 +20,9 @@ const authRateLimit = createRateLimiter(25, 15 * 60 * 1000);
 const recoveryRateLimit = createRateLimiter(5, 15 * 60 * 1000);
 const STUDENT_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days inactivity/session limit
 export const STUDENT_SESSION_COOKIE = 'notutorr_student_session';
-const EPHEMERAL_STUDENT_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getStudentSigningSecret(): string {
-  if (process.env.STUDENT_TOKEN_SECRET) return process.env.STUDENT_TOKEN_SECRET;
-  const base = process.env.ADMIN_TOKEN_SECRET || EPHEMERAL_STUDENT_SECRET;
-  // Cryptographically isolate student signing key from admin signing key via domain separation
-  return crypto.createHmac('sha256', base).update('notutorr-student-token-domain-v1').digest('hex');
+  return getHostStudentSigningSecret();
 }
 
 function getLegacyStudentSigningSecret(): string | null {
@@ -50,7 +47,7 @@ export function extractStudentToken(req: Request): string {
   const authHeader = req.headers.authorization || '';
   if (authHeader.startsWith('Bearer ')) {
     const bearer = authHeader.slice(7).trim();
-    if (bearer) return bearer;
+    if (bearer && verifyStudentToken(bearer)) return bearer;
   }
   const cookies = parseStudentCookies(req.headers.cookie);
   return cookies[STUDENT_SESSION_COOKIE] || '';

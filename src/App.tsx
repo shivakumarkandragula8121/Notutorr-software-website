@@ -244,6 +244,12 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
     window.addEventListener('keydown', onActivity, { passive: true });
     window.addEventListener('focus', onActivity, { passive: true });
 
+    const onSessionInvalid = () => {
+      studentAuthService.logout();
+      setExpiredByInactivity(false);
+      setIsLoggedOut(true);
+    };
+
     const interval = setInterval(() => {
       const check = studentAuthService.checkSession();
       if (!check.valid) {
@@ -252,10 +258,12 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
       }
     }, 60_000);
 
+    window.addEventListener('notutorr:student_auth_invalid', onSessionInvalid);
     return () => {
       window.removeEventListener('mousedown', onActivity);
       window.removeEventListener('keydown', onActivity);
       window.removeEventListener('focus', onActivity);
+      window.removeEventListener('notutorr:student_auth_invalid', onSessionInvalid);
       clearInterval(interval);
     };
   }, [isLoggedOut]);

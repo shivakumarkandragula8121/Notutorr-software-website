@@ -1,4 +1,9 @@
-import { resolveApiUrl } from './apiClient';
+import {
+  ADMIN_TOKEN_KEY,
+  STUDENT_TOKEN_KEY,
+  isNativeMobilePlatform,
+  resolveApiUrl,
+} from './apiClient';
 import type {
   ClubDashboardPayload,
   RevisionSubject,
@@ -7,17 +12,26 @@ import type {
 } from '../types/fiveAmClub';
 
 function getStudentHeaders(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('notutorr_student_token') || '' : '';
+  const token = typeof window !== 'undefined' ? localStorage.getItem(STUDENT_TOKEN_KEY) || '' : '';
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
-function getAdminHeaders(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? sessionStorage.getItem('admin_token') || localStorage.getItem('admin_token') || '' : '';
+export function getFiveAmAdminHeaders(): Record<string, string> {
+  const token =
+    typeof window !== 'undefined'
+      ? localStorage.getItem(ADMIN_TOKEN_KEY) ||
+        sessionStorage.getItem('admin_token') ||
+        localStorage.getItem('admin_token') ||
+        ''
+      : '';
+  const adminRole =
+    typeof window !== 'undefined' ? localStorage.getItem('notutorr_admin_role') || 'Super Admin' : 'Super Admin';
   return {
     'Content-Type': 'application/json',
+    'X-Admin-Role': adminRole,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
@@ -25,15 +39,20 @@ function getAdminHeaders(): Record<string, string> {
 async function apiJson<T = any>(path: string, init: RequestInit = {}, isAdmin = false): Promise<T> {
   const res = await fetch(resolveApiUrl(path), {
     ...init,
-    credentials: 'include',
+    credentials: isNativeMobilePlatform() ? 'omit' : 'include',
+    cache: !init.method || init.method === 'GET' ? 'no-store' : undefined,
     headers: {
-      ...(isAdmin ? getAdminHeaders() : getStudentHeaders()),
+      ...(isAdmin ? getFiveAmAdminHeaders() : getStudentHeaders()),
       ...(init.headers || {}),
     },
   });
   const json = await res.json().catch(() => ({ success: false, error: `HTTP ${res.status}` }));
   if (!res.ok || json.success === false) {
-    throw new Error(json.error || `Request failed (${res.status})`);
+    const err = new Error(json.error || json.message || `Request failed (${res.status})`) as Error & {
+      status?: number;
+    };
+    err.status = res.status;
+    throw err;
   }
   return json;
 }

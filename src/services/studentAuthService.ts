@@ -1,4 +1,4 @@
-import { apiClient, STUDENT_TOKEN_KEY } from './apiClient';
+import { ApiError, apiClient, STUDENT_TOKEN_KEY } from './apiClient';
 import { AspirantProfile } from '../types';
 import type { ExamId } from '../types/examination';
 import { NOTUTORR_LOGO_FALLBACK } from '../assets';
@@ -228,7 +228,13 @@ class StudentAuthService {
         return profile;
       }
       return null;
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        this.logout();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('notutorr:student_auth_invalid'));
+        }
+      }
       return null;
     }
   }

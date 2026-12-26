@@ -1,12 +1,12 @@
 import crypto from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import { getPool, isPostgresEnabled } from '../database/pgAdapter';
+import { getHostAdminSigningSecret } from '../utils/tokenSecrets';
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
-const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
 function getSigningSecret(): string {
-  return process.env.ADMIN_TOKEN_SECRET || EPHEMERAL_SECRET;
+  return getHostAdminSigningSecret();
 }
 
 export function getAdminCredentials(): { username: string; password: string; isDefault: boolean } {

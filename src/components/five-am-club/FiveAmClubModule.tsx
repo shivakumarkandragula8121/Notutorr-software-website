@@ -34,14 +34,22 @@ export const FiveAmClubModule: React.FC<FiveAmClubModuleProps> = ({
   const [dashboard, setDashboard] = useState<ClubDashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
       const data = await fiveAmClubService.getDashboard();
       setDashboard(data);
       setError(null);
+      setAuthRequired(false);
     } catch (err: any) {
-      setError(err?.message || 'Unable to load The 5 AM Club.');
+      const is401 = err?.status === 401 || /401|authentication required/i.test(String(err?.message || ''));
+      setAuthRequired(is401);
+      setError(
+        is401
+          ? 'Your student session has expired. Please sign in again to access The 5 AM Club.'
+          : err?.message || 'Unable to load The 5 AM Club.'
+      );
     } finally {
       setLoading(false);
     }
@@ -72,15 +80,26 @@ export const FiveAmClubModule: React.FC<FiveAmClubModuleProps> = ({
 
   if (error || !dashboard) {
     return (
-      <div className="five-am-club-root p-8 flex flex-col items-center justify-center min-h-[70vh] gap-3">
-        <p className="text-sm font-bold text-rose-600">{error || 'Unable to load module.'}</p>
-        <button
-          type="button"
-          onClick={loadDashboard}
-          className="px-4 py-2 rounded-xl five-am-club-btn-primary text-xs font-bold"
-        >
-          Retry
-        </button>
+      <div className="five-am-club-root p-8 flex flex-col items-center justify-center min-h-[70vh] gap-3 text-center">
+        <p className="text-sm font-bold text-rose-600 max-w-md">{error || 'Unable to load module.'}</p>
+        <div className="flex items-center gap-2.5">
+          {authRequired && (
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('notutorr:student_auth_invalid'))}
+              className="px-4 py-2 rounded-xl bg-[#5736D9] hover:bg-[#4928C8] text-white text-xs font-bold cursor-pointer"
+            >
+              Sign In Again
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="px-4 py-2 rounded-xl five-am-club-btn-primary text-xs font-bold cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
