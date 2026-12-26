@@ -175,6 +175,20 @@ const CHAPTER_RULES = {
   'economy-m1-ch-18': [[/\b(union budget|annual financial statement|article 112|consolidated fund|public account|contingency fund|revenue receipt|capital receipt|revenue expenditure|capital expenditure|capex|revenue deficit|effective revenue deficit|fiscal deficit|primary deficit|monetized deficit|fiscal policy|counter-cyclical|crowding out|crowding in|fiscal drag|ricardian equivalence|frbm|n\.?k\.? singh committee|escape clause|off-budget|public debt|zero-based budgeting|outcome budget|gender budget|vote on account|interim budget)\b/i, 4]],
   'economy-m1-ch-19': [[/\b(sustainable development|sdg|green economy|circular economy|natural capital|seea|environmental kuznets|carbon pricing|carbon tax|cap-and-trade|carbon credit|ccts|green credit programme|cbam|carbon border adjustment|climate finance|cbdr|ncqg|loss and damage|green climate fund|gcf|blended finance|debt-for-nature|brsr|esg|greenwashing|panchamrit|net-zero 2070|green hydrogen|just transition)\b/i, 4]],
   'economy-m1-ch-20': [[/\b(poverty line|head count ratio|alagh committee|lakdawala|tendulkar committee|rangarajan committee|hces|universal basic income|ubi|unemployment|disguised unemployment|structural unemployment|frictional unemployment|plfs|periodic labour force|usual status|lfpr|female labour|informalisation|labour code|e-shram|gig economy|gig worker|mgnrega|skill india|human capital|demographic dividend|nep 2020|ayushman bharat|out-of-pocket|black money|pmla|benami|care economy|consumer protection act|copra|ccpa)\b/i, 4]],
+
+  // ======================== WORLD HISTORY ========================
+  'world-history-m1-ch-01': [[/\b(feudalism|renaissance|reformation|enlightenment|seven years'? war|westphalia|mercantilism)\b/i, 4]],
+  'world-history-m1-ch-02': [[/\b(american revolution|american war of independence|american civil war|lincoln|boston tea party|1776)\b/i, 4]],
+  'world-history-m1-ch-03': [[/\b(french revolution|napoleon|napoleonic|congress of vienna|metternich|1789|bastille|rise of nationalism)\b/i, 5]],
+  'world-history-m1-ch-04': [[/\b(unification of italy|unification of germany|bismarck|cavour|garibaldi|mazzini|risorgimento|zollverein)\b/i, 4]],
+  'world-history-m1-ch-05': [[/\b(industrial revolution|industrialization|industrialisation|introduction of railways|handicrafts and cottage industries|factory system|steam engine)\b/i, 5]],
+  'world-history-m1-ch-06': [[/\b(scramble for africa|new imperialism|berlin conference|opium war|meiji restoration|imperialist japan|colonialism in)\b/i, 4]],
+  'world-history-m1-ch-07': [[/\b(first world war|world war i|wwi|treaty of versailles|league of nations|balance of power|wilson'?s 14 points|sarajevo)\b/i, 5]],
+  'world-history-m1-ch-08': [[/\b(great depression|new deal|appeasement|munich agreement|locarno|dawes plan|inter-war|between the two world wars)\b/i, 5]],
+  'world-history-m1-ch-09': [[/\b(second world war|world war ii|wwii|two world wars|germany be held responsible|operation barbarossa|pearl harbor|stalingrad|d-day|hiroshima)\b/i, 5]],
+  'world-history-m1-ch-10': [[/\b(russian revolution|bolshevik|lenin|stalin|stalinism|karl marx|marxism|chinese communism|mao zedong|cultural revolution|great leap forward|collectivization)\b/i, 4]],
+  'world-history-m1-ch-11': [[/\b(fascism|nazism|mussolini|hitler|weimar republic|franco|democratic state system between the two world wars|totalitarian)\b/i, 6]],
+  'world-history-m1-ch-12': [[/\b(cold war|decolonization|decolonisation|malay peninsula|west africa|anti-colonial struggles|suez crisis|apartheid|european union|non-aligned|berlin wall|cuban missile|vietnam war)\b/i, 5]],
 };
 
 const SUBJECT_POOLS = {
@@ -185,6 +199,7 @@ const SUBJECT_POOLS = {
   'physical-geography': ['Physical Geography', 'World Geography', 'Indian & World Geography'],
   'indian-geography': ['Indian Geography', 'Indian & World Geography'],
   'economy': ['Economy & Social Development', 'Economy'],
+  'world-history': ['World History'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -215,12 +230,12 @@ function scoreText(text, rules) {
 }
 
 async function run() {
-  // 1. Load all chapters for our 7 subjects
+  // 1. Load all chapters for our 8 subjects
   const chRes = await pool.query(`
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -252,7 +267,7 @@ async function run() {
       // For art-and-culture pulling from general History, only allow if strongly art/culture matched
       const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -274,13 +289,13 @@ async function run() {
     }
   }
 
-  // 4. Replace ls_pyq_questions cleanly for all 7 subjects
+  // 4. Replace ls_pyq_questions cleanly for all 8 subjects
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history')
     `);
 
     let totalInserted = 0;
