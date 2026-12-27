@@ -233,6 +233,18 @@ const CHAPTER_RULES = {
   'science-and-technology-m1-ch-12': [[/\b(nanotechnology|nanoparticle|nanomaterial|graphene|carbon nanotube|fullerene|quantum dot|nano-?urea|nano mission|robot|robotics|semiconductor|wafer|chip|superconductor|meissner|smart material|metamaterial|biomaterial|oled|led|lcd|microled|3d printing|additive manufacturing|hydrogel)\b/i, 5]],
   'science-and-technology-m1-ch-13': [[/\b(green hydrogen|hydrogen fuel|fuel cell|microbial fuel cell|electrolyser|hcng|solar photovoltaic|solar thermal|perovskite|wind energy|geothermal|tidal|otec|biofuel|ethanol blending|biodiesel|cbg|compressed biogas|lithium-ion|solid-state battery|sodium-ion|pumped hydro|energy storage|coal gasification|shale gas|gas hydrate|methane hydrate)\b/i, 5]],
   'science-and-technology-m1-ch-14': [[/\b(intellectual property|ipr|patent|evergreening|section 3\(d\)|novartis|compulsory licensing|geographical indication|gi tag|copyright|trademark|industrial design|trade secret|ppvfr|trips|doha declaration|wipo|special 301|national ipr policy|biopiracy)\b/i, 5]],
+
+  // ======================== DISASTER MANAGEMENT ========================
+  'disaster-management-m1-ch-01': [[/\b(vulnerability|hazard|disaster management cycle|disaster risk|multi-hazard|climate change.*disaster|paradigm shift.*disaster|preparedness|mitigation)\b/i, 4]],
+  'disaster-management-m1-ch-02': [[/\b(disaster management act|ndma|sdma|ddma|ndrf|npdm|ndmp|national disaster management|2nd arc|second arc|finance commission.*disaster|ndmf|sdmf|disaster insurance|institutional framework.*disaster)\b/i, 5]],
+  'disaster-management-m1-ch-03': [[/\b(earthquake|seismic|tsunami|incois|landslide|land subsidence|joshimath|wayanad|himalaya.*landslide|western ghats.*landslide|retrofitting|building code)\b/i, 5]],
+  'disaster-management-m1-ch-04': [[/\b(flood|urban flood|cloudburst|glof|glacial lake|dam safety|floodplain|sponge city|wetland.*flood|chennai.*flood|kerala.*flood|sikkim.*glof|kedarnath)\b/i, 5]],
+  'disaster-management-m1-ch-05': [[/\b(cyclone|drought|heatwave|heat wave|urban heat island|cold wave|lightning|forest fire|wildfire|ncrmp|odisha.*cyclone|drought manual)\b/i, 5]],
+  'disaster-management-m1-ch-06': [[/\b(chemical disaster|industrial disaster|bhopal|vizag|lg polymers|cbrn|nuclear disaster|radiological|fukushima|chernobyl|mayapuri|msihc|public liability)\b/i, 5]],
+  'disaster-management-m1-ch-07': [[/\b(biological disaster|epidemic|pandemic|covid|crowd management|stampede|fist model|bio-terrorism|one health|idsp|kumbh)\b/i, 5]],
+  'disaster-management-m1-ch-08': [[/\b(early warning|sachet|common alerting|doppler|gis.*disaster|drone.*disaster|cbdr|community-based|aapda mitra|panchayat.*disaster|school safety)\b/i, 5]],
+  'disaster-management-m1-ch-09': [[/\b(sendai framework|hyogo framework|yokohama|cdri|coalition for disaster resilient|iris|pm'?s? 10-point|ten-point agenda|undrr|hadr|operation dost|operation maitri|disaster diplomacy)\b/i, 5]],
+  'disaster-management-m1-ch-10': [[/\b(build back better|rehabilitation|reconstruction|post-disaster|pdna|psychosocial|vulnerable group.*disaster|gender.*disaster|case stud.*disaster|relief camp)\b/i, 5]],
 };
 
 const SUBJECT_POOLS = {
@@ -247,6 +259,7 @@ const SUBJECT_POOLS = {
   'society-and-issues': ['Indian Society', 'Social Justice'],
   'international-relations': ['International Relations', 'Current Events of National & International Importance'],
   'science-and-technology': ['Science & Technology'],
+  'disaster-management': ['Disaster Management'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -282,7 +295,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -316,7 +329,7 @@ async function run() {
         (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 :
         (subjectId === 'international-relations' && q.subject !== 'International Relations') ? 6 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology', 'disaster management']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -344,7 +357,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management')
     `);
 
     let totalInserted = 0;
