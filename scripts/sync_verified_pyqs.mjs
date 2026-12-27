@@ -217,6 +217,22 @@ const CHAPTER_RULES = {
   'international-relations-m1-ch-10': [[/\b(indo-pacific|indian ocean|sagar|ipoi|iora|quad|quadrilateral security|aukus|ipef|saarc|safta|bimstec|sasec|sco|shanghai cooperation|brics|new development bank|ndb|g20|g-20|g7|g-7|opec|paris club|mtcr|wassenaar|australia group|nuclear suppliers group|nsg|export control)\b/i, 5]],
   'international-relations-m1-ch-11': [[/\b(united nations|unsc|security council|unga|icj|international court of justice|icc|international criminal court|unhrc|peacekeeping|unesco|who|world health organization|wto|world trade organization|trips|peace clause|doha|imf|international monetary fund|world bank|adb|asian development bank|aiib|oecd|fatf|financial action task force|iaea|interpol|nato|csto|international solar alliance|global biofuel alliance|arctic council|antarctic|g4|coffee club)\b/i, 5]],
   'international-relations-m1-ch-12': [[/\b(indian diaspora|diaspora|nri|oci|pio|remittance|pravasi bharatiya|operation ganga|operation kaveri|de-dollarization|climate refugee|ecocide|cyber governance|ai governance|rules-based order)\b/i, 5]],
+
+  // ======================== SCIENCE & TECHNOLOGY ========================
+  'science-and-technology-m1-ch-01': [[/\b(c\.?\s*v\.?\s*raman|homi bhabha|vikram sarabhai|satyendra nath bose|m\.?\s*s\.?\s*swaminathan|srinivasa ramanujan|visvesvaraya|science.*technology policy|indigeni[sz]ation of technology|scientific research|r&d|women in science|anrf|csir)\b/i, 4]],
+  'science-and-technology-m1-ch-02': [[/\b(higgs boson|standard model|fermion|boson|quark|lepton|neutrino|ino|gravitational wave|ligo|black hole|event horizon|dark matter|dark energy|big bang|pulsar|nebula|white dwarf|neutron star|chandrasekhar|james webb|jwst|hubble|electromagnetic|radar|sonar|lidar|rare earth|nobel prize|large hadron collider|cern)\b/i, 5]],
+  'science-and-technology-m1-ch-03': [[/\b(geostationary|geosynchronous|sun-synchronous|polar orbit|low earth orbit|leo|lagrange point|halo orbit|transfer orbit|gto|cryogenic|scramjet|ramjet|ion thruster|propulsion|remote sensing|synthetic aperture radar|frequency band|ku-band|ka-band|transponder)\b/i, 5]],
+  'science-and-technology-m1-ch-04': [[/\b(isro|pslv|gslv|lvm3|sslv|rlv|navic|irnss|gagan|chandrayaan|mangalyaan|mars orbiter|aditya-l1|gaganyaan|vyommitra|nisar|shukrayaan|astrosat|xposat|space debris|kessler|asat|mission shakti|in-space|nsil|international space station|artemis|voyager|parker solar|cassini|new horizons|space station)\b/i, 5]],
+  'science-and-technology-m1-ch-05': [[/\b(dna|rna|chromosome|mitosis|meiosis|cell|bacteria|virus|fungi|protozoa|antigen|antibod|lymphocyte|t-cell|b-cell|immunity|vaccine|mrna vaccine|covishield|covaxin|immunisation|indradhanush|tuberculosis|malaria|dengue|chikungunya|zika|hepatitis|hiv|aids|nipah|polio|kala-azar|filariasis|leprosy|diabetes|sickle cell|thalassemia|anaemia|vitamin|antimicrobial resistance|amr|probiotic|bacteriophage|trans-fat|aspartame)\b/i, 4]],
+  'science-and-technology-m1-ch-06': [[/\b(biotechnology|crispr|cas9|gene editing|base editing|prime editing|recombinant dna|rdna|pcr|rt-pcr|rna interference|rnai|genome sequencing|human genome|genome india|dna barcoding|dna fingerprinting|cloning|scnt|car-t|gene therapy|stem cell|mitochondrial replacement|three-parent|pronuclear|monoclonal antibod|biosimilar|biofilm|bioinformatics|synthetic biology|biopharma)\b/i, 5]],
+  'science-and-technology-m1-ch-07': [[/\b(gm crop|genetically modified|bt cotton|bt brinjal|gm mustard|dmh-11|geac|biofortification|golden rice|tissue culture|micropropagation|biofertilizer|biofertiliser|biopesticide|bioremediation|phytoremediation|oilzapper|bioplastic|biopiracy|tkdl|traditional knowledge|bioe3|bollguard|bollgard)\b/i, 5]],
+  'science-and-technology-m1-ch-08': [[/\b(nuclear fission|nuclear fusion|tokamak|iter|three-stage nuclear|thorium|monazite|fast breeder|pfbr|phwr|heavy water|moderator|small modular reactor|smr|nuclear power|kudankulam|kalpakkam|civil liability.*nuclear|iaea|additional protocol|uranium|plutonium|enriched uranium)\b/i, 5]],
+  'science-and-technology-m1-ch-09': [[/\b(missile|ballistic missile|cruise missile|igmdp|agni|prithvi|brahmos|nirbhay|pralay|astra|nag|pinaka|rudram|s-400|ballistic missile defence|bmd|akash|tejas|rafale|amca|ins vikrant|ins arihant|submarine|project-?75|nuclear triad|uav|drone|unmanned aerial|drdo|rdx|petn|explosive|stealth)\b/i, 5]],
+  'science-and-technology-m1-ch-10': [[/\b(5g|6g|lte|volte|wi-fi|li-fi|visible light communication|vlc|rfid|nfc|bluetooth|vpn|optical fiber|starlink|space internet|web 3\.0|web3|india stack|digital public infrastructure|dpi|upi|aadhaar|digilocker|ondc|bharatnet|cybersecurity|ransomware|wannacry|petya|pegasus|zero-day|deepfake|dark web|data localisation|dpdp|cert-in|cryptography|encryption|public key|digital signature)\b/i, 5]],
+  'science-and-technology-m1-ch-11': [[/\b(artificial intelligence|machine learning|deep learning|neural network|generative ai|large language model|llm|indiaai|quantum computing|qubit|quantum entanglement|quantum supremacy|national quantum mission|supercomputer|param|airawat|blockchain|cryptocurrency|bitcoin|nft|non-fungible|metaverse|augmented reality|virtual reality|internet of things|iot|edge computing|cloud computing|big data|smart grid)\b/i, 5]],
+  'science-and-technology-m1-ch-12': [[/\b(nanotechnology|nanoparticle|nanomaterial|graphene|carbon nanotube|fullerene|quantum dot|nano-?urea|nano mission|robot|robotics|semiconductor|wafer|chip|superconductor|meissner|smart material|metamaterial|biomaterial|oled|led|lcd|microled|3d printing|additive manufacturing|hydrogel)\b/i, 5]],
+  'science-and-technology-m1-ch-13': [[/\b(green hydrogen|hydrogen fuel|fuel cell|microbial fuel cell|electrolyser|hcng|solar photovoltaic|solar thermal|perovskite|wind energy|geothermal|tidal|otec|biofuel|ethanol blending|biodiesel|cbg|compressed biogas|lithium-ion|solid-state battery|sodium-ion|pumped hydro|energy storage|coal gasification|shale gas|gas hydrate|methane hydrate)\b/i, 5]],
+  'science-and-technology-m1-ch-14': [[/\b(intellectual property|ipr|patent|evergreening|section 3\(d\)|novartis|compulsory licensing|geographical indication|gi tag|copyright|trademark|industrial design|trade secret|ppvfr|trips|doha declaration|wipo|special 301|national ipr policy|biopiracy)\b/i, 5]],
 };
 
 const SUBJECT_POOLS = {
@@ -230,6 +246,7 @@ const SUBJECT_POOLS = {
   'world-history': ['World History'],
   'society-and-issues': ['Indian Society', 'Social Justice'],
   'international-relations': ['International Relations', 'Current Events of National & International Importance'],
+  'science-and-technology': ['Science & Technology'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -265,7 +282,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -299,7 +316,7 @@ async function run() {
         (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 :
         (subjectId === 'international-relations' && q.subject !== 'International Relations') ? 6 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -327,7 +344,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology')
     `);
 
     let totalInserted = 0;
