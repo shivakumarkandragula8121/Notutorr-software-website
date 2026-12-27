@@ -1,8 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { doodleEventsService } from '../../services/doodleEventsService';
-import type { DoodleEvent } from '../../types/doodleEvents';
-
-const NewYearDoodle = React.lazy(() => import('../doodle/NewYearDoodle'));
+import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -168,27 +164,8 @@ export const MobileSprintHome: React.FC<MobileSprintHomeProps> = ({
     onSelectModule(id);
   };
 
-  const [activeDoodle, setActiveDoodle] = useState<DoodleEvent | null>(null);
-  useEffect(() => {
-    let mounted = true;
-    doodleEventsService.getActiveEvent().then((ev) => {
-      if (mounted) setActiveDoodle(ev);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
   return (
     <div className="px-4 pt-4 pb-24 space-y-5 mobile-touch-surface">
-      {activeDoodle && (
-        <div className="rounded-[20px] bg-gradient-to-br from-[#0B1426] via-[#101C36] to-[#081021] border border-sky-500/25 px-3 pt-3 pb-1.5 flex flex-col items-center justify-center shadow-md overflow-hidden">
-          <React.Suspense fallback={null}>
-            <NewYearDoodle event={activeDoodle} previewMode className="!w-[235px]" />
-          </React.Suspense>
-        </div>
-      )}
-
       {/* MY TARGETS HEADER + WARM SUNSHINE BANNER */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}

@@ -42,7 +42,6 @@ import { focusTimerRouter } from './routes/focusTimerRouter';
 import { liveTestsRouter } from './routes/liveTestsRouter';
 import { examManagementRouter } from './routes/examManagementRouter';
 import { celebrationsRouter } from './routes/celebrationsRouter';
-import { doodleEventsRouter } from './routes/doodleEventsRouter';
 import { ADMIN_SESSION_COOKIE, parseAdminCookies, requireAdminAuth, verifyAdminToken } from './middleware/adminAuth';
 import { createRateLimiter } from './middleware/rateLimit';
 
@@ -206,7 +205,6 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
       fullPath.startsWith('/api/exams/admin') ||
       fullPath.startsWith('/api/user-management') ||
       fullPath.startsWith('/api/celebrations/admin') ||
-      fullPath.startsWith('/api/doodle-events/admin') ||
       fullPath.startsWith('/api/agents')
     ) {
       return requireAdminAuth(req, res, next);
@@ -248,7 +246,6 @@ app.use('/api/notebook-system', notebookSystemRouter);
 app.use('/api/officers-space', officersSpaceRouter);
 app.use('/api/five-am-club', fiveAmClubRouter);
 app.use('/api/studyverse', studyverseRouter);
-app.use('/api/doodle-events', doodleEventsRouter);
 app.use('/api/journal', journalRouter);
 app.use('/api/skills', skillsRouter);
 app.use('/api/habits', habitsRouter);

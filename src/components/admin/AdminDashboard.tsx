@@ -39,7 +39,6 @@ import { NotificationsAdminPage } from './pages/NotificationsAdminPage';
 import { SettingsAdminPage } from './pages/SettingsAdminPage';
 import { WebsiteAdminPage } from './pages/WebsiteAdminPage';
 import { EventCelebrationsAdminPage } from './pages/EventCelebrationsAdminPage';
-import { DoodleEventsAdminPage } from './pages/DoodleEventsAdminPage';
 
 interface AdminDashboardProps {
   onClose: () => void;
@@ -492,24 +491,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
     {
       id: 'event-celebrations',
       label: 'Event Celebrations',
-      badge: 'Banner',
+      badge: 'Doodle',
       icon: (
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
         </svg>
       ),
       description: 'Seasonal animated homepage doodles, multi-layer scenes & event scheduling',
-    },
-    {
-      id: 'doodle-events',
-      label: 'Doodle Events',
-      badge: 'Mascots',
-      icon: (
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      ),
-      description: 'Permanent 3D Notutorr Mascots, New Year 2027, Rive/WebM & IST festival scheduler',
     },
   ];
 
@@ -572,8 +560,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose, initial
         return <WebsiteAdminPage initialTab="software" />;
       case 'event-celebrations':
         return <EventCelebrationsAdminPage />;
-      case 'doodle-events':
-        return <DoodleEventsAdminPage />;
       // Backwards-compatible routes
       case 'notutorr-courses':
         return <LearningSpaceAdminPage />;
