@@ -187,6 +187,7 @@ export const NewYearDoodle: React.FC<NewYearDoodleProps> = ({
         accentSecondary={event.accentSecondary}
         glowColor={event.glowColor}
         paused={isPaused}
+        burstNonce={clickCount}
       />
     );
   };
@@ -214,29 +215,37 @@ export const NewYearDoodle: React.FC<NewYearDoodleProps> = ({
       {/* Animated Special Greeting Typography (e.g. HAPPY NEW YEAR 2027) */}
       {showGreetingBanner && event.greetingText && (
         <div
-          className={`mb-[-5px] px-2.5 py-0.5 rounded-full border backdrop-blur-md transition-all duration-300 ${
+          className={`relative overflow-hidden mb-[-2px] px-3 py-0.5 rounded-full border backdrop-blur-md transition-all duration-300 z-30 ${
             effectiveState === 'greeting' || effectiveState === 'celebration' || effectiveState === 'interactive'
-              ? 'scale-105 shadow-[0_0_20px_rgba(56,189,248,0.45)]'
-              : 'opacity-95 group-hover:scale-105'
+              ? 'scale-105 shadow-[0_0_24px_rgba(56,189,248,0.55)]'
+              : 'opacity-95 group-hover:scale-105 shadow-[0_4px_14px_rgba(2,8,23,0.45)]'
           }`}
           style={{
-            background: 'linear-gradient(90deg, rgba(15,23,42,0.88), rgba(23,37,84,0.88))',
-            borderColor: `${event.accentPrimary}66`,
+            background: 'linear-gradient(90deg, rgba(12,20,40,0.92), rgba(23,37,84,0.92))',
+            borderColor: `${event.accentPrimary}77`,
           }}
         >
           <span
-            className="text-[9px] sm:text-[11px] font-black tracking-[0.12em] uppercase bg-clip-text text-transparent whitespace-nowrap"
+            className="relative z-10 text-[9px] sm:text-[11px] font-black tracking-[0.13em] uppercase bg-clip-text text-transparent whitespace-nowrap"
             style={{
-              backgroundImage: `linear-gradient(90deg, #FFFFFF, ${event.accentPrimary}, ${event.accentSecondary})`,
+              backgroundImage: `linear-gradient(90deg, #FFFFFF 0%, ${event.accentPrimary} 42%, ${event.accentSecondary} 78%, #FFFFFF 100%)`,
+              backgroundSize: '200% 100%',
+              animation: isPaused ? 'none' : 'ntGreetingShimmer 3.2s linear infinite',
             }}
           >
             {event.greetingText}
           </span>
+          <style>{`
+            @keyframes ntGreetingShimmer {
+              0% { background-position: 0% 50%; }
+              100% { background-position: 200% 50%; }
+            }
+          `}</style>
         </div>
       )}
 
-      {/* Mascot Visual Container */}
-      <div className="w-full aspect-[320/132] relative transition-transform duration-200 group-hover:scale-[1.03] active:scale-[0.98]">
+      {/* 3D Motion-Graphics Mascot Stage Container */}
+      <div className="w-full aspect-[320/146] relative transition-transform duration-200 group-hover:scale-[1.03] active:scale-[0.98]">
         {renderVisualAsset()}
       </div>
     </div>
