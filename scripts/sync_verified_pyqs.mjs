@@ -245,6 +245,20 @@ const CHAPTER_RULES = {
   'disaster-management-m1-ch-08': [[/\b(early warning|sachet|common alerting|doppler|gis.*disaster|drone.*disaster|cbdr|community-based|aapda mitra|panchayat.*disaster|school safety)\b/i, 5]],
   'disaster-management-m1-ch-09': [[/\b(sendai framework|hyogo framework|yokohama|cdri|coalition for disaster resilient|iris|pm'?s? 10-point|ten-point agenda|undrr|hadr|operation dost|operation maitri|disaster diplomacy)\b/i, 5]],
   'disaster-management-m1-ch-10': [[/\b(build back better|rehabilitation|reconstruction|post-disaster|pdna|psychosocial|vulnerable group.*disaster|gender.*disaster|case stud.*disaster|relief camp)\b/i, 5]],
+
+  // ======================== DEFENCE & INTERNAL SECURITY ========================
+  'defence-and-security-m1-ch-01': [[/\b(internal security|national security|police reform|prakash singh|smart policing|bharatiya nyaya|hybrid warfare|grey-zone|fifth generation)\b/i, 4]],
+  'defence-and-security-m1-ch-02': [[/\b(terrorism|terrorist|uapa|unlawful activities|nia|national investigation agency|terror financing|terror funding|fatf|natgrid|nsg|ccit|cross-border terrorism|26\/11)\b/i, 5]],
+  'defence-and-security-m1-ch-03': [[/\b(left-wing extremism|lwe|naxalism|naxalite|maoist|red corridor|samadhan|development.*extremism|extremism.*development|tribal alienation|greyhounds|bastar)\b/i, 5]],
+  'defence-and-security-m1-ch-04': [[/\b(jammu and kashmir|kashmir.*militancy|article 370|north-east|northeast|insurgency|nagaland|manipur|assam|ulfa|nscn|afspa|armed forces special powers|jeevan reddy)\b/i, 5]],
+  'defence-and-security-m1-ch-05': [[/\b(external state|non-state actor|state and non-state|isi|proxy war|rogue drone|cross-border drone|tunnel|khalistan|isis)\b/i, 5]],
+  'defence-and-security-m1-ch-06': [[/\b(organised crime|organized crime|narco-terrorism|drug trafficking|golden crescent|golden triangle|ndps|untoc|palermo|interpol|human trafficking|arms smuggling|nexus.*terrorism)\b/i, 5]],
+  'defence-and-security-m1-ch-07': [[/\b(money laundering|black money|pmla|enforcement directorate|fiu-ind|hawala|shell compan|round-tripping|tax haven|fugitive economic|benami|ficn)\b/i, 5]],
+  'defence-and-security-m1-ch-08': [[/\b(border management|border area|international border|cibms|smart fencing|vibrant villages|one border one force|madhukar gupta|lac|indo-bangladesh|indo-myanmar|indo-nepal|fmr|free movement regime)\b/i, 5]],
+  'defence-and-security-m1-ch-09': [[/\b(coastal security|maritime security|coastline|indian coast guard|marine police|imac|nc3i|ifc-ior|sagar|piracy|iuu fishing|exclusive economic zone|andaman)\b/i, 5]],
+  'defence-and-security-m1-ch-10': [[/\b(cyber security|cybersecurity|cyber attack|cyber warfare|ransomware|critical information infrastructure|nciipc|cert-in|i4c|budapest convention|digital arrest|malware|cyber crime)\b/i, 5]],
+  'defence-and-security-m1-ch-11': [[/\b(social media|social networking|communication network|media.*internal security|fake news|disinformation|deepfake|encrypted|dark web|it rules|radicalisation.*online)\b/i, 5]],
+  'defence-and-security-m1-ch-12': [[/\b(security forces|capf|bsf|crpf|cisf|itbp|ssb|assam rifles|intelligence agenc|r&aw|ib|ntro|communal violence|mob lynching|mob violence|theatre command|chief of defence staff|cds)\b/i, 5]],
 };
 
 const SUBJECT_POOLS = {
@@ -260,6 +274,7 @@ const SUBJECT_POOLS = {
   'international-relations': ['International Relations', 'Current Events of National & International Importance'],
   'science-and-technology': ['Science & Technology'],
   'disaster-management': ['Disaster Management'],
+  'defence-and-security': ['Internal Security'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -295,7 +310,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -329,7 +344,7 @@ async function run() {
         (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 :
         (subjectId === 'international-relations' && q.subject !== 'International Relations') ? 6 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology', 'disaster management']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology', 'disaster management', 'internal security']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -357,7 +372,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security')
     `);
 
     let totalInserted = 0;
