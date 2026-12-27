@@ -135,7 +135,7 @@ export const pixarNavigationItems: PixarNavItemConfig[] = [
     id: 'studyverse',
     label: 'StudyVerse',
     iconName: 'Compass',
-    badge: 'Live',
+    badge: 'Soon',
     bubbleColor: 'bg-sky-100 text-sky-600',
     activeBg: 'bg-gradient-to-r from-[#0284C7] to-[#0D9488] text-white shadow-md shadow-sky-500/25',
     activeColor: 'text-white',

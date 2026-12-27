@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Lock, AlertCircle, Clock, ArrowLeft, Users2 } from 'lucide-react';
+import { Sparkles, Lock, AlertCircle, Clock, ArrowLeft, Users2, Compass } from 'lucide-react';
 import { apiClient } from './services/apiClient';
 import {
   NavigationModuleId,
@@ -1241,12 +1241,47 @@ function AppInner({ onNavigateToWebsite }: { onNavigateToWebsite?: () => void } 
                 ))}
 
               {(activeModule === 'studyverse' || activeModule === 'the-5am-club') && (
-                <StudyVerseModule
-                  studentName={profile.name}
-                  studentId={profile.id}
-                  activeExamId={profile.examPreferences?.activeExam || 'UPSC'}
-                  stateName={profile.state || ''}
-                />
+                false ? (
+                  <StudyVerseModule
+                    studentName={profile.name}
+                    studentId={profile.id}
+                    activeExamId={profile.examPreferences?.activeExam || 'UPSC'}
+                    stateName={profile.state || ''}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center p-4 sm:p-6 select-none animate-in fade-in duration-200">
+                    <div className="w-full max-w-lg rounded-2xl bg-[#141B26]/92 backdrop-blur-md border border-[#293A52] shadow-2xl p-7 sm:p-8 text-center space-y-5">
+                      <div className="mx-auto w-14 h-14 rounded-2xl bg-[#172235] border border-[#293A52] flex items-center justify-center text-[#3294FF] shadow-lg shadow-blue-950/40">
+                        <Compass className="w-7 h-7" />
+                      </div>
+
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Coming Soon · Not Accessible</span>
+                      </div>
+
+                      <div className="space-y-2">
+                        <h2 className="text-xl sm:text-2xl font-bold text-[#F4F7FC] tracking-tight">
+                          StudyVerse is Coming Soon
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#A6B1C2] leading-relaxed">
+                          We are preparing Notutorr StudyVerse—India&apos;s virtual reading community with IST study rooms, live group chat, focus timers, and progress tracking—to release in the next version alongside Officers Space. This module is currently unavailable.
+                        </p>
+                      </div>
+
+                      <div className="pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectModule('home')}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1677F8] hover:bg-[#3294FF] text-white text-xs font-bold shadow-md shadow-blue-500/25 transition-all cursor-pointer"
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                          <span>Back to Home</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )
               )}
 
               {activeModule === 'group-discussions' && (
