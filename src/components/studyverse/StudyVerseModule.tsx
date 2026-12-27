@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   LayoutDashboard,
   DoorOpen,
@@ -444,123 +445,139 @@ export const StudyVerseModule: React.FC<StudyVerseModuleProps> = ({
         ) : null}
       </div>
 
-      {/* Enter Study Room Setup Modal */}
-      {enterPromptRoom && (
-        <div className="keep-paper-white fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <form
-            onSubmit={handleConfirmEnterRoom}
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4"
+      {/* Enter Study Room Setup Modal (Portaled to document.body with translucent backdrop) */}
+      {enterPromptRoom &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onClick={() => setEnterPromptRoom(null)}
+            className="fixed inset-0 z-[120] bg-[#080F1D]/55 backdrop-blur-[3px] flex items-center justify-center p-4"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-                  Enter Study Room
-                </span>
-                <h3 className="text-lg font-extrabold text-[#14234D]">{enterPromptRoom.name}</h3>
-                <p className="text-xs text-slate-500">{enterPromptRoom.scheduleLabel}</p>
+            <form
+              onSubmit={handleConfirmEnterRoom}
+              onClick={(e) => e.stopPropagation()}
+              className="keep-paper-white bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4 text-[#14234D]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
+                    Enter Study Room
+                  </span>
+                  <h3 className="text-lg font-extrabold text-[#14234D]">{enterPromptRoom.name}</h3>
+                  <p className="text-xs text-slate-500">{enterPromptRoom.scheduleLabel}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEnterPromptRoom(null)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setEnterPromptRoom(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-600">Select Subject</label>
-              <select
-                value={enterSubject}
-                onChange={(e) => setEnterSubject(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-[#14234D]"
-              >
-                {[
-                  'Polity',
-                  'History',
-                  'Geography',
-                  'Economy',
-                  'Environment',
-                  'Science & Technology',
-                  'Ethics',
-                  'International Relations',
-                  'Current Affairs',
-                  'Other',
-                ].map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-600">Select Subject</label>
+                <select
+                  value={enterSubject}
+                  onChange={(e) => setEnterSubject(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-[#14234D]"
+                >
+                  {[
+                    'Polity',
+                    'History',
+                    'Geography',
+                    'Economy',
+                    'Environment',
+                    'Science & Technology',
+                    'Ethics',
+                    'International Relations',
+                    'Current Affairs',
+                    'Other',
+                  ].map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-600">Book / Material Name (optional)</label>
-              <input
-                type="text"
-                value={enterBook}
-                onChange={(e) => setEnterBook(e.target.value)}
-                maxLength={120}
-                placeholder="e.g. M. Laxmikanth / Spectrum Modern History"
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-[#14234D]"
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-600">Book / Material Name (optional)</label>
+                <input
+                  type="text"
+                  value={enterBook}
+                  onChange={(e) => setEnterBook(e.target.value)}
+                  maxLength={120}
+                  placeholder="e.g. M. Laxmikanth / Spectrum Modern History"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-[#14234D]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-600">Session Activity</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['reading', 'writing', 'revising'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setEnterMode(m)}
+                      className={`py-2 rounded-xl border text-xs font-bold capitalize ${
+                        enterMode === m
+                          ? 'bg-[#14234D] text-white border-[#14234D]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEnterPromptRoom(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={enteringBusy}
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#0D9488] text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-50"
+                >
+                  {enteringBusy ? 'Entering...' : 'Start Studying'}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body
+        )}
+
+      {/* Live Group Chat Modal from Dashboard / Rooms Directory (Portaled cleanly) */}
+      {chatModalRoom &&
+        overview &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onClick={() => setChatModalRoom(null)}
+            className="fixed inset-0 z-[120] bg-[#080F1D]/55 backdrop-blur-[3px] flex items-center justify-center p-3 sm:p-5"
+          >
+            <div onClick={(e) => e.stopPropagation()} className="keep-paper-white rounded-2xl w-full max-w-2xl">
+              <RoomGroupChat
+                roomId={chatModalRoom.id}
+                roomName={chatModalRoom.name}
+                currentStudentId={overview.activeSession?.studentId || studentId}
+                canSend={overview.entitlements.canUseGroupChat}
+                mutedUserIds={overview.mutedUserIds}
+                onMuteUser={handleMuteUser}
+                onClose={() => setChatModalRoom(null)}
+                isModal
               />
             </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-600">Session Activity</label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['reading', 'writing', 'revising'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setEnterMode(m)}
-                    className={`py-2 rounded-xl border text-xs font-bold capitalize ${
-                      enterMode === m
-                        ? 'bg-[#14234D] text-white border-[#14234D]'
-                        : 'bg-slate-50 text-slate-700 border-slate-200'
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEnterPromptRoom(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={enteringBusy}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#0D9488] text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-50"
-              >
-                {enteringBusy ? 'Entering...' : 'Start Studying'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Live Group Chat Modal from Dashboard / Rooms Directory */}
-      {chatModalRoom && overview && (
-        <div className="keep-paper-white fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-          <RoomGroupChat
-            roomId={chatModalRoom.id}
-            roomName={chatModalRoom.name}
-            currentStudentId={overview.activeSession?.studentId || studentId}
-            canSend={overview.entitlements.canUseGroupChat}
-            mutedUserIds={overview.mutedUserIds}
-            onMuteUser={handleMuteUser}
-            onClose={() => setChatModalRoom(null)}
-            isModal
-          />
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

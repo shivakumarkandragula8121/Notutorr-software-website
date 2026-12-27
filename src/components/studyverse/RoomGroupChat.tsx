@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Send,
   Reply,
@@ -423,39 +424,48 @@ export const RoomGroupChat: React.FC<RoomGroupChatProps> = ({
       </form>
 
       {/* Report Modal */}
-      {reportTarget && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 space-y-3">
-            <h5 className="text-sm font-bold text-[#14234D]">Report Message</h5>
-            <p className="text-xs text-slate-600 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
-              &ldquo;{reportTarget.content}&rdquo;
-            </p>
-            <input
-              type="text"
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#14234D]"
-              placeholder="Reason for reporting"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReportTarget(null)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmitReport}
-                className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
-              >
-                Submit Report
-              </button>
+      {reportTarget &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onClick={() => setReportTarget(null)}
+            className="fixed inset-0 z-[130] bg-[#080F1D]/55 backdrop-blur-[3px] flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="keep-paper-white bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5 space-y-3 text-[#14234D]"
+            >
+              <h5 className="text-sm font-bold text-[#14234D]">Report Message</h5>
+              <p className="text-xs text-slate-600 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                &ldquo;{reportTarget.content}&rdquo;
+              </p>
+              <input
+                type="text"
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#14234D]"
+                placeholder="Reason for reporting"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReportTarget(null)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSubmitReport}
+                  className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+                >
+                  Submit Report
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
