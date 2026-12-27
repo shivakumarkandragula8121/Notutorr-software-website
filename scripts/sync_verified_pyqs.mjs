@@ -259,6 +259,22 @@ const CHAPTER_RULES = {
   'defence-and-security-m1-ch-10': [[/\b(cyber security|cybersecurity|cyber attack|cyber warfare|ransomware|critical information infrastructure|nciipc|cert-in|i4c|budapest convention|digital arrest|malware|cyber crime)\b/i, 5]],
   'defence-and-security-m1-ch-11': [[/\b(social media|social networking|communication network|media.*internal security|fake news|disinformation|deepfake|encrypted|dark web|it rules|radicalisation.*online)\b/i, 5]],
   'defence-and-security-m1-ch-12': [[/\b(security forces|capf|bsf|crpf|cisf|itbp|ssb|assam rifles|intelligence agenc|r&aw|ib|ntro|communal violence|mob lynching|mob violence|theatre command|chief of defence staff|cds)\b/i, 5]],
+
+  // ======================== ETHICS, INTEGRITY & APTITUDE (THEORY + CASE STUDIES) ========================
+  'ethics-and-integrity-m1-ch-01': [[/\b(ethics and human|human values|private and public|family.*society.*education|moral|ethical|determinants of ethics|consequences of ethics|virtue|character|good life|happiness|constitutional morality)\b/i, 3]],
+  'ethics-and-integrity-m1-ch-02': [[/\b(great leader|reformer|administrator|gandhi|ambedkar|vivekananda|mandela|lincoln|martin luther|sardar patel|kalam|sreedharan|seshan|kurien|mother teresa|subhas chandra)\b/i, 4]],
+  'ethics-and-integrity-m1-ch-03': [[/\b(attitude|persuasion|social influence|nudge|cognitive dissonance|prejudice|stereotype|behavioural change|political attitude|moral attitude|conformity|obedience)\b/i, 5]],
+  'ethics-and-integrity-m1-ch-04': [[/\b(aptitude|foundational values|nolan|integrity|impartiality|non-partisanship|objectivity|dedication|empathy|tolerance|compassion|weaker sections|selflessness|honesty|neutrality)\b/i, 5]],
+  'ethics-and-integrity-m1-ch-05': [[/\b(emotional intelligence|goleman|anger|stress|burnout|self-awareness|self-regulation|eq|iq|emotional|feelings|conflict resolution)\b/i, 5]],
+  'ethics-and-integrity-m1-ch-06': [[/\b(socrates|plato|aristotle|kant|categorical imperative|bentham|mill|utilitarian|rawls|veil of ignorance|hannah arendt|machiavelli|hobbes|locke|rousseau|social contract|western philosopher)\b/i, 6]],
+  'ethics-and-integrity-m1-ch-07': [[/\b(bhagavad gita|nishkama karma|buddha|buddhism|jainism|kautilya|arthashastra|thiruvalluvar|ashoka|tagore|swami vivekananda|amartya sen|gandhi.*talisman|seven sins|trusteeship|sarvodaya|dharma|indian philosopher)\b/i, 6]],
+  'ethics-and-integrity-m1-ch-08': [[/\b(public administration|civil servant|civil service|ethical dilemma|conflict of interest|conscience|crisis of conscience|laws.*rules.*regulations|accountability|ethical governance|whistleblow|superior.*order)\b/i, 5]],
+  'ethics-and-integrity-m1-ch-09': [[/\b(international relations|international funding|foreign aid|climate justice|refugee|war|corporate governance|csr|corporate social responsibility|shareholder|stakeholder|business ethics|crony)\b/i, 6]],
+  'ethics-and-integrity-m1-ch-10': [[/\b(probity|right to information|rti|transparency|information sharing|code of ethics|code of conduct|citizen'?s? charter|sevottam|official secrets)\b/i, 6]],
+  'ethics-and-integrity-m1-ch-11': [[/\b(work culture|service delivery|public funds|utilisation of public funds|corruption|coercive|collusive|lokpal|cvc|vigilance|social audit|karmayogi|bribe|red-?tapism)\b/i, 6]],
+  'ethics-and-integrity-m1-ch-12': [[/\b(artificial intelligence|ai ethics|data privacy|surveillance|media ethics|fake news|bioethics|euthanasia|surrogacy|gene editing|environmental ethics|sustainable|gender|patriarchy|social media)\b/i, 6]],
+  'ethics-and-integrity-m1-ch-13': [[/\b(district magistrate|collector|superintendent|procurement|tender|contractor|bribe|whistleblow|conflict of interest|corruption|minister|mla|political pressure|hospital|triage|subordinate|transfer|land acquisition)\b/i, 5]],
+  'ethics-and-integrity-m1-ch-14': [[/\b(disaster|flood|cyclone|earthquake|relief|protest|agitation|riot|mob|factory|pollution|environment|tribal|forest|displacement|corporate|company|ceo|worker|child labour|women|dowry|caste|surveillance|data)\b/i, 5]],
 };
 
 const SUBJECT_POOLS = {
@@ -275,6 +291,7 @@ const SUBJECT_POOLS = {
   'science-and-technology': ['Science & Technology'],
   'disaster-management': ['Disaster Management'],
   'defence-and-security': ['Internal Security'],
+  'ethics-and-integrity': ['Ethics: Theory', 'Ethics: Case Study'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -310,7 +327,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -348,9 +365,17 @@ async function run() {
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
+      // Partition Ethics: Theory -> Ch 01..12 and Ethics: Case Study -> Ch 13..14 strictly
+      const candidateChapters =
+        (subjectId === 'ethics-and-integrity' && q.subject === 'Ethics: Case Study')
+          ? subChapters.filter((c) => c.chapter_number >= 13)
+          : (subjectId === 'ethics-and-integrity' && q.subject === 'Ethics: Theory')
+            ? subChapters.filter((c) => c.chapter_number <= 12)
+            : subChapters;
+
       let bestCh = null;
       let bestScore = 0;
-      for (const ch of subChapters) {
+      for (const ch of candidateChapters) {
         const rules = CHAPTER_RULES[ch.id];
         if (!rules) continue;
         const sc = scoreText(searchBlob, rules);
@@ -358,6 +383,11 @@ async function run() {
           bestScore = sc;
           bestCh = ch;
         }
+      }
+      // For Ethics: Case Study, if no keyword hit >= minThreshold, route to Ch 13 (General Administrative Case Study) so zero verified case studies are dropped
+      if (!bestCh && subjectId === 'ethics-and-integrity' && q.subject === 'Ethics: Case Study') {
+        bestCh = candidateChapters[0];
+        bestScore = minThreshold;
       }
 
       if (bestCh && bestScore >= minThreshold) {
@@ -372,7 +402,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity')
     `);
 
     let totalInserted = 0;
