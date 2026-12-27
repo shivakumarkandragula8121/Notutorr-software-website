@@ -38,6 +38,10 @@ import { adminService } from '../../services/adminService';
 import { getApiBase } from '../../services/apiClient';
 import { SeasonalCelebrationEngine } from '../celebrations/SeasonalCelebrationEngine';
 import type { CelebrationEvent } from '../../types/celebrations';
+import { doodleEventsService } from '../../services/doodleEventsService';
+import type { DoodleEvent } from '../../types/doodleEvents';
+
+const NewYearDoodle = React.lazy(() => import('../doodle/NewYearDoodle'));
 
 interface HomeDashboardProps {
   profile?: AspirantProfile;
@@ -271,6 +275,25 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   });
 
   const [activeCelebration, setActiveCelebration] = useState<CelebrationEvent | null>(null);
+  const [activeDoodle, setActiveDoodle] = useState<DoodleEvent | null>(null);
+
+  // Lazy-fetch active Doodle Event (Asia/Kolkata scheduled; cached so zero unnecessary DB requests)
+  useEffect(() => {
+    let mounted = true;
+    const loadDoodle = async (force = false) => {
+      const ev = await doodleEventsService.getActiveEvent(force);
+      if (mounted) setActiveDoodle(ev);
+    };
+    loadDoodle(false);
+    const onRefresh = () => loadDoodle(true);
+    window.addEventListener('notutorr:admin_updated', onRefresh);
+    window.addEventListener('notutorr:sync_pulse', onRefresh);
+    return () => {
+      mounted = false;
+      window.removeEventListener('notutorr:admin_updated', onRefresh);
+      window.removeEventListener('notutorr:sync_pulse', onRefresh);
+    };
+  }, []);
 
   // Evaluate published seasonal celebration & subscribe to real-time updates
   useEffect(() => {
@@ -375,7 +398,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </section>
 
         {/* 3. MAIN HERO BANNER (~16:5, AUTOMATIC SEASONAL CELEBRATION ENGINE OR SERENE STUDY DESK) */}
-        <section aria-label={activeCelebration ? activeCelebration.eventName : 'Main Hero Study Desk Banner'} className="w-full">
+        <section aria-label={activeCelebration ? activeCelebration.eventName : 'Main Hero Study Desk Banner'} className="w-full relative">
+          {activeDoodle && (
+            <React.Suspense fallback={null}>
+              <NewYearDoodle event={activeDoodle} />
+            </React.Suspense>
+          )}
           <div className="w-full aspect-[16/6] sm:aspect-[16/5] min-h-[168px] max-h-[340px] rounded-[18px] overflow-hidden border border-white/[0.09] bg-[#101A2B] shadow-[0_18px_45px_-16px_rgba(2,8,22,0.75)] transition-all duration-300 relative">
             {activeCelebration && activeCelebration.isHomepageEnabled ? (
               <SeasonalCelebrationEngine event={activeCelebration} mode="live" />

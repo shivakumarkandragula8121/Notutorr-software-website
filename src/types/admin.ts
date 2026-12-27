@@ -33,6 +33,7 @@ export type AdminPageId =
   | 'broadcasts'
   | 'media-banners'
   | 'event-celebrations'
+  | 'doodle-events'
   | 'website-manager'
   | 'settings'
   | 'software-update'
