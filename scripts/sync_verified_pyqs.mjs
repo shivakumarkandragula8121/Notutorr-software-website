@@ -203,6 +203,20 @@ const CHAPTER_RULES = {
   'society-and-issues-m1-ch-10': [[/\b(vulnerable section|senior citizen|elderly|silver economy|persons with disabilit|rpwd|divyangjan|accessible india|minorities|sachar committee|transgender|lgbtq|nalsa|navtej|ngo|non-governmental|self-help group|shg|civil society|csr|welfare scheme)\b/i, 4]],
   'society-and-issues-m1-ch-11': [[/\b(illiteracy|literacy|education.*india|rte act|nep 2020|aser|learning outcome|higher education|healthcare|health.*india|ayushman bharat|pm-jay|out-of-pocket|mental health|universal health coverage|nhm|tele-manas)\b/i, 4]],
   'society-and-issues-m1-ch-12': [[/\b(crime|cybercrime|bharatiya nyaya sanhita|undertrial|alcoholism|prohibition|drug abuse|drug addiction|golden crescent|golden triangle|ndps|nasha mukt|terrorism|radicalisation|black money|corruption|lokpal|pmla)\b/i, 4]],
+
+  // ======================== INTERNATIONAL RELATIONS ========================
+  'international-relations-m1-ch-01': [[/\b(foreign policy|panchsheel|gujral doctrine|neighbourhood first|act east policy|look west|strategic autonomy|multi-alignment|nuclear doctrine|no first use|soft power|global south|minilateralism|non-alignment|indian foreign policy)\b/i, 4]],
+  'international-relations-m1-ch-02': [[/\b(pakistan|indus waters treaty|kartarpur|cpec|china-pakistan|china|line of actual control|lac|doklam|galwan|belt and road|bri|string of pearls|debt trap|taiwan|one china|afghanistan|taliban|salma dam)\b/i, 5]],
+  'international-relations-m1-ch-03': [[/\b(bangladesh|teesta|land boundary agreement|bbin|nepal|kalapani|bhutan|sri lanka|hambantota|13th amendment|katchatheevu|maldives|myanmar|kaladan|sittwe|mauritius|agalega)\b/i, 5]],
+  'international-relations-m1-ch-04': [[/\b(asean|southeast asia|south-east asia|rcep|regional comprehensive economic partnership|east asia summit|mekong-ganga|singapore|indonesia|vietnam|malaysia|thailand|south china sea|malacca)\b/i, 5]],
+  'international-relations-m1-ch-05': [[/\b(west asia|middle east|gulf cooperation council|gcc|oic|uae|saudi arabia|iran|chabahar|israel|palestine|gaza|abraham accords|i2u2|imec|india-middle east-europe|oman|qatar|yemen|strait of hormuz|red sea|bab-el-mandeb)\b/i, 5]],
+  'international-relations-m1-ch-06': [[/\b(central asia|kazakhstan|uzbekistan|tajikistan|kyrgyzstan|turkmenistan|instc|north-south transport corridor|ashgabat agreement|tapi pipeline|eurasia)\b/i, 5]],
+  'international-relations-m1-ch-07': [[/\b(united states|india-us|indo-us|2\+2 dialogue|lemoa|comcasa|beca|gsomia|123 agreement|civil nuclear|icet|russia|india-russia|s-400|brahmos|caatsa|ukraine|vladivostok)\b/i, 5]],
+  'international-relations-m1-ch-08': [[/\b(european union|india-eu|cbam|france|rafale|united kingdom|brexit|commonwealth|germany|italy|japan|shinkansen|australia|ecta|south korea|canada|european free trade|efta)\b/i, 5]],
+  'international-relations-m1-ch-09': [[/\b(africa|african union|asia-africa growth corridor|aagc|egypt|suez canal|latin america|south america|brazil|mercosur|ibsa|pacific island|fipic|lithium triangle)\b/i, 5]],
+  'international-relations-m1-ch-10': [[/\b(indo-pacific|indian ocean|sagar|ipoi|iora|quad|quadrilateral security|aukus|ipef|saarc|safta|bimstec|sasec|sco|shanghai cooperation|brics|new development bank|ndb|g20|g-20|g7|g-7|opec|paris club|mtcr|wassenaar|australia group|nuclear suppliers group|nsg|export control)\b/i, 5]],
+  'international-relations-m1-ch-11': [[/\b(united nations|unsc|security council|unga|icj|international court of justice|icc|international criminal court|unhrc|peacekeeping|unesco|who|world health organization|wto|world trade organization|trips|peace clause|doha|imf|international monetary fund|world bank|adb|asian development bank|aiib|oecd|fatf|financial action task force|iaea|interpol|nato|csto|international solar alliance|global biofuel alliance|arctic council|antarctic|g4|coffee club)\b/i, 5]],
+  'international-relations-m1-ch-12': [[/\b(indian diaspora|diaspora|nri|oci|pio|remittance|pravasi bharatiya|operation ganga|operation kaveri|de-dollarization|climate refugee|ecocide|cyber governance|ai governance|rules-based order)\b/i, 5]],
 };
 
 const SUBJECT_POOLS = {
@@ -215,6 +229,7 @@ const SUBJECT_POOLS = {
   'economy': ['Economy & Social Development', 'Economy'],
   'world-history': ['World History'],
   'society-and-issues': ['Indian Society', 'Social Justice'],
+  'international-relations': ['International Relations', 'Current Events of National & International Importance'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -250,7 +265,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -279,10 +294,12 @@ async function run() {
       const qText = String(p.questionText || '').trim();
       if (qText.length < 15) continue;
 
-      // For art-and-culture pulling from general History, only allow if strongly art/culture matched
-      const minThreshold = (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 : 4;
+      // For art-and-culture pulling from general History, or IR pulling from general Current Events, require stronger match
+      const minThreshold =
+        (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 :
+        (subjectId === 'international-relations' && q.subject !== 'International Relations') ? 6 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -310,7 +327,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations')
     `);
 
     let totalInserted = 0;
