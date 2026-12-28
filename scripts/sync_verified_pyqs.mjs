@@ -275,6 +275,18 @@ const CHAPTER_RULES = {
   'ethics-and-integrity-m1-ch-12': [[/\b(artificial intelligence|ai ethics|data privacy|surveillance|media ethics|fake news|bioethics|euthanasia|surrogacy|gene editing|environmental ethics|sustainable|gender|patriarchy|social media)\b/i, 6]],
   'ethics-and-integrity-m1-ch-13': [[/\b(district magistrate|collector|superintendent|procurement|tender|contractor|bribe|whistleblow|conflict of interest|corruption|minister|mla|political pressure|hospital|triage|subordinate|transfer|land acquisition)\b/i, 5]],
   'ethics-and-integrity-m1-ch-14': [[/\b(disaster|flood|cyclone|earthquake|relief|protest|agitation|riot|mob|factory|pollution|environment|tribal|forest|displacement|corporate|company|ceo|worker|child labour|women|dowry|caste|surveillance|data)\b/i, 5]],
+
+  // ======================== ESSAY (UPSC CSE MAINS PAPER I — 250 MARKS) ========================
+  'essay-m1-ch-01': [[/\b(decision-making|intuition and logic|best practices|cost of being wrong|shelving hard decisions|all ideas having large consequences|oxymoron|doubter.*science|research.*knowledge|blind date with knowledge|mathematics.*music|dreams which should not let india|thinking is like a game|poets are the unacknowledged)\b/i, 5]],
+  'essay-m1-ch-02': [[/\b(happiness|wisdom|truth|reality|rational|ideal|simplicity|wantlessness|materialism|contentment|luxury|grateful|gratitude|joy|mindful|tranquil|thought finds a world|empires of the mind|love and guided by knowledge|values are not what humanity|humane|smile is the chosen|magical in the mundane|good leader|character.*power)\b/i, 5]],
+  'essay-m1-ch-03': [[/\b(ship in harbour|ships do not sink|same river|not all who wander|journey.*destination|bitter experiences|adversity|thorn is a changed bud|courage to accept|individual.*society|perception of me|just because you have a choice|repair the roof|customary morality|privileges above its principles)\b/i, 5]],
+  'essay-m1-ch-04': [[/\b(woman|women|engendered|patriarchy|girls.*boys|hand that rocks the cradle|social justice|charity|plural cultures|south-asian societies|culture is what we are|civilization|diversity|caste|gender)\b/i, 5]],
+  'essay-m1-ch-05': [[/\b(education|educated mind|classroom|school|health care|healthcare|primary health|demographic|human capital|literacy)\b/i, 6]],
+  'essay-m1-ch-06': [[/\b(farming|farmer|agriculture|poverty|prosperity|jobless growth|economic reforms|capitalism|inclusive growth|economic excellence|moral or economic|globalisation|globalization|tourism|universal basic income|ubi)\b/i, 5]],
+  'essay-m1-ch-07': [[/\b(artificial intelligence|social media|fear of missing out|cyberspace|internet|technology|technologically outsourced|manpower|reskilling|selfish medium|digital economy|automation)\b/i, 6]],
+  'essay-m1-ch-08': [[/\b(forest|desert|climate change|nature is the symbol|natural laws|water|ecology|environment|sustainable|planet)\b/i, 6]],
+  'essay-m1-ch-09': [[/\b(democracy|biased media|cooperative federalism|fiscal ties|non-alignment|multipolar|border disputes|international relations|history|past.*permanent dimension|two elephants fight|subdue the enemy|federalism|constitution)\b/i, 6]],
+  'essay-m1-ch-10': [[/\b(enrichment|book|quote|anecdote|literature|poets)\b/i, 3]],
 };
 
 const SUBJECT_POOLS = {
@@ -292,6 +304,7 @@ const SUBJECT_POOLS = {
   'disaster-management': ['Disaster Management'],
   'defence-and-security': ['Internal Security'],
   'ethics-and-integrity': ['Ethics: Theory', 'Ethics: Case Study'],
+  'essay': ['Essay', 'Philosophical / Section A', 'Socio-Economic / Section B'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -327,7 +340,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity', 'essay')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -361,7 +374,7 @@ async function run() {
         (subjectId === 'art-and-culture' && q.subject !== 'Art & Culture') ? 8 :
         (subjectId === 'international-relations' && q.subject !== 'International Relations') ? 6 : 4;
       // Exclude generic subject-level topic strings so classification uses actual question text
-      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology', 'disaster management', 'internal security']);
+      const genericTopics = new Set(['environment & ecology', 'indian polity', 'governance', 'art & culture', 'modern history', 'indian polity & governance', 'physical geography', 'world geography', 'indian & world geography', 'indian geography', 'economy', 'indian economy', 'economy & social development', 'world history', 'indian society', 'social justice', 'international relations', 'current events of national & international importance', 'science & technology', 'science and technology', 'disaster management', 'internal security', 'essay', 'philosophical / section a', 'socio-economic / section b']);
       const cleanTopic = genericTopics.has(String(q.topic || '').trim().toLowerCase()) ? '' : (q.topic || '');
       const searchBlob = `${cleanTopic} ${qText} ${(Array.isArray(p.options) ? p.options.join(' ') : '')} ${String(p.explanation || '').slice(0, 260)}`;
 
@@ -389,6 +402,11 @@ async function run() {
         bestCh = candidateChapters[0];
         bestScore = minThreshold;
       }
+      // For Essay, if a poetic/abstract official PYQ doesn't hit a specific keyword, route to Ch 02 (Philosophical I) or Ch 10 (Enrichment Bank) so zero verified Essay PYQs are dropped
+      if (!bestCh && subjectId === 'essay') {
+        bestCh = candidateChapters.find((c) => c.chapter_number === 2) || candidateChapters[0];
+        bestScore = minThreshold;
+      }
 
       if (bestCh && bestScore >= minThreshold) {
         mappedByChapter.get(bestCh.id).push(q);
@@ -402,7 +420,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity', 'essay')
     `);
 
     let totalInserted = 0;
