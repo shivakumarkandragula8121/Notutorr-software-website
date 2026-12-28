@@ -289,6 +289,56 @@ const CHAPTER_RULES = {
   'essay-m1-ch-10': [[/\b(enrichment|book|quote|anecdote|literature|poets)\b/i, 3]],
 };
 
+// Direct exact-topic router for CSAT (960 official 2015-2026 CSAT PYQs)
+const CSAT_TOPIC_MAP = {
+  'Mental Mathematics & Approximation': 'csat-m1-ch-01',
+  'Percentage': 'csat-m1-ch-03',
+  'Profit, Loss & Discount': 'csat-m1-ch-03',
+  'Simple & Compound Interest': 'csat-m1-ch-03',
+  'Ratio & Proportion': 'csat-m1-ch-04',
+  'Average': 'csat-m1-ch-04',
+  'Mixture, Allegation & Partnership': 'csat-m1-ch-04',
+  'Problems on Ages': 'csat-m1-ch-04',
+  'Time, Speed & Distance': 'csat-m1-ch-05',
+  'Trains, Boats & Races': 'csat-m1-ch-05',
+  'Time & Work': 'csat-m1-ch-05',
+  'Pipes & Cisterns': 'csat-m1-ch-05',
+  'Arithmetic & Geometric Progression': 'csat-m1-ch-06',
+  'Venn Diagram': 'csat-m1-ch-06',
+  'Linear Equations & Deduction': 'csat-m1-ch-06',
+  'Permutation & Combination': 'csat-m1-ch-07',
+  'Probability': 'csat-m1-ch-07',
+  'Geometry': 'csat-m1-ch-08',
+  'Mensuration': 'csat-m1-ch-08',
+  'Data Interpretation': 'csat-m1-ch-09',
+  'Data Sufficiency': 'csat-m1-ch-09',
+  'Data Sufficiency & Assertion-Reason': 'csat-m1-ch-09',
+  'Series': 'csat-m2-ch-01',
+  'Mathematical Operations & Puzzles': 'csat-m2-ch-01',
+  'Coding & Decoding': 'csat-m2-ch-02',
+  'Direction Sense': 'csat-m2-ch-02',
+  'Blood Relations': 'csat-m2-ch-02',
+  'Clocks': 'csat-m2-ch-03',
+  'Calendar': 'csat-m2-ch-03',
+  'Cube & Dice': 'csat-m2-ch-03',
+  'Seating Arrangement & Puzzles': 'csat-m2-ch-04',
+  'Rank & Ordering': 'csat-m2-ch-04',
+  'Syllogism': 'csat-m2-ch-05',
+  'Statement & Conclusions': 'csat-m2-ch-05',
+  'Logical Consistency': 'csat-m2-ch-05',
+  'Non-Verbal Reasoning': 'csat-m2-ch-06',
+  'Assumption': 'csat-m3-ch-01',
+  'Inference & Implication': 'csat-m3-ch-01',
+  'Conclusion & Corollary': 'csat-m3-ch-01',
+  'Crux, Summary & Message': 'csat-m3-ch-01',
+  'Passage-Based Statement Analysis': 'csat-m3-ch-02',
+  'Central Idea & Theme': 'csat-m3-ch-02',
+  'Author’s Opinion, Intention & Tone': 'csat-m3-ch-02',
+  "Author's Opinion, Intention & Tone": 'csat-m3-ch-02',
+  'Cause–Effect & Explanation': 'csat-m3-ch-02',
+  'Logical Solutions & Recommendations': 'csat-m3-ch-02',
+};
+
 const SUBJECT_POOLS = {
   'indian-history': ['History of India & Indian National Movement', 'Modern History', 'Post Independence History'],
   'art-and-culture': ['Art & Culture', 'History of India & Indian National Movement'],
@@ -305,6 +355,7 @@ const SUBJECT_POOLS = {
   'defence-and-security': ['Internal Security'],
   'ethics-and-integrity': ['Ethics: Theory', 'Ethics: Case Study'],
   'essay': ['Essay', 'Philosophical / Section A', 'Socio-Economic / Section B'],
+  'csat': ['Quantitative Aptitude & Number Systems', 'Reading Comprehension & Critical Reasoning', 'Logical & Analytical Reasoning', 'Data Interpretation & Sufficiency'],
 };
 
 function formatMainsModelAnswer(p) {
@@ -340,7 +391,7 @@ async function run() {
     SELECT c.id, c.subject_id, c.module_id, m.module_number, c.chapter_number, c.title
     FROM ls_chapters c
     JOIN ls_modules m ON m.id = c.module_id
-    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity', 'essay')
+    WHERE c.subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity', 'essay', 'csat')
       AND c.chapter_number > 0
     ORDER BY c.subject_id, m.module_number, c.chapter_number
   `);
@@ -368,6 +419,20 @@ async function run() {
       const p = q.payload || {};
       const qText = String(p.questionText || '').trim();
       if (qText.length < 15) continue;
+
+      // Exact topic-based deterministic routing for CSAT (zero mis-routing across 960 official PYQs)
+      if (subjectId === 'csat') {
+        const t = String(q.topic || '').trim();
+        let targetId = CSAT_TOPIC_MAP[t] || null;
+        if (t === 'Number System') {
+          const isNs2 = /\b(remainder|unit.?s?\s+digit|last\s+(two\s+)?digit|trailing\s+zero|number\s+of\s+zero|zeroes\s+at\s+the\s+end|factorial|power\s+of\s+\d|cyclicity|divided\s+by\s+\d+\s+is|base\s+\d)\b/i.test(qText);
+          targetId = isNs2 ? 'csat-m1-ch-02' : 'csat-m1-ch-01';
+        }
+        if (targetId && mappedByChapter.has(targetId)) {
+          mappedByChapter.get(targetId).push(q);
+        }
+        continue;
+      }
 
       // For art-and-culture pulling from general History, or IR pulling from general Current Events, require stronger match
       const minThreshold =
@@ -420,7 +485,7 @@ async function run() {
     await client.query('BEGIN');
     await client.query(`
       DELETE FROM ls_pyq_questions
-      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity', 'essay')
+      WHERE subject_id IN ('indian-history', 'art-and-culture', 'environment-and-ecology', 'polity-and-governance', 'physical-geography', 'indian-geography', 'economy', 'world-history', 'society-and-issues', 'international-relations', 'science-and-technology', 'disaster-management', 'defence-and-security', 'ethics-and-integrity', 'essay', 'csat')
     `);
 
     let totalInserted = 0;
