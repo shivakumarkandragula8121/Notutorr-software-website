@@ -30,6 +30,11 @@ import {
   getOptionalSubjectDetailedData,
   getLanguageDetailedData,
 } from '../../../data/learningTopicsData';
+import { apiClient } from '../../../services/apiClient';
+import {
+  mergeOptionalSubjectsCatalog,
+  toOptionalBackendId,
+} from '../../../utils/optionalSubjectsCatalog';
 import { NotutorrWatermarkFooter } from '../../layout/NotutorrWatermarkFooter';
 import { TopicRowItem, DrawerType } from './TopicRowItem';
 import { UpgradeRequiredModal, UpgradeModalContext } from './UpgradeRequiredModal';
@@ -69,15 +74,67 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
   const hasSubSubjectSelector = isOptionalPage || isLanguagesPage;
 
   const [selectedSubSubjectId, setSelectedSubSubjectId] = useState<string>(() => {
-    if (isOptionalPage) return 'psir';
+    if (isOptionalPage) return 'opt-psir';
     if (isLanguagesPage) return 'english';
     return '';
   });
+  const [optionalCatalog, setOptionalCatalog] = useState<SubSubjectOption[]>(() =>
+    mergeOptionalSubjectsCatalog([], []).map((o) => ({
+      id: o.id,
+      name: o.name,
+      shortName: o.shortName,
+      paperCode: o.paperCode,
+      weightage: o.weightage,
+      estimatedHours: o.estimatedHours,
+      description: o.description,
+      modules: [],
+    }))
+  );
   const [isSubSubjectDropdownOpen, setIsSubSubjectDropdownOpen] = useState(false);
   const subSubjectDropdownRef = useRef<HTMLDivElement>(null);
 
+  // Sync dynamic Optional Subjects list from Admin Panel (added, edited, or deleted optionals)
+  useEffect(() => {
+    if (!isOptionalPage) return;
+    let cancelled = false;
+    const loadOptionals = async () => {
+      try {
+        const res = await apiClient.get<{ success?: boolean; data?: any[]; deletedIds?: string[] }>(
+          '/learning-space/subjects?track=optional'
+        );
+        if (!cancelled && res?.success) {
+          const merged = mergeOptionalSubjectsCatalog(res.data || [], res.deletedIds || []);
+          const mapped: SubSubjectOption[] = merged.map((o) => ({
+            id: o.id,
+            name: o.name,
+            shortName: o.shortName,
+            paperCode: o.paperCode,
+            weightage: o.weightage,
+            estimatedHours: o.estimatedHours,
+            description: o.description,
+            modules: [],
+          }));
+          setOptionalCatalog(mapped);
+          if (mapped.length > 0 && !mapped.some((m) => m.id === selectedSubSubjectId)) {
+            setSelectedSubSubjectId(mapped[0].id);
+          }
+        }
+      } catch {
+        // keep default merged catalog
+      }
+    };
+    loadOptionals();
+    window.addEventListener('notutorr:learning_space_updated', loadOptionals);
+    window.addEventListener('notutorr:admin_updated', loadOptionals);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('notutorr:learning_space_updated', loadOptionals);
+      window.removeEventListener('notutorr:admin_updated', loadOptionals);
+    };
+  }, [isOptionalPage]);
+
   const subSubjectList: SubSubjectOption[] = isOptionalPage
-    ? OPTIONAL_SUBJECTS_LIST
+    ? optionalCatalog
     : isLanguagesPage
     ? LANGUAGES_LIST
     : [];
@@ -139,7 +196,42 @@ export const LearningSubjectDetailView: React.FC<LearningSubjectDetailViewProps>
     const load = async () => {
       setIsLoadingSubject(true);
       if (isOptionalPage) {
-        const data = getOptionalSubjectDetailedData(selectedSubSubjectId || 'psir');
+        const optId = toOptionalBackendId(selectedSubSubjectId || optionalCatalog[0]?.id || 'psir');
+        const baseId = optId.replace(/^opt-/, '');
+        const optMeta = optionalCatalog.find((o) => o.id === optId);
+        // Prefer live DB-backed modules/chapters edited in Admin Panel; fall back to built-in catalog if not yet seeded
+        let data: SubjectDetailedData | null = null;
+        try {
+          const fetched = await LearningSpaceService.fetchSubjectData(
+            optId,
+            optMeta?.name || 'Optional Subject',
+            optMeta?.paperCode || 'Optional Papers 1 & 2',
+            optMeta?.weightage || '500 Marks (250 + 250)',
+            optMeta?.estimatedHours || 90,
+            optMeta?.description || '',
+            0,
+            'optional'
+          );
+          if (fetched && Array.isArray(fetched.modules) && fetched.modules.length > 0) {
+            data = fetched;
+          }
+        } catch {
+          // fallback below
+        }
+        if (!data) {
+          const hasBuiltIn = OPTIONAL_SUBJECTS_LIST.some((o) => o.id === baseId);
+          data = hasBuiltIn
+            ? getOptionalSubjectDetailedData(baseId)
+            : {
+                subjectId: optId,
+                subjectName: optMeta?.name || 'Optional Subject',
+                paperCode: optMeta?.paperCode || 'Optional Papers 1 & 2',
+                weightage: optMeta?.weightage || '500 Marks (250 + 250)',
+                estimatedHours: optMeta?.estimatedHours || 90,
+                overallCompletionPct: 0,
+                modules: [],
+              };
+        }
         if (!cancelled) {
           setSubjectData(data);
           setExpandedModuleId(data.modules[0]?.id || null);

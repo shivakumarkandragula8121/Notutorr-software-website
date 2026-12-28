@@ -3,7 +3,13 @@ import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 
-export type LearningSpaceTrack = 'study-material' | 'ncert';
+export type LearningSpaceTrack = 'study-material' | 'ncert' | 'optional';
+
+function resolveLocalTrack(track?: string, id?: string): LearningSpaceTrack {
+  if (track === 'optional' || String(id || '').startsWith('opt-')) return 'optional';
+  if (track === 'ncert' || String(id || '').startsWith('ncert-')) return 'ncert';
+  return 'study-material';
+}
 
 export interface LocalLsSubject {
   id: string;
@@ -163,10 +169,7 @@ export const learningSpaceLocalStore = {
       paperName: input.paperName || store.subjects[idx]?.paperName || 'General Studies',
       paperNumber: input.paperNumber || store.subjects[idx]?.paperNumber || 'Paper I',
       paperCode: input.paperCode || store.subjects[idx]?.paperCode || 'GS Paper 1',
-      track:
-        input.track === 'ncert' || store.subjects[idx]?.track === 'ncert'
-          ? 'ncert'
-          : 'study-material',
+      track: resolveLocalTrack(input.track || store.subjects[idx]?.track, id),
       classRange: input.classRange ?? store.subjects[idx]?.classRange ?? '',
       prelimsWeightageMarks: input.prelimsWeightageMarks || store.subjects[idx]?.prelimsWeightageMarks || '15-20 Marks',
       mainsWeightageMarks: input.mainsWeightageMarks || store.subjects[idx]?.mainsWeightageMarks || '25-35 Marks',
@@ -410,7 +413,7 @@ export const learningSpaceLocalStore = {
         paperName: String(subject.paperName || 'General Studies'),
         paperNumber: String(subject.paperNumber || 'Paper I'),
         paperCode: String(subject.paperCode || 'GS Paper 1'),
-        track: subject.track === 'ncert' || subId.startsWith('ncert-') ? 'ncert' : 'study-material',
+        track: resolveLocalTrack(subject.track, subId),
         classRange: String(subject.classRange || ''),
         prelimsWeightageMarks: String(subject.prelimsWeightageMarks || subject.weightage || '15-20 Marks'),
         mainsWeightageMarks: String(subject.mainsWeightageMarks || subject.weightage || '20-30 Marks'),
@@ -500,7 +503,7 @@ export const learningSpaceLocalStore = {
       paperName: sub.paperName,
       paperNumber: sub.paperNumber,
       paperCode: sub.paperCode,
-      track: sub.track === 'ncert' ? 'ncert' : 'study-material',
+      track: resolveLocalTrack(sub.track, sub.id),
       classRange: sub.classRange || '',
       prelimsWeightageMarks: sub.prelimsWeightageMarks,
       mainsWeightageMarks: sub.mainsWeightageMarks,
@@ -581,7 +584,7 @@ export const learningSpaceLocalStore = {
       paperName: sub.paperName,
       paperNumber: sub.paperNumber,
       paperCode: sub.paperCode,
-      track: sub.track === 'ncert' ? 'ncert' : 'study-material',
+      track: resolveLocalTrack(sub.track, sub.id),
       classRange: sub.classRange || '',
       prelimsWeightageMarks: sub.prelimsWeightageMarks,
       mainsWeightageMarks: sub.mainsWeightageMarks,

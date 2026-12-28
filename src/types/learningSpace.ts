@@ -1,7 +1,7 @@
 import { LucideIcon } from 'lucide-react';
 import { ExamScope } from './examination';
 
-export type LearningSpaceTrack = 'study-material' | 'ncert';
+export type LearningSpaceTrack = 'study-material' | 'ncert' | 'optional';
 
 export interface LearningSubjectItem {
   id: string;

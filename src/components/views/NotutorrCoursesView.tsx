@@ -327,6 +327,7 @@ export function mergeLearningSpaceSubjects(
 
   for (const bs of backendSubjects) {
     if (!bs?.id || seen.has(bs.id) || deletedSet.has(bs.id)) continue;
+    if (bs.track === 'optional' || String(bs.id).startsWith('opt-')) continue;
     seen.add(bs.id);
     const resolvedTrack: LearningSpaceTrack =
       bs.track === 'ncert' || String(bs.id).startsWith('ncert-') ? 'ncert' : 'study-material';

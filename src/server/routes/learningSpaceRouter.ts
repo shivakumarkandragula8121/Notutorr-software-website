@@ -21,6 +21,14 @@ const VALID_RESOURCE_TYPES: ServerResourceType[] = [
   'mcqs',
 ];
 
+function resolveSubjectTrack(track?: any, id?: any): 'study-material' | 'ncert' | 'optional' {
+  const t = String(track || '');
+  const sid = String(id || '');
+  if (t === 'optional' || sid.startsWith('opt-')) return 'optional';
+  if (t === 'ncert' || sid.startsWith('ncert-')) return 'ncert';
+  return 'study-material';
+}
+
 function computeChapterCompletion(
   progressRow: any,
   availableTypes: ServerResourceType[]
@@ -87,7 +95,7 @@ learningSpaceRouter.get('/subjects', async (req: Request, res: Response) => {
       const activeSubjects = store.subjects
         .filter((s) => !s.isDeleted && s.isPublished !== false)
         .filter((s) => {
-          const t = s.track || (s.id.startsWith('ncert-') ? 'ncert' : 'study-material');
+          const t = resolveSubjectTrack(s.track, s.id);
           return !trackFilter || t === trackFilter;
         })
         .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -97,7 +105,7 @@ learningSpaceRouter.get('/subjects', async (req: Request, res: Response) => {
           paperName: s.paperName,
           paperNumber: s.paperNumber,
           paperCode: s.paperCode,
-          track: s.track || (s.id.startsWith('ncert-') ? 'ncert' : 'study-material'),
+          track: resolveSubjectTrack(s.track, s.id),
           examScope:
             (s as any).examScope ||
             s.metadata?.examScope ||
@@ -137,7 +145,7 @@ learningSpaceRouter.get('/subjects', async (req: Request, res: Response) => {
         return false;
       }
       if (!s.is_published) return false;
-      const t = s.track || s.metadata?.track || (String(s.id).startsWith('ncert-') ? 'ncert' : 'study-material');
+      const t = resolveSubjectTrack(s.track || s.metadata?.track, s.id);
       return !trackFilter || t === trackFilter;
     });
 
@@ -149,7 +157,7 @@ learningSpaceRouter.get('/subjects', async (req: Request, res: Response) => {
         return acc + (pr ? Number(pr.completion_pct || 0) : 0);
       }, 0);
       const overallCompletionPct = chaps.length > 0 ? Math.round(totalPct / chaps.length) : 0;
-      const trackVal = s.track || s.metadata?.track || (String(s.id).startsWith('ncert-') ? 'ncert' : 'study-material');
+      const trackVal = resolveSubjectTrack(s.track || s.metadata?.track, s.id);
 
       return {
         id: s.id,
@@ -810,10 +818,7 @@ learningSpaceRouter.post('/seed-if-empty', async (req: Request, res: Response) =
     const client = await p.connect();
     try {
       await client.query('BEGIN');
-      const trackVal =
-        subject.track === 'ncert' || String(subject.subjectId).startsWith('ncert-')
-          ? 'ncert'
-          : 'study-material';
+      const trackVal = resolveSubjectTrack(subject.track, subject.subjectId);
       const classRangeVal = String(subject.classRange || '');
       await client.query(
         `INSERT INTO ls_subjects (
@@ -935,7 +940,7 @@ learningSpaceRouter.get('/admin/subjects', async (req: Request, res: Response) =
       const data = store.subjects
         .filter((s) => !s.isDeleted)
         .filter((s) => {
-          const t = s.track || (s.id.startsWith('ncert-') ? 'ncert' : 'study-material');
+          const t = resolveSubjectTrack(s.track, s.id);
           return !trackFilter || t === trackFilter;
         })
         .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -945,7 +950,7 @@ learningSpaceRouter.get('/admin/subjects', async (req: Request, res: Response) =
           paperName: s.paperName,
           paperNumber: s.paperNumber,
           paperCode: s.paperCode,
-          track: s.track || (s.id.startsWith('ncert-') ? 'ncert' : 'study-material'),
+          track: resolveSubjectTrack(s.track, s.id),
           examScope:
             (s as any).examScope ||
             s.metadata?.examScope ||
@@ -975,7 +980,7 @@ learningSpaceRouter.get('/admin/subjects', async (req: Request, res: Response) =
           deletedIds.push(s.id);
           return false;
         }
-        const t = s.track || s.metadata?.track || (String(s.id).startsWith('ncert-') ? 'ncert' : 'study-material');
+        const t = resolveSubjectTrack(s.track || s.metadata?.track, s.id);
         return !trackFilter || t === trackFilter;
       })
       .map((s) => ({
@@ -984,7 +989,8 @@ learningSpaceRouter.get('/admin/subjects', async (req: Request, res: Response) =
         paperName: s.paper_name,
         paperNumber: s.paper_number,
         paperCode: s.paper_code,
-        track: s.track || s.metadata?.track || (String(s.id).startsWith('ncert-') ? 'ncert' : 'study-material'),
+        track: resolveSubjectTrack(s.track || s.metadata?.track, s.id),
+        metadata: s.metadata || {},
         classRange: s.class_range || s.metadata?.classRange || '',
         prelimsWeightageMarks: s.prelims_weightage_marks,
         mainsWeightageMarks: s.mains_weightage_marks,
@@ -1086,7 +1092,7 @@ learningSpaceRouter.get('/admin/subjects/:subjectId', async (req: Request, res: 
         paperName: s.paper_name,
         paperNumber: s.paper_number,
         paperCode: s.paper_code,
-        track: s.track || s.metadata?.track || (String(s.id).startsWith('ncert-') ? 'ncert' : 'study-material'),
+        track: resolveSubjectTrack(s.track || s.metadata?.track, s.id),
         classRange: s.class_range || s.metadata?.classRange || '',
         prelimsWeightageMarks: s.prelims_weightage_marks,
         mainsWeightageMarks: s.mains_weightage_marks,
@@ -1109,11 +1115,17 @@ learningSpaceRouter.post('/admin/subjects', async (req: Request, res: Response) 
     const b = req.body || {};
     const id = String(b.id || `subj-${Date.now()}`);
     if (!b.name) return res.status(400).json({ success: false, message: 'Subject name is required.' });
-    const trackVal = b.track === 'ncert' || id.startsWith('ncert-') ? 'ncert' : 'study-material';
+    const trackVal = resolveSubjectTrack(b.track, id);
     const classRangeVal = String(b.classRange || '').trim();
     const examScopeVal = String(
       b.examScope || (trackVal === 'ncert' ? 'SHARED' : 'UPSC_CSE')
     ).trim();
+    const mergedMeta = {
+      ...(b.metadata && typeof b.metadata === 'object' ? b.metadata : {}),
+      track: trackVal,
+      classRange: classRangeVal,
+      examScope: examScopeVal,
+    };
 
     if (isPostgresEnabled()) {
       await getPool().query(
@@ -1151,25 +1163,25 @@ learningSpaceRouter.post('/admin/subjects', async (req: Request, res: Response) 
           b.isPublished !== false,
           trackVal,
           classRangeVal,
-          JSON.stringify({ track: trackVal, classRange: classRangeVal, examScope: examScopeVal }),
+          JSON.stringify(mergedMeta),
         ]
       );
     } else {
       const saved = learningSpaceLocalStore.upsertSubject({
         id: b.id ? String(b.id) : undefined,
         name: String(b.name).trim(),
-        paperName: String(b.paperName || (trackVal === 'ncert' ? 'NCERT Foundation' : 'General Studies')).trim(),
-        paperNumber: String(b.paperNumber || 'Paper I').trim(),
-        paperCode: String(b.paperCode || (trackVal === 'ncert' ? 'NCERT' : 'GS Paper 1')).trim(),
+        paperName: String(b.paperName || (trackVal === 'ncert' ? 'NCERT Foundation' : trackVal === 'optional' ? 'Optional Subject' : 'General Studies')).trim(),
+        paperNumber: String(b.paperNumber || (trackVal === 'optional' ? 'Papers 1 & 2' : 'Paper I')).trim(),
+        paperCode: String(b.paperCode || (trackVal === 'ncert' ? 'NCERT' : trackVal === 'optional' ? 'Optional Papers 1 & 2' : 'GS Paper 1')).trim(),
         track: trackVal,
         classRange: classRangeVal,
-        prelimsWeightageMarks: String(b.prelimsWeightageMarks || '15-20 Marks').trim(),
-        mainsWeightageMarks: String(b.mainsWeightageMarks || '25-35 Marks').trim(),
-        estimatedHours: Number(b.estimatedHours || 30),
+        prelimsWeightageMarks: String(b.prelimsWeightageMarks || (trackVal === 'optional' ? '500 Marks (250 + 250)' : '15-20 Marks')).trim(),
+        mainsWeightageMarks: String(b.mainsWeightageMarks || (trackVal === 'optional' ? '500 Marks (250 + 250)' : '25-35 Marks')).trim(),
+        estimatedHours: Number(b.estimatedHours || (trackVal === 'optional' ? 90 : 30)),
         description: String(b.description || '').trim(),
         sortOrder: Number(b.sortOrder || 0),
         isPublished: b.isPublished !== false,
-        metadata: { ...(b.metadata || {}), examScope: examScopeVal },
+        metadata: mergedMeta,
       } as any);
       return res.json({ success: true, id: saved.id, subject: saved });
     }
@@ -1194,7 +1206,7 @@ learningSpaceRouter.delete('/admin/subjects/:subjectId', async (req: Request, re
            is_published = FALSE,
            metadata = COALESCE(ls_subjects.metadata, '{}'::jsonb) || '{"isDeleted":true}'::jsonb,
            updated_at = NOW()`,
-        [subjectId, subjectId.startsWith('ncert-') ? 'ncert' : 'study-material']
+        [subjectId, resolveSubjectTrack(undefined, subjectId)]
       );
     } else {
       learningSpaceLocalStore.deleteSubject(subjectId);

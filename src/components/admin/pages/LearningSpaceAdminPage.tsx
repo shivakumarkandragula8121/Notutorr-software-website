@@ -26,11 +26,17 @@ import {
   X,
   FolderPlus,
   Library,
+  GraduationCap,
 } from 'lucide-react';
 import { LearningSpaceService } from '../../../services/learningSpaceService';
 import { learningSpaceCmsService } from '../../../services/learningSpaceCmsService';
 import { apiClient } from '../../../services/apiClient';
-import { getSubjectDetailedData } from '../../../data/learningTopicsData';
+import { getOptionalSubjectDetailedData, getSubjectDetailedData } from '../../../data/learningTopicsData';
+import {
+  MergedOptionalSubject,
+  mergeOptionalSubjectsCatalog,
+  toOptionalBackendId,
+} from '../../../utils/optionalSubjectsCatalog';
 import { LearningSpaceTrack, ResourceTypeKey } from '../../../types/learningSpace';
 import { useAdminExam } from '../../../context/AdminExamContext';
 import { ExamScope, matchesExamFilter } from '../../../types/examination';
@@ -86,6 +92,7 @@ export const LearningSpaceAdminPage: React.FC = () => {
 
   // Selected subject inside Learning Space mirror layout
   const [activeSubject, setActiveSubject] = useState<LearningSubjectNavItem | null>(null);
+  const [selectedOptionalId, setSelectedOptionalId] = useState<string>('');
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
   const [subjectTree, setSubjectTree] = useState<any | null>(null);
 
@@ -170,32 +177,48 @@ export const LearningSpaceAdminPage: React.FC = () => {
     }
   };
 
-  const loadSubjectTree = async (subjectId: string, subjectMeta?: LearningSubjectNavItem) => {
+  const loadSubjectTree = async (
+    subjectId: string,
+    subjectMeta?: LearningSubjectNavItem,
+    baseOptionalId?: string
+  ) => {
     try {
       let tree = await LearningSpaceService.adminGetSubjectTree(subjectId);
       // Auto-seed built-in curriculum modules/chapters on first open so Admin can toggle/manage all existing chapters immediately
       if ((!tree || !Array.isArray(tree.modules) || tree.modules.length === 0) && subjectMeta && !subjectMeta.isCustom) {
-        const seedData = getSubjectDetailedData(
-          subjectMeta.id,
-          subjectMeta.name,
-          subjectMeta.paperCode,
-          subjectMeta.weightage,
-          subjectMeta.estimatedHours
-        );
+        const isOpt = subjectMeta.track === 'optional' || subjectId.startsWith('opt-');
+        const seedData =
+          isOpt && baseOptionalId
+            ? {
+                ...getOptionalSubjectDetailedData(baseOptionalId),
+                subjectId,
+                subjectName: subjectMeta.name,
+              }
+            : getSubjectDetailedData(
+                subjectMeta.id,
+                subjectMeta.name,
+                subjectMeta.paperCode,
+                subjectMeta.weightage,
+                subjectMeta.estimatedHours
+              );
         if (seedData?.modules?.length > 0) {
-          const resolvedTrack: LearningSpaceTrack =
-            subjectMeta.track || (subjectMeta.id.startsWith('ncert-') ? 'ncert' : 'study-material');
+          const resolvedTrack: LearningSpaceTrack = isOpt
+            ? 'optional'
+            : subjectMeta.track || (subjectMeta.id.startsWith('ncert-') ? 'ncert' : 'study-material');
           await apiClient
             .post('/learning-space/seed-if-empty', {
               subject: {
                 ...seedData,
+                subjectId,
                 track: resolvedTrack,
                 classRange: subjectMeta.classRange || '',
                 paperName:
-                  resolvedTrack === 'ncert'
+                  resolvedTrack === 'optional'
+                    ? 'Optional Subject'
+                    : resolvedTrack === 'ncert'
                     ? 'NCERT Foundation'
                     : subjectMeta.paperTag || 'General Studies',
-                paperNumber: 'Paper I',
+                paperNumber: resolvedTrack === 'optional' ? 'Papers 1 & 2' : 'Paper I',
                 prelimsWeightageMarks: subjectMeta.weightage || '15-20 Marks',
                 mainsWeightageMarks: subjectMeta.weightage || '25-35 Marks',
                 description: subjectMeta.description || '',
@@ -225,13 +248,58 @@ export const LearningSpaceAdminPage: React.FC = () => {
     loadAll();
   }, []);
 
+  // Optional Subjects catalog merged from built-in OPTIONAL_SUBJECTS_LIST + backend `track === 'optional'` subjects
+  const optionalSubjects = useMemo<MergedOptionalSubject[]>(
+    () => mergeOptionalSubjectsCatalog(backendSubjects, deletedSubjectIds),
+    [backendSubjects, deletedSubjectIds]
+  );
+
+  const isOptionalContainer = activeSubject?.id === 'optional-subjects';
+  const activeOptionalSubject: MergedOptionalSubject | null = useMemo(() => {
+    if (!isOptionalContainer) return null;
+    if (optionalSubjects.length === 0) return null;
+    return optionalSubjects.find((o) => o.id === selectedOptionalId) || optionalSubjects[0];
+  }, [isOptionalContainer, optionalSubjects, selectedOptionalId]);
+
+  // Effective subject managed by module/chapter/resource CRUD (points to selected optional subject when inside Optional Subjects)
+  const effectiveSubject: LearningSubjectNavItem | null = useMemo(() => {
+    if (!activeSubject) return null;
+    if (isOptionalContainer) {
+      if (!activeOptionalSubject) return null;
+      return {
+        ...activeSubject,
+        id: activeOptionalSubject.id,
+        name: activeOptionalSubject.name,
+        paperCode: activeOptionalSubject.paperCode,
+        paperTag: 'Optional Subject · Papers 1 & 2',
+        track: 'optional',
+        weightage: activeOptionalSubject.weightage,
+        estimatedHours: activeOptionalSubject.estimatedHours,
+        description: activeOptionalSubject.description,
+        isCustom: activeOptionalSubject.isCustom,
+      };
+    }
+    return activeSubject;
+  }, [activeSubject, isOptionalContainer, activeOptionalSubject]);
+
   useEffect(() => {
+    if (isOptionalContainer) {
+      if (activeOptionalSubject && effectiveSubject) {
+        if (selectedOptionalId !== activeOptionalSubject.id) {
+          setSelectedOptionalId(activeOptionalSubject.id);
+        }
+        loadSubjectTree(activeOptionalSubject.id, effectiveSubject, activeOptionalSubject.baseOptionalId);
+      } else {
+        setSubjectTree(null);
+      }
+      return;
+    }
     if (activeSubject?.id) {
       loadSubjectTree(activeSubject.id, activeSubject);
     } else {
       setSubjectTree(null);
     }
-  }, [activeSubject?.id]);
+  }, [activeSubject?.id, activeOptionalSubject?.id]);
 
   useEffect(() => {
     if (activeTab === 'materials') {
@@ -282,16 +350,23 @@ export const LearningSpaceAdminPage: React.FC = () => {
 
   const visibleTrackSubjects = activeTrack === 'ncert' ? ncertSubjects : studyMaterialSubjects;
 
-  // Unified subjects array for CMS editors (labels NCERT subjects clearly)
+  // Unified subjects array for CMS editors (labels NCERT & Optional subjects clearly)
   const cmsSubjects = useMemo(
-    () =>
-      mergedSubjects.map((s) => ({
+    () => [
+      ...mergedSubjects.map((s) => ({
         id: s.id,
         name: s.track === 'ncert' ? `[NCERT] ${s.name}` : s.name,
         paper_code: s.paperCode,
         paper_name: s.paperTag,
       })),
-    [mergedSubjects]
+      ...optionalSubjects.map((o) => ({
+        id: o.id,
+        name: `[Optional] ${o.name}`,
+        paper_code: o.paperCode,
+        paper_name: 'Optional Subject',
+      })),
+    ],
+    [mergedSubjects, optionalSubjects]
   );
 
   // Ensure a subject exists in backend before adding modules/chapters under it
@@ -299,16 +374,26 @@ export const LearningSpaceAdminPage: React.FC = () => {
     const exists = backendSubjects.some((b) => b.id === subject.id);
     if (!exists) {
       const resolvedTrack: LearningSpaceTrack =
-        subject.track || (subject.id.startsWith('ncert-') ? 'ncert' : 'study-material');
+        subject.track === 'optional' || subject.id.startsWith('opt-')
+          ? 'optional'
+          : subject.track || (subject.id.startsWith('ncert-') ? 'ncert' : 'study-material');
       await LearningSpaceService.adminSaveSubject({
         id: subject.id,
         name: subject.name,
         track: resolvedTrack,
         examScope: resolvedTrack === 'ncert' ? 'SHARED' : (subject.examScope || adminExam || 'UPSC_CSE'),
         classRange: subject.classRange || '',
-        paperName: resolvedTrack === 'ncert' ? 'NCERT Foundation' : subject.paperTag || 'General Studies',
-        paperNumber: 'Paper I',
-        paperCode: subject.paperCode || 'GS Paper 1',
+        paperName:
+          resolvedTrack === 'optional'
+            ? 'Optional Subject'
+            : resolvedTrack === 'ncert'
+            ? 'NCERT Foundation'
+            : subject.paperTag || 'General Studies',
+        paperNumber: resolvedTrack === 'optional' ? 'Papers 1 & 2' : 'Paper I',
+        paperCode:
+          resolvedTrack === 'optional'
+            ? 'Optional Papers 1 & 2'
+            : subject.paperCode || 'GS Paper 1',
         prelimsWeightageMarks: subject.weightage || '15-20 Marks',
         mainsWeightageMarks: subject.weightage || '25-35 Marks',
         estimatedHours: subject.estimatedHours || 30,
@@ -320,18 +405,19 @@ export const LearningSpaceAdminPage: React.FC = () => {
 
   const openAddSubjectModal = (trackOverride?: LearningSpaceTrack) => {
     const targetTrack = trackOverride || activeTrack;
+    const isOpt = targetTrack === 'optional';
     setSubForm({
       id: '',
       name: '',
       track: targetTrack,
       examScope: targetTrack === 'ncert' ? 'SHARED' : adminExam,
       classRange: targetTrack === 'ncert' ? 'Class 6–12' : '',
-      paperName: targetTrack === 'ncert' ? 'NCERT Foundation' : 'General Studies',
-      paperNumber: 'Paper I',
-      paperCode: 'GS Paper 1',
-      prelimsWeightageMarks: '15-20 Marks',
-      mainsWeightageMarks: '25-35 Marks',
-      estimatedHours: 30,
+      paperName: isOpt ? 'Optional Subject' : targetTrack === 'ncert' ? 'NCERT Foundation' : 'General Studies',
+      paperNumber: isOpt ? 'Papers 1 & 2' : 'Paper I',
+      paperCode: isOpt ? 'Optional Papers 1 & 2' : targetTrack === 'ncert' ? 'NCERT' : 'GS Paper 1',
+      prelimsWeightageMarks: isOpt ? '500 Marks (250 + 250)' : '15-20 Marks',
+      mainsWeightageMarks: isOpt ? '500 Marks (250 + 250)' : '25-35 Marks',
+      estimatedHours: isOpt ? 90 : 30,
       description: '',
       isPublished: true,
     });
@@ -342,7 +428,9 @@ export const LearningSpaceAdminPage: React.FC = () => {
     e?.stopPropagation();
     const backendMatch = backendSubjects.find((b) => b.id === sub.id);
     const resolvedTrack: LearningSpaceTrack =
-      backendMatch?.track || sub.track || (sub.id.startsWith('ncert-') ? 'ncert' : 'study-material');
+      backendMatch?.track ||
+      sub.track ||
+      (sub.id.startsWith('opt-') ? 'optional' : sub.id.startsWith('ncert-') ? 'ncert' : 'study-material');
     setSubForm({
       id: sub.id,
       name: sub.name,
@@ -352,12 +440,18 @@ export const LearningSpaceAdminPage: React.FC = () => {
         sub.examScope ||
         (resolvedTrack === 'ncert' ? 'SHARED' : adminExam || 'UPSC_CSE'),
       classRange: backendMatch?.classRange || sub.classRange || (resolvedTrack === 'ncert' ? 'Class 6–12' : ''),
-      paperName: backendMatch?.paperName || (resolvedTrack === 'ncert' ? 'NCERT Foundation' : 'General Studies'),
-      paperNumber: backendMatch?.paperNumber || 'Paper I',
-      paperCode: sub.paperCode || 'GS Paper 1',
+      paperName:
+        backendMatch?.paperName ||
+        (resolvedTrack === 'optional'
+          ? 'Optional Subject'
+          : resolvedTrack === 'ncert'
+          ? 'NCERT Foundation'
+          : 'General Studies'),
+      paperNumber: backendMatch?.paperNumber || (resolvedTrack === 'optional' ? 'Papers 1 & 2' : 'Paper I'),
+      paperCode: sub.paperCode || (resolvedTrack === 'optional' ? 'Optional Papers 1 & 2' : 'GS Paper 1'),
       prelimsWeightageMarks: backendMatch?.prelimsWeightageMarks || sub.weightage || '15-20 Marks',
       mainsWeightageMarks: backendMatch?.mainsWeightageMarks || sub.weightage || '25-35 Marks',
-      estimatedHours: sub.estimatedHours || 30,
+      estimatedHours: sub.estimatedHours || (resolvedTrack === 'optional' ? 90 : 30),
       description: sub.description || '',
       isPublished: backendMatch ? backendMatch.isPublished !== false : true,
     });
@@ -367,14 +461,21 @@ export const LearningSpaceAdminPage: React.FC = () => {
   const handleSaveSubject = async () => {
     if (!subForm.name?.trim()) return notify('Subject name is required.');
     try {
-      const trackVal: LearningSpaceTrack = subForm.track === 'ncert' ? 'ncert' : 'study-material';
+      const trackVal: LearningSpaceTrack =
+        subForm.track === 'optional'
+          ? 'optional'
+          : subForm.track === 'ncert'
+          ? 'ncert'
+          : 'study-material';
       const rawSlug = subForm.name
         .trim()
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
       const generatedSlug =
-        trackVal === 'ncert'
+        trackVal === 'optional'
+          ? toOptionalBackendId(rawSlug || `${Date.now()}`)
+          : trackVal === 'ncert'
           ? (rawSlug.startsWith('ncert-') ? rawSlug : `ncert-${rawSlug || Date.now()}`)
           : rawSlug || `sub-${Date.now()}`;
       const slug = subForm.id || generatedSlug;
@@ -384,10 +485,14 @@ export const LearningSpaceAdminPage: React.FC = () => {
         track: trackVal,
         classRange: trackVal === 'ncert' ? (subForm.classRange || 'Class 6–12') : '',
         name: subForm.name.trim(),
+        metadata: trackVal === 'optional' ? { shortName: subForm.name.trim() } : undefined,
       });
       setShowSubModal(false);
       await loadAll();
-      if (activeSubject && activeSubject.id === slug) {
+      if (trackVal === 'optional') {
+        setSelectedOptionalId(slug);
+        await loadSubjectTree(slug);
+      } else if (activeSubject && activeSubject.id === slug) {
         setActiveSubject((prev) =>
           prev
             ? {
@@ -402,9 +507,33 @@ export const LearningSpaceAdminPage: React.FC = () => {
         await loadSubjectTree(slug);
       }
       broadcastSync();
-      notify(`"${subForm.name.trim()}" saved & synced to ${trackVal === 'ncert' ? 'NCERT' : 'Study Material'} Learning Space!`);
+      notify(
+        `"${subForm.name.trim()}" saved & synced to ${
+          trackVal === 'optional' ? 'Optional Subjects' : trackVal === 'ncert' ? 'NCERT' : 'Study Material'
+        } Learning Space!`
+      );
     } catch (e: any) {
       notify(e?.message || 'Failed to save subject.');
+    }
+  };
+
+  const handleDeleteOptionalSubject = async (opt: MergedOptionalSubject) => {
+    if (
+      !confirm(
+        `Delete Optional Subject "${opt.name}"? This will remove its modules/chapters and hide it from Student Learning Space.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await LearningSpaceService.adminDeleteSubject(opt.id);
+      const remaining = optionalSubjects.filter((o) => o.id !== opt.id);
+      setSelectedOptionalId(remaining[0]?.id || '');
+      await loadAll();
+      broadcastSync();
+      notify(`Optional subject "${opt.name}" removed.`);
+    } catch (e: any) {
+      notify(e?.message || 'Failed to delete optional subject.');
     }
   };
 
@@ -437,17 +566,17 @@ export const LearningSpaceAdminPage: React.FC = () => {
   };
 
   const handleSaveModule = async () => {
-    if (!activeSubject || !modForm.title.trim()) return notify('Module title is required.');
+    if (!effectiveSubject || !modForm.title.trim()) return notify('Module title is required.');
     try {
-      await ensureSubjectPersisted(activeSubject);
+      await ensureSubjectPersisted(effectiveSubject);
       await LearningSpaceService.adminSaveModule({
         ...modForm,
-        subjectId: activeSubject.id,
+        subjectId: effectiveSubject.id,
         sortOrder: subjectTree?.modules?.length || 0,
       });
       setShowModModal(false);
       await loadAll();
-      await loadSubjectTree(activeSubject.id);
+      await loadSubjectTree(effectiveSubject.id, effectiveSubject, activeOptionalSubject?.baseOptionalId);
       broadcastSync();
       notify(`Module "${modForm.title.trim()}" saved!`);
     } catch (e: any) {
@@ -456,11 +585,11 @@ export const LearningSpaceAdminPage: React.FC = () => {
   };
 
   const handleDeleteModule = async (modId: string, title: string) => {
-    if (!activeSubject || !confirm(`Delete module "${title}" and its chapters?`)) return;
+    if (!effectiveSubject || !confirm(`Delete module "${title}" and its chapters?`)) return;
     try {
       await LearningSpaceService.adminDeleteModule(modId);
       await loadAll();
-      await loadSubjectTree(activeSubject.id);
+      await loadSubjectTree(effectiveSubject.id, effectiveSubject, activeOptionalSubject?.baseOptionalId);
       broadcastSync();
       notify('Module deleted.');
     } catch (e: any) {
@@ -481,20 +610,20 @@ export const LearningSpaceAdminPage: React.FC = () => {
   };
 
   const handleSaveChapter = async () => {
-    if (!activeSubject || !chapTargetModuleId || !chapForm.title.trim()) {
+    if (!effectiveSubject || !chapTargetModuleId || !chapForm.title.trim()) {
       return notify('Chapter title is required.');
     }
     try {
-      await ensureSubjectPersisted(activeSubject);
+      await ensureSubjectPersisted(effectiveSubject);
       await LearningSpaceService.adminSaveChapter({
         ...chapForm,
-        subjectId: activeSubject.id,
+        subjectId: effectiveSubject.id,
         moduleId: chapTargetModuleId,
         sortOrder: Math.max(0, Number(chapForm.chapterNumber || 1) - 1),
       });
       setShowChapModal(false);
       await loadAll();
-      await loadSubjectTree(activeSubject.id);
+      await loadSubjectTree(effectiveSubject.id, effectiveSubject, activeOptionalSubject?.baseOptionalId);
       broadcastSync();
       notify(`Chapter "${chapForm.title.trim()}" saved!`);
     } catch (e: any) {
@@ -503,11 +632,11 @@ export const LearningSpaceAdminPage: React.FC = () => {
   };
 
   const handleDeleteChapter = async (chapId: string, title: string) => {
-    if (!activeSubject || !confirm(`Delete chapter "${title}"?`)) return;
+    if (!effectiveSubject || !confirm(`Delete chapter "${title}"?`)) return;
     try {
       await LearningSpaceService.adminDeleteChapter(chapId);
       await loadAll();
-      await loadSubjectTree(activeSubject.id, activeSubject);
+      await loadSubjectTree(effectiveSubject.id, effectiveSubject, activeOptionalSubject?.baseOptionalId);
       broadcastSync();
       notify('Chapter deleted.');
     } catch (e: any) {
@@ -516,7 +645,7 @@ export const LearningSpaceAdminPage: React.FC = () => {
   };
 
   const handleToggleSubjectResource = async (resourceType: ResourceTypeKey) => {
-    if (!activeSubject) return;
+    if (!effectiveSubject) return;
     const currentToggles = subjectTree?.resourceToggles || {
       video: true,
       notes: true,
@@ -532,12 +661,12 @@ export const LearningSpaceAdminPage: React.FC = () => {
       new CustomEvent(ADMIN_SAVE_STATE_EVENT, { detail: { state: 'saving', message: 'Updating subject toggle...' } })
     );
     try {
-      await ensureSubjectPersisted(activeSubject);
-      await LearningSpaceService.adminUpdateSubjectToggles(activeSubject.id, { [resourceType]: nextVal });
+      await ensureSubjectPersisted(effectiveSubject);
+      await LearningSpaceService.adminUpdateSubjectToggles(effectiveSubject.id, { [resourceType]: nextVal });
       broadcastSync();
       window.dispatchEvent(
         new CustomEvent(ADMIN_SAVE_STATE_EVENT, {
-          detail: { state: 'saved', message: `${activeSubject.name}: ${resourceType} turned ${nextVal ? 'ON' : 'OFF'} ✓` },
+          detail: { state: 'saved', message: `${effectiveSubject.name}: ${resourceType} turned ${nextVal ? 'ON' : 'OFF'} ✓` },
         })
       );
     } catch (e: any) {
@@ -882,24 +1011,28 @@ export const LearningSpaceAdminPage: React.FC = () => {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-lg font-black text-[#F4F7FC] truncate">{activeSubject.name}</h2>
+                  <h2 className="text-lg font-black text-[#F4F7FC] truncate">
+                    {isOptionalContainer && activeOptionalSubject
+                      ? `Optional Subjects · ${activeOptionalSubject.shortName || activeOptionalSubject.name}`
+                      : activeSubject.name}
+                  </h2>
                   {activeSubject.track === 'ncert' && (
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">
                       NCERT{activeSubject.classRange ? ` · ${activeSubject.classRange}` : ''}
                     </span>
                   )}
                   <span className="px-2 py-0.5 rounded-full bg-[#3294FF]/15 text-[#3294FF] border border-[#3294FF]/30 text-[10px] font-bold">
-                    {activeSubject.paperCode}
+                    {effectiveSubject?.paperCode || activeSubject.paperCode}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 text-[11px] text-[#A6B1C2] mt-0.5">
                   <span className="flex items-center gap-1">
                     <Award className="w-3 h-3 text-amber-400" />
-                    {activeSubject.weightage}
+                    {effectiveSubject?.weightage || activeSubject.weightage}
                   </span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3 text-[#3294FF]" />
-                    {activeSubject.estimatedHours} hrs
+                    {effectiveSubject?.estimatedHours || activeSubject.estimatedHours} hrs
                   </span>
                   <span>
                     {subjectModules.length} Modules ·{' '}
@@ -909,30 +1042,115 @@ export const LearningSpaceAdminPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openEditSubjectModal(activeSubject)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#172235] hover:bg-[#1E2D45] border border-[#293A52] text-xs font-bold text-[#F4F7FC] cursor-pointer"
-              >
-                <Edit2 className="w-3.5 h-3.5" />
-                Edit Subject
-              </button>
-              <button
-                type="button"
-                onClick={openAddModuleModal}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3294FF] hover:bg-[#1E7CE8] text-white text-xs font-bold shadow-sm cursor-pointer"
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                Add Module
-              </button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {isOptionalContainer ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => openAddSubjectModal('optional')}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-bold text-amber-300 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Optional Subject
+                  </button>
+                  {activeOptionalSubject && effectiveSubject && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openEditSubjectModal(effectiveSubject)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#172235] hover:bg-[#1E2D45] border border-[#293A52] text-xs font-bold text-[#F4F7FC] cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        Edit Optional
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteOptionalSubject(activeOptionalSubject)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-bold text-rose-300 cursor-pointer"
+                        title={`Delete ${activeOptionalSubject.name}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openEditSubjectModal(activeSubject)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#172235] hover:bg-[#1E2D45] border border-[#293A52] text-xs font-bold text-[#F4F7FC] cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  Edit Subject
+                </button>
+              )}
+              {(!isOptionalContainer || activeOptionalSubject) && (
+                <button
+                  type="button"
+                  onClick={openAddModuleModal}
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3294FF] hover:bg-[#1E7CE8] text-white text-xs font-bold shadow-sm cursor-pointer"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" />
+                  Add Module
+                </button>
+              )}
             </div>
           </div>
+
+          {/* OPTIONAL SUBJECT SELECTOR & QUICK SWITCHER BAR */}
+          {isOptionalContainer && (
+            <div className="bg-[#0B1220] border-b border-[#223047] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                  <GraduationCap className="w-4 h-4" />
+                  Select Optional Subject ({optionalSubjects.length}):
+                </span>
+                <select
+                  value={activeOptionalSubject?.id || ''}
+                  onChange={(e) => setSelectedOptionalId(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl bg-[#141F33] border border-amber-500/40 text-xs font-bold text-white outline-none focus:border-amber-400 cursor-pointer min-w-[220px]"
+                >
+                  {optionalSubjects.length === 0 ? (
+                    <option value="">No Optional Subjects — click Add Optional Subject</option>
+                  ) : (
+                    optionalSubjects.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+
+              {optionalSubjects.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {optionalSubjects.map((opt) => {
+                    const isSelected = activeOptionalSubject?.id === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSelectedOptionalId(opt.id)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-xs'
+                            : 'bg-[#141B26] border-[#26354D] text-[#A6B1C2] hover:text-white hover:border-[#3A4F70]'
+                        }`}
+                      >
+                        {opt.shortName || opt.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* MASTER SUBJECT RESOURCE ON/OFF SWITCHES BAR */}
           <div className="bg-[#0E1523] border-b border-[#223047] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs font-bold text-[#A6B1C2]">
-              Master Subject Controls <span className="text-[11px] font-normal text-[#6E7C94]">(Applies to all chapters in {activeSubject.name})</span>
+              Master Subject Controls <span className="text-[11px] font-normal text-[#6E7C94]">(Applies to all chapters in {effectiveSubject?.name || activeSubject.name})</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {(
@@ -978,7 +1196,9 @@ export const LearningSpaceAdminPage: React.FC = () => {
             {subjectModules.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#293A52] bg-[#101622] p-10 text-center">
                 <Layers className="w-10 h-10 text-[#3294FF]/60 mx-auto mb-3" />
-                <h3 className="text-sm font-bold text-[#F4F7FC]">No Modules added yet for {activeSubject.name}</h3>
+                <h3 className="text-sm font-bold text-[#F4F7FC]">
+                  No Modules added yet for {effectiveSubject?.name || activeSubject.name}
+                </h3>
                 <p className="text-xs text-[#8E9BB0] mt-1 max-w-md mx-auto">
                   Add your first Module (e.g. Module 01: Foundations), then add Chapters and upload Study Material, Videos, Revision Notes, PYQs, or MCQs.
                 </p>
@@ -1137,7 +1357,7 @@ export const LearningSpaceAdminPage: React.FC = () => {
                                           onClick={() =>
                                             openChapterResourceEditor(
                                               btn.key,
-                                              activeSubject.id,
+                                              effectiveSubject?.id || activeSubject.id,
                                               mod.id,
                                               ch.id,
                                               ch.title
@@ -1443,18 +1663,18 @@ export const LearningSpaceAdminPage: React.FC = () => {
             <div className="p-5 space-y-3.5 text-xs">
               <div>
                 <label className="block text-[#A6B1C2] font-bold mb-1.5">Learning Space Section *</label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setSubForm({ ...subForm, track: 'study-material', classRange: '' })}
-                    className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border font-bold cursor-pointer transition-all ${
-                      subForm.track !== 'ncert'
+                    className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border font-bold cursor-pointer transition-all ${
+                      subForm.track === 'study-material' || !subForm.track
                         ? 'bg-[#1677F8]/20 border-[#3294FF] text-[#60B0FF]'
                         : 'bg-[#0B111C] border-[#293A52] text-[#8E9BB0] hover:text-white'
                     }`}
                   >
                     <BookOpen className="w-3.5 h-3.5" />
-                    Notutorr Study Material
+                    Study Material
                   </button>
                   <button
                     type="button"
@@ -1474,6 +1694,30 @@ export const LearningSpaceAdminPage: React.FC = () => {
                   >
                     <Library className="w-3.5 h-3.5" />
                     NCERT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSubForm({
+                        ...subForm,
+                        track: 'optional',
+                        paperName: 'Optional Subject',
+                        paperNumber: 'Papers 1 & 2',
+                        paperCode: 'Optional Papers 1 & 2',
+                        prelimsWeightageMarks: '500 Marks (250 + 250)',
+                        mainsWeightageMarks: '500 Marks (250 + 250)',
+                        estimatedHours: 90,
+                        classRange: '',
+                      })
+                    }
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
+                      subForm.track === 'optional'
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                        : 'bg-[#0B111C] border-[#293A52] text-[#8E9BB0] hover:text-white'
+                    }`}
+                  >
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    Optional
                   </button>
                 </div>
               </div>

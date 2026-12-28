@@ -137,7 +137,7 @@ learningSpaceCmsRouter.get('/hierarchy', async (_req: Request, res: Response) =>
               paper_name: s.paperName,
               paper_number: s.paperNumber,
               paper_code: s.paperCode,
-              track: s.track || (s.id.startsWith('ncert-') ? 'ncert' : 'study-material'),
+              track: s.track || (s.id.startsWith('opt-') ? 'optional' : s.id.startsWith('ncert-') ? 'ncert' : 'study-material'),
               class_range: s.classRange || '',
               estimated_hours: s.estimatedHours,
               sort_order: s.sortOrder,
